@@ -30,7 +30,9 @@ import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
 import android.util.Log
 import android.util.TypedValue
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.compose.ui.graphics.toArgb
 import com.pilcrowmd.domain.editor.HybridStyle
@@ -83,6 +85,9 @@ class HybridLook(
  *   ([StyledText]), never span by span;
  * - the text is a [HybridEditable], which keeps the platform from laying a paragraph out again for
  *   every size and typeface span below the caret, on every keystroke.
+ *
+ * A tap on a task box (`[ ]`, `[x]`) ticks it instead of placing the caret there, as in Read mode;
+ * the box's own [HybridTaskSpan] is the tap target, so the rest of the line is typed into as usual.
  */
 @Suppress("TooManyFunctions") // The platform's overrides plus one history, one styler and one reveal API.
 class HybridEditText(context: Context) : AppCompatEditText(context) {
@@ -319,6 +324,65 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         }
     }
 
+    // A tap that landed on a task box: taken whole, so the caret and the keyboard stay where they are.
+    private var boxTap: HybridTaskSpan? = null
+    private var boxTapX = 0f
+    private var boxTapY = 0f
+
+    @Suppress("ReturnCount")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                boxTap = taskBoxUnder(event)
+                boxTapX = event.x
+                boxTapY = event.y
+                if (boxTap != null) return true
+            }
+            MotionEvent.ACTION_MOVE -> if (boxTap != null) {
+                val slop = ViewConfiguration.get(context).scaledTouchSlop
+                if (kotlin.math.abs(event.x - boxTapX) > slop ||
+                    kotlin.math.abs(event.y - boxTapY) > slop
+                ) {
+                    boxTap = null
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> boxTap?.let { span ->
+                boxTap = null
+                if (span === taskBoxUnder(event)) toggleTaskBox(span)
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> boxTap = null
+        }
+        return super.onTouchEvent(event)
+    }
+
+    private fun taskBoxUnder(event: MotionEvent): HybridTaskSpan? {
+        val layout = layout ?: return null
+        val spannable = text ?: return null
+        val x = event.x.toInt() - totalPaddingLeft + scrollX
+        val y = event.y.toInt() - totalPaddingTop + scrollY
+        val line = layout.getLineForVertical(y)
+        if (y < layout.getLineTop(line) || y > layout.getLineBottom(line)) return null
+        val offset = layout.getOffsetForHorizontal(line, x.toFloat())
+        // A point query: every boundary of the box's three characters counts, its two edges included.
+        return spannable.getSpans(offset, offset, HybridTaskSpan::class.java).firstOrNull()
+    }
+
+    /** `[ ]` becomes `[x]` and `[x]` or `[X]` becomes `[ ]`: one character, one undo step. */
+    private fun toggleTaskBox(span: HybridTaskSpan) {
+        val editable = text ?: return
+        val start = editable.getSpanStart(span)
+        if (start < 0 || !isTaskBoxAt(editable, start + 1)) return
+        editable.replace(start + 1, start + 2, if (span.checked) " " else "x")
+    }
+
+    /** Whether [content] still holds a task box around [offset], the character between the brackets. */
+    private fun isTaskBoxAt(content: CharSequence, offset: Int): Boolean = offset in 1 until content.length - 1 &&
+        content[offset - 1] == '[' &&
+        content[offset + 1] == ']' &&
+        (content[offset] == ' ' || content[offset] == 'x' || content[offset] == 'X')
+
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
         super.onSelectionChanged(selStart, selEnd)
         if (!loading) onCaretChanged?.invoke(selStart)
@@ -523,8 +587,11 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.headingText.toArgb()))
             }
             HybridStyle.MARKER, HybridStyle.QUOTE_MARKER, HybridStyle.RULE -> set(HybridColorSpan(c.marker.toArgb()))
-            HybridStyle.LIST_MARKER, HybridStyle.TASK_UNCHECKED, HybridStyle.TASK_CHECKED ->
+            HybridStyle.LIST_MARKER -> set(HybridColorSpan(c.listMarker.toArgb()))
+            HybridStyle.TASK_UNCHECKED, HybridStyle.TASK_CHECKED -> {
                 set(HybridColorSpan(c.listMarker.toArgb()))
+                set(HybridTaskSpan(checked = run.style == HybridStyle.TASK_CHECKED))
+            }
             HybridStyle.BOLD -> {
                 set(HybridTypefaceSpan(look.readingBold))
                 set(HybridColorSpan(c.bold.toArgb()))
@@ -602,6 +669,11 @@ private class SpanAt(val span: HybridSpan, val start: Int, val end: Int) {
         span.look == other.span.look
 
     override fun hashCode(): Int = (start * 31 + end) * 31 + span.javaClass.hashCode()
+}
+
+/** The tap target over a task box's three characters; draws nothing of its own. */
+private class HybridTaskSpan(val checked: Boolean) : HybridSpan {
+    override val look: Any get() = checked
 }
 
 private class HybridColorSpan(color: Int) :

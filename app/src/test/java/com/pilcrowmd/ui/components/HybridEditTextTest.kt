@@ -4,6 +4,8 @@
 package com.pilcrowmd.ui.components
 
 import android.content.Context
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
@@ -19,9 +21,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
-/** The Hybrid editor's own behaviour: its history, its CRLF fold and list continuation. */
+/** The Hybrid editor's own behaviour: its history, its CRLF fold, list continuation and task taps. */
 @RunWith(RobolectricTestRunner::class)
-// Real text measurement: a heading is taller than a paragraph, as on a device.
+// Real text measurement: a heading is taller than a paragraph, and a tap lands on the character it is aimed at.
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HybridEditTextTest {
 
@@ -40,6 +42,17 @@ class HybridEditTextTest {
 
     private fun HybridEditText.typeAt(offset: Int, s: String) {
         text!!.insert(offset, s)
+    }
+
+    private fun HybridEditText.tapAt(offset: Int) {
+        val layout = layout!!
+        val line = layout.getLineForOffset(offset)
+        // The middle of the character at [offset].
+        val x = (layout.getPrimaryHorizontal(offset) + layout.getPrimaryHorizontal(offset + 1)) / 2 + totalPaddingLeft
+        val y = (layout.getLineTop(line) + layout.getLineBottom(line)) / 2f + totalPaddingTop
+        val down = SystemClock.uptimeMillis()
+        dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, x, y, 0))
+        dispatchTouchEvent(MotionEvent.obtain(down, down + TAP_MILLIS, MotionEvent.ACTION_UP, x, y, 0))
     }
 
     @Test
@@ -331,6 +344,26 @@ class HybridEditTextTest {
         assertEquals(android.text.Layout.HYPHENATION_FREQUENCY_NONE, box.hyphenationFrequency)
     }
 
+    @Test
+    fun `a tap on a box ticks it, a second tap unticks it, and undo takes a tick back`() {
+        val box = editor("- [ ] task\n- [x] done")
+        box.tapAt(3)
+        assertEquals("- [x] task\n- [x] done", box.fileText())
+        box.tapAt(3)
+        assertEquals("- [ ] task\n- [x] done", box.fileText())
+        box.tapAt(box.fileText().indexOf("[x]") + 1)
+        assertEquals("- [ ] task\n- [ ] done", box.fileText())
+        box.undo()
+        assertEquals("- [ ] task\n- [x] done", box.fileText())
+    }
+
+    @Test
+    fun `a tap on the words of a task item does not tick it`() {
+        val box = editor("- [ ] task")
+        box.tapAt(8)
+        assertEquals("- [ ] task", box.fileText())
+    }
+
     private companion object {
         const val WIDTH = 1080
         const val NARROW = 300
@@ -341,5 +374,6 @@ class HybridEditTextTest {
         const val FUZZ_EDITS = 1500
         const val SECTIONS = 200
         const val LAYOUT_FUZZ_EDITS = 400
+        const val TAP_MILLIS = 50L
     }
 }
