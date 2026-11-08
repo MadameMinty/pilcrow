@@ -285,10 +285,13 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         var lineTo = lineEndAfter(s, to)
         // The first line decides the front matter; a fence line decides every line after it.
         if (lineFrom == 0 || s.getSpans(lineFrom, lineTo, HybridLineSpan::class.java).any { it.fence }) lineTo = length
-        var runs = HybridStyler.runs(s, lineFrom, lineTo)
+        // A plain copy: the styler slices every line before the range, and a slice of the Editable
+        // copies its spans too.
+        val plain = s.toString()
+        var runs = HybridStyler.runs(plain, lineFrom, lineTo)
         if (lineTo < length && runs.any { it.style == HybridStyle.CODE_FENCE }) {
             lineTo = length
-            runs = HybridStyler.runs(s, lineFrom, lineTo)
+            runs = HybridStyler.runs(plain, lineFrom, lineTo)
         }
         s.getSpans(lineFrom, lineTo, HybridSpan::class.java).forEach { s.removeSpan(it) }
         runs.forEach { apply(s, it, look) }
