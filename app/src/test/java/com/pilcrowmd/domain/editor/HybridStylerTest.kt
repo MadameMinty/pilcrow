@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package com.pilcrowmd.domain.editor
+
+import com.pilcrowmd.domain.editor.HybridStyle.BOLD
+import com.pilcrowmd.domain.editor.HybridStyle.BOLD_ITALIC
+import com.pilcrowmd.domain.editor.HybridStyle.CODE
+import com.pilcrowmd.domain.editor.HybridStyle.CODE_BLOCK
+import com.pilcrowmd.domain.editor.HybridStyle.CODE_FENCE
+import com.pilcrowmd.domain.editor.HybridStyle.HEADING_MARKER
+import com.pilcrowmd.domain.editor.HybridStyle.HEADING_TEXT
+import com.pilcrowmd.domain.editor.HybridStyle.ITALIC
+import com.pilcrowmd.domain.editor.HybridStyle.LINK_TEXT
+import com.pilcrowmd.domain.editor.HybridStyle.LINK_URL
+import com.pilcrowmd.domain.editor.HybridStyle.LIST_MARKER
+import com.pilcrowmd.domain.editor.HybridStyle.MARKER
+import com.pilcrowmd.domain.editor.HybridStyle.META
+import com.pilcrowmd.domain.editor.HybridStyle.QUOTE_MARKER
+import com.pilcrowmd.domain.editor.HybridStyle.RULE
+import com.pilcrowmd.domain.editor.HybridStyle.STRIKETHROUGH
+import com.pilcrowmd.domain.editor.HybridStyle.TABLE
+import com.pilcrowmd.domain.editor.HybridStyle.TASK_CHECKED
+import com.pilcrowmd.domain.editor.HybridStyle.TASK_UNCHECKED
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Hybrid mode's styles: the text stays, the runs say how each piece is drawn. */
+class HybridStylerTest {
+
+    /** The styled pieces as `STYLE:text`, in order of start, so a case reads as the Markdown does. */
+    private fun pieces(text: String, from: Int = 0, to: Int = text.length): List<String> =
+        HybridStyler.runs(text, from, to).sortedWith(compareBy({ it.start }, { -it.end }))
+            .map { "${it.style}${if (it.level > 0) it.level else ""}:${text.substring(it.start, it.end)}" }
+
+    @Test
+    fun `an ATX heading has muted hashes and sized words`() {
+        assertEquals(listOf("HEADING_MARKER2:## ", "HEADING_TEXT2:Title"), pieces("## Title"))
+    }
+
+    @Test
+    fun `closing hashes are markers too`() {
+        assertEquals(listOf("HEADING_MARKER1:# ", "HEADING_TEXT1:Title", "HEADING_MARKER1:##"), pieces("# Title ##"))
+    }
+
+    @Test
+    fun `a bare hash line is a heading with no words`() {
+        assertEquals(listOf("HEADING_MARKER1:#"), pieces("#"))
+        assertEquals(listOf("HEADING_MARKER3:###"), pieces("### "))
+    }
+
+    @Test
+    fun `a hash without a space is not a heading`() {
+        assertEquals(emptyList<String>(), pieces("#hashtag"))
+    }
+
+    @Test
+    fun `bold inside a heading keeps both styles`() {
+        assertEquals(
+            listOf("HEADING_MARKER1:# ", "HEADING_TEXT1:a **b**", "MARKER:**", "BOLD:b", "MARKER:**"),
+            pieces("# a **b**"),
+        )
+    }
+
+    @Test
+    fun `emphasis delimiters are markers and the words take the style`() {
+        assertEquals(listOf("MARKER:**", "BOLD:bold", "MARKER:**"), pieces("**bold**"))
+        assertEquals(listOf("MARKER:*", "ITALIC:it", "MARKER:*"), pieces("*it*"))
+        assertEquals(listOf("MARKER:_", "ITALIC:it", "MARKER:_"), pieces("_it_"))
+        assertEquals(listOf("MARKER:***", "BOLD_ITALIC:both", "MARKER:***"), pieces("***both***"))
+        assertEquals(listOf("MARKER:~~", "STRIKETHROUGH:gone", "MARKER:~~"), pieces("~~gone~~"))
+    }
+
+    @Test
+    fun `an underscore inside a word is not emphasis`() {
+        assertEquals(emptyList<String>(), pieces("snake_case_name"))
+    }
+
+    @Test
+    fun `an opener followed by a space, or with no closer, styles nothing`() {
+        assertEquals(emptyList<String>(), pieces("a * b * c"))
+        assertEquals(emptyList<String>(), pieces("**never closed"))
+    }
+
+    @Test
+    fun `nested emphasis styles both layers`() {
+        val styles = HybridStyler.runs("**a *b* c**").map { it.style }
+        assertTrue(BOLD in styles)
+        assertTrue(ITALIC in styles)
+    }
+
+    @Test
+    fun `a code span is code between markers and hides the delimiters inside it`() {
+        assertEquals(listOf("MARKER:`", "CODE:a **b**", "MARKER:`"), pieces("`a **b**`"))
+        assertEquals(listOf("MARKER:``", "CODE:a ` b", "MARKER:``"), pieces("``a ` b``"))
+    }
+
+    @Test
+    fun `an unclosed backtick is plain text`() {
+        assertEquals(emptyList<String>(), pieces("a ` b"))
+    }
+
+    @Test
+    fun `a link has marked brackets, link words and a muted destination`() {
+        assertEquals(
+            listOf("MARKER:[", "LINK_TEXT:text", "MARKER:](", "LINK_URL:https://x.y", "MARKER:)"),
+            pieces("[text](https://x.y)"),
+        )
+    }
+
+    @Test
+    fun `an image marks its bang with the bracket`() {
+        assertEquals(
+            listOf("MARKER:![", "LINK_TEXT:alt", "MARKER:](", "LINK_URL:a.png", "MARKER:)"),
+            pieces("![alt](a.png)"),
+        )
+    }
+
+    @Test
+    fun `an autolink is a link between angle markers`() {
+        assertEquals(listOf("MARKER:<", "LINK_TEXT:https://x.y", "MARKER:>"), pieces("<https://x.y>"))
+        assertEquals(emptyList<String>(), pieces("a <b> c"))
+    }
+
+    @Test
+    fun `brackets without a destination are plain text`() {
+        assertEquals(emptyList<String>(), pieces("[not a link] here"))
+    }
+
+    @Test
+    fun `list markers and task boxes`() {
+        assertEquals(listOf("LIST_MARKER:-", "TASK_UNCHECKED:[ ]"), pieces("- [ ] todo"))
+        assertEquals(listOf("LIST_MARKER:1.", "TASK_CHECKED:[x]"), pieces("1. [x] done"))
+        assertEquals(listOf("LIST_MARKER:*", "MARKER:**", "BOLD:b", "MARKER:**"), pieces("* **b**"))
+    }
+
+    @Test
+    fun `a bullet needs a space after it`() {
+        assertEquals(emptyList<String>(), pieces("-not a list"))
+    }
+
+    @Test
+    fun `quote markers, then the quoted line's own styles`() {
+        assertEquals(listOf("QUOTE_MARKER:>", "QUOTE_MARKER:>", "LIST_MARKER:-"), pieces("> > - a"))
+        assertEquals(listOf("QUOTE_MARKER:>", "HEADING_MARKER1:# ", "HEADING_TEXT1:h"), pieces("> # h"))
+    }
+
+    @Test
+    fun `thematic breaks are rules, even with spaces`() {
+        assertEquals(listOf("RULE:---"), pieces("---"))
+        assertEquals(listOf("RULE:* * *"), pieces("* * *"))
+        assertEquals(listOf("RULE:___"), pieces("___"))
+    }
+
+    @Test
+    fun `a fenced block is a fence, code lines and a fence`() {
+        assertEquals(
+            listOf("CODE_FENCE:```kotlin", "CODE_BLOCK:val **x** = 1", "CODE_FENCE:```"),
+            pieces("```kotlin\nval **x** = 1\n```"),
+        )
+    }
+
+    @Test
+    fun `a shorter closing fence does not close, a longer one does`() {
+        assertEquals(
+            listOf("CODE_FENCE:````", "CODE_BLOCK:```", "CODE_BLOCK:x", "CODE_FENCE:`````"),
+            pieces("````\n```\nx\n`````"),
+        )
+    }
+
+    @Test
+    fun `an unclosed fence runs to the end`() {
+        assertEquals(listOf("CODE_FENCE:~~~", "CODE_BLOCK:# not a heading"), pieces("~~~\n# not a heading"))
+    }
+
+    @Test
+    fun `a backtick fence with a backtick in its info string is not a fence`() {
+        assertEquals(listOf("MARKER:```", "CODE:a", "MARKER:```"), pieces("```a```"))
+    }
+
+    @Test
+    fun `table rows are code-font rows with marked pipes`() {
+        assertEquals(listOf("TABLE:| a | b |", "MARKER:|", "MARKER:|", "MARKER:|"), pieces("| a | b |"))
+        assertEquals(listOf("TABLE:|---|---|", "MARKER:|", "MARKER:|", "MARKER:|"), pieces("|---|---|"))
+    }
+
+    @Test
+    fun `front matter is meta line by line, and only at the very start`() {
+        assertEquals(listOf("META:---", "META:title: x", "META:---", "RULE:---"), pieces("---\ntitle: x\n---\n---"))
+        assertEquals(listOf("RULE:---"), pieces("\n---"))
+    }
+
+    @Test
+    fun `a setext underline makes the line above a heading`() {
+        assertEquals(listOf("HEADING_TEXT1:Title", "HEADING_MARKER1:==="), pieces("Title\n==="))
+        assertEquals(listOf("HEADING_TEXT2:Title", "HEADING_MARKER2:---"), pieces("Title\n---"))
+    }
+
+    @Test
+    fun `dashes after a list item or a blank line are a rule`() {
+        assertEquals(listOf("LIST_MARKER:-", "RULE:---"), pieces("- a\n---"))
+        assertEquals(listOf("RULE:---"), pieces("\n---"))
+    }
+
+    @Test
+    fun `escaped delimiters style nothing`() {
+        assertEquals(emptyList<String>(), pieces("\\*not italic\\*"))
+    }
+
+    @Test
+    fun `no run is empty`() {
+        val text = "# \n**\n- \n[]()\n``\n|\n"
+        assertTrue(HybridStyler.runs(text).all { it.end > it.start })
+    }
+
+    @Test
+    fun `a range styles only the lines it touches but sees the fence above`() {
+        val text = "```\ncode\n```\nafter **b**"
+        val codeLine = text.indexOf("code")
+        assertEquals(listOf("CODE_BLOCK:code"), pieces(text, codeLine, codeLine + 4))
+        val after = text.indexOf("after")
+        assertEquals(listOf("MARKER:**", "BOLD:b", "MARKER:**"), pieces(text, after, text.length))
+    }
+
+    @Test
+    fun `a range on an empty line styles nothing and does not throw`() {
+        assertEquals(emptyList<String>(), pieces("a\n\nb", 2, 2))
+    }
+
+    @Test
+    fun `every style has a home`() {
+        val text = "---\nk: v\n---\n# H **b** *i* ***bi*** ~~s~~ `c` [t](u) <https://a>\n" +
+            "- [ ] a\n- [x] b\n> q\n|a|\n---\n```\nx\n```\n"
+        val styles = HybridStyler.runs(text).map { it.style }.toSet()
+        val expected = setOf(
+            META, HEADING_MARKER, HEADING_TEXT, MARKER, BOLD, ITALIC, BOLD_ITALIC, STRIKETHROUGH, CODE,
+            LINK_TEXT, LINK_URL, LIST_MARKER, TASK_UNCHECKED, TASK_CHECKED, QUOTE_MARKER, TABLE, RULE,
+            CODE_FENCE, CODE_BLOCK,
+        )
+        assertEquals(expected, styles)
+        assertFalse(styles.isEmpty())
+    }
+}
