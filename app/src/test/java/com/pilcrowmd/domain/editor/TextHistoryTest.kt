@@ -160,6 +160,17 @@ class TextHistoryTest {
     }
 
     @Test
+    fun `a group with the last step joins the change before it`() {
+        val box = Box()
+        box.type("- a")
+        box.type("\n")
+        box.history.group({ box.text }, withLast = true) { box.replace(4, 4, "- ") }
+        assertEquals("- a\n- ", box.text)
+        box.undo()
+        assertEquals("- a", box.text)
+    }
+
+    @Test
     fun `an empty group adds no step`() {
         val h = TextHistory()
         h.group({ "" }) {}

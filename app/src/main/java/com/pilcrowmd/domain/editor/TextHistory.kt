@@ -45,12 +45,13 @@ class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
     }
 
     /**
-     * Runs [edits], then merges every change they recorded into one step. [text] is the text after
-     * the edits. Groups do not nest: an inner group is part of the outer one.
+     * Runs [edits], then merges every change they recorded into one step; with [withLast], the step
+     * recorded just before joins it too (Enter, then the list marker it brings). [text] is the text
+     * after the edits. Groups do not nest: an inner group is part of the outer one.
      */
-    fun group(text: () -> CharSequence, edits: () -> Unit) {
+    fun group(text: () -> CharSequence, withLast: Boolean = false, edits: () -> Unit) {
         val outer = groupStart >= 0
-        if (!outer) groupStart = undos.size
+        if (!outer) groupStart = if (withLast) (undos.size - 1).coerceAtLeast(0) else undos.size
         try {
             edits()
         } finally {

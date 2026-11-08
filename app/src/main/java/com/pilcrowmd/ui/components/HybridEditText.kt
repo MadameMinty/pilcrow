@@ -265,7 +265,8 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val line = s.substring(lineStart, newline)
         val above = if (lineStart == 0) emptySequence() else s.subSequence(0, lineStart - 1).splitToSequence('\n')
         val action = ListContinuation.onEnter(line, newline - lineStart, above) ?: return
-        history.group({ s }) {
+        // With the newline itself: one undo takes back the Enter and the marker it brought.
+        history.group({ s }, withLast = true) {
             when (action) {
                 is ListContinuation.Action.Continue -> s.insert(newline + 1, action.insertText.removePrefix("\n"))
                 is ListContinuation.Action.EndList -> s.delete(lineStart + action.deleteStartColumn, newline + 1)
