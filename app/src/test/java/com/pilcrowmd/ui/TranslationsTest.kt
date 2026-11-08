@@ -134,7 +134,7 @@ class TranslationsTest {
             "callout_title_note" to setOf("values-fr"), "callout_title_important" to setOf("values-fr"),
             "render_image_label_no_alt" to setOf("values-fr"), "files_minutes_long" to setOf("values-fr"),
             "files_days_short" to setOf("values-es"),
-            "format_link" to setOf("values-de", "values-it"),
+            "format_link" to setOf("values-de", "values-it"), "toolbar_hybrid" to setOf("values-de"),
             "main_pane_editor" to setOf("values-de", "values-es", "values-it"),
             "settings_section_feedback" to setOf("values-de", "values-it"),
             "main_open_file_description" to setOf("values-it"),

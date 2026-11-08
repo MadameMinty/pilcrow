@@ -39,10 +39,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.MailOutline
@@ -86,6 +89,7 @@ import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
@@ -110,8 +114,8 @@ fun SettingsScreen(
     onEditorFontScaleChanged: (Float) -> Unit = {},
     lineNumbersEnabled: Boolean = true,
     onLineNumbersChanged: (Boolean) -> Unit = {},
-    openInEditMode: Boolean = false,
-    onOpenInEditModeChanged: (Boolean) -> Unit = {},
+    openingMode: ViewMode = ViewMode.DEFAULT_OPENING,
+    onOpeningModeSelected: (ViewMode) -> Unit = {},
     wrapCodeLines: Boolean = false,
     onWrapCodeLinesChanged: (Boolean) -> Unit = {},
     formattingBarEnabled: Boolean = true,
@@ -276,37 +280,22 @@ fun SettingsScreen(
 
         // M-90: a setting, not a per-session toggle. That distinction was made in public when the
         // request was accepted, and it is what makes this worth building at all: a toggle would
-        // still be a tap on every file, which is the thing being complained about.
+        // still be a tap on every file, which is the thing being complained about. Widened from an
+        // Edit switch to the three modes once Hybrid existed.
         CardGap()
         SettingsCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(value = openInEditMode, role = Role.Switch, onValueChange = onOpenInEditModeChanged),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_open_in_edit_mode))
-                    Text(
-                        text = stringResource(R.string.settings_open_in_edit_mode_summary),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                }
-                Switch(
-                    checked = openInEditMode,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
-            }
+            CardTitle(stringResource(R.string.settings_opening_mode))
+            Text(
+                text = stringResource(R.string.settings_opening_mode_summary),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            OptionGroup(
+                choices = OPENING_MODE_CHOICES,
+                selected = openingMode,
+                onSelected = onOpeningModeSelected,
+            )
         }
 
         // M-217: the editor's formatting bar, on by default.
@@ -577,54 +566,66 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
     }
 }
 
-private class ThemeChoice(val icon: ImageVector, @StringRes val labelRes: Int, val mode: ThemeMode)
+/** One option of a radio-style card row: an icon, a label and the value it stands for. */
+private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
 private val THEME_CHOICES = listOf(
-    ThemeChoice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
-    ThemeChoice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
-    ThemeChoice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
+    Choice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
+    Choice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
+    Choice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
 )
 
+// The same words and icons as the toolbar's mode button, so the setting and the button match.
+private val OPENING_MODE_CHOICES = listOf(
+    Choice(Icons.AutoMirrored.Outlined.MenuBook, R.string.toolbar_read, ViewMode.READER),
+    Choice(Icons.Outlined.EditNote, R.string.toolbar_edit, ViewMode.EDITOR),
+    Choice(Icons.Outlined.HistoryEdu, R.string.toolbar_hybrid, ViewMode.HYBRID),
+)
+
+@Composable
+private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) =
+    OptionGroup(choices = THEME_CHOICES, selected = themeMode, onSelected = onThemeSelected)
+
 /**
- * M-92: the theme options sit in one row. When a label would not fit beside its icon in a third of the row
+ * M-92: the options sit in one row. When a label would not fit beside its icon in its share of the row
  * (large system font, narrow screen) they stack one per line instead, so no label breaks mid-word.
  */
 @Composable
-private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
+private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (T) -> Unit) {
     val measurer = rememberTextMeasurer()
     val labelStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium))
     val density = LocalDensity.current
     BoxWithConstraints {
-        val labels = THEME_CHOICES.map { stringResource(it.labelRes) }
+        val labels = choices.map { stringResource(it.labelRes) }
         val widestLabelPx = labels.maxOf { measurer.measure(it, labelStyle).size.width }
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
         val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
-        val gapsPx = with(density) { (2 * 8).dp.toPx() }
-        val fitsInRow = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
+        val gapsPx = with(density) { ((choices.size - 1) * 8).dp.toPx() }
+        val fitsInRow = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / choices.size
         if (fitsInRow) {
             // The options share the tallest one's height, so a label that wraps does not leave one taller.
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                THEME_CHOICES.forEach { choice ->
+                choices.forEach { choice ->
                     ThemeOption(
                         icon = choice.icon,
                         label = stringResource(choice.labelRes),
-                        selected = themeMode == choice.mode,
-                        onClick = { onThemeSelected(choice.mode) },
+                        selected = selected == choice.value,
+                        onClick = { onSelected(choice.value) },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
         } else {
             Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                THEME_CHOICES.forEach { choice ->
+                choices.forEach { choice ->
                     ThemeOption(
                         icon = choice.icon,
                         label = stringResource(choice.labelRes),
-                        selected = themeMode == choice.mode,
-                        onClick = { onThemeSelected(choice.mode) },
+                        selected = selected == choice.value,
+                        onClick = { onSelected(choice.value) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

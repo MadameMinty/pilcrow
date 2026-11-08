@@ -42,6 +42,7 @@
     <string name="main_plain_notice_too_large">यह दस्तावेज़ इस डिवाइस पर प्रारूपित करने के लिए बहुत बड़ा है, इसलिए सादे टेक्स्ट में दिखाया गया है.</string>
     <string name="main_plain_notice_unrenderable">यह दस्तावेज़ प्रारूपित नहीं हो सका, इसलिए सादे टेक्स्ट में दिखाया गया है.</string>
     <string name="main_editor_too_large">यह फ़ाइल यहां बदलाव करने के लिए बहुत बड़ी है. आप इसे अब भी पढ़ और खोज सकते हैं.</string>
+    <string name="main_hybrid_too_long">यह फ़ाइल हाइब्रिड मोड के लिए बहुत लंबी है, इसलिए इसे एडिट मोड में दिखाया गया है.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d रिकवर की गई फ़ाइल सेव करनी है: हल करने के लिए टैप करें</item>
         <item quantity="other">%1$d रिकवर की गई फ़ाइलें सेव करनी हैं: हल करने के लिए टैप करें</item>
@@ -55,6 +56,7 @@
     <string name="main_action_close">बंद करें</string>
     <string name="main_pane_reader">रीडर</string>
     <string name="main_pane_editor">एडिटर</string>
+    <string name="main_pane_hybrid">हाइब्रिड एडिटर</string>
     <string name="main_pane_title">%1$s, %2$s</string>
     <string name="main_open_file_description">फ़ाइल: %1$s, %2$s</string>
     <string name="main_open_file_description_plain">फ़ाइल: %1$s</string>
@@ -78,6 +80,7 @@
     <string name="toolbar_export_pdf">PDF के रूप में निर्यात करें</string>
     <string name="toolbar_read">पढ़ें</string>
     <string name="toolbar_edit">एडिट</string>
+    <string name="toolbar_hybrid">हाइब्रिड</string>
     <string name="toolbar_more_actions">अधिक कार्यवाहियां</string>
     <string name="toolbar_save_a_copy">कॉपी सेव करें</string>
     <string name="toolbar_show_folder_pictures">इस फ़ोल्डर की तस्वीरें दिखाएं</string>
@@ -176,8 +179,8 @@
     <string name="settings_edit_text_size">एडिट टेक्स्ट का आकार</string>
     <string name="settings_line_numbers">लाइन नंबर</string>
     <string name="settings_line_numbers_summary">एडिटर में लाइन नंबर दिखाएं</string>
-    <string name="settings_open_in_edit_mode">एडिट मोड में खोलें</string>
-    <string name="settings_open_in_edit_mode_summary">दस्तावेज़ पढ़ने के बजाय लिखने के लिए तैयार खोलें</string>
+    <string name="settings_opening_mode">खोलने का मोड</string>
+    <string name="settings_opening_mode_summary">दस्तावेज़ कैसे खुले: पढ़ें, एडिट या हाइब्रिड</string>
     <string name="settings_formatting_bar">फ़ॉर्मैटिंग बार दिखाएं</string>
     <string name="settings_formatting_bar_summary">कीबोर्ड के ऊपर बोल्ड, सूची और लिंक के बटन</string>
     <string name="settings_wrap_code_lines">कोड ब्लॉक में लंबी लाइनें रैप करें</string>

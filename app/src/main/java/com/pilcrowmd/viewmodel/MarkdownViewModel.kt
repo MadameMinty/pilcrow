@@ -16,6 +16,7 @@ import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.SearchMatches
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.PrepareReaderModelUseCase
 import com.pilcrowmd.domain.usecase.ReadEditLanding
@@ -476,9 +477,9 @@ constructor(
     val lineNumbersEnabled: StateFlow<Boolean> = storage.lineNumbersEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    /** M-90: open documents straight in the editor. Default off. */
-    val openInEditMode: StateFlow<Boolean> = storage.openInEditMode
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /** The mode a document opens in (M-90, widened to Read, Edit or Hybrid). */
+    val openingMode: StateFlow<ViewMode> = storage.openingMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ViewMode.DEFAULT_OPENING)
 
     // Font scales (0.85–1.6, persisted in DataStore).
     // Preview and Edit are independent app-wide prefs.
@@ -656,7 +657,7 @@ constructor(
      * Guards [loadDocumentOrThrow] so the load ALWAYS leaves [FileLoadState.Loading]. **M-115.**
      *
      * `readFile`'s failure is a `Result` and was always handled; everything after it — the CPU pass,
-     * `displayName`, the permission IPC, the `openInEditMode` read, the render-mode derivation, the
+     * `displayName`, the permission IPC, the `openingMode` read, the render-mode derivation, the
      * scroll lookup — ran on the raw path to `emit(Success)`, so a throw anywhere in there skipped
      * the terminal emit and left `Loading` set for good. That was harmless while nothing was gated
      * on `Loading`; the welcome screen now disables its actions on it, which would turn a silent
@@ -762,9 +763,9 @@ constructor(
         // published, and — unless the user chose Discard — only if the document on screen has no
         // unsaved edits. Text typed while this load ran is never replaced silently (M-180): the
         // load stands down and the existing Save/Discard prompt asks instead.
-        // S8-A90: a reload by itself never moves the reader into the editor ("open in edit mode").
+        // S8-A90: a reload by itself never changes the mode (the Opening mode setting).
         val publication = prepareLoad(uri, content, notUtf8 = !file.isUtf8)
-            .let { if (uri == reloadingByItself) it.copy(switchToEditor = false) else it }
+            .let { if (uri == reloadingByItself) it.copy(openIn = null) else it }
         when (slot.publish(claim, publication, policy)) {
             PublishOutcome.PUBLISHED -> {
                 // Before anything suspends: from here a keystroke could start overwriting the draft.
@@ -822,10 +823,10 @@ constructor(
         // Transient iff we hold no persisted write grant (read-only "Open with"). A binder call, so
         // not on Main; IO rather than [cpuDispatcher] because it blocks, it does not compute.
         val writable = withContext(Dispatchers.IO) { repository.hasPersistedWritePermission(uri) }
-        // M-90: open straight in the editor when asked. The storage read, not `openInEditMode.value`:
-        // that StateFlow starts at `false` until DataStore delivers, and a cold "Open with" can get
+        // M-90: open in the mode the setting names. The storage read, not `openingMode.value`: that
+        // StateFlow starts at the default until DataStore delivers, and a cold "Open with" can get
         // here first.
-        val openInEditor = storage.openInEditMode.first()
+        val openIn = storage.openingMode.first()
         val kind = DocumentKind.fromDisplayName(displayName)
         val renderMode = storage.getRenderModeOverride(uri) ?: defaultRenderMode(kind)
         return Publication(
@@ -838,7 +839,7 @@ constructor(
             ),
             lineEnding = lineEnding,
             transient = !writable,
-            switchToEditor = openInEditor,
+            openIn = openIn,
             renderMode = renderMode,
             plainToggleAvailable = kind == DocumentKind.PLAIN_TEXT,
             headings = emptyList(), // filled in after the publish, see loadDocumentOrThrow
@@ -921,7 +922,7 @@ constructor(
     private fun ReaderModel.isReusableFor(doc: Document, renderMode: RenderMode, mode: ViewMode, bare: Set<String>) =
         content === doc.content &&
             this.renderMode == renderMode &&
-            (this is ReaderModel.Plain || mode == ViewMode.EDITOR || readerModelBareLinks == bare)
+            (this is ReaderModel.Plain || mode.isEditing || readerModelBareLinks == bare)
 
     private data class ReaderKey(
         val doc: Document?,
@@ -951,7 +952,7 @@ constructor(
             }
             // Typing: release the tree now rather than carry it next to the editor's own copy of the
             // text (M-154); the reader prepares a fresh one when it comes back.
-            mode == ViewMode.EDITOR && readerModelPreparedFor == doc.id -> _readerModel.value = null
+            mode.isEditing && readerModelPreparedFor == doc.id -> _readerModel.value = null
             else -> {
                 // The same text with only the bare links changed keeps the old model on screen until
                 // the new one is ready, so the reader does not blank while they arrive (M-160).
@@ -1141,7 +1142,7 @@ constructor(
 
     fun toggleMode() = switchMode { if (it == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER }
 
-    /** Set the view mode directly (used by the toolbar's Read/Edit mode button). */
+    /** Set the view mode directly (used by the toolbar's mode button). */
     fun setMode(mode: ViewMode) = switchMode { mode }
 
     /**
@@ -1163,9 +1164,10 @@ constructor(
             _caretReveal.value = null
             val doc = slot.document.value
             var caretBlock: Int? = null
-            if (doc != null && before != mode) {
+            // Edit and Hybrid share the caret, so a switch between them has nothing to work out.
+            if (doc != null && before.isEditing != mode.isEditing) {
                 when {
-                    mode == ViewMode.EDITOR -> landEditorOnReader(doc)
+                    mode.isEditing -> landEditorOnReader(doc)
                     editorMovedSinceSwitch -> caretBlock = landReaderOnCaret(doc)
                 }
                 if (slot.document.value?.id != doc.id) {
@@ -1176,12 +1178,12 @@ constructor(
                 editorMovedSinceSwitch = false
             }
             slot.mode.value = mode
-            if (mode == ViewMode.EDITOR) {
+            if (mode.isEditing) {
                 slot.editorShownOnDocument = true
                 settleJob?.cancel()
             }
             pendingMode = null
-            if (doc != null && before == ViewMode.EDITOR && mode == ViewMode.READER) {
+            if (doc != null && before.isEditing && mode == ViewMode.READER) {
                 publishCaretReveal(doc, seq, caretBlock)
             }
         }
@@ -2025,7 +2027,8 @@ constructor(
             val doc = slot.document.value
             if (draft != null && doc?.uri == offer.uri) {
                 slot.updateContent(doc.id, draft.text)
-                setMode(ViewMode.EDITOR)
+                // Hybrid can show the restored text too; only the reader cannot.
+                if (!slot.mode.value.isEditing) setMode(ViewMode.EDITOR)
             }
             _recoveryOffer.value = null
             draftKeeper.release(offer.uri)
@@ -2237,9 +2240,9 @@ constructor(
         }
     }
 
-    /** M-90: persist the "open documents in edit mode" preference. */
-    fun setOpenInEditMode(enabled: Boolean) {
-        viewModelScope.launch { storage.setOpenInEditMode(enabled) }
+    /** M-90: persist the mode documents open in. */
+    fun setOpeningMode(mode: ViewMode) {
+        viewModelScope.launch { storage.setOpeningMode(mode) }
     }
 
     /**
@@ -2251,8 +2254,9 @@ constructor(
      * Adding a second create-and-save path would duplicate the one piece of code every data-loss
      * safeguard in this app is concentrated in, which is exactly what M-91 says not to do.
      *
-     * Always EDITOR regardless of the M-90 setting: a blank reader renders nothing, so opening
-     * this in the reader would show an empty screen with no hint that anything happened.
+     * Never the reader, whatever the M-90 setting says: a blank reader renders nothing, so opening
+     * this in the reader would show an empty screen with no hint that anything happened. Hybrid
+     * can be typed into, so it is kept; Read becomes Edit.
      *
      * Nothing is persisted — no last-file URI, no recents entry. Both are keyed by URI, and a
      * document with no file has no business appearing in a list of files you can reopen.
@@ -2277,8 +2281,9 @@ constructor(
                 document = Document(uri = null, content = "", dirty = false, displayName = NEW_DOCUMENT_NAME),
                 lineEnding = "LF",
                 transient = false,
-                // Always the editor, whatever the M-90 setting: a blank reader shows nothing at all.
-                switchToEditor = true,
+                // Never the reader, whatever the M-90 setting: a blank reader shows nothing at all.
+                // The StateFlow, not a storage read, so this publish still does no I/O.
+                openIn = openingMode.value.takeIf { it.isEditing } ?: ViewMode.EDITOR,
                 renderMode = defaultRenderMode(kind),
                 plainToggleAvailable = kind == DocumentKind.PLAIN_TEXT,
                 headings = emptyList(),
@@ -2560,11 +2565,6 @@ private suspend fun FileRepository.readsAsUtf8(uri: Uri): Boolean = readFile(uri
 
 /** S8-A90: the Save that asked whether to write over another app's version. */
 enum class OverwriteFor { SAVE, CLOSE, OPEN_PENDING }
-
-enum class ViewMode {
-    READER,
-    EDITOR,
-}
 
 sealed class FileLoadState {
     object Idle : FileLoadState()

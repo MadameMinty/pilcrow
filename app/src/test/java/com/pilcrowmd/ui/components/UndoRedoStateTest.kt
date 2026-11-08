@@ -17,11 +17,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.testing.withRealSize
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.DocumentId
-import com.pilcrowmd.viewmodel.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

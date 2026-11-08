@@ -42,6 +42,7 @@
     <string name="main_plain_notice_too_large">Este documento es demasiado grande para darle formato en este dispositivo, así que se muestra como texto sin formato.</string>
     <string name="main_plain_notice_unrenderable">No se pudo dar formato a este documento, así que se muestra como texto sin formato.</string>
     <string name="main_editor_too_large">Este archivo es demasiado grande para editarlo aquí. Aún puedes leerlo y buscar en él.</string>
+    <string name="main_hybrid_too_long">Este archivo es demasiado largo para el modo híbrido, así que se muestra en modo de edición.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d archivo recuperado para guardar: toca para resolver</item>
         <item quantity="many">%1$d de archivos recuperados para guardar: toca para resolver</item>
@@ -56,6 +57,7 @@
     <string name="main_action_close">Cerrar</string>
     <string name="main_pane_reader">Lector</string>
     <string name="main_pane_editor">Editor</string>
+    <string name="main_pane_hybrid">Editor híbrido</string>
     <string name="main_pane_title">%1$s, %2$s</string>
     <string name="main_open_file_description">Archivo: %1$s, %2$s</string>
     <string name="main_open_file_description_plain">Archivo: %1$s</string>
@@ -79,6 +81,7 @@
     <string name="toolbar_export_pdf">Exportar como PDF</string>
     <string name="toolbar_read">Leer</string>
     <string name="toolbar_edit">Editar</string>
+    <string name="toolbar_hybrid">Híbrido</string>
     <string name="toolbar_more_actions">Más acciones</string>
     <string name="toolbar_save_a_copy">Guardar una copia</string>
     <string name="toolbar_show_folder_pictures">Mostrar imágenes de esta carpeta</string>
@@ -178,8 +181,8 @@
     <string name="settings_edit_text_size">Tamaño del texto de edición</string>
     <string name="settings_line_numbers">Números de línea</string>
     <string name="settings_line_numbers_summary">Muestra los números de línea en el editor</string>
-    <string name="settings_open_in_edit_mode">Abrir en modo de edición</string>
-    <string name="settings_open_in_edit_mode_summary">Abre los documentos listos para escribir, no para leer</string>
+    <string name="settings_opening_mode">Modo de apertura</string>
+    <string name="settings_opening_mode_summary">Cómo se abre un documento: Leer, Editar o Híbrido</string>
     <string name="settings_formatting_bar">Mostrar barra de formato</string>
     <string name="settings_formatting_bar_summary">Botones de negrita, listas y enlaces sobre el teclado</string>
     <string name="settings_wrap_code_lines">Ajustar líneas de código</string>

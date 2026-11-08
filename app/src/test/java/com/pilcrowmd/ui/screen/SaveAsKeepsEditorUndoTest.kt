@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.rendering.MarkwonRenderer
@@ -25,7 +26,6 @@ import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.MarkdownViewModel
-import com.pilcrowmd.viewmodel.ViewMode
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.mockk.mockk
@@ -225,9 +225,10 @@ class SaveAsKeepsEditorUndoTest {
         val vm = viewModel()
         composeMainScreen(vm)
         vm.newDocument()
-        awaitTrue("the new document never opened in the editor") {
-            vm.currentDocument.value?.let { it.uri == null } == true && vm.mode.value == ViewMode.EDITOR
-        }
+        awaitTrue("the new document never opened") { vm.currentDocument.value?.let { it.uri == null } == true }
+        // The source editor, whose undo history this test is about (a new document opens in Hybrid by default).
+        vm.setMode(ViewMode.EDITOR)
+        awaitTrue("the new document never showed in the editor") { vm.mode.value == ViewMode.EDITOR }
         compose.waitForIdle()
 
         saveAsAndAssertUndoHistorySurvives(vm)

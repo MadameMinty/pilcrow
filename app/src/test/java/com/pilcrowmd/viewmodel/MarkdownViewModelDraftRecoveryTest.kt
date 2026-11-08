@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.ByteFingerprint
@@ -460,7 +461,7 @@ class MarkdownViewModelDraftRecoveryTest {
         val fixtures = listOf(
             Fixture("CRLF file", "one\r\ntwo\r\n", "one\ntwo\nthree\n", "one\r\ntwo\r\nthree\r\n"),
             Fixture("LF file", "one\ntwo\n", "one\ntwo\nthree\n", "one\ntwo\nthree\n"),
-            Fixture("UTF-8 BOM", "﻿one\n", "﻿one\ntwo\n", "﻿one\ntwo\n"),
+            Fixture("UTF-8 BOM", "one\n", "﻿one\ntwo\n", "﻿one\ntwo\n"),
             Fixture("no trailing newline", "one", "one\ntwo", "one\ntwo"),
             Fixture("astral emoji", "a\n", "a 😀 👩‍💻\n", "a 😀 👩‍💻\n"),
             Fixture("lone CR in an LF file", "a\n", "a\rb\n", "a\rb\n"),

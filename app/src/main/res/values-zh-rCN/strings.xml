@@ -42,6 +42,7 @@
     <string name="main_plain_notice_too_large">此文档太大，无法在此设备上设置格式，因此以纯文本显示。</string>
     <string name="main_plain_notice_unrenderable">无法设置此文档的格式，因此以纯文本显示。</string>
     <string name="main_editor_too_large">此文件太大，无法在此处编辑。您仍可阅读和搜索它。</string>
+    <string name="main_hybrid_too_long">此文件太长，无法使用混合模式，因此以编辑模式显示。</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="other">%1$d 个已恢复的文件待保存：点按以处理</item>
     </plurals>
@@ -54,6 +55,7 @@
     <string name="main_action_close">关闭</string>
     <string name="main_pane_reader">阅读器</string>
     <string name="main_pane_editor">编辑器</string>
+    <string name="main_pane_hybrid">混合编辑器</string>
     <string name="main_pane_title">%1$s，%2$s</string>
     <string name="main_open_file_description">文件：%1$s，%2$s</string>
     <string name="main_open_file_description_plain">文件：%1$s</string>
@@ -77,6 +79,7 @@
     <string name="toolbar_export_pdf">导出为 PDF</string>
     <string name="toolbar_read">阅读</string>
     <string name="toolbar_edit">编辑</string>
+    <string name="toolbar_hybrid">混合</string>
     <string name="toolbar_more_actions">更多操作</string>
     <string name="toolbar_save_a_copy">另存副本</string>
     <string name="toolbar_show_folder_pictures">显示此文件夹中的图片</string>
@@ -174,8 +177,8 @@
     <string name="settings_edit_text_size">编辑文字大小</string>
     <string name="settings_line_numbers">行号</string>
     <string name="settings_line_numbers_summary">在编辑器中显示行号</string>
-    <string name="settings_open_in_edit_mode">以编辑模式打开</string>
-    <string name="settings_open_in_edit_mode_summary">打开文档后可直接书写，而不是阅读</string>
+    <string name="settings_opening_mode">打开模式</string>
+    <string name="settings_opening_mode_summary">文档的打开方式：阅读、编辑或混合</string>
     <string name="settings_formatting_bar">显示格式栏</string>
     <string name="settings_formatting_bar_summary">键盘上方的粗体、列表和链接按钮</string>
     <string name="settings_wrap_code_lines">代码块中的长行自动换行</string>

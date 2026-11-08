@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.Toc
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
@@ -55,18 +56,18 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.PilcrowSpacing
 import com.pilcrowmd.ui.theme.mdColors
-import com.pilcrowmd.viewmodel.ViewMode
 
 /**
  * Top toolbar (49dp: a 48dp row plus a 1px bottom border, toolbarBorder token). The row is 48dp so the
  * Read/Edit switch's 48dp touch area lies inside the bar; Compose does not route a tap outside a parent.
  *
- * Left: one mode button showing the action (Edit in Read mode, Read in Edit mode).
- * Right: Search, Contents, then explicit Save (Edit mode only; no auto-save) or PDF export (Read mode
- * only), Undo/Redo (Edit mode), overflow and Close. Opening/switching a file is done from the
+ * Left: one mode button showing the action (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode).
+ * Right: Search, Contents, then explicit Save (Edit and Hybrid; no auto-save) or PDF export (Read mode
+ * only), Undo/Redo (Edit and Hybrid), overflow and Close. Opening/switching a file is done from the
  * Home screen: the folder icon was removed so the remaining actions can hit a 42dp touch target
  * within phone width; Close returns to Home, where Open lives.
  */
@@ -113,8 +114,8 @@ fun PilcrowToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            // One mode button (left): shows the action, not the state. Read mode offers Edit, Edit mode
-            // offers Read; long-press shows the same word.
+            // One mode button (left): shows the action, not the state. Read offers Edit, Edit offers
+            // Hybrid, Hybrid offers Read; long-press shows the same word.
             ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
 
             // Actions (right): Search + Contents, then Save (Edit only) or PDF export (Read only), Undo + Redo,
@@ -137,8 +138,8 @@ fun PilcrowToolbar(
                     onClick = onTOC,
                     enabled = !isSaving,
                 )
-                // Save (editor mode only). "Save a copy" stays in the overflow menu in both modes.
-                if (currentMode == ViewMode.EDITOR) {
+                // Save (Edit and Hybrid). "Save a copy" stays in the overflow menu in every mode.
+                if (currentMode.isEditing) {
                     ActionIcon(
                         icon = Icons.Outlined.Save,
                         contentDescription = if (isSaving) {
@@ -213,18 +214,25 @@ fun PilcrowToolbar(
 }
 
 /**
- * The single Reader/Editor switch. It shows the action it performs: [Icons.Outlined.EditNote] "Edit"
- * in Read mode, [Icons.AutoMirrored.Outlined.MenuBook] "Read" in Edit mode. A [MODE_BUTTON_WIDTH] by
- * [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside the bar, with a
- * [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row); a long-press tooltip
- * carries the same word for sighted users (TalkBack reads the label).
+ * The single mode switch. It shows the action it performs, the mode a tap goes to, in the cycle
+ * Read, Edit, Hybrid, Read: [Icons.Outlined.EditNote] "Edit" in Read mode, [Icons.Outlined.HistoryEdu]
+ * "Hybrid" in Edit mode, [Icons.AutoMirrored.Outlined.MenuBook] "Read" in Hybrid mode. A
+ * [MODE_BUTTON_WIDTH] by [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside
+ * the bar, with a [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row); a
+ * long-press tooltip carries the same word for sighted users (TalkBack reads the label).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit) {
     val c = mdColors()
-    val editing = currentMode == ViewMode.EDITOR
-    val label = stringResource(if (editing) R.string.toolbar_read else R.string.toolbar_edit)
+    val next = nextViewMode(currentMode)
+    val label = stringResource(
+        when (next) {
+            ViewMode.READER -> R.string.toolbar_read
+            ViewMode.EDITOR -> R.string.toolbar_edit
+            ViewMode.HYBRID -> R.string.toolbar_hybrid
+        },
+    )
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = {
@@ -233,17 +241,28 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
         state = rememberTooltipState(),
     ) {
         IconButton(
-            onClick = { onModeSelected(if (editing) ViewMode.READER else ViewMode.EDITOR) },
+            onClick = { onModeSelected(next) },
             modifier = Modifier.size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT),
         ) {
             Icon(
-                imageVector = if (editing) Icons.AutoMirrored.Outlined.MenuBook else Icons.Outlined.EditNote,
+                imageVector = when (next) {
+                    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
+                    ViewMode.EDITOR -> Icons.Outlined.EditNote
+                    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
+                },
                 contentDescription = label,
                 tint = c.accent,
                 modifier = Modifier.size(MODE_ICON_SIZE),
             )
         }
     }
+}
+
+/** The mode the toolbar's button goes to from [mode]: Read, Edit, Hybrid, and round again. */
+internal fun nextViewMode(mode: ViewMode): ViewMode = when (mode) {
+    ViewMode.READER -> ViewMode.EDITOR
+    ViewMode.EDITOR -> ViewMode.HYBRID
+    ViewMode.HYBRID -> ViewMode.READER
 }
 
 /**

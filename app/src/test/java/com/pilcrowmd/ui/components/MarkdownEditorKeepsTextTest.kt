@@ -10,9 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.model.EditorSupport.Companion.MAX_EDITOR_LINE_CHARS
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.testing.withRealSize
 import com.pilcrowmd.viewmodel.DocumentId
-import com.pilcrowmd.viewmodel.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame

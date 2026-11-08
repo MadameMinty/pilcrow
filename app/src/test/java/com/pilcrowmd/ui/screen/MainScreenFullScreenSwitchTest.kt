@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.rendering.MarkwonRenderer
@@ -34,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -100,6 +102,8 @@ class MainScreenFullScreenSwitchTest {
         }
         val parse = ParseMarkdownHeadingsUseCase()
         storage = LocalStorageManager(context, ds)
+        // These cases start in the reader; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
         return MarkdownViewModel(
             repository = fileRepo,
             storage = storage,

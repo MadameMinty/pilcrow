@@ -20,6 +20,7 @@ import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
 import com.pilcrowmd.domain.markdown.ReaderWords
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.rendering.MarkwonRenderer
@@ -38,6 +39,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.rules.TemporaryFolder
 import org.robolectric.Shadows.shadowOf
 import java.io.File
@@ -62,6 +64,11 @@ internal class ReaderHarness(
             File(tempFolder.newFolder(), "reader.preferences_pb")
         },
     )
+
+    init {
+        // These cases read; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+    }
 
     /** Main-thread time spent inside looper/compose work while [awaitReader] waited. */
     var mainThreadBusyMs = 0L

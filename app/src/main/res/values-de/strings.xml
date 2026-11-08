@@ -42,6 +42,7 @@
     <string name="main_plain_notice_too_large">Dieses Dokument ist zu groß, um auf diesem Gerät formatiert zu werden, und wird daher als reiner Text angezeigt.</string>
     <string name="main_plain_notice_unrenderable">Dieses Dokument konnte nicht formatiert werden und wird daher als reiner Text angezeigt.</string>
     <string name="main_editor_too_large">Diese Datei ist zu groß, um sie hier zu bearbeiten. Sie können sie weiterhin lesen und durchsuchen.</string>
+    <string name="main_hybrid_too_long">Diese Datei ist zu lang für den Hybridmodus, daher wird sie im Bearbeitungsmodus angezeigt.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d wiederhergestellte Datei muss gespeichert werden: zum Klären tippen</item>
         <item quantity="other">%1$d wiederhergestellte Dateien müssen gespeichert werden: zum Klären tippen</item>
@@ -55,6 +56,7 @@
     <string name="main_action_close">Schließen</string>
     <string name="main_pane_reader">Lesemodus</string>
     <string name="main_pane_editor">Editor</string>
+    <string name="main_pane_hybrid">Hybrid-Editor</string>
     <string name="main_pane_title">%1$s, %2$s</string>
     <string name="main_open_file_description">Datei: %1$s, %2$s</string>
     <string name="main_open_file_description_plain">Datei: %1$s</string>
@@ -78,6 +80,7 @@
     <string name="toolbar_export_pdf">Als PDF exportieren</string>
     <string name="toolbar_read">Lesen</string>
     <string name="toolbar_edit">Bearbeiten</string>
+    <string name="toolbar_hybrid">Hybrid</string>
     <string name="toolbar_more_actions">Weitere Aktionen</string>
     <string name="toolbar_save_a_copy">Kopie speichern</string>
     <string name="toolbar_show_folder_pictures">Bilder aus diesem Ordner anzeigen</string>
@@ -176,8 +179,8 @@
     <string name="settings_edit_text_size">Textgröße beim Bearbeiten</string>
     <string name="settings_line_numbers">Zeilennummern</string>
     <string name="settings_line_numbers_summary">Zeilennummern im Editor anzeigen</string>
-    <string name="settings_open_in_edit_mode">Im Bearbeitungsmodus öffnen</string>
-    <string name="settings_open_in_edit_mode_summary">Dokumente zum Schreiben statt zum Lesen öffnen</string>
+    <string name="settings_opening_mode">Öffnungsmodus</string>
+    <string name="settings_opening_mode_summary">Wie ein Dokument geöffnet wird: Lesen, Bearbeiten oder Hybrid</string>
     <string name="settings_formatting_bar">Formatierungsleiste anzeigen</string>
     <string name="settings_formatting_bar_summary">Schaltflächen für Fett, Listen und Links über der Tastatur</string>
     <string name="settings_wrap_code_lines">Lange Codezeilen umbrechen</string>

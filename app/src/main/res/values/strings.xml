@@ -92,6 +92,8 @@
     <string name="main_plain_notice_unrenderable">This document could not be formatted, so it is shown as plain text.</string>
     <!-- Notice in the editor slot: the file is too large to edit, so it stays in read mode. Full sentence. -->
     <string name="main_editor_too_large">This file is too large to edit here. You can still read and search it.</string>
+    <!-- Notice above the editor: the file is too long for Hybrid mode, so Edit mode is shown instead. Full sentence. -->
+    <string name="main_hybrid_too_long">This file is too long for Hybrid mode, so it is shown in Edit mode.</string>
 
     <!-- Bar under the toolbar, shown while recovered saves wait for the user. Tappable; opens the recovery dialog. %1$d is the count. -->
     <plurals name="main_recovered_files_to_save">
@@ -119,6 +121,8 @@
     <string name="main_pane_reader">Reader</string>
     <!-- Pane name spoken by TalkBack when a document is shown in editing mode. Noun, a screen name. -->
     <string name="main_pane_editor">Editor</string>
+    <!-- TalkBack pane name for the Hybrid editor (styled, editable text). Noun phrase. -->
+    <string name="main_pane_hybrid">Hybrid editor</string>
     <!-- Pane title spoken by TalkBack: the mode, then the open file name. %1$s is Reader or Editor, %2$s is the file name. -->
     <string name="main_pane_title">%1$s, %2$s</string>
     <!-- The line above the text that names the open file, spoken by TalkBack. %1$s is the folder names ("Notes, projects"), %2$s the file name. -->
@@ -169,6 +173,8 @@
     <string name="toolbar_read">Read</string>
     <!-- Toolbar mode button, shown in reading mode: switches to editing mode. Verb, button label and long-press tooltip. -->
     <string name="toolbar_edit">Edit</string>
+    <!-- Toolbar mode button, shown in Edit mode: switches to Hybrid mode (styled, editable text with the Markdown symbols kept). Also the Settings option. Noun, button label and long-press tooltip. -->
+    <string name="toolbar_hybrid">Hybrid</string>
     <!-- Toolbar overflow button and its menu title. Noun phrase: the menu of extra actions. -->
     <string name="toolbar_more_actions">More actions</string>
     <!-- Toolbar overflow menu item: saves a copy of the open file to a new location. Verb phrase, menu item label. -->
@@ -387,10 +393,10 @@
     <string name="settings_line_numbers">Line numbers</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
     <string name="settings_line_numbers_summary">Show line numbers in the editor</string>
-    <!-- SettingsScreen: switch title (verb phrase, the setting is a switch). -->
-    <string name="settings_open_in_edit_mode">Open in edit mode</string>
-    <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
-    <string name="settings_open_in_edit_mode_summary">Open documents ready to write, not to read</string>
+    <!-- Settings card title: which mode a document opens in. Noun phrase. -->
+    <string name="settings_opening_mode">Opening mode</string>
+    <!-- Settings card summary under "Opening mode"; the three words are the toolbar_read, toolbar_edit and toolbar_hybrid labels. Sentence fragment. -->
+    <string name="settings_opening_mode_summary">How a document opens: Read, Edit or Hybrid</string>
     <!-- SettingsScreen: switch title (verb phrase, the setting is a switch). -->
     <string name="settings_formatting_bar">Show formatting bar</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->

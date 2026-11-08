@@ -6,6 +6,7 @@ package com.pilcrowmd.viewmodel
 import android.net.Uri
 import com.pilcrowmd.domain.model.HeadingNode
 import com.pilcrowmd.domain.model.RenderMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.storage.ScrollAnchor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,8 +47,8 @@ internal data class Publication(
     val document: Document,
     val lineEnding: String,
     val transient: Boolean,
-    /** One-directional (M-90): true switches to the editor, false leaves the mode as it is. */
-    val switchToEditor: Boolean,
+    /** The mode the document opens in (the Opening mode setting), or null to leave the mode as it is. */
+    val openIn: ViewMode?,
     val renderMode: RenderMode,
     val plainToggleAvailable: Boolean,
     val headings: List<HeadingNode>,
@@ -161,9 +162,9 @@ internal class DocumentSlot {
         originalContent = publication.document.content
         // Mode BEFORE the document (M-111): the screen then composes the editor for the new
         // document and never parses it into a reader it would throw away.
-        if (publication.switchToEditor) mode.value = ViewMode.EDITOR
+        publication.openIn?.let { mode.value = it }
         if (editorShownOnDocument) _document.value?.uri?.let { sessionCarets[it] = editorCursor.value }
-        editorShownOnDocument = publication.switchToEditor
+        editorShownOnDocument = (publication.openIn ?: mode.value).isEditing
         val keptCaret = publication.document.uri?.let { sessionCarets[it] }
         // Before the document: a collector of it can resume inline, inside this publish, and reads this.
         editorCursorFromSession = keptCaret != null

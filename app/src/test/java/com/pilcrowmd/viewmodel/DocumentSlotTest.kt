@@ -26,7 +26,7 @@ class DocumentSlotTest {
         document = Document(uri = uri, content = content, displayName = "d.md"),
         lineEnding = "LF",
         transient = transient,
-        switchToEditor = false,
+        openIn = null,
         renderMode = RenderMode.MARKDOWN,
         plainToggleAvailable = false,
         headings = emptyList(),

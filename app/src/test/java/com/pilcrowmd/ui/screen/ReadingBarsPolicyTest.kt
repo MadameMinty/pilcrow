@@ -3,7 +3,7 @@
 
 package com.pilcrowmd.ui.screen
 
-import com.pilcrowmd.viewmodel.ViewMode
+import com.pilcrowmd.domain.model.ViewMode
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +26,9 @@ class ReadingBarsPolicyTest {
 
     @Test
     fun `edit mode shows the bars`() = assertFalse(wanted(mode = ViewMode.EDITOR))
+
+    @Test
+    fun `hybrid mode shows the bars`() = assertFalse(wanted(mode = ViewMode.HYBRID))
 
     @Test
     fun `an overlay such as Settings, search or a dialog shows the bars`() = assertFalse(wanted(overlayOpen = true))

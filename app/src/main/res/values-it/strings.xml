@@ -42,6 +42,7 @@
     <string name="main_plain_notice_too_large">Questo documento è troppo grande per essere formattato su questo dispositivo, quindi viene mostrato come testo semplice.</string>
     <string name="main_plain_notice_unrenderable">Non è stato possibile formattare questo documento, quindi viene mostrato come testo semplice.</string>
     <string name="main_editor_too_large">Questo file è troppo grande per essere modificato qui. Puoi comunque leggerlo e cercare al suo interno.</string>
+    <string name="main_hybrid_too_long">Questo file è troppo lungo per la modalità ibrida, quindi viene mostrato in modalità modifica.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d file recuperato da salvare: tocca per risolvere</item>
         <item quantity="many">%1$d file recuperati da salvare: tocca per risolvere</item>
@@ -56,6 +57,7 @@
     <string name="main_action_close">Chiudi</string>
     <string name="main_pane_reader">Modalità lettura</string>
     <string name="main_pane_editor">Modalità modifica</string>
+    <string name="main_pane_hybrid">Editor ibrido</string>
     <string name="main_pane_title">%1$s, %2$s</string>
     <string name="main_open_file_description">File: %1$s, %2$s</string>
     <string name="main_open_file_description_plain">File: %1$s</string>
@@ -79,6 +81,7 @@
     <string name="toolbar_export_pdf">Esporta come PDF</string>
     <string name="toolbar_read">Leggi</string>
     <string name="toolbar_edit">Modifica</string>
+    <string name="toolbar_hybrid">Ibrido</string>
     <string name="toolbar_more_actions">Altre azioni</string>
     <string name="toolbar_save_a_copy">Salva una copia</string>
     <string name="toolbar_show_folder_pictures">Mostra le immagini di questa cartella</string>
@@ -178,8 +181,8 @@
     <string name="settings_edit_text_size">Dimensione del testo in modalità modifica</string>
     <string name="settings_line_numbers">Numeri di riga</string>
     <string name="settings_line_numbers_summary">Mostra i numeri di riga in modalità modifica</string>
-    <string name="settings_open_in_edit_mode">Apri in modalità modifica</string>
-    <string name="settings_open_in_edit_mode_summary">Apri i documenti per scrivere, non per leggere</string>
+    <string name="settings_opening_mode">Modalità di apertura</string>
+    <string name="settings_opening_mode_summary">Come si apre un documento: Leggi, Modifica o Ibrido</string>
     <string name="settings_formatting_bar">Mostra barra di formattazione</string>
     <string name="settings_formatting_bar_summary">Pulsanti per grassetto, elenchi e link sopra la tastiera</string>
     <string name="settings_wrap_code_lines">A capo automatico nei blocchi di codice</string>

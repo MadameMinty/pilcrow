@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.domain.markdown.ReaderModel
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.PrepareReaderModelUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
@@ -95,6 +96,8 @@ class NoteLinksViewModelTest {
             tempFolder.newFile("note_links_test.preferences_pb")
         }
         storage = LocalStorageManager(context, dataStore)
+        // These cases start in the reader; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
     }
 
     @After

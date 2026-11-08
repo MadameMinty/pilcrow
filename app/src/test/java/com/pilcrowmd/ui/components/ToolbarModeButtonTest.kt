@@ -28,9 +28,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
-import com.pilcrowmd.viewmodel.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -40,9 +40,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The toolbar's left control is ONE mode button showing the action (Edit in Read mode, Read in Edit
- * mode); Save shows in Edit mode only; the Read/Edit switch is 48dp wide and 48dp tall and every other
- * action keeps a 42dp target; all of them fit a 384dp (S24+) bar.
+ * The toolbar's left control is ONE mode button showing the action, round the cycle Read, Edit,
+ * Hybrid (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode); Save shows in Edit and Hybrid;
+ * the switch is 48dp wide and 48dp tall and every other action keeps a 42dp target; all of them fit
+ * a 384dp (S24+) bar.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w384dp-h832dp-night-xxhdpi")
@@ -55,7 +56,7 @@ class ToolbarModeButtonTest {
     private var saves = 0
 
     private fun show(mode: ViewMode) {
-        val editing = mode == ViewMode.EDITOR
+        val editing = mode.isEditing
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
                 PilcrowToolbar(
@@ -72,10 +73,18 @@ class ToolbarModeButtonTest {
     private fun button(label: String): SemanticsNodeInteraction = composeRule.onNodeWithContentDescription(label)
 
     @Test
+    fun theCycleIsReadEditHybrid() {
+        assertEquals(ViewMode.EDITOR, nextViewMode(ViewMode.READER))
+        assertEquals(ViewMode.HYBRID, nextViewMode(ViewMode.EDITOR))
+        assertEquals(ViewMode.READER, nextViewMode(ViewMode.HYBRID))
+    }
+
+    @Test
     fun readModeShowsEditAndSwitchesToTheEditor() {
         show(ViewMode.READER)
         button("Edit").assertExists()
         button("Read").assertDoesNotExist()
+        button("Hybrid").assertDoesNotExist()
         button("Save").assertDoesNotExist()
         button("Export as PDF").assertExists()
         button("Contents").assertExists()
@@ -85,10 +94,27 @@ class ToolbarModeButtonTest {
     }
 
     @Test
-    fun editModeShowsReadAndSwitchesToTheReader() {
+    fun editModeShowsHybridAndSwitchesToIt() {
         show(ViewMode.EDITOR)
-        button("Read").assertExists()
+        button("Hybrid").assertExists()
         button("Edit").assertDoesNotExist()
+        button("Read").assertDoesNotExist()
+        button("Export as PDF").assertDoesNotExist()
+        button("Undo").assertExists()
+        button("Redo").assertExists()
+
+        button("Hybrid").performClick()
+        assertEquals(listOf(ViewMode.HYBRID), modes)
+
+        button("Save").assertExists().performClick()
+        assertEquals(1, saves)
+    }
+
+    @Test
+    fun hybridModeShowsReadAndSwitchesToTheReader() {
+        show(ViewMode.HYBRID)
+        button("Read").assertExists()
+        button("Hybrid").assertDoesNotExist()
         button("Export as PDF").assertDoesNotExist()
         button("Undo").assertExists()
         button("Redo").assertExists()
@@ -117,7 +143,10 @@ class ToolbarModeButtonTest {
     fun readModeActionsFitTheBar() = assertFits(ViewMode.READER, listOf("Edit", "Export as PDF"))
 
     @Test
-    fun editModeActionsFitTheBar() = assertFits(ViewMode.EDITOR, listOf("Read", "Save", "Undo", "Redo"))
+    fun editModeActionsFitTheBar() = assertFits(ViewMode.EDITOR, listOf("Hybrid", "Save", "Undo", "Redo"))
+
+    @Test
+    fun hybridModeActionsFitTheBar() = assertFits(ViewMode.HYBRID, listOf("Read", "Save", "Undo", "Redo"))
 
     private fun assertFits(mode: ViewMode, modeSpecific: List<String>) {
         show(mode)
@@ -133,7 +162,10 @@ class ToolbarModeButtonTest {
     fun readModeEditIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeReadIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.EDITOR, "Read")
+    fun editModeHybridIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.EDITOR, "Hybrid")
+
+    @Test
+    fun hybridModeReadIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.HYBRID, "Read")
 
     /** The Icon is the unmerged child of the button; the merged node is the button itself. */
     private fun assertIconSize(mode: ViewMode, label: String) {
@@ -147,7 +179,7 @@ class ToolbarModeButtonTest {
     fun readModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.EDITOR, "Read")
+    fun editModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.EDITOR, "Hybrid")
 
     private fun assertModeButtonSize(mode: ViewMode, label: String) {
         show(mode)
@@ -162,7 +194,7 @@ class ToolbarModeButtonTest {
     fun readModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.EDITOR, "Read")
+    fun editModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.EDITOR, "Hybrid")
 
     private fun assertModeButtonTouchArea(mode: ViewMode, label: String) {
         show(mode)
@@ -186,8 +218,8 @@ class ToolbarModeButtonTest {
                         currentMode = mode,
                         onModeSelected = { modes += it },
                         onSave = {},
-                        onUndo = if (mode == ViewMode.EDITOR) ({}) else null,
-                        onRedo = if (mode == ViewMode.EDITOR) ({}) else null,
+                        onUndo = if (mode.isEditing) ({}) else null,
+                        onRedo = if (mode.isEditing) ({}) else null,
                     )
                     Box(Modifier.fillMaxWidth().height(200.dp).clickable { belowTapped = true })
                 }
@@ -208,8 +240,8 @@ class ToolbarModeButtonTest {
     }
 
     @Test
-    fun editModeTapNearTheBottomOfTheButtonSwitchesToTheReader() {
-        val (switched, belowTapped) = tapAt(ViewMode.EDITOR, "Read", y = 46f)
+    fun hybridModeTapNearTheBottomOfTheButtonSwitchesToTheReader() {
+        val (switched, belowTapped) = tapAt(ViewMode.HYBRID, "Read", y = 46f)
         assertEquals(listOf(ViewMode.READER), switched)
         assertTrue("the tap must not fall through to the content below the bar", !belowTapped)
     }
@@ -223,8 +255,8 @@ class ToolbarModeButtonTest {
 
     @Test
     fun longPressOnTheModeButtonShowsItsWord() {
-        show(ViewMode.READER)
-        button("Edit").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Edit").assertIsDisplayed()
+        show(ViewMode.EDITOR)
+        button("Hybrid").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Hybrid").assertIsDisplayed()
     }
 }

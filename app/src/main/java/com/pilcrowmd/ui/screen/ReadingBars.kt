@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.pilcrowmd.viewmodel.ViewMode
+import com.pilcrowmd.domain.model.ViewMode
 import kotlinx.coroutines.delay
 
 /** The swipe that brings the bars in also drags the text a little; that must not hide them again. */

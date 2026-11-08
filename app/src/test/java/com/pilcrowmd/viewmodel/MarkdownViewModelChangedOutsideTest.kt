@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.DocumentStats
@@ -339,8 +340,8 @@ class MarkdownViewModelChangedOutsideTest {
     }
 
     @Test
-    fun `a reload by itself keeps the reader in the reader, with open in edit mode on`() {
-        runBlocking { storage.setOpenInEditMode(true) }
+    fun `a reload by itself keeps the reader in the reader, with opening mode Edit`() {
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
         val vm = vm()
         vm.opened(note)
         vm.setMode(ViewMode.READER)

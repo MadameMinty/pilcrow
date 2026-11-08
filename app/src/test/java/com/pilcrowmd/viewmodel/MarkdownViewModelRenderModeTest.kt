@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.domain.model.RenderMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.FileRepository
@@ -63,6 +64,8 @@ class MarkdownViewModelRenderModeTest {
             tempFolder.newFile("rendermode_test.preferences_pb")
         }
         storage = LocalStorageManager(context, dataStore)
+        // These cases start in the reader; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
     }
 
     @After

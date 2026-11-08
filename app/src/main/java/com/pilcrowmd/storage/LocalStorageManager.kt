@@ -14,6 +14,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -109,7 +110,10 @@ class LocalStorageManager(
     private val lastFileUriKey = stringPreferencesKey("last_file_uri")
     private val restoreInProgressKey = booleanPreferencesKey("restore_in_progress")
     private val lineNumbersEnabledKey = booleanPreferencesKey("line_numbers_enabled")
-    private val openInEditModeKey = booleanPreferencesKey("open_in_edit_mode")
+
+    // M-90's switch, read only to seed openingModeKey for a user who set it before Hybrid existed.
+    private val legacyOpenInEditModeKey = booleanPreferencesKey("open_in_edit_mode")
+    private val openingModeKey = stringPreferencesKey("opening_mode")
     private val recentFilesKey = stringPreferencesKey("recent_files")
     private val scrollPositionsKey = stringPreferencesKey("scroll_positions")
     private val renderModeOverridesKey = stringPreferencesKey("render_mode_overrides")
@@ -141,8 +145,12 @@ class LocalStorageManager(
         prefs[lastFileUriKey]?.let { Uri.parse(it) }
     }.distinctUntilChanged()
 
-    override val openInEditMode: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[openInEditModeKey] ?: false // Default: OFF - documents open in the reader
+    override val openingMode: Flow<ViewMode> = dataStore.data.map { prefs ->
+        ViewMode.fromName(prefs[openingModeKey]) ?: when (prefs[legacyOpenInEditModeKey]) {
+            true -> ViewMode.EDITOR
+            false -> ViewMode.READER
+            null -> ViewMode.DEFAULT_OPENING
+        }
     }
 
     override val lineNumbersEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -230,8 +238,8 @@ class LocalStorageManager(
         dataStore.edit { prefs -> prefs[lineNumbersEnabledKey] = enabled }
     }
 
-    override suspend fun setOpenInEditMode(enabled: Boolean) {
-        dataStore.edit { prefs -> prefs[openInEditModeKey] = enabled }
+    override suspend fun setOpeningMode(mode: ViewMode) {
+        dataStore.edit { prefs -> prefs[openingModeKey] = mode.name }
     }
 
     override suspend fun addRecent(file: RecentFile) {

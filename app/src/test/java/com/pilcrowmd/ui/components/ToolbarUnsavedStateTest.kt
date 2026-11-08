@@ -11,9 +11,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
-import com.pilcrowmd.viewmodel.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

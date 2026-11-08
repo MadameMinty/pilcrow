@@ -28,6 +28,13 @@ enum class EditorSupport {
         const val EDIT_CEILING_CHARS = 10_000_000
 
         /**
+         * The longest document Hybrid mode takes. Its surface is a platform EditText, which lays the
+         * whole text out again on every keystroke; past this a Hybrid document is shown in Edit mode
+         * instead, and the screen says so. PROPOSED, to be calibrated on a release build of the phone.
+         */
+        const val HYBRID_CEILING_CHARS = 200_000
+
+        /**
          * S8-A64: the longest line the editor is given. Sora shapes a whole line on the main thread
          * to draw or edit it (one 5 MB CJK line was an ANR in Edit), so a longer file line reaches
          * the editor cut into display lines of at most this many chars (`VirtualLineBreaks`), and
