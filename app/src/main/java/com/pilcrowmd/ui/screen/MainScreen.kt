@@ -1019,12 +1019,14 @@ fun MainScreen(
                     ) {
                         EditorNotice(stringResource(R.string.main_editor_too_large))
                     }
-                    // Hybrid mode on a document too long for its surface shows the source editor, and says why.
-                    val tooLongForHybrid = !tooLargeToEdit &&
-                        (currentDocument.value?.content?.length ?: 0) > EditorSupport.HYBRID_CEILING_CHARS
-                    if (mode.value == ViewMode.HYBRID && tooLongForHybrid) {
-                        EditorNotice(stringResource(R.string.main_hybrid_too_long))
+                    // Hybrid mode says when a long document may be slow to open, and when one is too long
+                    // for its surface and is shown in the source editor instead.
+                    val hybridNotice = if (mode.value == ViewMode.HYBRID && !tooLargeToEdit) {
+                        hybridLengthNoticeText(currentDocument.value?.content?.length ?: 0)
+                    } else {
+                        null
                     }
+                    if (hybridNotice != null) EditorNotice(stringResource(hybridNotice))
 
                     // Conditionally render search bar when visible (works in both Reader and Editor modes)
                     if (searchVisible.value) {

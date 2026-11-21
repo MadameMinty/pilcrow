@@ -43,6 +43,7 @@
     <string name="main_plain_notice_unrenderable">Dieses Dokument konnte nicht formatiert werden und wird daher als reiner Text angezeigt.</string>
     <string name="main_editor_too_large">Diese Datei ist zu groß, um sie hier zu bearbeiten. Sie können sie weiterhin lesen und durchsuchen.</string>
     <string name="main_hybrid_too_long">Diese Datei ist zu lang für den Hybridmodus, daher wird sie im Bearbeitungsmodus angezeigt.</string>
+    <string name="main_hybrid_slow">Diese Datei ist lang, daher öffnet der Hybridmodus sie möglicherweise langsam.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d wiederhergestellte Datei muss gespeichert werden: zum Klären tippen</item>
         <item quantity="other">%1$d wiederhergestellte Dateien müssen gespeichert werden: zum Klären tippen</item>

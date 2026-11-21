@@ -94,6 +94,8 @@
     <string name="main_editor_too_large">This file is too large to edit here. You can still read and search it.</string>
     <!-- Notice above the editor: the file is too long for Hybrid mode, so Edit mode is shown instead. Full sentence. -->
     <string name="main_hybrid_too_long">This file is too long for Hybrid mode, so it is shown in Edit mode.</string>
+    <!-- Notice above the Hybrid editor: the file is long, and Hybrid mode may take a few seconds to open it. Full sentence. -->
+    <string name="main_hybrid_slow">This file is long, so Hybrid mode may be slow to open it.</string>
 
     <!-- Bar under the toolbar, shown while recovered saves wait for the user. Tappable; opens the recovery dialog. %1$d is the count. -->
     <plurals name="main_recovered_files_to_save">

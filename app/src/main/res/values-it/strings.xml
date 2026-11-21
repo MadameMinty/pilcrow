@@ -43,6 +43,7 @@
     <string name="main_plain_notice_unrenderable">Non è stato possibile formattare questo documento, quindi viene mostrato come testo semplice.</string>
     <string name="main_editor_too_large">Questo file è troppo grande per essere modificato qui. Puoi comunque leggerlo e cercare al suo interno.</string>
     <string name="main_hybrid_too_long">Questo file è troppo lungo per la modalità ibrida, quindi viene mostrato in modalità modifica.</string>
+    <string name="main_hybrid_slow">Questo file è lungo, quindi la modalità ibrida potrebbe aprirlo lentamente.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d file recuperato da salvare: tocca per risolvere</item>
         <item quantity="many">%1$d file recuperati da salvare: tocca per risolvere</item>

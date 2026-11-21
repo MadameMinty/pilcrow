@@ -57,6 +57,22 @@ class DocumentPaneTitleTest {
     }
 
     @Test
+    fun aLongDocumentStillOpensInHybridAndSaysItMayBeSlow() {
+        val long = EditorSupport.HYBRID_SLOW_CHARS + 1
+        assertEquals(ViewMode.HYBRID, shownViewMode(ViewMode.HYBRID, EditorSupport.HIGHLIGHTED, long))
+        assertEquals(com.pilcrowmd.R.string.main_hybrid_slow, hybridLengthNoticeText(long))
+        assertEquals(null, hybridLengthNoticeText(long - 1))
+        assertEquals(
+            com.pilcrowmd.R.string.main_hybrid_too_long,
+            hybridLengthNoticeText(EditorSupport.HYBRID_CEILING_CHARS + 1),
+        )
+        assertEquals(
+            com.pilcrowmd.R.string.main_hybrid_slow,
+            hybridLengthNoticeText(EditorSupport.HYBRID_CEILING_CHARS),
+        )
+    }
+
+    @Test
     fun aReadOnlyDocumentInHybridModeShowsTheReader() {
         assertEquals("Reader, big.md", documentPaneTitle(context, ViewMode.HYBRID, EditorSupport.READ_ONLY, "big.md"))
     }
