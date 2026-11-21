@@ -16,9 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -27,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.HeadingScalePlugin
@@ -63,6 +62,8 @@ fun HybridEditor(
     themeMode: ThemeMode = ThemeMode.DARK,
     initialCursor: Int = 0,
     documentId: DocumentId? = null,
+    // The document's undo history, shared with Edit mode. Null (tests, previews): the box's own.
+    history: DocumentHistory? = null,
     onCursorChange: (Int) -> Unit = {},
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
@@ -76,8 +77,11 @@ fun HybridEditor(
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
 
-    DisposableEffect(editor) {
-        editor.onFileTextChanged = { currentOnContentChange(it) }
+    DisposableEffect(editor, history) {
+        editor.onFileTextChanged = {
+            history?.edited(it)
+            currentOnContentChange(it)
+        }
         editor.onCaretChanged = { currentOnCursorChange(it) }
         onDispose {
             editor.onFileTextChanged = null
@@ -100,6 +104,10 @@ fun HybridEditor(
                 (editor.parent as? ViewGroup)?.removeView(editor)
                 editor.look = look
                 configure(editor, ctx, c, fontScale)
+                if (history != null) {
+                    editor.history = history.steps
+                    history.show(documentId, content)
+                }
                 val keepsText = documentId != null &&
                     editor.getTag(R.id.editor_document) == documentId &&
                     editor.holdsFileText(content)
@@ -124,6 +132,7 @@ fun HybridEditor(
                 editor.look = look
                 editor.setBodySize(PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale)
                 if (!editor.holdsFileText(content)) {
+                    history?.show(documentId, content)
                     editor.setFileText(content)
                     val caret = initialCursor.coerceIn(0, editor.length())
                     editor.setSelection(caret)
@@ -179,15 +188,4 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
         mono = font(fontSet.monoRegular, Typeface.MONOSPACE),
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
     )
-}
-
-/** Follows [editor]'s history, so Undo and Redo can be greyed out while there is no step (GitHub #19). */
-@Composable
-fun rememberHybridUndoRedoState(editor: HybridEditText): State<UndoRedoState> {
-    val state = remember(editor) { mutableStateOf(UndoRedoState(editor.canUndo, editor.canRedo)) }
-    DisposableEffect(editor) {
-        editor.onHistoryChanged = { state.value = UndoRedoState(editor.canUndo, editor.canRedo) }
-        onDispose { editor.onHistoryChanged = null }
-    }
-    return state
 }

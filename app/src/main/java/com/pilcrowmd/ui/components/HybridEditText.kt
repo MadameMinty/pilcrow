@@ -58,7 +58,7 @@ class HybridLook(
  * A platform `EditText` rather than Sora because only it lays out mixed sizes and typefaces.
  *
  * It does three things Sora does for the source editor:
- * - undo and redo ([TextHistory]), since an EditText has none to speak of;
+ * - undo and redo ([TextHistory], the document's: the screen hands in the one Edit mode shares);
  * - the CRLF fold on every insertion (M-353): a pasted "\r\n" becomes "\n", like Sora's commitText;
  * - Enter continuing a list ([ListContinuation], M-168), as one undo step with the newline.
  *
@@ -68,7 +68,8 @@ class HybridLook(
 @Suppress("TooManyFunctions") // The platform's overrides plus one history, one styler and one reveal API.
 class HybridEditText(context: Context) : AppCompatEditText(context) {
 
-    private val history = TextHistory()
+    /** The undo history changes are recorded in: the document's, shared with Edit mode, once the screen sets it. */
+    var history: TextHistory = TextHistory()
 
     // A change that is not the user's: an undo, a redo. Recorded by nobody; everything else happens.
     private var applying = false
@@ -106,9 +107,6 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
     /** The caret's offset after it moved, for any reason but a text load. */
     var onCaretChanged: ((Int) -> Unit)? = null
 
-    /** The history has a different answer to [canUndo] or [canRedo]. */
-    var onHistoryChanged: (() -> Unit)? = null
-
     val canUndo: Boolean get() = history.canUndo
     val canRedo: Boolean get() = history.canRedo
 
@@ -117,7 +115,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         addTextChangedListener(Watcher())
     }
 
-    /** Shows [fileText], with its styles, and forgets the history: it is another text. */
+    /** Shows [fileText], with its styles. The history is the document's and is left alone. */
     fun setFileText(fileText: String) {
         loading = true
         try {
@@ -125,9 +123,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         } finally {
             loading = false
         }
-        history.clear()
         text?.let { restyle(it, 0, it.length) }
-        onHistoryChanged?.invoke()
     }
 
     fun fileText(): String = text?.toString().orEmpty()
@@ -150,7 +146,6 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             // The history and the text disagree: a change got past the watcher. Start over, never corrupt.
             Log.w(TAG, "history out of step with the text; cleared")
             history.clear()
-            onHistoryChanged?.invoke()
             return
         }
         applying = true
@@ -160,7 +155,6 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             applying = false
         }
         setSelection(change.start + change.after.length)
-        onHistoryChanged?.invoke()
     }
 
     /** A formatting-bar button (M-217): the rules of [MarkdownFormatting], as one undo step. */
@@ -168,7 +162,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val editable = text ?: return
         val result = MarkdownFormatting.apply(editable, selectionStart, selectionEnd, action)
         if (result.replacements.isEmpty()) return
-        history.group({ editable }) {
+        history.group({ from, to -> editable.substring(from, to) }) {
             // Last to first, so each replacement's offsets are still those of the text it was made for.
             result.replacements.asReversed().forEach { r -> editable.replace(r.start, r.end, r.text) }
         }
@@ -266,10 +260,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             } finally {
                 watcherDepth--
             }
-            if (watcherDepth == 0) {
-                onFileTextChanged?.invoke(s.toString())
-                onHistoryChanged?.invoke()
-            }
+            if (watcherDepth == 0) onFileTextChanged?.invoke(s.toString())
         }
     }
 
@@ -280,7 +271,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val above = if (lineStart == 0) emptySequence() else s.subSequence(0, lineStart - 1).splitToSequence('\n')
         val action = ListContinuation.onEnter(line, newline - lineStart, above) ?: return
         // With the newline itself: one undo takes back the Enter and the marker it brought.
-        history.group({ s }, withLast = true) {
+        history.group({ from, to -> s.substring(from, to) }, withLast = true) {
             when (action) {
                 is ListContinuation.Action.Continue -> s.insert(newline + 1, action.insertText.removePrefix("\n"))
                 is ListContinuation.Action.EndList -> s.delete(lineStart + action.deleteStartColumn, newline + 1)

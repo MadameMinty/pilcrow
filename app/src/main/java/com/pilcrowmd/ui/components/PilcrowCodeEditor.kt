@@ -6,8 +6,12 @@ package com.pilcrowmd.ui.components
 import android.content.Context
 import android.graphics.Canvas
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.collection.MutableIntList
+import com.pilcrowmd.domain.editor.TextHistory
 import com.pilcrowmd.domain.editor.VirtualLineBreaks
 import io.github.rosemoe.sora.lang.styling.CodeBlock
 import io.github.rosemoe.sora.text.Content
@@ -32,6 +36,10 @@ import io.github.rosemoe.sora.widget.EditorRenderer
  * redo, are left out of a copy, and get no line number: the gutter shows the file's own line number
  * on a line's first display piece only. All of it through Sora's public and protected API, so Sora
  * stays an unmodified library (LGPL-2.1 section 6).
+ *
+ * Undo and redo are Sora's own until the screen sets [history], the document's, shared with Hybrid
+ * mode. From then on Sora's is off: every edit is recorded there in file offsets, and a step from it
+ * is applied as an edit of this text.
  */
 @Suppress("TooManyFunctions") // Sora's overrides plus the file/editor maps; one class keeps the invariant in one place
 open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
@@ -46,8 +54,27 @@ open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
     private var settingFileText = false
     private var replay: VirtualLineBreaks.Replay? = null
 
+    /**
+     * The document's undo history, shared with Hybrid mode; null keeps Sora's own. The edits of one
+     * main-loop turn are one step (a batch edit, Enter and the list marker it brings, the keyboard's
+     * delete-then-insert rewrite of a word), which may then join the step before it, as typing does.
+     */
+    var history: TextHistory? = null
+        set(value) {
+            endTurn()
+            field = value
+            isUndoEnabled = value == null
+        }
+
+    // A step from the history going into the text: recorded by nobody.
+    private var applyingStep = false
+    private var turnOpen = false
+    private val turnHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val closeTurn = Runnable { endTurn() }
+
     /** Shows [fileText], with each line too long for the editor cut into display lines. */
     fun setFileText(fileText: String) {
+        endTurn()
         val cut = VirtualLineBreaks.cut(fileText)
         // The breaks before the text: setText reports the new text, and its listeners read fileText.
         breaks.reset(cut.breaks)
@@ -95,8 +122,14 @@ open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
     // Any other replace of the whole text (an accessibility service's ACTION_SET_TEXT) brings plain
     // file text: no breaks.
     override fun setText(text: CharSequence?, reuseContentObject: Boolean, extraArguments: Bundle?) {
+        // Null inside Sora's constructor, which calls this before the field exists.
+        val shared: TextHistory? = history
+        val before = if (shared != null && !settingFileText) fileText() else null
         if (!settingFileText) breaks.reset(NO_BREAKS)
         super.setText(text, reuseContentObject, extraArguments)
+        // A new Content comes with Sora's undo on again.
+        if (shared != null) this.text.isUndoEnabled = false
+        if (shared != null && before != null) shared.recordWhole(before, fileText())
     }
 
     // The breaks move before Sora reports the change, so its listeners already see them in place.
@@ -108,8 +141,15 @@ open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
         endColumn: Int,
         insertedContent: CharSequence,
     ) {
-        if (breaks.isActive) {
-            breaks.onInsert(content.getCharIndex(startLine, startColumn), insertedContent, replayOf(content))
+        val start = content.getCharIndex(startLine, startColumn)
+        if (breaks.isActive) breaks.onInsert(start, insertedContent, replayOf(content))
+        if (history != null) {
+            val inserted = if (breaks.count == 0) {
+                insertedContent.toString()
+            } else {
+                breaks.strip(content, start, start + insertedContent.length)
+            }
+            recordStep(breaks.toFile(start), "", inserted)
         }
         super.afterInsert(content, startLine, startColumn, endLine, endColumn, insertedContent)
     }
@@ -122,16 +162,84 @@ open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
         endColumn: Int,
         deletedContent: CharSequence,
     ) {
-        if (breaks.isActive) {
-            breaks.onDelete(content.getCharIndex(startLine, startColumn), deletedContent, replayOf(content))
-        }
+        val start = content.getCharIndex(startLine, startColumn)
+        // Before the breaks move: which of the deleted characters were display breaks.
+        val deleted = if (history == null) "" else deletedFileText(start, deletedContent)
+        if (breaks.isActive) breaks.onDelete(start, deletedContent, replayOf(content))
+        if (history != null) recordStep(breaks.toFile(start), deleted, "")
         super.afterDelete(content, startLine, startColumn, endLine, endColumn, deletedContent)
     }
 
     private fun replayOf(content: Content): VirtualLineBreaks.Replay? =
         if (content.isUndoManagerWorking) replay ?: VirtualLineBreaks.Replay.UNKNOWN else null
 
+    private fun deletedFileText(start: Int, deleted: CharSequence): String {
+        if (breaks.count == 0) return deleted.toString()
+        val out = StringBuilder(deleted.length)
+        for (i in deleted.indices) if (!breaks.isBreak(start + i)) out.append(deleted[i])
+        return out.toString()
+    }
+
+    private fun recordStep(fileStart: Int, before: String, after: String) {
+        val shared = history ?: return
+        if (applyingStep || settingFileText) return
+        if (shared.beginGroup()) {
+            turnOpen = true
+            turnHandler.post(closeTurn)
+        }
+        shared.record(fileStart, before, after)
+    }
+
+    private fun endTurn() {
+        if (!turnOpen) return
+        turnOpen = false
+        turnHandler.removeCallbacks(closeTurn)
+        history?.endGroup(::fileSlice, mergeWithPrevious = true)
+    }
+
+    private fun fileSlice(from: Int, to: Int): String = breaks.strip(text, breaks.toEditor(from), breaks.toEditor(to))
+
+    /** Puts a step of the shared history into the text, with the caret after it. */
+    private fun applyStep(shared: TextHistory, change: TextHistory.Change) {
+        val content = text
+        val fileEnd = change.start + change.before.length
+        val fits = fileEnd <= content.length - breaks.count
+        val from = if (fits) breaks.toEditor(change.start) else 0
+        val to = if (fits) breaks.toEditor(fileEnd) else 0
+        if (!fits || breaks.strip(content, from, to) != change.before) {
+            // The history and the text disagree: a change got past this class. Start over, never corrupt.
+            Log.w("PilcrowCodeEditor", "history out of step with the text; cleared")
+            shared.clear()
+            return
+        }
+        applyingStep = true
+        try {
+            when {
+                change.after.isEmpty() -> content.delete(from, to)
+                from == to -> content.indexer.getCharPosition(from).let {
+                    content.insert(it.line, it.column, change.after)
+                }
+                else -> content.replace(from, to, change.after)
+            }
+        } finally {
+            applyingStep = false
+        }
+        val caret = breaks.toEditor(change.start + change.after.length).coerceAtMost(content.length)
+        content.indexer.getCharPosition(caret).let { setSelection(it.line, it.column) }
+    }
+
+    override fun canUndo(): Boolean = history?.canUndo ?: super.canUndo()
+
+    override fun canRedo(): Boolean = history?.canRedo ?: super.canRedo()
+
     override fun undo() {
+        val shared = history
+        if (shared != null) {
+            endTurn()
+            // isEditable is false while Sora is still measuring the text; an edit then would throw.
+            if (isEditable) shared.undo()?.let { applyStep(shared, it) }
+            return
+        }
         replay = VirtualLineBreaks.Replay.UNDO
         try {
             super.undo()
@@ -141,6 +249,12 @@ open class PilcrowCodeEditor(context: Context) : CodeEditor(context) {
     }
 
     override fun redo() {
+        val shared = history
+        if (shared != null) {
+            endTurn()
+            if (isEditable) shared.redo()?.let { applyStep(shared, it) }
+            return
+        }
         replay = VirtualLineBreaks.Replay.REDO
         try {
             super.redo()

@@ -82,6 +82,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.markdown.PlainReason
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.model.EditorSupport
@@ -110,7 +111,6 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
 import com.pilcrowmd.ui.components.openStoreListing
-import com.pilcrowmd.ui.components.rememberHybridUndoRedoState
 import com.pilcrowmd.ui.components.rememberUndoRedoState
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -320,18 +320,19 @@ fun MainScreen(
         statusToastVisible = true
     }
 
-    // Hoist the CodeEditor instance to MainScreen level so the native undo stack
-    // survives a Reader⇄Editor mode toggle (if the CodeEditor were in Editor's remember, it would be
+    // Hoist the CodeEditor instance to MainScreen level so its text, caret and scroll
+    // survive a Reader⇄Editor mode toggle (if the CodeEditor were in Editor's remember, it would be
     // destroyed when Editor leaves composition in Reader mode).
     val soraCodeEditor = remember {
         AccessibleCodeEditor(context)
     }
-    // GitHub #19: Undo and Redo are greyed out while the editor's history has no step for them.
-    val soraUndoRedo = rememberUndoRedoState(soraCodeEditor)
-    // The Hybrid surface, hoisted for the same reason: its undo history outlives a switch to Read.
+    // The Hybrid surface, hoisted for the same reason.
     val hybridEditor = remember { HybridEditText(context) }
-    val hybridUndoRedo = rememberHybridUndoRedoState(hybridEditor)
-    val undoRedo = if (mode.value == ViewMode.HYBRID) hybridUndoRedo else soraUndoRedo
+    // The document's one undo history: Edit and Hybrid both record in it, so a switch of mode keeps
+    // every step. It starts over only for another document.
+    val editHistory = remember { DocumentHistory() }
+    // GitHub #19: Undo and Redo are greyed out while the history has no step for them.
+    val undoRedo = rememberUndoRedoState(editHistory.steps)
     // Release the hoisted CodeEditor when MainScreen leaves composition (app exit / Activity
     // destroy) so its native resources + Context reference are freed (guards the leak surface
     // that LeakCanary watches). DisposableEffect(Unit) only fires on true teardown, not mode toggles.
@@ -1285,6 +1286,7 @@ fun MainScreen(
                                                 viewModel.updateEditorCursor(offset)
                                             },
                                             codeEditorInstance = soraCodeEditor,
+                                            history = editHistory,
                                             onUndo = { soraCodeEditor.undo() },
                                             onRedo = { soraCodeEditor.redo() },
                                             undoRedo = undoRedo.value,
@@ -1316,6 +1318,7 @@ fun MainScreen(
                                             themeMode = themeMode.value,
                                             initialCursor = editorCursor.value,
                                             documentId = editedDocument,
+                                            history = editHistory,
                                             onCursorChange = { offset -> viewModel.updateEditorCursor(offset) },
                                             onUndo = { hybridEditor.undo() },
                                             onRedo = { hybridEditor.redo() },

@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The Hybrid editor's undo history: a text box driven through it, with the steps a writer expects. */
+/** The document undo history: a text box driven through it, with the steps a writer expects. */
 class TextHistoryTest {
 
     /** A text with a history, edited the way the editor edits: every change recorded, undo applied back. */
@@ -132,7 +132,7 @@ class TextHistoryTest {
         val box = Box()
         box.type("abc def")
         // A bold wrap: two inserts, last to first, as the formatting bar makes them.
-        box.history.group({ box.text }) {
+        box.history.group({ from, to -> box.text.substring(from, to) }) {
             box.replace(7, 7, "**")
             box.replace(4, 4, "**")
         }
@@ -147,7 +147,7 @@ class TextHistoryTest {
     fun `a group with an overlapping second edit still composes`() {
         val box = Box()
         box.type("- a")
-        box.history.group({ box.text }) {
+        box.history.group({ from, to -> box.text.substring(from, to) }) {
             box.replace(3, 3, "\n")
             box.replace(4, 4, "- ")
             box.replace(0, 6, "- a\n")
@@ -164,7 +164,7 @@ class TextHistoryTest {
         val box = Box()
         box.type("- a")
         box.type("\n")
-        box.history.group({ box.text }, withLast = true) { box.replace(4, 4, "- ") }
+        box.history.group({ from, to -> box.text.substring(from, to) }, withLast = true) { box.replace(4, 4, "- ") }
         assertEquals("- a\n- ", box.text)
         box.undo()
         assertEquals("- a", box.text)
@@ -173,7 +173,7 @@ class TextHistoryTest {
     @Test
     fun `an empty group adds no step`() {
         val h = TextHistory()
-        h.group({ "" }) {}
+        h.group({ _, _ -> "" }) {}
         assertFalse(h.canUndo)
     }
 
@@ -197,5 +197,60 @@ class TextHistoryTest {
         h.clear()
         assertFalse(h.canUndo)
         assertFalse(h.canRedo)
+    }
+
+    @Test
+    fun `an open group closed with a merge joins typing into a word`() {
+        val box = Box()
+        "hi you".forEach { ch ->
+            box.history.beginGroup()
+            box.type(ch.toString())
+            box.history.endGroup({ from, to -> box.text.substring(from, to) }, mergeWithPrevious = true)
+        }
+        box.undo()
+        assertEquals("hi", box.text)
+        box.undo()
+        assertEquals("", box.text)
+    }
+
+    @Test
+    fun `a delete and an insert in one open group are one replacement`() {
+        val box = Box()
+        box.type("one two")
+        box.history.beginGroup()
+        box.replace(4, 7, "")
+        box.replace(4, 4, "2")
+        box.history.endGroup({ from, to -> box.text.substring(from, to) }, mergeWithPrevious = true)
+        box.undo()
+        assertEquals("one two", box.text)
+    }
+
+    @Test
+    fun `a whole-text change is one step from the first difference to the last`() {
+        val h = TextHistory()
+        h.recordWhole("- [ ] task", "- [x] task")
+        assertEquals(TextHistory.Change(3, "x", " "), h.undo())
+        h.recordWhole("same", "same")
+        assertFalse(h.canUndo)
+    }
+
+    @Test
+    fun `a whole-text change never splits a surrogate pair`() {
+        val h = TextHistory()
+        // U+1F600 and U+1F601 share their high surrogate.
+        h.recordWhole("a\uD83D\uDE00b", "a\uD83D\uDE01b")
+        assertEquals(TextHistory.Change(1, "\uD83D\uDE01", "\uD83D\uDE00"), h.undo())
+    }
+
+    @Test
+    fun `every change to the answers is announced`() {
+        val h = TextHistory()
+        var calls = 0
+        h.onChanged = { calls++ }
+        h.record(0, "", "a")
+        h.undo()
+        h.redo()
+        h.clear()
+        assertEquals(4, calls)
     }
 }

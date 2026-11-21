@@ -4,8 +4,9 @@
 package com.pilcrowmd.domain.editor
 
 /**
- * Undo and redo for a text box that has none of its own (the Hybrid editor's). The owner reports
- * every change as it happens ([record]) and applies what [undo] and [redo] hand back.
+ * Undo and redo for a document's text, whichever editor shows it (Edit and Hybrid share one). The
+ * editor reports every change as it happens ([record]) and applies what [undo] and [redo] hand back.
+ * Offsets are the file text's. [DocumentHistory] decides which document the steps belong to.
  *
  * Steps are merged the way a writer expects: letters typed one after another make one step up to
  * the next space, the keyboard's rewrite of the word being composed stays one step, and a run of
@@ -13,6 +14,7 @@ package com.pilcrowmd.domain.editor
  * changes made inside it into one step, for an edit that is one tap (a formatting button, Enter
  * continuing a list). The history holds at most [limit] steps.
  */
+@Suppress("TooManyFunctions") // One small API (record, group, undo, redo) and the merge rules behind it.
 class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
 
     /** `[start, start + before.length)` of the text was replaced with [after]. */
@@ -28,6 +30,9 @@ class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
     val canUndo: Boolean get() = undos.isNotEmpty()
     val canRedo: Boolean get() = redos.isNotEmpty()
 
+    /** [canUndo] or [canRedo] may have a different answer. */
+    var onChanged: (() -> Unit)? = null
+
     /** A change the user made (never one [undo] or [redo] handed back). */
     fun record(start: Int, before: CharSequence, after: CharSequence) {
         val change = Change(start, before.toString(), after.toString())
@@ -40,38 +45,92 @@ class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
             undos.addLast(merged)
         } else {
             undos.addLast(change)
-            if (undos.size > limit) undos.removeFirst()
+            // Inside a group the oldest step stays: the group's start is counted from it.
+            if (undos.size > limit && groupStart < 0) undos.removeFirst()
         }
+        onChanged?.invoke()
+    }
+
+    /**
+     * [before] became [after] by a change this history did not see (a task box ticked in the reader):
+     * one step of its own, from the first character that differs to the last.
+     */
+    fun recordWhole(before: String, after: String) {
+        if (before == after) return
+        val shortest = minOf(before.length, after.length)
+        var prefix = 0
+        while (prefix < shortest && before[prefix] == after[prefix]) prefix++
+        var suffix = 0
+        while (suffix < shortest - prefix && before[before.length - 1 - suffix] == after[after.length - 1 - suffix]) {
+            suffix++
+        }
+        // Never between the halves of a surrogate pair.
+        if (prefix > 0 && before[prefix - 1].isHighSurrogate()) prefix--
+        if (suffix > 0 && before[before.length - suffix].isLowSurrogate()) suffix--
+        redos.clear()
+        undos.addLast(
+            Change(
+                prefix,
+                before.substring(prefix, before.length - suffix),
+                after.substring(
+                    prefix,
+                    after.length - suffix,
+                ),
+            ),
+        )
+        if (undos.size > limit && groupStart < 0) undos.removeFirst()
+        onChanged?.invoke()
     }
 
     /**
      * Runs [edits], then merges every change they recorded into one step; with [withLast], the step
-     * recorded just before joins it too (Enter, then the list marker it brings). [text] is the text
-     * after the edits. Groups do not nest: an inner group is part of the outer one.
+     * recorded just before joins it too (Enter, then the list marker it brings). [slice] reads a range
+     * of the text after the edits. Groups do not nest: an inner group is part of the outer one.
      */
-    fun group(text: () -> CharSequence, withLast: Boolean = false, edits: () -> Unit) {
-        val outer = groupStart >= 0
-        if (!outer) groupStart = if (withLast) (undos.size - 1).coerceAtLeast(0) else undos.size
+    fun group(slice: (Int, Int) -> String, withLast: Boolean = false, edits: () -> Unit) {
+        val opened = beginGroup(withLast)
         try {
             edits()
         } finally {
-            if (!outer) {
-                val first = groupStart
-                groupStart = -1
-                val current = text()
-                while (undos.size > first + 1) {
-                    val second = undos.removeLast()
-                    val firstChange = undos.removeLast()
-                    undos.addLast(compose(firstChange, second, current))
-                }
-            }
+            if (opened) endGroup(slice)
         }
+    }
+
+    /** Opens a group, as [group] does; false when one is open already, and then nothing changed. */
+    fun beginGroup(withLast: Boolean = false): Boolean {
+        if (groupStart >= 0) return false
+        groupStart = if (withLast) (undos.size - 1).coerceAtLeast(0) else undos.size
+        return true
+    }
+
+    /**
+     * Closes the group [beginGroup] opened: its changes become one step. With [mergeWithPrevious] that
+     * step may then join the one before it, as a change recorded outside a group does (typing).
+     */
+    fun endGroup(slice: (Int, Int) -> String, mergeWithPrevious: Boolean = false) {
+        val first = groupStart
+        if (first < 0) return
+        groupStart = -1
+        while (undos.size > first + 1) {
+            val second = undos.removeLast()
+            val firstChange = undos.removeLast()
+            undos.addLast(compose(firstChange, second, slice))
+        }
+        if (mergeWithPrevious && first >= 1 && undos.size == first + 1) {
+            val step = undos.removeLast()
+            val merged = merge(undos.last(), step)
+            if (merged != null) undos.removeLast()
+            undos.addLast(merged ?: step)
+        }
+        while (undos.size > limit) undos.removeFirst()
+        onChanged?.invoke()
     }
 
     /** The change to apply to take the last step back, or null with nothing to undo. */
     fun undo(): Change? {
         val change = undos.removeLastOrNull() ?: return null
         redos.addLast(change)
+        onChanged?.invoke()
         return change.inverse()
     }
 
@@ -79,14 +138,16 @@ class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
     fun redo(): Change? {
         val change = redos.removeLastOrNull() ?: return null
         undos.addLast(change)
+        onChanged?.invoke()
         return change
     }
 
-    /** Forgets everything, as a text box does when it is given another text. */
+    /** Forgets everything: the text is another document's. */
     fun clear() {
         undos.clear()
         redos.clear()
         groupStart = -1
+        onChanged?.invoke()
     }
 
     /** One step that does [last] and then [next], or null when they stay two. */
@@ -122,14 +183,14 @@ class TextHistory(private val limit: Int = DEFAULT_LIMIT) {
 
     /**
      * The one change equal to [first] then [second] ([second] in the coordinates after [first]).
-     * [current] is the text after both.
+     * [slice] reads the text after both.
      */
-    private fun compose(first: Change, second: Change, current: CharSequence): Change {
+    private fun compose(first: Change, second: Change, slice: (Int, Int) -> String): Change {
         val lo = minOf(first.start, second.start)
         // The span both touched, in the text between the two changes.
         val hiBetween = maxOf(first.start + first.after.length, second.start + second.before.length)
         val hiNow = hiBetween - second.before.length + second.after.length
-        val after = current.subSequence(lo, hiNow).toString()
+        val after = slice(lo, hiNow)
         val between = after.replaceRange(second.start - lo, second.start - lo + second.after.length, second.before)
         val before = between.replaceRange(first.start - lo, first.start - lo + first.after.length, first.before)
         return Change(lo, before, after)

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.FontSet
@@ -99,6 +100,8 @@ fun MarkdownEditor(
     // this document's unchanged text and keep it, with its undo history, caret and scroll.
     documentId: DocumentId? = null,
     onCursorChange: (Int) -> Unit = {},
+    // The document's undo history, shared with Hybrid mode. Null (tests, previews): Sora's own.
+    history: DocumentHistory? = null,
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
     // GitHub #19: the formatting bar greys Undo and Redo out while there is no step.
@@ -139,7 +142,9 @@ fun MarkdownEditor(
             receipts += editor.subscribeAlways<ContentChangeEvent> {
                 if (!suppressContentChange) {
                     // S8-A64: the file's text, without the editor's display breaks.
-                    currentOnContentChange(editor.currentFileText())
+                    val fileText = editor.currentFileText()
+                    history?.edited(fileText)
+                    currentOnContentChange(fileText)
                 }
             }
             receipts += editor.subscribeAlways<SelectionChangeEvent> { event ->
@@ -214,6 +219,10 @@ fun MarkdownEditor(
                     // still holds this document's text unchanged (a switch back from Read), keep it.
                     // The id matters, not only the text: two documents with the same text must not
                     // share one undo history (Safeguard 2).
+                    if (history != null) {
+                        (editor as? PilcrowCodeEditor)?.history = history.steps
+                        history.show(documentId, content)
+                    }
                     val keepsText = documentId != null &&
                         editor.getTag(R.id.editor_document) == documentId &&
                         editor.holdsFile(content)
@@ -304,6 +313,7 @@ fun MarkdownEditor(
                     // Update editor content only if it changed upstream (not on every recomposition)
                     if (!editor.holdsFile(content)) {
                         suppressContentChange = true
+                        history?.show(documentId, content)
                         editor.showFileText(content)
                         suppressContentChange = false
 
