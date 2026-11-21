@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Editable
 import android.text.InputFilter
+import android.text.Layout
 import android.text.NoCopySpan
 import android.text.SpanWatcher
 import android.text.Spannable
@@ -42,6 +43,7 @@ import com.pilcrowmd.domain.markdown.ListContinuation
 import com.pilcrowmd.domain.markdown.MarkdownFormatting
 import com.pilcrowmd.ui.theme.HybridColors
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import java.util.Locale
 
 /** Everything the Hybrid editor needs to draw a text: colours, typefaces and the heading scale. */
 @Suppress("LongParameterList") // One per thing the text is drawn with; a bag of values, not a call.
@@ -141,6 +143,32 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
         filters = arrayOf(InputFilter { source, start, end, _, _, _ -> foldCrlf(source, start, end) })
         addTextChangedListener(Watcher())
+        breakAtOwnHyphens()
+    }
+
+    /**
+     * Lets a line end after a hyphen the text has (`well-` / `known`), and never at a hyphen it does
+     * not have: every character on screen is one of the file's.
+     *
+     * The platform leaves the break after a word's own hyphen to hyphenation, which is off for an
+     * EditText: a hyphenated word too wide for the line is cut wherever the line runs out. Turned
+     * on, it also splits ordinary words by a dictionary and draws a hyphen there. The dictionary is
+     * picked by the text's locale, so the box takes one that has none, and only the text's own
+     * hyphens are left to break at.
+     *
+     * Chinese, Japanese and Korean keep their locale and the old cut: there the locale also picks
+     * which form of a shared character is drawn, and that matters more than a hyphen.
+     *
+     * The high-quality strategy, as the reader's text has: the simple one breaks at a hyphen only
+     * when the word is wider than a whole line, and so pushes the word off the line it starts on,
+     * leaving a heading's `#` alone above it.
+     */
+    private fun breakAtOwnHyphens() {
+        breakStrategy = Layout.BREAK_STRATEGY_HIGH_QUALITY
+        val language = resources.configuration.locales[0].language
+        if (language in SHARED_CHARACTER_LANGUAGES) return
+        textLocale = Locale.ROOT
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NORMAL
     }
 
     /** Shows [fileText], with its styles. The history is the document's and is left alone. */
@@ -534,6 +562,9 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
     private companion object {
         const val TAG = "HybridEditText"
         const val SIZE_EPSILON = 0.1f
+
+        /** Languages whose locale picks the form a character shared between them is drawn in. */
+        val SHARED_CHARACTER_LANGUAGES = setOf("zh", "ja", "ko")
 
         /**
          * The most spans a refresh sets and removes one by one; more go in as a whole new text. Each

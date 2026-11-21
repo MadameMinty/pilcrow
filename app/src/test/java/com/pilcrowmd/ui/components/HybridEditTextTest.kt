@@ -278,8 +278,65 @@ class HybridEditTextTest {
         }
     }
 
+    /** The lines the box breaks [text] into at [width] pixels. */
+    private fun linesAt(width: Int, text: String, context: Context = this.context): List<String> {
+        val box = HybridEditText(context).apply {
+            look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.DEFAULT)
+            setBodySize(BODY_SP)
+            setFileText(text)
+            measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            layout(0, 0, width, measuredHeight)
+        }
+        val layout = box.layout
+        return (0 until layout.lineCount).map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+    }
+
+    @Test
+    fun `a heading's hyphenated word breaks after a hyphen and stays on the line of its hash`() {
+        val lines = linesAt(NARROW, "# Reader-editor-writer-publisher quadrilateral")
+        assertTrue("the word must be too wide for one line, or the case proves nothing: $lines", lines.size > 1)
+        assertTrue("the hash keeps the word's start beside it: $lines", lines.first().startsWith("# Reader-"))
+        lines.dropLast(1).forEach { line ->
+            assertTrue(
+                "a line ends after a hyphen or a space: $lines",
+                line.last() == '-' || line.last().isWhitespace(),
+            )
+        }
+    }
+
+    @Test
+    fun `no word is split where the text has no hyphen, at any width`() {
+        // Long plain words, at every width a phone or a tablet column has: a dictionary would split some.
+        val text = "## A second-level heading that also runs on long enough to wrap\n\n" +
+            "Extraordinarily incomprehensible internationalization notwithstanding, responsibilities " +
+            "and considerations accumulate unquestionably.\n"
+        for (width in NARROW..WIDE step WIDTH_STEP) {
+            val lines = linesAt(width, text)
+            lines.forEachIndexed { i, line ->
+                val next = lines.getOrNull(i + 1) ?: return@forEachIndexed
+                val cutsWord = line.isNotEmpty() && !line.last().isWhitespace() && !next.first().isWhitespace()
+                assertTrue("at $width px a line ends inside a word: '$line' | '$next'", !cutsWord || line.last() == '-')
+            }
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = "ja")
+    fun `Japanese keeps its locale, which picks the form of the characters it shares with Chinese`() {
+        val box = HybridEditText(context)
+        assertEquals("ja", box.textLocale.language)
+        assertEquals(android.text.Layout.HYPHENATION_FREQUENCY_NONE, box.hyphenationFrequency)
+    }
+
     private companion object {
         const val WIDTH = 1080
+        const val NARROW = 300
+        const val WIDE = 900
+        const val WIDTH_STEP = 13
+        const val BODY_SP = 17f
         const val SEED = 7L
         const val FUZZ_EDITS = 1500
         const val SECTIONS = 200
