@@ -28,11 +28,14 @@ enum class EditorSupport {
         const val EDIT_CEILING_CHARS = 10_000_000
 
         /**
-         * The longest document Hybrid mode takes. Its surface is a platform EditText, which lays the
-         * whole text out again on every keystroke; past this a Hybrid document is shown in Edit mode
-         * instead, and the screen says so. PROPOSED, to be calibrated on a release build of the phone.
+         * The longest document Hybrid mode takes; a longer one is shown in Edit mode instead, and the
+         * screen says so. Its surface is a platform EditText, which lays out the whole text when it
+         * is given it (Sora and the reader lay out what is on screen): opening is what a long document
+         * pays, not typing. Measured on a release build on a 2025 flagship phone: 0.4 s to open
+         * and 20 to 30 ms a keystroke at 200,000 characters, 2.4 s and 40 to 90 ms at 1,000,000. This
+         * value keeps opening near one second.
          */
-        const val HYBRID_CEILING_CHARS = 200_000
+        const val HYBRID_CEILING_CHARS = 500_000
 
         /**
          * S8-A64: the longest line the editor is given. Sora shapes a whole line on the main thread

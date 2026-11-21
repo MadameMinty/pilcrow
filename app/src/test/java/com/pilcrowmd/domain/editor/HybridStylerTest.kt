@@ -242,4 +242,30 @@ class HybridStylerTest {
         assertEquals(expected, styles)
         assertFalse(styles.isEmpty())
     }
+
+    @Test
+    fun `styling from a line, given the fence open there, equals styling from the top`() {
+        val text = "---\nk: v\n---\n# H\n\npara\n===\n\n```kotlin\ncode\n\n~~~\n```\nafter\n\n" +
+            "~~~~\nx\n```\n~~~~\n- [ ] t\n"
+        val starts = listOf(0) + text.indices.filter { text[it] == '\n' && it + 1 < text.length }.map { it + 1 }
+        // The fence open at each line start, as a caller keeps it: from the code line just before it.
+        val whole = HybridStyler.style(text, 0, text.length).runs
+        fun fenceAt(lineStart: Int): OpenFence? = whole
+            .filter { it.style == CODE_BLOCK || it.style == CODE_FENCE }
+            .lastOrNull { it.start < lineStart }
+            ?.takeIf { run -> text.indexOf('\n', run.end - 1).let { it >= 0 && it + 1 == lineStart } }
+            ?.fenceAfter
+        starts.forEachIndexed { index, from ->
+            val readFrom = starts[(index - 2).coerceAtLeast(0)]
+            val resumed = HybridStyler.style(text, from, text.length, readFrom, fenceAt(readFrom)).runs
+            assertEquals("from line $index", HybridStyler.runs(text, from, text.length), resumed)
+        }
+    }
+
+    @Test
+    fun `the fence open after the last styled line is reported`() {
+        val text = "a\n```\ncode\n```\nb"
+        assertEquals(OpenFence('`', 3), HybridStyler.style(text, 0, text.indexOf("code")).fenceAtEnd)
+        assertEquals(null, HybridStyler.style(text, 0, text.length).fenceAtEnd)
+    }
 }

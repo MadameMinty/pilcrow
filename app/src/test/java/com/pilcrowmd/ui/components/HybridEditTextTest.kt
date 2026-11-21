@@ -17,9 +17,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 /** The Hybrid editor's own behaviour: its history, its CRLF fold and list continuation. */
 @RunWith(RobolectricTestRunner::class)
+// Real text measurement: a heading is taller than a paragraph, as on a device.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HybridEditTextTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -102,7 +105,184 @@ class HybridEditTextTest {
         assertEquals("word", box.fileText())
     }
 
+    /** Every style span on the box's text, as `Class:start-end`, sorted: what the text looks like. */
+    private fun HybridEditText.styles(): List<String> {
+        val s = text!!
+        return s.getSpans(0, s.length, Any::class.java)
+            .filter { it.javaClass.simpleName.startsWith("Hybrid") }
+            .map { "${it.javaClass.simpleName}:${s.getSpanStart(it)}-${s.getSpanEnd(it)}" }
+            .sorted()
+    }
+
+    /** The edited box must look exactly as a box given the same text at once does. */
+    private fun assertStyledAsFresh(box: HybridEditText, after: String) {
+        // A change of many spans is posted, as a whole new styled text.
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("styles after $after of\n${box.fileText()}", editor(box.fileText()).styles(), box.styles())
+    }
+
+    private val sample =
+        "# T\n\npara **b**\n\n```\ncode\n\nmore\n```\n\ntail *i*\n\nSetext\n===\n\n> q\n\nlast `c`\n"
+
+    @Test
+    fun `an edit that opens or closes a fence restyles every line below it`() {
+        val box = editor(sample)
+        val opening = sample.indexOf("```")
+        box.text!!.delete(opening, opening + 1)
+        assertStyledAsFresh(box, "breaking the opening fence")
+        box.typeAt(opening, "`")
+        assertStyledAsFresh(box, "mending it")
+        val tail = sample.indexOf("tail")
+        box.typeAt(tail, "~~~\n")
+        assertStyledAsFresh(box, "opening a fence with no end")
+        box.text!!.delete(tail, tail + 4)
+        assertStyledAsFresh(box, "removing it")
+    }
+
+    @Test
+    fun `an edit inside a code block leaves the lines below as they were`() {
+        val box = editor(sample)
+        val code = sample.indexOf("code")
+        box.typeAt(code, "x")
+        box.typeAt(code, "\n")
+        assertStyledAsFresh(box, "typing in the block")
+        box.text!!.delete(code, code + 1)
+        assertStyledAsFresh(box, "joining its lines")
+    }
+
+    @Test
+    fun `front matter that appears, grows and goes is restyled with the lines it held`() {
+        val box = editor(sample)
+        box.typeAt(0, "---\nk: v\n---\n")
+        assertStyledAsFresh(box, "adding front matter")
+        box.typeAt(4, "more: x\n")
+        assertStyledAsFresh(box, "a line in it")
+        val closing = box.fileText().indexOf("---", 3)
+        box.text!!.delete(closing, closing + 1)
+        assertStyledAsFresh(box, "breaking its end")
+        box.typeAt(closing, "-")
+        assertStyledAsFresh(box, "mending its end")
+        box.text!!.delete(0, 1)
+        assertStyledAsFresh(box, "breaking its start")
+    }
+
+    @Test
+    fun `a setext underline restyles the line above it`() {
+        val box = editor(sample)
+        val underline = sample.indexOf("===")
+        box.text!!.delete(underline, underline + 3)
+        assertStyledAsFresh(box, "removing the underline")
+        box.typeAt(underline, "=")
+        assertStyledAsFresh(box, "typing it again")
+    }
+
+    @Test
+    fun `any run of edits leaves the styles a fresh box has`() {
+        val random = java.util.Random(SEED)
+        val box = editor(sample)
+        val alphabet = "`~#*-=>. \nab"
+        repeat(FUZZ_EDITS) { i ->
+            val s = box.text!!
+            val at = random.nextInt(s.length + 1)
+            val what = if (s.length > 0 && random.nextInt(3) == 0) {
+                val end = (at + 1 + random.nextInt(3)).coerceAtMost(s.length)
+                s.delete(at.coerceAtMost(end), end)
+                "edit $i: delete $at..$end"
+            } else {
+                val piece = (0..random.nextInt(3)).map { alphabet[random.nextInt(alphabet.length)] }.joinToString("")
+                s.insert(at, piece)
+                "edit $i: insert at $at"
+            }
+            assertStyledAsFresh(box, what)
+        }
+    }
+
+    @Test
+    fun `typing tells the layout nothing about the spans below the edit`() {
+        val text = (1..SECTIONS).joinToString("") { "## Section $it\n\nSome **bold** text.\n\n" }
+        val box = editor(text)
+        val s = box.text!!
+        var notices = 0
+        val watcher = object : android.text.SpanWatcher {
+            override fun onSpanAdded(text: android.text.Spannable, what: Any, start: Int, end: Int) = Unit
+
+            override fun onSpanRemoved(text: android.text.Spannable, what: Any, start: Int, end: Int) = Unit
+
+            override fun onSpanChanged(text: android.text.Spannable, what: Any, os: Int, oe: Int, ns: Int, ne: Int) {
+                if (what.javaClass.simpleName.startsWith("Hybrid")) notices++
+            }
+        }
+        s.setSpan(watcher, 0, s.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        box.typeAt(text.indexOf("Some") + 4, "x")
+        // The edited paragraph's own spans may be told; the sections below, several spans each, may not.
+        assertTrue("$notices notices for one letter", notices < SECTIONS)
+        assertStyledAsFresh(box, "one letter")
+    }
+
+    /** The edited box must be laid out exactly as a box given the same text at once is: every line's start and top. */
+    private fun assertLaidOutAsFresh(box: HybridEditText, after: String) {
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        box.measure(
+            View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val a = box.layout
+        val b = editor(box.fileText()).layout
+        fun lines(l: android.text.Layout) = (0..l.lineCount).map { "${l.getLineStart(it)}@${l.getLineTop(it)}" }
+        assertEquals("lines after $after of\n${box.fileText()}", lines(b), lines(a))
+    }
+
+    @Test
+    fun `the layout follows styles that change a line's size, with the lines below it`() {
+        val box = editor(sample)
+        box.typeAt(sample.indexOf("para"), "A longer start, ")
+        assertLaidOutAsFresh(box, "typing in a paragraph")
+        box.typeAt(0, "\n")
+        assertLaidOutAsFresh(box, "a new first line")
+        val para = box.fileText().indexOf("A longer")
+        box.typeAt(para, "# ")
+        assertLaidOutAsFresh(box, "a paragraph made a heading")
+        box.text!!.delete(1, 3)
+        assertLaidOutAsFresh(box, "a heading made a paragraph")
+        val underline = box.fileText().indexOf("===")
+        box.text!!.delete(underline, underline + 3)
+        assertLaidOutAsFresh(box, "a setext underline removed")
+        box.typeAt(box.fileText().indexOf("code"), "longer code line ")
+        assertLaidOutAsFresh(box, "typing in a code block")
+    }
+
+    @Test
+    fun `the layout follows a fence that opens or closes`() {
+        val box = editor(sample)
+        val fence = sample.indexOf("```")
+        box.text!!.delete(fence, fence + 1)
+        assertLaidOutAsFresh(box, "the opening fence broken")
+        box.typeAt(fence, "`")
+        assertLaidOutAsFresh(box, "the opening fence mended")
+    }
+
+    @Test
+    fun `any run of edits leaves the layout a fresh box has`() {
+        val random = java.util.Random(SEED)
+        val box = editor(sample)
+        val alphabet = "`#*-= \nabcdefgh"
+        repeat(LAYOUT_FUZZ_EDITS) { i ->
+            val s = box.text!!
+            val at = random.nextInt(s.length + 1)
+            if (s.length > 0 && random.nextInt(3) == 0) {
+                s.delete(at.coerceAtMost(s.length - 1), (at + 1).coerceAtMost(s.length))
+            } else {
+                s.insert(at, alphabet[random.nextInt(alphabet.length)].toString())
+            }
+            assertLaidOutAsFresh(box, "edit $i at $at")
+        }
+    }
+
     private companion object {
         const val WIDTH = 1080
+        const val SEED = 7L
+        const val FUZZ_EDITS = 1500
+        const val SECTIONS = 200
+        const val LAYOUT_FUZZ_EDITS = 400
     }
 }

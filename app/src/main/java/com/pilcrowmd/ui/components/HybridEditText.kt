@@ -8,9 +8,14 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.InputFilter
+import android.text.NoCopySpan
+import android.text.SpanWatcher
 import android.text.Spannable
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
 import android.text.TextWatcher
@@ -29,6 +34,7 @@ import androidx.appcompat.widget.AppCompatEditText
 import androidx.compose.ui.graphics.toArgb
 import com.pilcrowmd.domain.editor.HybridStyle
 import com.pilcrowmd.domain.editor.HybridStyler
+import com.pilcrowmd.domain.editor.OpenFence
 import com.pilcrowmd.domain.editor.StyleRun
 import com.pilcrowmd.domain.editor.TextHistory
 import com.pilcrowmd.domain.markdown.FormatAction
@@ -63,7 +69,18 @@ class HybridLook(
  * - Enter continuing a list ([ListContinuation], M-168), as one undo step with the newline.
  *
  * Styles are refreshed for the lines an edit touched, plus one line each side (a setext underline
- * styles the line above). A touched fence, or the first line (front matter), refreshes to the end.
+ * styles the line above). When that opens or closes a code fence, or moves the front matter's end,
+ * every line it decides is refreshed too.
+ *
+ * Typing stays quick in a long document for these reasons, each of which a change here can undo:
+ * - a refresh reads the text from a line or two above the edit, not from its top: each code line's
+ *   span keeps the fence open after it;
+ * - a refresh sets and removes only the spans that differ, mostly none: the platform re-sorts the
+ *   text's whole span table for every span set or removed;
+ * - many spans at once (a file, a fence opened, a long paste) go in as one styled text
+ *   ([StyledText]), never span by span;
+ * - the text is a [HybridEditable], which keeps the platform from laying a paragraph out again for
+ *   every size and typeface span below the caret, on every keystroke.
  */
 @Suppress("TooManyFunctions") // The platform's overrides plus one history, one styler and one reveal API.
 class HybridEditText(context: Context) : AppCompatEditText(context) {
@@ -88,7 +105,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             field = value
             if (value != null) {
                 typeface = value.reading
-                text?.let { restyle(it, 0, it.length) }
+                if (length() > 0) reloadStyled()
             }
         }
 
@@ -110,20 +127,65 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
     val canUndo: Boolean get() = history.canUndo
     val canRedo: Boolean get() = history.canRedo
 
+    // What the last refresh found, for the next one to tell a moved front matter end by.
+    private var frontMatterEnd = 0
+    private var styledLength = 0
+
     init {
+        setEditableFactory(
+            object : Editable.Factory() {
+                override fun newEditable(source: CharSequence): Editable = HybridEditable(source)
+            },
+        )
+        // No autofill: it copies up to 100,000 characters of the text, spans and all, on every keystroke.
+        importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
         filters = arrayOf(InputFilter { source, start, end, _, _, _ -> foldCrlf(source, start, end) })
         addTextChangedListener(Watcher())
     }
 
     /** Shows [fileText], with its styles. The history is the document's and is left alone. */
     fun setFileText(fileText: String) {
+        poster.removeCallbacks(reload)
+        reloadPending = false
+        showStyled(fileText)
+    }
+
+    /** Gives the box [plain] with every style already on it ([StyledText]), as one text. */
+    private fun showStyled(plain: String) {
+        val look = look
+        val spans = ArrayList<SpanAt>()
+        if (look != null) {
+            val runs = HybridStyler.style(plain, 0, plain.length).runs
+            runs.forEach { spansOf(plain, it, look) { span, start, end -> spans.add(SpanAt(span, start, end)) } }
+        }
         loading = true
         try {
-            setText(fileText)
+            setText(StyledText(plain, spans))
         } finally {
             loading = false
         }
-        text?.let { restyle(it, 0, it.length) }
+        frontMatterEnd = HybridStyler.frontMatterEnd(plain)
+        styledLength = plain.length
+    }
+
+    private var reloadPending = false
+    private val reload = Runnable { reloadStyled() }
+
+    // Not View.post: off a window that waits for the next attach, and the box is styled while detached too.
+    private val poster = Handler(Looper.getMainLooper())
+
+    /**
+     * Styles the whole text again by giving it to the box anew, the selection kept. For a change of
+     * many spans (a fence opened, a long paste, another look): on the box's own text every span set
+     * or removed re-sorts the text's whole span table, so many of them take seconds.
+     */
+    private fun reloadStyled() {
+        reloadPending = false
+        val plain = fileText()
+        val from = selectionStart
+        val to = selectionEnd
+        showStyled(plain)
+        if (from >= 0) setSelection(from.coerceAtMost(plain.length), to.coerceIn(0, plain.length))
     }
 
     fun fileText(): String = text?.toString().orEmpty()
@@ -281,30 +343,122 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
 
     // ---- styling --------------------------------------------------------------------------------
 
-    /** Styles the lines touching `[from, to)`, one line of margin each side; further when a fence is involved. */
+    /**
+     * Styles the lines touching `[from, to)` after an edit there, one line of margin each side, and
+     * every line below when the edit opened or closed a code fence.
+     */
+    @Suppress("CyclomaticComplexMethod") // One pass: the range, what decides it, then the styles.
     private fun restyle(s: Spannable, from: Int, to: Int) {
         val look = look ?: return
-        val length = s.length
-        val lineStart = lineStartOf(s, from)
-        val lineFrom = if (lineStart == 0) 0 else lineStartOf(s, lineStart - 1)
-        var lineTo = lineEndAfter(s, to)
-        // The first line decides the front matter; a fence line decides every line after it.
-        if (lineFrom == 0 || s.getSpans(lineFrom, lineTo, HybridLineSpan::class.java).any { it.fence }) lineTo = length
-        // A plain copy: the styler slices every line before the range, and a slice of the Editable
-        // copies its spans too.
+        // A whole restyle is on its way; the spans it replaces are no guide until then.
+        if (reloadPending) return
+        // A plain copy: a slice of the Editable copies its spans too.
         val plain = s.toString()
-        var runs = HybridStyler.runs(plain, lineFrom, lineTo)
-        if (lineTo < length && runs.any { it.style == HybridStyle.CODE_FENCE }) {
-            lineTo = length
-            runs = HybridStyler.runs(plain, lineFrom, lineTo)
+        val length = plain.length
+        val lineStart = lineStartOf(plain, from)
+        var lineFrom = if (lineStart == 0) 0 else lineStartOf(plain, lineStart - 1)
+        var lineTo = lineEndAfter(plain, to)
+        // A line of only = or - makes the line above it a heading, and reads by that line: while the
+        // last styled line is one, or the next is (it styles the last), the next is styled too.
+        while (lineTo < length) {
+            val nextEnd = plain.indexOf('\n', lineTo + 1).let { if (it < 0) length else it }
+            val chained = underlineLike(plain, lineStartOf(plain, lineTo), lineTo) ||
+                underlineLike(plain, lineTo + 1, nextEnd)
+            if (!chained) break
+            lineTo = nextEnd
         }
-        s.getSpans(lineFrom, lineTo, HybridSpan::class.java).forEach { s.removeSpan(it) }
-        runs.forEach { apply(s, it, look) }
+        // Front matter that appeared, went or changed length: its lines, old and new, are styled again.
+        val frontMatterNow = HybridStyler.frontMatterEnd(plain)
+        val frontMatterWas =
+            (if (from <= frontMatterEnd) frontMatterEnd + length - styledLength else frontMatterEnd).coerceIn(0, length)
+        if (frontMatterNow != frontMatterWas) {
+            lineFrom = 0
+            // To the end of the line there: [lineTo] is always a line's end.
+            val reach = maxOf(lineTo, frontMatterNow, frontMatterWas)
+            lineTo = plain.indexOf('\n', reach).let { if (it < 0) length else it }
+        }
+        frontMatterEnd = frontMatterNow
+        styledLength = length
+        // From the line above the first styled one, which says whether that one is a setext underline;
+        // and further up while the line read first could be an underline itself.
+        var readFrom = lineFrom
+        while (readFrom > 0) {
+            val lineEnd = readFrom - 1
+            readFrom = lineStartOf(plain, lineEnd)
+            if (!underlineLike(plain, readFrom, lineEnd)) break
+        }
+        val fenceBefore = if (readFrom == 0) null else fenceAfterLineEndingAt(s, readFrom - 1)
+        // The fence the last styled line left open before the edit, by its span.
+        val fenceWas = if (lineTo < length) fenceAfterLineEndingAt(s, lineTo) else null
+        val styled = HybridStyler.style(plain, lineFrom, lineTo, readFrom, fenceBefore)
+        // A fence opened or closed: every line below reads differently.
+        val fenceMoved = lineTo < length && styled.fenceAtEnd != fenceWas
+        if (fenceMoved || !replaceStyles(s, plain, lineFrom, lineTo, styled.runs, look)) {
+            reloadPending = true
+            poster.post(reload)
+        }
+    }
+
+    /** The fence open after the line whose newline is at [newline], as its span recorded it. */
+    private fun fenceAfterLineEndingAt(s: Spannable, newline: Int): OpenFence? =
+        s.getSpans(newline, newline + 1, HybridLineSpan::class.java)
+            .firstOrNull { s.getSpanStart(it) <= newline && s.getSpanEnd(it) > newline }
+            ?.fenceAfter
+
+    /**
+     * Makes the styles in `[from, to]` those of [runs], touching only the spans that differ; a span
+     * the text already has in the right place stays. False, with nothing done, when too many differ
+     * to change one by one.
+     */
+    @Suppress("LongParameterList") // The text twice (spans, chars), the range, the styles and the look.
+    private fun replaceStyles(
+        s: Spannable,
+        plain: String,
+        from: Int,
+        to: Int,
+        runs: List<StyleRun>,
+        look: HybridLook,
+    ): Boolean {
+        // One past [to], a line's newline: an empty code line's spans start on that newline.
+        val had = HashMap<SpanAt, ArrayDeque<HybridSpan>>()
+        s.getSpans(from, (to + 1).coerceAtMost(s.length), HybridSpan::class.java).forEach {
+            had.getOrPut(SpanAt(it, s.getSpanStart(it), s.getSpanEnd(it))) { ArrayDeque() }.add(it)
+        }
+        val missing = ArrayList<SpanAt>()
+        runs.forEach { run ->
+            spansOf(plain, run, look) { span, start, end ->
+                val wanted = SpanAt(span, start, end)
+                val same = had[wanted]
+                if (same.isNullOrEmpty()) missing.add(wanted) else same.removeLast()
+            }
+        }
+        val stale = had.values.flatten()
+        if (missing.size + stale.size > SPAN_BY_SPAN_LIMIT) return false
+        if (missing.isEmpty() && stale.isEmpty()) return true
+        val work = {
+            stale.forEach { s.removeSpan(it) }
+            missing.forEach { s.setSpan(it.span, it.start, it.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        }
+        (s as? HybridEditable)?.withLayoutAware(work) ?: work()
+        return true
     }
 
     /** The start of the line holding [offset]. */
     private fun lineStartOf(s: CharSequence, offset: Int): Int =
         if (offset <= 0) 0 else s.lastIndexOf('\n', offset - 1) + 1
+
+    /** Whether the line `[start, end)` holds only `=` or `-` (and blanks): what a setext underline looks like. */
+    private fun underlineLike(s: CharSequence, start: Int, end: Int): Boolean {
+        var marks = 0
+        for (i in start until end) {
+            when (s[i]) {
+                '=', '-' -> marks++
+                ' ', '\t' -> Unit
+                else -> return false
+            }
+        }
+        return marks > 0
+    }
 
     /** The end of the line after the one holding [offset], or the text's end. */
     private fun lineEndAfter(s: CharSequence, offset: Int): Int {
@@ -314,21 +468,21 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         return if (next < 0) s.length else next
     }
 
+    /** The spans of one [run] of [text], each with its place, handed to [set]. */
     @Suppress("CyclomaticComplexMethod", "LongMethod")
-    private fun apply(s: Spannable, run: StyleRun, look: HybridLook) {
+    private fun spansOf(text: CharSequence, run: StyleRun, look: HybridLook, set: (HybridSpan, Int, Int) -> Unit) {
         val c = look.colors
-        val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        fun set(span: Any, start: Int = run.start, end: Int = run.end) {
-            if (end > start) s.setSpan(span, start, end, flags)
-        }
+        fun set(span: HybridSpan) = set(span, run.start, run.end)
         fun code() {
             set(HybridTypefaceSpan(look.mono))
             set(HybridSizeSpan(CODE_SCALE))
         }
-        fun codeLine(color: Int, fence: Boolean) {
+        fun codeLine(color: Int) {
             code()
             set(HybridColorSpan(color))
-            set(HybridLineSpan(look.codeBlockBackground, fence), run.start, (run.end + 1).coerceAtMost(s.length))
+            // With the line's newline, so the band is the line's; an empty code line's run has it already.
+            val withNewline = if (text[run.end - 1] == '\n') run.end else (run.end + 1).coerceAtMost(text.length)
+            set(HybridLineSpan(look.codeBlockBackground, run.fenceAfter), run.start, withNewline)
         }
         when (run.style) {
             HybridStyle.HEADING_MARKER -> {
@@ -365,9 +519,9 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.code.toArgb()))
                 set(HybridBackgroundSpan(look.inlineCodeBackground))
             }
-            HybridStyle.CODE_BLOCK -> codeLine(look.codeTextColor, fence = false)
-            HybridStyle.CODE_FENCE -> codeLine(c.marker.toArgb(), fence = true)
-            HybridStyle.META -> codeLine(c.meta.toArgb(), fence = false)
+            HybridStyle.CODE_BLOCK -> codeLine(look.codeTextColor)
+            HybridStyle.CODE_FENCE -> codeLine(c.marker.toArgb())
+            HybridStyle.META -> codeLine(c.meta.toArgb())
             HybridStyle.TABLE -> code()
             HybridStyle.LINK_TEXT -> {
                 set(HybridUnderlineSpan())
@@ -381,6 +535,13 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         const val TAG = "HybridEditText"
         const val SIZE_EPSILON = 0.1f
 
+        /**
+         * The most spans a refresh sets and removes one by one; more go in as a whole new text. Each
+         * one costs a pass over every span of the document, a new text one layout of it: about even
+         * at a few hundred, whatever the document's length.
+         */
+        const val SPAN_BY_SPAN_LIMIT = 200
+
         /** Code at the reader's code size, relative to the body. */
         const val CODE_SCALE = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP / PilcrowTypography.PROSE_BODY_FONT_SIZE_SP
 
@@ -393,37 +554,67 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
     }
 }
 
-/** Marks every span the Hybrid editor sets, so a refresh removes exactly those. */
-private interface HybridSpan
+/**
+ * Marks every span the Hybrid editor sets, so a refresh finds exactly those. [look] is what the span
+ * draws with: two spans of one class and one [look] in the same place are the same style.
+ */
+private interface HybridSpan {
+    val look: Any?
+}
+
+/** A span and its place; equal when the place, the span's class and its look are. */
+private class SpanAt(val span: HybridSpan, val start: Int, val end: Int) {
+    override fun equals(other: Any?): Boolean = other is SpanAt &&
+        start == other.start &&
+        end == other.end &&
+        span.javaClass == other.span.javaClass &&
+        span.look == other.span.look
+
+    override fun hashCode(): Int = (start * 31 + end) * 31 + span.javaClass.hashCode()
+}
 
 private class HybridColorSpan(color: Int) :
     ForegroundColorSpan(color),
-    HybridSpan
+    HybridSpan {
+    override val look: Any get() = foregroundColor
+}
 
 private class HybridBackgroundSpan(color: Int) :
     BackgroundColorSpan(color),
-    HybridSpan
+    HybridSpan {
+    override val look: Any get() = backgroundColor
+}
 
 private class HybridSizeSpan(proportion: Float) :
     RelativeSizeSpan(proportion),
-    HybridSpan
+    HybridSpan {
+    override val look: Any get() = sizeChange
+}
 
 private class HybridStyleSpan(style: Int) :
     StyleSpan(style),
-    HybridSpan
+    HybridSpan {
+    override val look: Any get() = style
+}
 
 private class HybridStrikeSpan :
     StrikethroughSpan(),
-    HybridSpan
+    HybridSpan {
+    override val look: Any? get() = null
+}
 
 private class HybridUnderlineSpan :
     UnderlineSpan(),
-    HybridSpan
+    HybridSpan {
+    override val look: Any? get() = null
+}
 
 /** A typeface, the whole typeface: `TypefaceSpan(Typeface)` needs API 28 and minSdk is 26. */
 private class HybridTypefaceSpan(private val typeface: Typeface) :
     MetricAffectingSpan(),
     HybridSpan {
+    override val look: Any get() = typeface
+
     override fun updateMeasureState(paint: TextPaint) = apply(paint)
 
     override fun updateDrawState(paint: TextPaint) = apply(paint)
@@ -435,10 +626,12 @@ private class HybridTypefaceSpan(private val typeface: Typeface) :
     }
 }
 
-/** The band behind a code line, the box's full width; [fence] marks a fence line for the refresh. */
-private class HybridLineSpan(private val color: Int, val fence: Boolean) :
+/** The band behind a code line, the box's full width; [fenceAfter] is the fence still open after the line. */
+private class HybridLineSpan(private val color: Int, val fenceAfter: OpenFence?) :
     LineBackgroundSpan,
     HybridSpan {
+    override val look: Any get() = color to fenceAfter
+
     @Suppress("LongParameterList") // LineBackgroundSpan's signature
     override fun drawBackground(
         canvas: Canvas,
@@ -457,5 +650,121 @@ private class HybridLineSpan(private val color: Int, val fence: Boolean) :
         paint.color = color
         canvas.drawRect(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat(), paint)
         paint.color = was
+    }
+}
+
+/**
+ * A text with all its styles, to hand the box at once. The box copies it into its own text
+ * ([HybridEditable]) in one pass and sorts the spans once; set one by one, on that text or on a
+ * `SpannableString`, each span costs a pass over all the others.
+ */
+private class StyledText(private val text: String, spans: List<SpanAt>) :
+    CharSequence by text,
+    Spanned {
+    private val all = spans.sortedBy { it.start }
+    private val places = java.util.IdentityHashMap<Any, SpanAt>(all.size * 2).apply { all.forEach { put(it.span, it) } }
+
+    override fun <T : Any?> getSpans(start: Int, end: Int, type: Class<T>?): Array<T> {
+        val kind = type ?: Any::class.java
+        val found = all.filter { kind.isInstance(it.span) && it.start <= end && it.end >= start }
+
+        @Suppress("UNCHECKED_CAST")
+        val out = java.lang.reflect.Array.newInstance(kind, found.size) as Array<Any?>
+        found.forEachIndexed { i, at -> out[i] = at.span }
+        @Suppress("UNCHECKED_CAST")
+        return out as Array<T>
+    }
+
+    override fun getSpanStart(tag: Any?): Int = places[tag]?.start ?: -1
+
+    override fun getSpanEnd(tag: Any?): Int = places[tag]?.end ?: -1
+
+    override fun getSpanFlags(tag: Any?): Int = if (places.containsKey(tag)) Spanned.SPAN_EXCLUSIVE_EXCLUSIVE else 0
+
+    override fun nextSpanTransition(start: Int, limit: Int, type: Class<*>?): Int {
+        val kind = type ?: Any::class.java
+        var next = limit
+        all.forEach {
+            if (kind.isInstance(it.span)) {
+                if (it.start in (start + 1) until next) next = it.start
+                if (it.end in (start + 1) until next) next = it.end
+            }
+        }
+        return next
+    }
+
+    override fun toString(): String = text
+}
+
+/**
+ * The box's text. On every insert or delete the platform tells the span watchers about each span
+ * below the edit, because its offsets moved, and the layout answers each size or typeface span by
+ * laying that span's paragraph out again: thousands of layouts per keystroke in a long document. The
+ * edit's own notice already has the layout redo the edited paragraphs, and a span that only moved
+ * changes nothing in its own, so during an edit those notices reach no one.
+ *
+ * Spans set from inside a text watcher (the styles of the edited lines) are real changes: set them
+ * in [withLayoutAware].
+ */
+private class HybridEditable(source: CharSequence) : SpannableStringBuilder(source) {
+    private var replacing = 0
+
+    // Where the text put in by the edit in progress ends; spans wholly after it only moved.
+    private var movedFrom = NOT_YET
+    private var aware = 0
+
+    init {
+        setSpan(EditEnd(), 0, length, SPAN_INCLUSIVE_INCLUSIVE)
+    }
+
+    override fun replace(start: Int, end: Int, tb: CharSequence, tbstart: Int, tbend: Int): SpannableStringBuilder {
+        val outer = movedFrom
+        movedFrom = NOT_YET
+        replacing++
+        try {
+            return super.replace(start, end, tb, tbstart, tbend)
+        } finally {
+            replacing--
+            movedFrom = outer
+        }
+    }
+
+    fun withLayoutAware(work: () -> Unit) {
+        aware++
+        try {
+            work()
+        } finally {
+            aware--
+        }
+    }
+
+    override fun <T : Any?> getSpans(queryStart: Int, queryEnd: Int, kind: Class<T>?): Array<T> {
+        if (kind == SpanWatcher::class.java) {
+            val onlyMoved = replacing > 0 && aware == 0 && movedFrom != NOT_YET && queryStart > movedFrom
+            if (onlyMoved) {
+                // One shared array: this is asked once per span below the edit.
+                @Suppress("UNCHECKED_CAST")
+                return NO_WATCHERS as Array<T>
+            }
+        }
+        return super.getSpans(queryStart, queryEnd, kind)
+    }
+
+    /** Learns where the edit's new text ends, after any input filter changed it. */
+    private inner class EditEnd :
+        TextWatcher,
+        NoCopySpan {
+        override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
+
+        override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+            movedFrom = start + count
+        }
+
+        override fun afterTextChanged(s: Editable) = Unit
+    }
+
+    private companion object {
+        const val NOT_YET = -1
+        val NO_WATCHERS = arrayOfNulls<SpanWatcher>(0)
     }
 }

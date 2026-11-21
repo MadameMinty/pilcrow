@@ -57,7 +57,20 @@ enum class HybridStyle {
 }
 
 /** [style] on `[start, end)` of the text; [level] is a heading's level and 0 for everything else. */
-data class StyleRun(val start: Int, val end: Int, val style: HybridStyle, val level: Int = 0)
+data class StyleRun(
+    val start: Int,
+    val end: Int,
+    val style: HybridStyle,
+    val level: Int = 0,
+    /** On a code line ([HybridStyle.CODE_BLOCK], [HybridStyle.CODE_FENCE]): the fence still open after it. */
+    val fenceAfter: OpenFence? = null,
+)
+
+/** A fenced code block's opening fence: what closes it is a run of [char], at least [length] long. */
+data class OpenFence(val char: Char, val length: Int)
+
+/** The styles of some lines, and the fence still open after the last of them. */
+class Styled(val runs: List<StyleRun>, val fenceAtEnd: OpenFence?)
 
 /**
  * The styles Hybrid mode draws a Markdown text with. Every symbol stays where it is, so the text
@@ -87,38 +100,47 @@ object HybridStyler {
     private val FENCE = Regex("""^(`{3,}|~{3,})(.*)$""")
     private val FRONTMATTER_END = Regex("""^(---|\.\.\.)[ \t]*$""")
 
-    /** The styles of the whole [text]. */
-    fun runs(text: CharSequence): List<StyleRun> = runs(text, 0, text.length)
-
     /**
      * The styles of the lines of [text] that touch `[from, to]`: every line whose end is at or after
      * [from] and whose start is at or before [to]. The lines before them are read only for what they
      * decide (an open fence, front matter). Callers pass line bounds; with [from] == [to] on an
      * empty line, that line.
      */
-    fun runs(text: CharSequence, from: Int, to: Int): List<StyleRun> {
+    fun runs(text: CharSequence, from: Int = 0, to: Int = text.length): List<StyleRun> = style(text, from, to).runs
+
+    /**
+     * [runs], without reading the text from its top: reading starts at [readFrom], a line start at or
+     * before [from], where [fenceAtReadFrom] is the fence open. A caller that kept each code line's
+     * [StyleRun.fenceAfter] knows it. The line at [readFrom] is read as if no paragraph came before
+     * it, so start a line or two early when the first styled line may be a setext underline.
+     */
+    @Suppress("CyclomaticComplexMethod") // One loop over the lines, and the three things a line can be in.
+    fun style(text: CharSequence, from: Int, to: Int, readFrom: Int = 0, fenceAtReadFrom: OpenFence? = null): Styled {
         val out = ArrayList<StyleRun>()
-        val frontmatterEnd = frontmatterEnd(text)
-        val lines = LineReader(text)
-        var fence: Fence? = null
+        val frontmatterEnd = frontMatterEnd(text)
+        val lines = LineReader(text, readFrom)
+        var fence: OpenFence? = fenceAtReadFrom
         var previous = LineKind.OTHER
+        var firstStyled = -1
         while (lines.next()) {
             val start = lines.start
             val end = lines.end
             if (start > to) break
             val emit = if (end >= from) out else null
+            if (emit != null && firstStyled < 0) firstStyled = start
+            val open = fence
             previous = when {
                 start < frontmatterEnd -> {
                     emit?.add(StyleRun(start, end, HybridStyle.META))
                     LineKind.OTHER
                 }
-                fence != null -> {
-                    val closes = isClosingFence(text, start, end, fence)
+                open != null -> {
+                    val closes = isClosingFence(text, start, end, open)
                     val style = if (closes) HybridStyle.CODE_FENCE else HybridStyle.CODE_BLOCK
+                    if (closes) fence = null
                     // An empty code line takes its newline, so the block's background has a line to paint.
                     val runEnd = if (end > start) end else (end + 1).coerceAtMost(text.length)
-                    if (runEnd > start) emit?.add(StyleRun(start, runEnd, style))
-                    if (closes) fence = null
+                    if (runEnd > start) emit?.add(StyleRun(start, runEnd, style, fenceAfter = fence))
                     LineKind.OTHER
                 }
                 else -> {
@@ -128,15 +150,15 @@ object HybridStyler {
                 }
             }
         }
-        return out
+        // A setext underline styles the line above it too; above the first styled line, that is not asked for.
+        if (firstStyled > 0) out.removeAll { it.start < firstStyled }
+        return Styled(out, fence)
     }
-
-    private class Fence(val char: Char, val length: Int)
 
     /** What a line was, as far as the next line's setext underline needs to know. */
     private enum class LineKind { PARAGRAPH, OTHER }
 
-    private class LineResult(val kind: LineKind, val opensFence: Fence? = null)
+    private class LineResult(val kind: LineKind, val opensFence: OpenFence? = null)
 
     private val OTHER_LINE = LineResult(LineKind.OTHER)
     private val PARAGRAPH_LINE = LineResult(LineKind.PARAGRAPH)
@@ -166,7 +188,7 @@ object HybridStyler {
 
         val fence = fenceOpening(body)
         if (fence != null) {
-            out?.add(StyleRun(bodyStart, end, HybridStyle.CODE_FENCE))
+            out?.add(StyleRun(bodyStart, end, HybridStyle.CODE_FENCE, fenceAfter = fence))
             return LineResult(LineKind.OTHER, fence)
         }
         val underline = if (quotes.isEmpty() && previous == LineKind.PARAGRAPH) SETEXT_UNDERLINE.find(body) else null
@@ -196,10 +218,10 @@ object HybridStyler {
     }
 
     /** The fence [body] opens, or null. A backtick fence's info string may not hold a backtick (CommonMark). */
-    private fun fenceOpening(body: CharSequence): Fence? {
+    private fun fenceOpening(body: CharSequence): OpenFence? {
         val m = FENCE.find(body) ?: return null
         val marker = m.groupValues[1]
-        return if (marker[0] == '~' || !m.groupValues[2].contains('`')) Fence(marker[0], marker.length) else null
+        return if (marker[0] == '~' || !m.groupValues[2].contains('`')) OpenFence(marker[0], marker.length) else null
     }
 
     private fun styleTableRow(body: CharSequence, bodyStart: Int, out: MutableList<StyleRun>) {
@@ -267,7 +289,7 @@ object HybridStyler {
         }
     }
 
-    private fun isClosingFence(text: CharSequence, start: Int, end: Int, fence: Fence): Boolean {
+    private fun isClosingFence(text: CharSequence, start: Int, end: Int, fence: OpenFence): Boolean {
         var i = start
         while (i < end && i - start < MAX_FENCE_INDENT && text[i] == ' ') i++
         var count = 0
@@ -281,7 +303,7 @@ object HybridStyler {
     }
 
     /** Where the front matter ends (the offset after its closing line's newline), or 0 for none. */
-    private fun frontmatterEnd(text: CharSequence): Int {
+    fun frontMatterEnd(text: CharSequence): Int {
         if (!text.startsWith("---")) return 0
         var i = "---".length
         while (i < text.length && (text[i] == ' ' || text[i] == '\t')) i++
@@ -290,7 +312,9 @@ object HybridStyler {
         while (lineStart < text.length) {
             var lineEnd = lineStart
             while (lineEnd < text.length && text[lineEnd] != '\n') lineEnd++
-            if (FRONTMATTER_END.matches(text.subSequence(lineStart, lineEnd))) {
+            // The first character decides for nearly every line, without a regex or a copy.
+            val first = text[lineStart]
+            if ((first == '-' || first == '.') && FRONTMATTER_END.matches(text.subSequence(lineStart, lineEnd))) {
                 return if (lineEnd < text.length) lineEnd + 1 else lineEnd
             }
             lineStart = lineEnd + 1
@@ -299,15 +323,15 @@ object HybridStyler {
     }
 
     /** Walks a text line by line; [start] and [end] exclude the newline. */
-    private class LineReader(private val text: CharSequence) {
-        var start = 0
+    private class LineReader(private val text: CharSequence, private val from: Int = 0) {
+        var start = from
             private set
         var end = -1
             private set
 
         fun next(): Boolean {
             if (end >= text.length) return false
-            start = if (end < 0) 0 else end + 1
+            start = if (end < 0) from else end + 1
             var e = start
             while (e < text.length && text[e] != '\n') e++
             end = e
