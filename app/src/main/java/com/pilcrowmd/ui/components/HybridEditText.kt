@@ -221,6 +221,20 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         }
     }
 
+    /**
+     * The platform decides whether long-press may select only when the text or layout changes, and
+     * says no to a box outside a window. This box gets its text while detached (a document opened,
+     * Read to Hybrid) and keeps its layout on re-attach, so it decides again here. A cursor toggle is
+     * the public call that re-runs that decision.
+     */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (isCursorVisible) {
+            isCursorVisible = false
+            isCursorVisible = true
+        }
+    }
+
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
         super.onSelectionChanged(selStart, selEnd)
         if (!loading) onCaretChanged?.invoke(selStart)
