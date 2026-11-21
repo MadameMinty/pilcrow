@@ -5,8 +5,11 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.view.WindowManager
+import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
@@ -29,14 +33,9 @@ import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,11 +46,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -214,56 +217,76 @@ fun PilcrowToolbar(
 }
 
 /**
- * The single mode switch. It shows the action it performs, the mode a tap goes to, in the cycle
- * Read, Edit, Hybrid, Read: [Icons.Outlined.EditNote] "Edit" in Read mode, [Icons.Outlined.HistoryEdu]
- * "Hybrid" in Edit mode, [Icons.AutoMirrored.Outlined.MenuBook] "Read" in Hybrid mode. A
- * [MODE_BUTTON_WIDTH] by [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside
- * the bar, with a [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row); a
- * long-press tooltip carries the same word for sighted users (TalkBack reads the label).
+ * The single mode switch. A tap goes between Read and Edit, and from Hybrid to Read: the button shows
+ * the mode the tap goes to, [Icons.Outlined.EditNote] "Edit" in Read mode and
+ * [Icons.AutoMirrored.Outlined.MenuBook] "Read" in the other two. A long press opens a menu of all
+ * three modes, the current one greyed out: the only way into Hybrid, so no switch between Read and
+ * Edit ever passes through it.
+ *
+ * A [MODE_BUTTON_WIDTH] by [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside
+ * the bar, with a [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit) {
     val c = mdColors()
-    val next = nextViewMode(currentMode)
-    val label = stringResource(
-        when (next) {
-            ViewMode.READER -> R.string.toolbar_read
-            ViewMode.EDITOR -> R.string.toolbar_edit
-            ViewMode.HYBRID -> R.string.toolbar_hybrid
-        },
-    )
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = {
-            PlainTooltip(containerColor = c.secondarySurface, contentColor = c.primaryText) { Text(label) }
-        },
-        state = rememberTooltipState(),
-    ) {
-        IconButton(
-            onClick = { onModeSelected(next) },
-            modifier = Modifier.size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT),
-        ) {
-            Icon(
-                imageVector = when (next) {
-                    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
-                    ViewMode.EDITOR -> Icons.Outlined.EditNote
-                    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
+    val next = tapViewMode(currentMode)
+    val label = stringResource(next.labelRes())
+    val haptics = LocalHapticFeedback.current
+    var menuOpen by remember { mutableStateOf(false) }
+    Box(
+        modifier = Modifier
+            .size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = stringResource(R.string.toolbar_choose_mode),
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    menuOpen = true
                 },
-                contentDescription = label,
-                tint = c.accent,
-                modifier = Modifier.size(MODE_ICON_SIZE),
-            )
+                onClick = { onModeSelected(next) },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = next.icon(),
+            contentDescription = label,
+            tint = c.accent,
+            modifier = Modifier.size(MODE_ICON_SIZE),
+        )
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ViewMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(mode.labelRes())) },
+                    leadingIcon = { Icon(imageVector = mode.icon(), contentDescription = null) },
+                    // The mode already showing: there, greyed out, so the list always reads the same.
+                    enabled = mode != currentMode,
+                    onClick = {
+                        menuOpen = false
+                        onModeSelected(mode)
+                    },
+                )
+            }
         }
     }
 }
 
-/** The mode the toolbar's button goes to from [mode]: Read, Edit, Hybrid, and round again. */
-internal fun nextViewMode(mode: ViewMode): ViewMode = when (mode) {
-    ViewMode.READER -> ViewMode.EDITOR
-    ViewMode.EDITOR -> ViewMode.HYBRID
-    ViewMode.HYBRID -> ViewMode.READER
+@StringRes
+private fun ViewMode.labelRes(): Int = when (this) {
+    ViewMode.READER -> R.string.toolbar_read
+    ViewMode.EDITOR -> R.string.toolbar_edit
+    ViewMode.HYBRID -> R.string.toolbar_hybrid
 }
+
+private fun ViewMode.icon(): ImageVector = when (this) {
+    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
+    ViewMode.EDITOR -> Icons.Outlined.EditNote
+    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
+}
+
+/** The mode a tap on the toolbar's button goes to from [mode]: Edit from Read, Read from the other two. */
+internal fun tapViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER
 
 /**
  * A toolbar action button: a 42dp touch target (up from 36dp for reliable finger taps) with a 22dp

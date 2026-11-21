@@ -16,6 +16,8 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
@@ -40,10 +42,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The toolbar's left control is ONE mode button showing the action, round the cycle Read, Edit,
- * Hybrid (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode); Save shows in Edit and Hybrid;
- * the switch is 48dp wide and 48dp tall and every other action keeps a 42dp target; all of them fit
- * a 384dp (S24+) bar.
+ * The toolbar's left control is ONE mode button. A tap goes between Read and Edit, and from Hybrid to
+ * Read; it shows the mode the tap goes to. A long press opens a menu of all three modes with the
+ * current one greyed out. Save shows in Edit and Hybrid; the switch is 48dp wide and 48dp tall and
+ * every other action keeps a 42dp target; all of them fit a 384dp (S24+) bar.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w384dp-h832dp-night-xxhdpi")
@@ -73,10 +75,30 @@ class ToolbarModeButtonTest {
     private fun button(label: String): SemanticsNodeInteraction = composeRule.onNodeWithContentDescription(label)
 
     @Test
-    fun theCycleIsReadEditHybrid() {
-        assertEquals(ViewMode.EDITOR, nextViewMode(ViewMode.READER))
-        assertEquals(ViewMode.HYBRID, nextViewMode(ViewMode.EDITOR))
-        assertEquals(ViewMode.READER, nextViewMode(ViewMode.HYBRID))
+    fun aTapGoesBetweenReadAndEditAndFromHybridToRead() {
+        assertEquals(ViewMode.EDITOR, tapViewMode(ViewMode.READER))
+        assertEquals(ViewMode.READER, tapViewMode(ViewMode.EDITOR))
+        assertEquals(ViewMode.READER, tapViewMode(ViewMode.HYBRID))
+    }
+
+    @Test
+    fun aLongPressOffersEveryModeAndGreysOutTheCurrentOne() {
+        show(ViewMode.READER)
+        button("Edit").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Read").assertIsNotEnabled()
+        composeRule.onNodeWithText("Edit").assertIsEnabled()
+        composeRule.onNodeWithText("Hybrid").assertIsEnabled().performClick()
+        assertEquals("the menu's choice, and no tap besides", listOf(ViewMode.HYBRID), modes)
+        composeRule.onNodeWithText("Hybrid").assertDoesNotExist()
+    }
+
+    @Test
+    fun inHybridTheMenuGreysOutHybrid() {
+        show(ViewMode.HYBRID)
+        button("Read").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Hybrid").assertIsNotEnabled()
+        composeRule.onNodeWithText("Edit").assertIsEnabled().performClick()
+        assertEquals(listOf(ViewMode.EDITOR), modes)
     }
 
     @Test
@@ -94,17 +116,17 @@ class ToolbarModeButtonTest {
     }
 
     @Test
-    fun editModeShowsHybridAndSwitchesToIt() {
+    fun editModeShowsReadAndSwitchesToTheReader() {
         show(ViewMode.EDITOR)
-        button("Hybrid").assertExists()
+        button("Read").assertExists()
         button("Edit").assertDoesNotExist()
-        button("Read").assertDoesNotExist()
+        button("Hybrid").assertDoesNotExist()
         button("Export as PDF").assertDoesNotExist()
         button("Undo").assertExists()
         button("Redo").assertExists()
 
-        button("Hybrid").performClick()
-        assertEquals(listOf(ViewMode.HYBRID), modes)
+        button("Read").performClick()
+        assertEquals(listOf(ViewMode.READER), modes)
 
         button("Save").assertExists().performClick()
         assertEquals(1, saves)
@@ -143,7 +165,7 @@ class ToolbarModeButtonTest {
     fun readModeActionsFitTheBar() = assertFits(ViewMode.READER, listOf("Edit", "Export as PDF"))
 
     @Test
-    fun editModeActionsFitTheBar() = assertFits(ViewMode.EDITOR, listOf("Hybrid", "Save", "Undo", "Redo"))
+    fun editModeActionsFitTheBar() = assertFits(ViewMode.EDITOR, listOf("Read", "Save", "Undo", "Redo"))
 
     @Test
     fun hybridModeActionsFitTheBar() = assertFits(ViewMode.HYBRID, listOf("Read", "Save", "Undo", "Redo"))
@@ -162,7 +184,7 @@ class ToolbarModeButtonTest {
     fun readModeEditIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeHybridIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.EDITOR, "Hybrid")
+    fun editModeReadIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.EDITOR, "Read")
 
     @Test
     fun hybridModeReadIconIsDrawnAtLeast28dp() = assertIconSize(ViewMode.HYBRID, "Read")
@@ -179,7 +201,7 @@ class ToolbarModeButtonTest {
     fun readModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.EDITOR, "Hybrid")
+    fun editModeButtonIs48dpBy48dp() = assertModeButtonSize(ViewMode.EDITOR, "Read")
 
     private fun assertModeButtonSize(mode: ViewMode, label: String) {
         show(mode)
@@ -194,7 +216,7 @@ class ToolbarModeButtonTest {
     fun readModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.READER, "Edit")
 
     @Test
-    fun editModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.EDITOR, "Hybrid")
+    fun editModeButtonHasA48dpTouchArea() = assertModeButtonTouchArea(ViewMode.EDITOR, "Read")
 
     private fun assertModeButtonTouchArea(mode: ViewMode, label: String) {
         show(mode)
@@ -251,12 +273,5 @@ class ToolbarModeButtonTest {
         val (switched, belowTapped) = tapAt(ViewMode.READER, "Edit", y = 52f)
         assertEquals(emptyList<ViewMode>(), switched)
         assertTrue("a tap below the bar belongs to the content below", belowTapped)
-    }
-
-    @Test
-    fun longPressOnTheModeButtonShowsItsWord() {
-        show(ViewMode.EDITOR)
-        button("Hybrid").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Hybrid").assertIsDisplayed()
     }
 }

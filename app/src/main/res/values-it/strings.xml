@@ -83,6 +83,7 @@
     <string name="toolbar_read">Leggi</string>
     <string name="toolbar_edit">Modifica</string>
     <string name="toolbar_hybrid">Ibrido</string>
+    <string name="toolbar_choose_mode">Scegli modalità</string>
     <string name="toolbar_more_actions">Altre azioni</string>
     <string name="toolbar_save_a_copy">Salva una copia</string>
     <string name="toolbar_show_folder_pictures">Mostra le immagini di questa cartella</string>

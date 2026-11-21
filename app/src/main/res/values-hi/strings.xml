@@ -82,6 +82,7 @@
     <string name="toolbar_read">पढ़ें</string>
     <string name="toolbar_edit">एडिट</string>
     <string name="toolbar_hybrid">हाइब्रिड</string>
+    <string name="toolbar_choose_mode">मोड चुनें</string>
     <string name="toolbar_more_actions">अधिक कार्यवाहियां</string>
     <string name="toolbar_save_a_copy">कॉपी सेव करें</string>
     <string name="toolbar_show_folder_pictures">इस फ़ोल्डर की तस्वीरें दिखाएं</string>
