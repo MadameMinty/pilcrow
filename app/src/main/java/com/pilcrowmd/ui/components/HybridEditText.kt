@@ -66,6 +66,11 @@ class HybridSpacing(
     /** The height of a blank line between blocks, in px: the reader's gap between two paragraphs. */
     val blankLinePx: Int,
     /**
+     * What a blank line gains for each line next to it that is a list item, a quote or a thematic
+     * break, in px: the reader's padding of those blocks beyond a paragraph's.
+     */
+    val blankLineNeighborPx: Int,
+    /**
      * The rule under a level 1 or 2 heading: its colour, its height in px, and how far below the
      * baseline its bottom lies, per px of text size.
      */
@@ -659,7 +664,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.link.toArgb()))
             }
             HybridStyle.LINK_URL -> set(HybridColorSpan(c.url.toArgb()))
-            HybridStyle.BLANK -> set(HybridBlankLineSpan(look.spacing))
+            HybridStyle.BLANK -> set(HybridBlankLineSpan(look.spacing, run.level))
             HybridStyle.BLOCK_END -> set(HybridBlockEndSpan(look.spacing))
         }
     }
@@ -697,7 +702,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
  * Marks every span the Hybrid editor sets, so a refresh finds exactly those. [look] is what the span
  * draws with: two spans of one class and one [look] in the same place are the same style.
  */
-private interface HybridSpan {
+internal interface HybridSpan {
     val look: Any?
 }
 
@@ -799,6 +804,8 @@ private class HybridHeadingLineSpan(private val spacing: HybridSpacing) :
         // The platform hands each further line of the paragraph the ascent this span left on the
         // line before, not the font's own, so the padding above the first line would be on them all.
         if (first) fontAscent = fm.ascent else fm.ascent = fontAscent
+        // The font's top, from its ascent: the text's first line starts there, as a reader block's does.
+        val fontTop = if (first) fm.top - fm.ascent else 0
         // The text's very last line gets no multiplier, so it keeps the height the font gives it.
         if (end >= text.length) return
         val last = spanned.getSpanEnd(this) in (start + 1)..end
@@ -807,7 +814,7 @@ private class HybridHeadingLineSpan(private val spacing: HybridSpacing) :
         if (first) fm.ascent -= spacing.headingTopPx
         val above = if (first) spacing.headingTopPx else 0
         fm.descent = fm.ascent + ((above + below) / spacing.multiplier).roundToInt()
-        fm.top = fm.ascent
+        fm.top = fm.ascent + fontTop
         fm.bottom = fm.descent
     }
 }
@@ -842,12 +849,16 @@ private class HybridHeadingRuleSpan(private val spacing: HybridSpacing, private 
     }
 }
 
-/** A blank line between blocks at the reader's gap between two paragraphs, whatever the body size. */
-private class HybridBlankLineSpan(private val spacing: HybridSpacing) :
+/**
+ * A blank line between blocks at the reader's gap between them, whatever the body size: the gap
+ * between two paragraphs, and more for each of its [neighbors] (0 to 2), the lines above and below
+ * that are a list item, a quote or a thematic break.
+ */
+internal class HybridBlankLineSpan(private val spacing: HybridSpacing, val neighbors: Int) :
     LineHeightSpan,
     UpdateLayout,
     HybridSpan {
-    override val look: Any get() = spacing
+    override val look: Any get() = spacing to neighbors
 
     override fun chooseHeight(
         text: CharSequence,
@@ -858,7 +869,8 @@ private class HybridBlankLineSpan(private val spacing: HybridSpacing) :
         fm: Paint.FontMetricsInt,
     ) {
         if (end >= text.length) return
-        val height = (spacing.blankLinePx / spacing.multiplier).roundToInt()
+        val gap = spacing.blankLinePx + neighbors * spacing.blankLineNeighborPx
+        val height = (gap / spacing.multiplier).roundToInt()
         fm.ascent = -(height * BLANK_LINE_ASCENT).roundToInt()
         fm.descent = height + fm.ascent
         fm.top = fm.ascent

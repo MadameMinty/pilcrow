@@ -48,7 +48,6 @@ private const val METRICS_PROBE_PX = 100f
 
 // Markwon's heading rule: the text colour at 75 of 255.
 private const val HEADING_RULE_ALPHA = 75f / 255f
-private const val TOP_PADDING_DP = 12f
 
 /** Room under the last line, so the end of the text can be brought up from the bottom edge. */
 private const val BOTTOM_PADDING_DP = 96f
@@ -173,13 +172,21 @@ private fun configure(editor: HybridEditText, context: Context, c: PilcrowColorS
     editor.isVerticalScrollBarEnabled = false
     editor.setPaddingRelative(
         (PAGE_MARGIN_DP * density).toInt(),
-        (TOP_PADDING_DP * density).toInt(),
+        hybridTopPaddingPx(density),
         (PAGE_MARGIN_DP * density).toInt(),
         (BOTTOM_PADDING_DP * density).toInt(),
     )
     editor.setHint(R.string.editor_accessibility_name)
     editor.setHintTextColor(c.secondaryText.toArgb())
 }
+
+/**
+ * The box's top padding in px: a paragraph's in the reader. Under the open file's line the reader's
+ * first block starts with its own padding, then the font's room above the first line. The box's first
+ * line has that room too, and a heading's first line adds the rest of a heading's padding
+ * ([HybridSpacing.headingTopPx]), so the first baseline is as far below the line as in the reader.
+ */
+internal fun hybridTopPaddingPx(density: Float): Int = (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt()
 
 /** The typefaces and colours Hybrid draws with, from the reader's font set and the active scheme. */
 internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: ThemeMode, fontSet: FontSet): HybridLook {
@@ -206,6 +213,9 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
                 density
             ).roundToInt(),
         blankLinePx = (paragraphGap * density).roundToInt(),
+        // As the reader rounds each padding: down to a whole px.
+        blankLineNeighborPx = (ProseBlockEntry.PROSE_VERTICAL_PADDING_DP * density).toInt() -
+            (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt(),
         ruleColor = c.primaryText.copy(alpha = HEADING_RULE_ALPHA).toArgb(),
         rulePx = density.roundToInt().coerceAtLeast(1),
         ruleBelowBaseline = metrics.bottom / METRICS_PROBE_PX,

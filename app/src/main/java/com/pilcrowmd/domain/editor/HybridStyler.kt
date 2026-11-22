@@ -55,7 +55,11 @@ enum class HybridStyle {
     /** A thematic break. */
     RULE,
 
-    /** A blank line outside a code block, with its newline: the gap between two blocks. */
+    /**
+     * A blank line outside a code block, with its newline: the gap between two blocks. `level` is how
+     * many of the lines above and below it (0 to 2) are a list item, a quote or a thematic break, the
+     * blocks the reader sets further from their neighbors than a paragraph.
+     */
     BLANK,
 
     /**
@@ -65,7 +69,10 @@ enum class HybridStyle {
     BLOCK_END,
 }
 
-/** [style] on `[start, end)` of the text; [level] is a heading's level and 0 for everything else. */
+/**
+ * [style] on `[start, end)` of the text; [level] is a heading's level, a [HybridStyle.BLANK] line's
+ * count of neighbors, and 0 for everything else.
+ */
 data class StyleRun(
     val start: Int,
     val end: Int,
@@ -130,6 +137,7 @@ object HybridStyler {
         val lines = LineReader(text, readFrom)
         var fence: OpenFence? = fenceAtReadFrom
         var previous = LineKind.OTHER
+        var aboveSetApart = false
         var firstStyled = -1
         while (lines.next()) {
             val start = lines.start
@@ -138,6 +146,8 @@ object HybridStyler {
             val emit = if (end >= from) out else null
             if (emit != null && firstStyled < 0) firstStyled = start
             val open = fence
+            var setApart = false
+            var blank = false
             previous = when {
                 start < frontmatterEnd -> {
                     emit?.add(StyleRun(start, end, HybridStyle.META))
@@ -155,12 +165,22 @@ object HybridStyler {
                 else -> {
                     val line = styleLine(text, start, end, emit, previous)
                     fence = line.opensFence
+                    setApart = line.setApart
+                    blank = line === BLANK_LINE
                     if (fence == null && endsBlock(text, start, end)) {
                         emit?.add(StyleRun(end, end + 1, HybridStyle.BLOCK_END))
                     }
                     line.kind
                 }
             }
+            // With its newline, so there is a character to carry the gap's height; the last line has none.
+            if (blank && emit != null && end < text.length) {
+                // The line below follows a blank one, so it is no setext underline.
+                val below = styleLine(text, end + 1, lineEnd(text, end + 1), null, LineKind.OTHER)
+                val neighbors = listOf(aboveSetApart, below.setApart).count { it }
+                emit.add(StyleRun(start, end + 1, HybridStyle.BLANK, neighbors))
+            }
+            aboveSetApart = setApart
         }
         // A setext underline styles the line above it too; above the first styled line, that is not asked for.
         if (firstStyled > 0) out.removeAll { it.start < firstStyled }
@@ -170,9 +190,12 @@ object HybridStyler {
     /** What a line was, as far as the next line's setext underline needs to know. */
     private enum class LineKind { PARAGRAPH, OTHER }
 
-    private class LineResult(val kind: LineKind, val opensFence: OpenFence? = null)
+    /** [setApart]: a line of a list item, a quote or a thematic break. */
+    private class LineResult(val kind: LineKind, val opensFence: OpenFence? = null, val setApart: Boolean = false)
 
     private val OTHER_LINE = LineResult(LineKind.OTHER)
+    private val BLANK_LINE = LineResult(LineKind.OTHER)
+    private val SET_APART_LINE = LineResult(LineKind.OTHER, setApart = true)
     private val PARAGRAPH_LINE = LineResult(LineKind.PARAGRAPH)
 
     /**
@@ -188,11 +211,7 @@ object HybridStyler {
         previous: LineKind,
     ): LineResult {
         val line = text.subSequence(start, end)
-        if (line.isBlank()) {
-            // With its newline, so there is a character to carry the gap's height; the last line has none.
-            if (end < text.length) out?.add(StyleRun(start, end + 1, HybridStyle.BLANK))
-            return OTHER_LINE
-        }
+        if (line.isBlank()) return BLANK_LINE
         val lead = LEAD.find(line) ?: return OTHER_LINE
         val indent = lead.groupValues[1].length
         val quotes = lead.groupValues[2]
@@ -201,11 +220,13 @@ object HybridStyler {
             if (ch == '>') out?.add(StyleRun(start + indent + i, start + indent + i + 1, HybridStyle.QUOTE_MARKER))
         }
         val body = text.subSequence(bodyStart, end)
+        val quoted = quotes.isNotEmpty()
+        val inQuote = if (quoted) SET_APART_LINE else OTHER_LINE
 
         val fence = fenceOpening(body)
         if (fence != null) {
             out?.add(StyleRun(bodyStart, end, HybridStyle.CODE_FENCE, fenceAfter = fence))
-            return LineResult(LineKind.OTHER, fence)
+            return LineResult(LineKind.OTHER, fence, quoted)
         }
         val underline = if (quotes.isEmpty() && previous == LineKind.PARAGRAPH) SETEXT_UNDERLINE.find(body) else null
         if (underline != null) {
@@ -218,19 +239,19 @@ object HybridStyler {
         }
         ATX_HEADING.find(body)?.let { m ->
             if (out != null) styleAtxHeading(text, bodyStart, m, out)
-            return OTHER_LINE
+            return inQuote
         }
         if (THEMATIC_BREAK.matches(body)) {
             out?.add(StyleRun(bodyStart, end, HybridStyle.RULE))
-            return OTHER_LINE
+            return SET_APART_LINE
         }
         if (body.startsWith('|')) {
             if (out != null) styleTableRow(body, bodyStart, out)
-            return OTHER_LINE
+            return inQuote
         }
         val contentStart = styleListMarker(text, body, bodyStart, end, out)
         if (out != null) InlineScanner(text, out).scan(contentStart, end, 0)
-        return if (contentStart == bodyStart && quotes.isEmpty()) PARAGRAPH_LINE else OTHER_LINE
+        return if (contentStart == bodyStart && !quoted) PARAGRAPH_LINE else SET_APART_LINE
     }
 
     /** The fence [body] opens, or null. A backtick fence's info string may not hold a backtick (CommonMark). */
@@ -552,11 +573,17 @@ private class InlineScanner(private val text: CharSequence, private val out: Mut
     }
 }
 
+/** The end of the line that starts at [start]: its newline's offset, or the text's length. */
+private fun lineEnd(text: CharSequence, start: Int): Int {
+    var end = start
+    while (end < text.length && text[end] != '\n') end++
+    return end
+}
+
 /** Whether the line `[start, end)` has text and the line after it is blank and not the text's last. */
 private fun endsBlock(text: CharSequence, start: Int, end: Int): Boolean {
     if (end >= text.length || text.subSequence(start, end).isBlank()) return false
-    var nextEnd = end + 1
-    while (nextEnd < text.length && text[nextEnd] != '\n') nextEnd++
+    val nextEnd = lineEnd(text, end + 1)
     // Like a blank line itself: the text's last line is no gap.
     return nextEnd < text.length && text.subSequence(end + 1, nextEnd).isBlank()
 }

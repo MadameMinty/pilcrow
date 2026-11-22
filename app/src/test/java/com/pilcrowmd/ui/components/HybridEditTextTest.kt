@@ -14,8 +14,10 @@ import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.HeadingScalePlugin
 import com.pilcrowmd.rendering.ProseBlockEntry
 import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -126,7 +128,11 @@ class HybridEditTextTest {
         val s = text!!
         return s.getSpans(0, s.length, Any::class.java)
             .filter { it.javaClass.simpleName.startsWith("Hybrid") }
-            .map { "${it.javaClass.simpleName}:${s.getSpanStart(it)}-${s.getSpanEnd(it)}" }
+            .map {
+                // A blank line's height is in its count of neighbors, not in its place.
+                val neighbors = (it as? HybridBlankLineSpan)?.neighbors?.toString().orEmpty()
+                "${it.javaClass.simpleName}$neighbors:${s.getSpanStart(it)}-${s.getSpanEnd(it)}"
+            }
             .sorted()
     }
 
@@ -138,7 +144,8 @@ class HybridEditTextTest {
     }
 
     private val sample =
-        "# T\n\npara **b**\n\n```\ncode\n\nmore\n```\n\ntail *i*\n\nSetext\n===\n\n> q\n\nlast `c`\n"
+        "# T\n\npara **b**\n\n```\ncode\n\nmore\n```\n\ntail *i*\n\nSetext\n===\n\n> q\n\nlast `c`\n" +
+            "\n- item\n- [ ] task\n\n---\n\n1. one\n\nend\n"
 
     @Test
     fun `an edit that opens or closes a fence restyles every line below it`() {
@@ -281,7 +288,7 @@ class HybridEditTextTest {
     fun `any run of edits leaves the layout a fresh box has`() {
         val random = java.util.Random(SEED)
         val box = editor(sample)
-        val alphabet = "`#*-= \nabcdefgh"
+        val alphabet = "`#*-=> \nabcdefgh"
         repeat(LAYOUT_FUZZ_EDITS) { i ->
             val s = box.text!!
             val at = random.nextInt(s.length + 1)
@@ -368,17 +375,18 @@ class HybridEditTextTest {
     }
 
     /** A box as the screen configures it for reading: the body size, and the look's own line spacing. */
-    private fun readingBox(text: String, width: Int): HybridEditText = HybridEditText(context).apply {
-        setPadding(0, 0, 0, 0)
-        look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.DEFAULT)
-        setBodySize(BODY_SP)
-        setFileText(text)
-        measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-        )
-        layout(0, 0, width, measuredHeight)
-    }
+    private fun readingBox(text: String, width: Int, fontSet: FontSet = FontSets.DEFAULT): HybridEditText =
+        HybridEditText(context).apply {
+            setPadding(0, 0, 0, 0)
+            look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, fontSet)
+            setBodySize(BODY_SP)
+            setFileText(text)
+            measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            layout(0, 0, width, measuredHeight)
+        }
 
     private fun HybridEditText.lineHeight(line: Int) = layout.getLineBottom(line) - layout.getLineTop(line)
 
@@ -398,6 +406,106 @@ class HybridEditTextTest {
         assertEquals(2 * ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP, box.lineHeight(1).toFloat(), PX_TOLERANCE)
         val body = box.lineHeight(0)
         assertTrue("a body line is taller than the gap, as in the reader", body > box.lineHeight(1))
+    }
+
+    @Test
+    fun `a blank line next to a list item, a quote or a rule is the reader's gap there`() {
+        val density = context.resources.displayMetrics.density
+        val paragraph = ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density
+        val other = ProseBlockEntry.PROSE_VERTICAL_PADDING_DP * density
+        listOf("- item", "1. item", "- [ ] task", "> quote", "---").forEach { block ->
+            val box = readingBox("para\n\n$block\n\npara\n\n$block\n\n$block\n", WIDTH)
+            assertEquals("a paragraph, then $block", paragraph + other, box.lineHeight(1).toFloat(), PX_TOLERANCE)
+            assertEquals("$block, then a paragraph", other + paragraph, box.lineHeight(3).toFloat(), PX_TOLERANCE)
+            assertEquals("$block, then $block", 2 * other, box.lineHeight(7).toFloat(), PX_TOLERANCE)
+        }
+        // A heading keeps its own padding on its own line; the blank line carries the list's.
+        val box = readingBox("# Heading\n\n- item\n\n## Heading\n", WIDTH)
+        assertEquals(paragraph + other, box.lineHeight(1).toFloat(), PX_TOLERANCE)
+        assertEquals(other + paragraph, box.lineHeight(3).toFloat(), PX_TOLERANCE)
+    }
+
+    @Test
+    fun `a blank line's gap follows an edit of the line next to it`() {
+        val box = editor("para\n\nitem\n\npara\n")
+        box.typeAt(6, "- ")
+        assertLaidOutAsFresh(box, "a paragraph made a list item")
+        assertEquals(listOf("HybridBlankLineSpan1:13-14", "HybridBlankLineSpan1:5-6"), box.blankLines())
+        box.text!!.delete(6, 8)
+        assertLaidOutAsFresh(box, "a list item made a paragraph")
+        assertEquals(listOf("HybridBlankLineSpan0:11-12", "HybridBlankLineSpan0:5-6"), box.blankLines())
+    }
+
+    private fun HybridEditText.blankLines() = styles().filter { it.startsWith("HybridBlankLineSpan") }
+
+    /** The box's top padding and the first line's room above its baseline, in px. */
+    private fun firstBaseline(text: String, fontSet: FontSet): Int {
+        val box = readingBox(text, WIDTH, fontSet)
+        return hybridTopPaddingPx(context.resources.displayMetrics.density) + box.layout.getLineBaseline(0)
+    }
+
+    /**
+     * How far below its view's top a reader block's first baseline lies: a text view set up as
+     * [ProseBlockEntry] sets its own, [paddingDp] above a first line at [scale] times the body size.
+     */
+    private fun readerFirstBaseline(paddingDp: Float, scale: Float, fontSet: FontSet): Int {
+        val line = android.text.SpannableString("Heading")
+        line.setSpan(android.text.style.RelativeSizeSpan(scale), 0, line.length, 0)
+        val view = android.widget.TextView(context).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, BODY_SP)
+            setLineSpacing(0f, PreviewLineHeightMultiplier)
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, fontSet.readingRegular)
+            setPadding(0, (paddingDp * resources.displayMetrics.density).toInt(), 0, 0)
+            text = line
+            measure(
+                View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            layout(0, 0, WIDTH, measuredHeight)
+        }
+        return view.paddingTop + view.layout.getLineBaseline(0)
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `the first paragraph's baseline is as far below the box's top as a reader paragraph's`() {
+        FontSets.ALL.forEach { fontSet ->
+            val reader = readerFirstBaseline(ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP, 1f, fontSet)
+            assertEquals(fontSet.id, reader, firstBaseline("para\n\nmore\n", fontSet))
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `a first heading's baseline is as far below the box's top as a reader heading's`() {
+        FontSets.ALL.forEach { fontSet ->
+            HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS.forEachIndexed { i, scale ->
+                val reader = readerFirstBaseline(ProseBlockEntry.HEADING_TOP_PADDING_DP, scale, fontSet)
+                val heading = "#".repeat(i + 1) + " Heading\n\nbody\n"
+                // The heading's extra is rounded on its own, the reader's padding as one.
+                assertEquals(
+                    "${fontSet.id} level ${i + 1}",
+                    reader.toFloat(),
+                    firstBaseline(heading, fontSet).toFloat(),
+                    1f,
+                )
+            }
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `a heading further down stands off the text above it as before, whatever the font's top`() {
+        FontSets.ALL.forEach { fontSet ->
+            val box = readingBox("body\n\n# Heading\n\nbody\n", WIDTH, fontSet)
+            val plain = readingBox("body\n\n# Heading", WIDTH, fontSet)
+            val density = context.resources.displayMetrics.density
+            val extra =
+                (ProseBlockEntry.HEADING_TOP_PADDING_DP - ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP) * density
+            val above = box.layout.getLineBaseline(2) - box.layout.getLineTop(2)
+            val natural = plain.layout.getLineBaseline(2) - plain.layout.getLineTop(2)
+            assertEquals(fontSet.id, extra, (above - natural).toFloat(), PX_TOLERANCE)
+        }
     }
 
     @Test
@@ -466,6 +574,9 @@ class HybridEditTextTest {
 
     private companion object {
         const val PX_TOLERANCE = 1.5f
+
+        /** A density at which the font's top and its ascent are whole px apart. */
+        const val DENSE = "xxhdpi"
         const val WIDTH = 1080
         const val NARROW = 300
         const val WIDE = 900

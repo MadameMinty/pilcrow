@@ -190,7 +190,7 @@ class HybridStylerTest {
     @Test
     fun `front matter is meta line by line, and only at the very start`() {
         assertEquals(listOf("META:---", "META:title: x", "META:---", "RULE:---"), pieces("---\ntitle: x\n---\n---"))
-        assertEquals(listOf("BLANK:\n", "RULE:---"), pieces("\n---"))
+        assertEquals(listOf("BLANK1:\n", "RULE:---"), pieces("\n---"))
     }
 
     @Test
@@ -202,7 +202,7 @@ class HybridStylerTest {
     @Test
     fun `dashes after a list item or a blank line are a rule`() {
         assertEquals(listOf("LIST_MARKER:-", "RULE:---"), pieces("- a\n---"))
-        assertEquals(listOf("BLANK:\n", "RULE:---"), pieces("\n---"))
+        assertEquals(listOf("BLANK1:\n", "RULE:---"), pieces("\n---"))
     }
 
     @Test
@@ -234,6 +234,37 @@ class HybridStylerTest {
     fun `a blank line takes its newline, a line of spaces too, the last line nothing`() {
         assertEquals(listOf("BLOCK_END:\n", "BLANK:\n", "BLANK:  \n"), pieces("a\n\n  \nb\n"))
         assertEquals(emptyList<String>(), pieces("a\n"))
+    }
+
+    private fun blanks(text: String, from: Int = 0, to: Int = text.length): List<Int> =
+        HybridStyler.runs(text, from, to).filter { it.style == BLANK }.map { it.level }
+
+    @Test
+    fun `a blank line counts the list items, quotes and rules next to it`() {
+        assertEquals(listOf(0), blanks("para\n\npara"))
+        assertEquals(listOf(0, 0), blanks("# Heading\n\n| a |\n\n```\ncode\n```"))
+        assertEquals(listOf(1, 1), blanks("para\n\n- item\n\npara"))
+        assertEquals(listOf(1, 1), blanks("# Heading\n\n1. item\n\n## Heading"))
+        assertEquals(listOf(1, 1), blanks("para\n\n> quote\n\npara"))
+        assertEquals(listOf(1, 1), blanks("para\n\n***\n\npara"))
+        assertEquals(listOf(2, 2), blanks("- item\n\n> quote\n\n---\n"))
+        assertEquals(listOf(1), blanks("> # Quoted heading\n\npara"))
+    }
+
+    @Test
+    fun `a blank line counts no neighbor that only looks like a list item or a rule`() {
+        // A setext underline, the front matter's end, a code line, another blank line.
+        assertEquals(listOf(0), blanks("Title\n---\n\npara"))
+        assertEquals(listOf(0), blanks("---\nk: v\n---\n\npara"))
+        assertEquals(listOf(0, 0), blanks("para\n\n```\n- code\n```\n\npara"))
+        assertEquals(listOf(1, 0, 1), blanks("- item\n\n\n\n- item"))
+    }
+
+    @Test
+    fun `a range that starts on a blank line still sees the line above it`() {
+        val text = "- item\n\npara\n\n> quote"
+        assertEquals(listOf(1), blanks(text, 7, 7))
+        assertEquals(listOf(1), blanks(text, 13, 13))
     }
 
     @Test
