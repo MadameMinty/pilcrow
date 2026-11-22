@@ -146,7 +146,11 @@ private fun StatisticsRows(statistics: DocumentStatistics) {
             spoken = readingTime(statistics.readingMinutes, ::number, spoken = true),
         )
         Text(
-            text = stringResource(R.string.statistics_footnote, DocumentStatistics.WORDS_PER_MINUTE),
+            text = stringResource(
+                R.string.statistics_footnote,
+                DocumentStatistics.WORDS_PER_MINUTE,
+                DocumentStatistics.FORMULA_CHARACTERS_PER_WORD,
+            ),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 12.dp),
         )

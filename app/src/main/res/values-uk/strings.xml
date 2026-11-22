@@ -120,7 +120,7 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">Підрахунок…</string>
     <string name="statistics_out_of_memory">Недостатньо пам’яті, щоб порахувати цей документ.</string>
-    <string name="statistics_footnote">Підраховано текст, який показує режим читання: код враховується, front matter ні. Рядки рахуються як у файлі. Час читання за швидкості %1$d слів на хвилину.</string>
+    <string name="statistics_footnote">Підраховано текст, який показує режим читання: код враховується, front matter і формули ні. Рядки рахуються як у файлі. Час читання за швидкості %1$d слів на хвилину, рахуючи кожні %2$d символів формули як одне слово.</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Жирний</string>
     <string name="format_italic">Курсив</string>

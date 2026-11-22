@@ -69,7 +69,10 @@ class StatisticsDialogTest {
         assertRow("Reading time, 6 minutes")
         // The row's own texts are not separate TalkBack stops.
         composeRule.onAllNodesWithText("Words").assertCountEquals(0)
-        composeRule.onNodeWithText("Reading time at 230 words a minute.", substring = true).assertExists()
+        composeRule.onNodeWithText(
+            "Reading time at 230 words a minute, with every 5 characters of a formula as a word.",
+            substring = true,
+        ).assertExists()
     }
 
     @Test

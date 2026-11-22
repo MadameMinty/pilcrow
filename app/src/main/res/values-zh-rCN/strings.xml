@@ -105,7 +105,7 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">正在统计…</string>
     <string name="statistics_out_of_memory">内存不足，无法统计此文档。</string>
-    <string name="statistics_footnote">按阅读模式显示的文本统计：代码计入，前置元数据（front matter）不计入。行数为文件的行数。阅读时间按每分钟 %1$d 个词计算。</string>
+    <string name="statistics_footnote">按阅读模式显示的文本统计：代码计入，前置元数据（front matter）和公式不计入。行数为文件的行数。阅读时间按每分钟 %1$d 个词计算，公式每 %2$d 个字符计为一个词。</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">粗体</string>
     <string name="format_italic">斜体</string>

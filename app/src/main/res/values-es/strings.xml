@@ -115,7 +115,7 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">Contando…</string>
     <string name="statistics_out_of_memory">No hay memoria suficiente para contar este documento.</string>
-    <string name="statistics_footnote">Se cuenta el texto que muestra el modo de lectura: el código cuenta, el front matter no. Las líneas son las del archivo. Tiempo de lectura a %1$d palabras por minuto.</string>
+    <string name="statistics_footnote">Se cuenta el texto que muestra el modo de lectura: el código cuenta, el front matter y las fórmulas no. Las líneas son las del archivo. Tiempo de lectura a %1$d palabras por minuto, con cada %2$d caracteres de una fórmula como una palabra.</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Negrita</string>
     <string name="format_italic">Cursiva</string>
