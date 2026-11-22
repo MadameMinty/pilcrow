@@ -111,6 +111,7 @@
     <string name="statistics_counting">Wird gezählt…</string>
     <string name="statistics_out_of_memory">Nicht genug Speicher, um dieses Dokument zu zählen.</string>
     <string name="statistics_footnote">Gezählt wird der Text, den der Lesemodus zeigt: Code zählt mit, Front Matter und Formeln nicht. Zeilen sind die Zeilen der Datei. Lesezeit bei %1$d Wörtern pro Minute, je %2$d Zeichen einer Formel als ein Wort.</string>
+    <string name="statistics_footnote_plain">Gezählt wird der Text, wie er geschrieben ist. Zeilen sind die Zeilen der Datei. Lesezeit bei %1$d Wörtern pro Minute.</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Fett</string>
     <string name="format_italic">Kursiv</string>

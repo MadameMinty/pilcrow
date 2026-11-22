@@ -95,6 +95,15 @@ class StatisticsDialogTest {
     }
 
     @Test
+    fun plainTextFootnoteSaysItCountsTheTextAsWritten() {
+        show(counted(words = 10, headings = null))
+        composeRule.onNodeWithText(
+            "Counted on the text as written. Lines are the file's lines. Reading time at 230 words a minute.",
+        ).assertExists()
+        composeRule.onAllNodesWithText("formula", substring = true).assertCountEquals(0)
+    }
+
+    @Test
     @Config(qualifiers = "de-w411dp-h891dp-night-xxhdpi")
     fun numbersAreGroupedTheLanguagesWay() {
         show(counted(words = 1_234))

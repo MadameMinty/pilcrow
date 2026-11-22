@@ -223,6 +223,8 @@
     <string name="statistics_out_of_memory">Not enough memory to count this document.</string>
     <!-- Statistics dialog footnote: what is counted. %1$d is the reading speed the reading time assumes, in words a minute (230). %2$d is how many characters of a formula's source the reading time counts as one word (5). Full sentences. -->
     <string name="statistics_footnote">Counted on the text reading mode shows: code counts, front matter and formulas do not. Lines are the file\'s lines. Reading time at %1$d words a minute, with every %2$d characters of a formula as a word.</string>
+    <!-- Statistics dialog footnote for a document counted as plain text (a .txt file, a file shown as plain text, or one too large to render): every character counts as written, Markdown syntax and formulas included. %1$d is the reading speed in words a minute (230). Full sentences. -->
+    <string name="statistics_footnote_plain">Counted on the text as written. Lines are the file\'s lines. Reading time at %1$d words a minute.</string>
     <!-- TalkBack: one Statistics dialog row, read as one item. %1$s: the row label, %2$s: its value, e.g. "Words, 1,234". -->
     <string name="statistics_row_spoken">%1$s, %2$s</string>
 
