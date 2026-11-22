@@ -172,21 +172,24 @@ fun SettingsScreen(
                     fontSize = 12.sp,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(c.secondarySurface)
-                    // M-307: without a role TalkBack reads "Close Settings" and nothing to say it acts.
-                    .clickable(role = Role.Button) { onClose() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.settings_close),
-                    tint = c.primaryText,
-                    modifier = Modifier.size(16.dp),
-                )
+            val closeLabel = stringResource(R.string.settings_close)
+            Tooltip(closeLabel) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(c.secondarySurface)
+                        // M-307: without a role TalkBack reads "Close Settings" and nothing to say it acts.
+                        .clickable(role = Role.Button) { onClose() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = closeLabel,
+                        tint = c.primaryText,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
 
@@ -762,16 +765,18 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "A",
-            color = c.secondaryText,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { onChange(steppedScale(scale, -5)) }
-                .clearAndSetSemantics { contentDescription = smallerText }
-                .padding(4.dp),
-        )
+        Tooltip(smallerText) {
+            Text(
+                text = "A",
+                color = c.secondaryText,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { onChange(steppedScale(scale, -5)) }
+                    .clearAndSetSemantics { contentDescription = smallerText }
+                    .padding(4.dp),
+            )
+        }
         Slider(
             value = scale,
             onValueChange = { onChange((it * 100f).roundToInt() / 100f) }, // snap to whole-% steps
@@ -793,16 +798,18 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
                 inactiveTickColor = Color.Transparent,
             ),
         )
-        Text(
-            text = "A",
-            color = c.secondaryText,
-            fontSize = 19.sp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { onChange(steppedScale(scale, +5)) }
-                .clearAndSetSemantics { contentDescription = largerText }
-                .padding(4.dp),
-        )
+        Tooltip(largerText) {
+            Text(
+                text = "A",
+                color = c.secondaryText,
+                fontSize = 19.sp,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { onChange(steppedScale(scale, +5)) }
+                    .clearAndSetSemantics { contentDescription = largerText }
+                    .padding(4.dp),
+            )
+        }
         Box(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
