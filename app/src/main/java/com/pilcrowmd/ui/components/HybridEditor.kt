@@ -4,6 +4,7 @@
 package com.pilcrowmd.ui.components
 
 import android.content.Context
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.InputType
 import android.view.Gravity
@@ -29,6 +30,7 @@ import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.HeadingScalePlugin
+import com.pilcrowmd.rendering.ProseBlockEntry
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
@@ -37,8 +39,15 @@ import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.hybridColors
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.DocumentId
+import kotlin.math.roundToInt
 
 private const val PAGE_MARGIN_DP = 20f
+
+// Any size will do: the face's metrics are read per px of it.
+private const val METRICS_PROBE_PX = 100f
+
+// Markwon's heading rule: the text colour at 75 of 255.
+private const val HEADING_RULE_ALPHA = 75f / 255f
 private const val TOP_PADDING_DP = 12f
 
 /** Room under the last line, so the end of the text can be brought up from the bottom edge. */
@@ -157,7 +166,6 @@ private fun configure(editor: HybridEditText, context: Context, c: PilcrowColorS
     editor.setTextColor(c.primaryText.toArgb())
     editor.highlightColor = c.searchHighlight.toArgb()
     editor.setBodySize(PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale)
-    editor.setLineSpacing(0f, PreviewLineHeightMultiplier)
     editor.gravity = Gravity.TOP or Gravity.START
     editor.inputType = InputType.TYPE_CLASS_TEXT or
         InputType.TYPE_TEXT_FLAG_MULTI_LINE or
@@ -177,6 +185,31 @@ private fun configure(editor: HybridEditText, context: Context, c: PilcrowColorS
 internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: ThemeMode, fontSet: FontSet): HybridLook {
     fun font(res: Int, fallback: Typeface): Typeface = ResourcesCompat.getFont(context, res) ?: fallback
     val reading = font(fontSet.readingRegular, Typeface.SERIF)
+    val density = context.resources.displayMetrics.density
+    // The reading face's own line height and bottom, per px of text size.
+    val metrics = Paint().apply {
+        typeface = reading
+        textSize = METRICS_PROBE_PX
+    }.fontMetrics
+    val naturalLine = (metrics.descent - metrics.ascent) / METRICS_PROBE_PX
+    // What the reader puts between blocks: a paragraph's padding either side of the gap, and a heading's own.
+    val paragraphGap = 2 * ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP
+    val spacing = HybridSpacing(
+        multiplier = PreviewLineHeightMultiplier,
+        headingPitch = if (naturalLine > 0f) PilcrowTypography.HEADING_LINE_HEIGHT / naturalLine else 1f,
+        headingTopPx = (
+            (ProseBlockEntry.HEADING_TOP_PADDING_DP - ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP) *
+                density
+            ).roundToInt(),
+        headingBottomPx = (
+            (ProseBlockEntry.HEADING_BOTTOM_PADDING_DP - ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP) *
+                density
+            ).roundToInt(),
+        blankLinePx = (paragraphGap * density).roundToInt(),
+        ruleColor = c.primaryText.copy(alpha = HEADING_RULE_ALPHA).toArgb(),
+        rulePx = density.roundToInt().coerceAtLeast(1),
+        ruleBelowBaseline = metrics.bottom / METRICS_PROBE_PX,
+    )
     return HybridLook(
         colors = hybridColors(c, themeMode),
         textColor = c.primaryText.toArgb(),
@@ -184,8 +217,8 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
         inlineCodeBackground = c.inlineCodeBg.toArgb(),
         codeBlockBackground = c.codeBlockBg.toArgb(),
         reading = reading,
-        readingBold = font(fontSet.readingBold, Typeface.create(reading, Typeface.BOLD)),
         mono = font(fontSet.monoRegular, Typeface.MONOSPACE),
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
+        spacing = spacing,
     )
 }

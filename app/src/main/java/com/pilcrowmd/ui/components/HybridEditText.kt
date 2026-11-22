@@ -23,11 +23,13 @@ import android.text.TextWatcher
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LineBackgroundSpan
+import android.text.style.LineHeightSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import android.text.style.UpdateLayout
 import android.util.Log
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -46,8 +48,36 @@ import com.pilcrowmd.domain.markdown.MarkdownFormatting
 import com.pilcrowmd.ui.theme.HybridColors
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import java.util.Locale
+import kotlin.math.roundToInt
 
-/** Everything the Hybrid editor needs to draw a text: colours, typefaces and the heading scale. */
+/**
+ * The reader's vertical spacing, as the one text box of Hybrid mode needs it. The reader pads each
+ * block's own view; here a block's first and last lines and the blank lines between blocks carry it.
+ */
+@Suppress("LongParameterList") // One per measure the reader spaces its blocks by; a bag of values.
+class HybridSpacing(
+    /** The box's line spacing multiplier, which the platform applies after a line's height is chosen. */
+    val multiplier: Float,
+    /** A wrapped heading's line pitch, as a multiple of the line's natural height (the reader's 1.2 x font size). */
+    val headingPitch: Float,
+    /** Space above a heading's first line and below its last, beyond the blank lines around it, in px. */
+    val headingTopPx: Int,
+    val headingBottomPx: Int,
+    /** The height of a blank line between blocks, in px: the reader's gap between two paragraphs. */
+    val blankLinePx: Int,
+    /**
+     * The rule under a level 1 or 2 heading: its colour, its height in px, and how far below the
+     * baseline its bottom lies, per px of text size.
+     */
+    val ruleColor: Int,
+    val rulePx: Int,
+    val ruleBelowBaseline: Float,
+)
+
+/**
+ * Everything the Hybrid editor needs to draw a text as the reader draws it: colours, typefaces, the
+ * heading scale, and the reader's spacing between and inside blocks.
+ */
 @Suppress("LongParameterList") // One per thing the text is drawn with; a bag of values, not a call.
 class HybridLook(
     val colors: HybridColors,
@@ -56,10 +86,11 @@ class HybridLook(
     val inlineCodeBackground: Int,
     val codeBlockBackground: Int,
     val reading: Typeface,
-    val readingBold: Typeface,
     val mono: Typeface,
     /** H1 to H6 as multiples of the body size. */
     val headingScale: FloatArray,
+    /** The reader's spacing, in the box's terms. */
+    val spacing: HybridSpacing,
 )
 
 /**
@@ -112,6 +143,8 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             field = value
             if (value != null) {
                 typeface = value.reading
+                // The spans that set heading and blank-line heights divide by this, so it is set with them.
+                setLineSpacing(0f, value.spacing.multiplier)
                 if (length() > 0) reloadStyled()
             }
         }
@@ -582,9 +615,12 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.headingMarker.toArgb()))
             }
             HybridStyle.HEADING_TEXT -> {
-                set(HybridSizeSpan(look.headingScale[run.level - 1]))
-                set(HybridTypefaceSpan(look.readingBold))
+                val scale = look.headingScale[run.level - 1]
+                set(HybridSizeSpan(scale))
+                set(HybridBoldSpan())
                 set(HybridColorSpan(c.headingText.toArgb()))
+                set(HybridHeadingLineSpan(look.spacing))
+                if (run.level <= RULED_HEADING_LEVELS) set(HybridHeadingRuleSpan(look.spacing, scale))
             }
             HybridStyle.MARKER, HybridStyle.QUOTE_MARKER, HybridStyle.RULE -> set(HybridColorSpan(c.marker.toArgb()))
             HybridStyle.LIST_MARKER -> set(HybridColorSpan(c.listMarker.toArgb()))
@@ -593,7 +629,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridTaskSpan(checked = run.style == HybridStyle.TASK_CHECKED))
             }
             HybridStyle.BOLD -> {
-                set(HybridTypefaceSpan(look.readingBold))
+                set(HybridBoldSpan())
                 set(HybridColorSpan(c.bold.toArgb()))
             }
             HybridStyle.ITALIC -> {
@@ -601,7 +637,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.italic.toArgb()))
             }
             HybridStyle.BOLD_ITALIC -> {
-                set(HybridTypefaceSpan(look.readingBold))
+                set(HybridBoldSpan())
                 set(HybridStyleSpan(Typeface.ITALIC))
                 set(HybridColorSpan(c.bold.toArgb()))
             }
@@ -623,12 +659,16 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
                 set(HybridColorSpan(c.link.toArgb()))
             }
             HybridStyle.LINK_URL -> set(HybridColorSpan(c.url.toArgb()))
+            HybridStyle.BLANK -> set(HybridBlankLineSpan(look.spacing))
         }
     }
 
     private companion object {
         const val TAG = "HybridEditText"
         const val SIZE_EPSILON = 0.1f
+
+        /** The reader draws a rule under headings of level 1 and 2 (Markwon's HeadingSpan). */
+        const val RULED_HEADING_LEVELS = 2
 
         /** Languages whose locale picks the form a character shared between them is drawn in. */
         val SHARED_CHARACTER_LANGUAGES = setOf("zh", "ja", "ko")
@@ -710,6 +750,124 @@ private class HybridUnderlineSpan :
     UnderlineSpan(),
     HybridSpan {
     override val look: Any? get() = null
+}
+
+/**
+ * Bold as the reader draws it, for headings and bold text alike: the regular face thickened by the
+ * platform (Markwon's default, with no heading typeface set), not the font's own Bold file.
+ */
+private class HybridBoldSpan :
+    MetricAffectingSpan(),
+    HybridSpan {
+    override val look: Any? get() = null
+
+    override fun updateMeasureState(paint: TextPaint) {
+        paint.isFakeBoldText = true
+    }
+
+    override fun updateDrawState(paint: TextPaint) {
+        paint.isFakeBoldText = true
+    }
+}
+
+/**
+ * A heading's lines as the reader sets them: its wrapped lines [HybridSpacing.headingPitch] apart
+ * instead of the body's multiplier, and the reader's padding above its first line and below its last.
+ * The box's multiplier is applied to the height chosen here, so every height is divided by it first.
+ */
+private class HybridHeadingLineSpan(private val spacing: HybridSpacing) :
+    LineHeightSpan,
+    UpdateLayout,
+    HybridSpan {
+    override val look: Any get() = spacing
+
+    // The font's own ascent on this heading's lines, as its first line had it.
+    private var fontAscent = 0
+
+    override fun chooseHeight(
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        spanstartv: Int,
+        lineHeight: Int,
+        fm: Paint.FontMetricsInt,
+    ) {
+        val spanned = text as? Spanned ?: return
+        // The span's first line: the one whose top is where the span's lines begin.
+        val first = spanstartv == lineHeight
+        // The platform hands each further line of the paragraph the ascent this span left on the
+        // line before, not the font's own, so the padding above the first line would be on them all.
+        if (first) fontAscent = fm.ascent else fm.ascent = fontAscent
+        // The text's very last line gets no multiplier, so it keeps the height the font gives it.
+        if (end >= text.length) return
+        val last = spanned.getSpanEnd(this) in (start + 1)..end
+        val natural = fm.descent - fm.ascent
+        val below = if (last) natural + spacing.headingBottomPx else (natural * spacing.headingPitch).roundToInt()
+        if (first) fm.ascent -= spacing.headingTopPx
+        val above = if (first) spacing.headingTopPx else 0
+        fm.descent = fm.ascent + ((above + below) / spacing.multiplier).roundToInt()
+        fm.top = fm.ascent
+        fm.bottom = fm.descent
+    }
+}
+
+/** The rule the reader draws under a level 1 or 2 heading, at the bottom of the heading's last line. */
+private class HybridHeadingRuleSpan(private val spacing: HybridSpacing, private val scale: Float) :
+    LineBackgroundSpan,
+    HybridSpan {
+    override val look: Any get() = spacing to scale
+
+    @Suppress("LongParameterList") // LineBackgroundSpan's signature
+    override fun drawBackground(
+        canvas: Canvas,
+        paint: Paint,
+        left: Int,
+        right: Int,
+        top: Int,
+        baseline: Int,
+        bottom: Int,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        lineNumber: Int,
+    ) {
+        val spanned = text as? Spanned ?: return
+        if (spanned.getSpanEnd(this) !in (start + 1)..end) return
+        val ruleBottom = baseline + paint.textSize * scale * spacing.ruleBelowBaseline
+        val was = paint.color
+        paint.color = spacing.ruleColor
+        canvas.drawRect(left.toFloat(), ruleBottom - spacing.rulePx, right.toFloat(), ruleBottom, paint)
+        paint.color = was
+    }
+}
+
+/** A blank line between blocks at the reader's gap between two paragraphs, whatever the body size. */
+private class HybridBlankLineSpan(private val spacing: HybridSpacing) :
+    LineHeightSpan,
+    UpdateLayout,
+    HybridSpan {
+    override val look: Any get() = spacing
+
+    override fun chooseHeight(
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        spanstartv: Int,
+        lineHeight: Int,
+        fm: Paint.FontMetricsInt,
+    ) {
+        if (end >= text.length) return
+        val height = (spacing.blankLinePx / spacing.multiplier).roundToInt()
+        fm.ascent = -(height * BLANK_LINE_ASCENT).roundToInt()
+        fm.descent = height + fm.ascent
+        fm.top = fm.ascent
+        fm.bottom = fm.descent
+    }
+
+    private companion object {
+        /** The share of a blank line above its baseline, about a text line's own. */
+        const val BLANK_LINE_ASCENT = 0.8f
+    }
 }
 
 /** A typeface, the whole typeface: `TypefaceSpan(Typeface)` needs API 28 and minSdk is 26. */

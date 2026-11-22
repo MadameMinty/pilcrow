@@ -54,6 +54,9 @@ enum class HybridStyle {
 
     /** A thematic break. */
     RULE,
+
+    /** A blank line outside a code block, with its newline: the gap between two blocks. */
+    BLANK,
 }
 
 /** [style] on `[start, end)` of the text; [level] is a heading's level and 0 for everything else. */
@@ -176,7 +179,11 @@ object HybridStyler {
         previous: LineKind,
     ): LineResult {
         val line = text.subSequence(start, end)
-        if (line.isBlank()) return OTHER_LINE
+        if (line.isBlank()) {
+            // With its newline, so there is a character to carry the gap's height; the last line has none.
+            if (end < text.length) out?.add(StyleRun(start, end + 1, HybridStyle.BLANK))
+            return OTHER_LINE
+        }
         val lead = LEAD.find(line) ?: return OTHER_LINE
         val indent = lead.groupValues[1].length
         val quotes = lead.groupValues[2]

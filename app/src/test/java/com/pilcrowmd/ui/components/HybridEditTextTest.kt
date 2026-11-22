@@ -11,8 +11,11 @@ import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.markdown.FormatAction
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.rendering.HeadingScalePlugin
+import com.pilcrowmd.rendering.ProseBlockEntry
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.PilcrowTypography
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -364,7 +367,93 @@ class HybridEditTextTest {
         assertEquals("- [ ] task", box.fileText())
     }
 
+    /** A box as the screen configures it for reading: the body size, and the look's own line spacing. */
+    private fun readingBox(text: String, width: Int): HybridEditText = HybridEditText(context).apply {
+        setPadding(0, 0, 0, 0)
+        look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.DEFAULT)
+        setBodySize(BODY_SP)
+        setFileText(text)
+        measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        layout(0, 0, width, measuredHeight)
+    }
+
+    private fun HybridEditText.lineHeight(line: Int) = layout.getLineBottom(line) - layout.getLineTop(line)
+
+    @Test
+    fun `a wrapped heading's lines sit as far apart as the reader sets them`() {
+        val box = readingBox("# One two three four five six seven eight nine ten\n\nbody\n", NARROW)
+        assertTrue("the heading must wrap, or the case proves nothing", box.layout.getLineForOffset(40) > 0)
+        val headingSize = BODY_SP * HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS[0]
+        // Lines after the first and before the last carry no padding: the pitch alone.
+        val pitch = box.layout.getLineBaseline(1) - box.layout.getLineBaseline(0)
+        assertEquals(PilcrowTypography.HEADING_LINE_HEIGHT * headingSize, pitch.toFloat(), PX_TOLERANCE)
+    }
+
+    @Test
+    fun `a blank line between two paragraphs is the reader's gap between them`() {
+        val box = readingBox("first\n\nsecond\n", WIDTH)
+        assertEquals(2 * ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP, box.lineHeight(1).toFloat(), PX_TOLERANCE)
+        val body = box.lineHeight(0)
+        assertTrue("a body line is taller than the gap, as in the reader", body > box.lineHeight(1))
+    }
+
+    @Test
+    fun `a heading stands off the text around it as in the reader`() {
+        val box = readingBox("before\n\n## Heading\n\nafter\n", WIDTH)
+        val plain = readingBox("before\n\n## Heading", WIDTH)
+        // Above: the blank line plus the heading's own extra make the reader's 30dp (24 + a paragraph's 6).
+        val headingLine = 2
+        val natural = plain.lineHeight(headingLine) // the text's last line: the font's own height
+        val above = box.lineHeight(1) + (box.layout.getLineBaseline(headingLine) - box.layout.getLineTop(headingLine)) -
+            (plain.layout.getLineBaseline(headingLine) - plain.layout.getLineTop(headingLine))
+        assertEquals(
+            ProseBlockEntry.HEADING_TOP_PADDING_DP + ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP,
+            above.toFloat(),
+            PX_TOLERANCE,
+        )
+        // Below: what the heading line adds under its text, plus the blank line, make 18dp (12 + 6).
+        val below =
+            box.lineHeight(headingLine) -
+                (ProseBlockEntry.HEADING_TOP_PADDING_DP - ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP) -
+                natural + box.lineHeight(3)
+        assertEquals(
+            ProseBlockEntry.HEADING_BOTTOM_PADDING_DP + ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP,
+            below,
+            PX_TOLERANCE,
+        )
+    }
+
+    @Test
+    fun `headings and bold text are the regular face thickened, as the reader draws them`() {
+        val box = readingBox("# Heading\n\nsome **bold** and ***both***\n", WIDTH)
+        val s = box.text!!
+        fun paintAt(offset: Int): android.text.TextPaint {
+            val paint = android.text.TextPaint(box.paint)
+            s.getSpans(offset, offset + 1, android.text.style.CharacterStyle::class.java).forEach {
+                it.updateDrawState(paint)
+            }
+            return paint
+        }
+        listOf("Heading", "bold", "both").forEach { word ->
+            val paint = paintAt(box.fileText().indexOf(word))
+            assertTrue("$word is thickened", paint.isFakeBoldText)
+            assertEquals("$word keeps the regular weight's file", false, paint.typeface.isBold)
+        }
+        assertEquals(false, paintAt(box.fileText().indexOf("some")).isFakeBoldText)
+    }
+
+    @Test
+    fun `level 1 and 2 headings get the reader's rule, deeper ones none`() {
+        val box = readingBox("# One\n\n## Two\n\n### Three\n", WIDTH)
+        val rules = box.styles().filter { it.startsWith("HybridHeadingRuleSpan") }
+        assertEquals(setOf("HybridHeadingRuleSpan:2-5", "HybridHeadingRuleSpan:10-13"), rules.toSet())
+    }
+
     private companion object {
+        const val PX_TOLERANCE = 1.5f
         const val WIDTH = 1080
         const val NARROW = 300
         const val WIDE = 900

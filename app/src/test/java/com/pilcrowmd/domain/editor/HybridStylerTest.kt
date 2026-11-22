@@ -3,6 +3,7 @@
 
 package com.pilcrowmd.domain.editor
 
+import com.pilcrowmd.domain.editor.HybridStyle.BLANK
 import com.pilcrowmd.domain.editor.HybridStyle.BOLD
 import com.pilcrowmd.domain.editor.HybridStyle.BOLD_ITALIC
 import com.pilcrowmd.domain.editor.HybridStyle.CODE
@@ -189,7 +190,7 @@ class HybridStylerTest {
     @Test
     fun `front matter is meta line by line, and only at the very start`() {
         assertEquals(listOf("META:---", "META:title: x", "META:---", "RULE:---"), pieces("---\ntitle: x\n---\n---"))
-        assertEquals(listOf("RULE:---"), pieces("\n---"))
+        assertEquals(listOf("BLANK:\n", "RULE:---"), pieces("\n---"))
     }
 
     @Test
@@ -201,7 +202,7 @@ class HybridStylerTest {
     @Test
     fun `dashes after a list item or a blank line are a rule`() {
         assertEquals(listOf("LIST_MARKER:-", "RULE:---"), pieces("- a\n---"))
-        assertEquals(listOf("RULE:---"), pieces("\n---"))
+        assertEquals(listOf("BLANK:\n", "RULE:---"), pieces("\n---"))
     }
 
     @Test
@@ -225,19 +226,30 @@ class HybridStylerTest {
     }
 
     @Test
-    fun `a range on an empty line styles nothing and does not throw`() {
-        assertEquals(emptyList<String>(), pieces("a\n\nb", 2, 2))
+    fun `a range on an empty line styles that line alone and does not throw`() {
+        assertEquals(listOf("BLANK:\n"), pieces("a\n\nb", 2, 2))
+    }
+
+    @Test
+    fun `a blank line takes its newline, a line of spaces too, the last line nothing`() {
+        assertEquals(listOf("BLANK:\n", "BLANK:  \n"), pieces("a\n\n  \nb\n"))
+        assertEquals(emptyList<String>(), pieces("a\n"))
+    }
+
+    @Test
+    fun `an empty line inside a code block is code, not a gap`() {
+        assertEquals(listOf("CODE_FENCE:```", "CODE_BLOCK:\n", "CODE_FENCE:```"), pieces("```\n\n```"))
     }
 
     @Test
     fun `every style has a home`() {
         val text = "---\nk: v\n---\n# H **b** *i* ***bi*** ~~s~~ `c` [t](u) <https://a>\n" +
-            "- [ ] a\n- [x] b\n> q\n|a|\n---\n```\nx\n```\n"
+            "- [ ] a\n- [x] b\n> q\n|a|\n---\n```\nx\n```\n\nend"
         val styles = HybridStyler.runs(text).map { it.style }.toSet()
         val expected = setOf(
             META, HEADING_MARKER, HEADING_TEXT, MARKER, BOLD, ITALIC, BOLD_ITALIC, STRIKETHROUGH, CODE,
             LINK_TEXT, LINK_URL, LIST_MARKER, TASK_UNCHECKED, TASK_CHECKED, QUOTE_MARKER, TABLE, RULE,
-            CODE_FENCE, CODE_BLOCK,
+            CODE_FENCE, CODE_BLOCK, BLANK,
         )
         assertEquals(expected, styles)
         assertFalse(styles.isEmpty())
