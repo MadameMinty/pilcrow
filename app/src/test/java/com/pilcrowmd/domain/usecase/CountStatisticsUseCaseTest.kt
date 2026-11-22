@@ -83,6 +83,15 @@ class CountStatisticsUseCaseTest {
     }
 
     @Test
+    fun aHyphenatedWordIsOneWord() {
+        // The JDK's iterator splits "COVID-19" and "3-4", and keeps "well-known" whole.
+        assertEquals(5, markdown("COVID-19 and 3-4 well-known x\u2010y\n").words)
+        // Spaced or leading hyphens join nothing.
+        assertEquals(3, markdown("Pages 3 - 4\n").words)
+        assertEquals(2, markdown("a -5\n").words)
+    }
+
+    @Test
     fun anEmojiIsOneCharacter() {
         val stats = markdown("👍🏽 ok\n")
         assertEquals(4, stats.characters)

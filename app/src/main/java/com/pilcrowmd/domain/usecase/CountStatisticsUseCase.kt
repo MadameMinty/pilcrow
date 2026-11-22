@@ -41,13 +41,17 @@ import java.util.Locale
  * Plain text, and a document the reader shows as plain text (too large or too deeply nested to
  * render), is counted as it is.
  *
- * Words follow Unicode word boundaries ([BreakIterator]): a run of letters or digits is one word,
- * punctuation is none. Chinese and Japanese are written without spaces, so each Han, Hiragana or
- * Katakana character counts as one word, as word processors count them. Characters are
+ * Words follow Unicode word boundaries ([BreakIterator], [wordInstance]): a run of letters or digits is
+ * one word, punctuation is none. As word processors count them, a hyphenated word is one word (Android's
+ * ICU splits it, the JDK's iterator does not always), and each Han, Hiragana or Katakana character is
+ * one word, Chinese and Japanese being written without spaces. Characters are
  * user-perceived characters (grapheme clusters), line breaks not included. A paragraph is any block
  * that shows text: a paragraph, a list item, a heading, a code block, a table row.
  */
-class CountStatisticsUseCase(private val parse: (String) -> Node) {
+class CountStatisticsUseCase(
+    private val parse: (String) -> Node,
+    private val wordInstance: () -> BreakIterator = { BreakIterator.getWordInstance(Locale.ROOT) },
+) {
 
     /**
      * [content]'s statistics; [plain] counts it as plain text. [ensureActive] is called once per block
@@ -57,7 +61,7 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
     @Suppress("SwallowedException") // out of memory is reported as null, not as an error
     fun count(content: String, plain: Boolean, ensureActive: () -> Unit = {}): DocumentStatistics? = try {
         val tree = if (plain) null else markdownTree(markEscapedDollars(content))
-        val tally = Tally(ensureActive)
+        val tally = Tally(wordInstance(), ensureActive)
         if (tree == null) tally.plain(content) else tally.block(tree)
         tally.statistics(lines = lineCount(content), headings = tree?.let { tally.headings })
     } catch (e: OutOfMemoryError) {
@@ -76,7 +80,7 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
 
     /** Running totals over one document; reuses its iterators and buffers for every block. */
     @Suppress("TooManyFunctions") // one per kind of text a document holds, and one per thing counted
-    private class Tally(private val ensureActive: () -> Unit) {
+    private class Tally(private val wordBreaks: BreakIterator, private val ensureActive: () -> Unit) {
         private var words = 0
         private var characters = 0
         private var nonSpaceCharacters = 0
@@ -84,7 +88,6 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
         var headings = 0
             private set
 
-        private val wordBreaks = BreakIterator.getWordInstance(Locale.ROOT)
         private val characterBreaks = BreakIterator.getCharacterInstance(Locale.ROOT)
 
         // One block's inline text, with each code span as CODE and each soft line break as SOFT_BREAK.
@@ -163,13 +166,21 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
             return nonSpaceCharacters > before
         }
 
+        /** [text]'s words; a word, a hyphen and a word with nothing between them are one word. */
         private fun wordsIn(text: String): Int {
             var count = 0
+            var afterWord = false
+            var hyphenAfterWord = false
             wordBreaks.setText(text)
             var start = wordBreaks.first()
             var end = wordBreaks.next()
             while (end != BreakIterator.DONE) {
+                val first = text.codePointAt(start)
+                val word = Character.isLetterOrDigit(first) && !isCjk(first)
+                if (word && hyphenAfterWord) count--
                 count += wordsInSegment(text, start, end)
+                hyphenAfterWord = afterWord && end - start == 1 && text[start] in HYPHENS
+                afterWord = word
                 start = end
                 end = wordBreaks.next()
             }
@@ -312,6 +323,9 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
             }
             return marked.toString()
         }
+
+        // Hyphen-minus, hyphen, non-breaking hyphen.
+        const val HYPHENS = "-\u2010\u2011"
 
         // What the reader draws as a checkbox at the start of a list item.
         val TASK_BOXES = listOf("[ ] ", "[x] ", "[X] ")
