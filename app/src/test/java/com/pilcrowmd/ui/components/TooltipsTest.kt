@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
@@ -25,6 +29,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -161,6 +167,30 @@ class TooltipsTest {
             composeRule.onNodeWithText(label).performTouchInput { longClick() }
             assertSpokenAs(label)
         }
+    }
+
+    @Test
+    fun aLongPressOnAFontSetKeepsTheSelection() {
+        val chosen = mutableListOf<String>()
+        show {
+            var fontSetId by remember { mutableStateOf("source") }
+            SettingsScreen(
+                appVersion = "1.0.0",
+                fontSetId = fontSetId,
+                onFontSetSelected = {
+                    chosen += it
+                    fontSetId = it
+                },
+            )
+        }
+        FONT_NAMES.forEach { (label, font) ->
+            composeRule.onNodeWithText(label).performTouchInput { longClick() }
+            composeRule.onNodeWithText(font).assertIsDisplayed()
+        }
+        assertEquals(emptyList<String>(), chosen)
+        composeRule.onNodeWithText("Classic").assertIsSelected()
+        composeRule.onNodeWithText("Book").assertIsNotSelected()
+        composeRule.onNodeWithText("Modern").assertIsNotSelected()
     }
 
     private fun assertSpokenAs(label: String) {
