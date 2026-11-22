@@ -236,6 +236,7 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
         codeBlockBackground = c.codeBlockBg.toArgb(),
         reading = reading,
         mono = font(fontSet.monoRegular, Typeface.MONOSPACE),
+        monoFeatures = fontSet.codeFeatures,
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
         spacing = spacing,
     )

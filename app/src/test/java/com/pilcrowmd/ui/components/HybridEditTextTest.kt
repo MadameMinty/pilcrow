@@ -45,6 +45,27 @@ class HybridEditTextTest {
         layout(0, 0, WIDTH, measuredHeight)
     }
 
+    @Test
+    fun `code follows the ligature setting`() {
+        fun paintOfCode(ligatures: Boolean): android.text.TextPaint {
+            val box = HybridEditText(context).apply {
+                look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.of(null, null, ligatures))
+                setFileText("a `x -> y` b")
+            }
+            val paint = android.text.TextPaint(box.paint)
+            box.text!!.getSpans(4, 5, android.text.style.MetricAffectingSpan::class.java).forEach {
+                it.updateMeasureState(paint)
+            }
+            return paint
+        }
+        assertEquals("on: the font's own features", null, paintOfCode(ligatures = true).fontFeatureSettings)
+        assertEquals(
+            "off",
+            com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF,
+            paintOfCode(ligatures = false).fontFeatureSettings,
+        )
+    }
+
     private fun HybridEditText.typeAt(offset: Int, s: String) {
         text!!.insert(offset, s)
     }

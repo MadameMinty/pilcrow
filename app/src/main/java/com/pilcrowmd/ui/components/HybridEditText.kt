@@ -93,6 +93,8 @@ class HybridLook(
     val codeBlockBackground: Int,
     val reading: Typeface,
     val mono: Typeface,
+    /** Font features for code in [mono]: [com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF] with ligatures off, else null. */
+    val monoFeatures: String? = null,
     /** H1 to H6 as multiples of the body size. */
     val headingScale: FloatArray,
     /** The reader's spacing, in the box's terms. */
@@ -628,7 +630,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val c = look.colors
         fun set(span: HybridSpan) = set(span, run.start, run.end)
         fun code() {
-            set(HybridTypefaceSpan(look.mono))
+            set(HybridTypefaceSpan(look.mono, look.monoFeatures))
             set(HybridSizeSpan(CODE_SCALE))
         }
         fun codeLine(color: Int) {
@@ -938,10 +940,10 @@ private class HybridBlockEndSpan(private val spacing: HybridSpacing) :
 }
 
 /** A typeface, the whole typeface: `TypefaceSpan(Typeface)` needs API 28 and minSdk is 26. */
-private class HybridTypefaceSpan(private val typeface: Typeface) :
+private class HybridTypefaceSpan(private val typeface: Typeface, private val features: String? = null) :
     MetricAffectingSpan(),
     HybridSpan {
-    override val look: Any get() = typeface
+    override val look: Any get() = typeface to features
 
     override fun updateMeasureState(paint: TextPaint) = apply(paint)
 
@@ -951,6 +953,7 @@ private class HybridTypefaceSpan(private val typeface: Typeface) :
         val wanted = paint.typeface?.style ?: Typeface.NORMAL
         // Keep an italic the text already has; the weight is this typeface's own.
         paint.typeface = if (wanted and Typeface.ITALIC != 0) Typeface.create(typeface, Typeface.ITALIC) else typeface
+        paint.fontFeatureSettings = features
     }
 }
 
