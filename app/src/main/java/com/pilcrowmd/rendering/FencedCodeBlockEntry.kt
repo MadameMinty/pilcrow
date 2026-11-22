@@ -161,6 +161,7 @@ class FencedCodeBlockEntry(
             if (piece == null) highlightCode(holder, node) else pieces.highlight(holder, piece)
             holder.codeView.typeface =
                 ResourcesCompat.getFont(context, fontSet.monoRegular)
+            holder.codeView.fontFeatureSettings = fontSet.codeFeatures
             holder.codeView.setLineSpacing(0f, PreviewLineHeightMultiplier)
             if (piece != null) pieces.join(holder, piece)
             // Highlight search matches inside the code (single TextView → occurrenceBase 0). Not in a

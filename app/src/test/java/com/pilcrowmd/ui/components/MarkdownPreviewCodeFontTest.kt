@@ -24,11 +24,14 @@ import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
 import com.pilcrowmd.testing.readerModelFor
+import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFont
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +45,7 @@ import org.robolectric.shadows.ShadowDialog
 /**
  * The code font chosen apart from the reading font, through the real reader composable: code blocks,
  * inline code and a footnote's code draw in it, prose in the reading font, and switching the code font
- * alone redraws the code.
+ * alone redraws the code, as does turning its ligatures off.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -92,15 +95,23 @@ class MarkdownPreviewCodeFontTest {
     }
 
     /** The typeface [word] is measured with in the first text view under [root] that shows it, after its spans. */
-    private fun faceOf(root: View, word: String): Typeface? {
+    private fun faceOf(root: View, word: String): Typeface? = paintOf(root, word).typeface
+
+    /** The font features [word] is measured with, as [faceOf] finds it: null for the font's defaults. */
+    private fun featuresOf(root: View, word: String): String? = paintOf(root, word).fontFeatureSettings
+
+    private fun paintOf(root: View, word: String): TextPaint {
         val view = textViews(root).firstOrNull { word in it.text }
         assertNotNull("\"$word\" is on screen", view)
         // Robolectric's copy constructor may leave the typeface behind, so it is copied by hand.
-        val paint = TextPaint(view!!.paint).apply { typeface = view.paint.typeface }
+        val paint = TextPaint(view!!.paint).apply {
+            typeface = view.paint.typeface
+            fontFeatureSettings = view.paint.fontFeatureSettings
+        }
         val at = view.text.indexOf(word)
         (view.text as? Spanned)?.getSpans(at, at + 1, MetricAffectingSpan::class.java)
             ?.forEach { it.updateMeasureState(paint) }
-        return paint.typeface
+        return paint
     }
 
     private fun list(): RecyclerView = findList(composeRule.activity.window.decorView)!!
@@ -143,6 +154,32 @@ class MarkdownPreviewCodeFontTest {
         val sheet = ShadowDialog.getLatestDialog()
         assertNotNull("the footnote sheet is open", sheet)
         assertSame(face(CodeFonts.IBM_PLEX_MONO.regular), faceOf(sheet.window!!.decorView, "noted"))
+    }
+
+    @Test
+    fun `turning code ligatures off redraws the reader's code without them, footnotes too`() {
+        show()
+        composeRule.runOnIdle { fontSet.value = fontSet.value.copy(codeLigatures = false) }
+        drain()
+        assertEquals("code block", CODE_LIGATURES_OFF, featuresOf(list(), "answer"))
+        assertEquals("inline code", CODE_LIGATURES_OFF, featuresOf(list(), "launch"))
+        assertNull("prose keeps its features", featuresOf(list(), "Call"))
+        assertSame("the code font stays", face(CodeFonts.IBM_PLEX_MONO.regular), faceOf(list(), "answer"))
+
+        @Suppress("UNCHECKED_CAST")
+        val handler = list().getTag(R.id.footnote_tap_handler) as (Int) -> Unit
+        composeRule.runOnIdle { handler(model.blocks.indexOfFirst { it is FootnoteDefinitionBlock }) }
+        drain()
+        assertEquals(
+            "footnote code",
+            CODE_LIGATURES_OFF,
+            featuresOf(ShadowDialog.getLatestDialog().window!!.decorView, "noted"),
+        )
+
+        composeRule.runOnIdle { fontSet.value = fontSet.value.copy(codeLigatures = true) }
+        drain()
+        assertNull("on again", featuresOf(list(), "answer"))
+        assertNull("on again", featuresOf(list(), "launch"))
     }
 
     private companion object {

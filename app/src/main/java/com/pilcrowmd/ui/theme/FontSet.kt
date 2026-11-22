@@ -14,7 +14,8 @@ import com.pilcrowmd.R
  * The fonts handed to the reader and the editor: a reading font (preview body, headings, tables,
  * front matter) and a monospace font (fenced and inline code, the editor). [FontSets] lists the
  * reading choices, each with the code font it came with before the two were chosen apart;
- * [withCode] swaps in the code font chosen on its own.
+ * [withCode] swaps in the code font chosen on its own. [codeLigatures] says whether code draws its
+ * font's ligatures (JetBrains Mono's `->` as an arrow); see [codeFontFeatures].
  *
  * All families here are SIL OFL — the only license we may bundle (hard constraint).
  *
@@ -30,6 +31,7 @@ data class FontSet(
     @FontRes val readingBold: Int,
     @FontRes val monoRegular: Int,
     @FontRes val monoBold: Int,
+    val codeLigatures: Boolean = true,
 ) {
     val readingFamily: FontFamily = FontFamily(
         Font(readingRegular, FontWeight.Normal),
@@ -42,7 +44,19 @@ data class FontSet(
 
     /** This set's reading font with [code] for everything drawn in monospace. */
     fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
+
+    /** The font features code is drawn with: null keeps the font's defaults, ligatures included. */
+    val codeFeatures: String? get() = codeFontFeatures(codeLigatures)
 }
+
+/**
+ * Font features that turn a code font's ligatures off: the ones Sora's `setLigatureEnabled(false)`
+ * sets. JetBrains Mono draws its code ligatures through `calt`.
+ */
+const val CODE_LIGATURES_OFF = "'liga' 0,'calt' 0,'hlig' 0,'dlig' 0,'clig' 0"
+
+/** The font feature settings for code with [ligatures] on or off; null leaves the font's defaults. */
+fun codeFontFeatures(ligatures: Boolean): String? = if (ligatures) null else CODE_LIGATURES_OFF
 
 /** A bundled monospace font for code. Its name is a proper name, the same in every language. */
 data class CodeFont(
@@ -119,6 +133,10 @@ object FontSets {
     // Old ids ("literata", "inter") fall back to DEFAULT after the E1 lineup swap.
     fun byId(id: String?): FontSet = ALL.firstOrNull { it.id == id } ?: DEFAULT
 
-    /** The fonts the reader and the editor draw with: reading font [fontSetId], code font [codeFontId]. */
-    fun of(fontSetId: String?, codeFontId: String?): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
+    /**
+     * The fonts the reader and the editor draw with: reading font [fontSetId], code font
+     * [codeFontId], its ligatures on or off.
+     */
+    fun of(fontSetId: String?, codeFontId: String?, codeLigatures: Boolean = true): FontSet =
+        byId(fontSetId).withCode(CodeFonts.byId(codeFontId)).copy(codeLigatures = codeLigatures)
 }
