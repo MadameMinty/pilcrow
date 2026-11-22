@@ -177,7 +177,7 @@
     <string name="settings_theme">Тема</string>
     <string name="settings_reading_font">Шрифт читання й коду</string>
     <string name="settings_reading_text_size">Розмір тексту читання</string>
-    <string name="settings_edit_text_size">Розмір тексту редактора</string>
+    <string name="settings_edit_text_size">Розмір тексту коду</string>
     <string name="settings_line_numbers">Номери рядків</string>
     <string name="settings_line_numbers_summary">Показувати номери рядків у редакторі</string>
     <string name="settings_open_in_edit_mode">Відкривати в режимі редагування</string>

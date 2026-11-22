@@ -171,7 +171,7 @@
     <string name="settings_theme">主题</string>
     <string name="settings_reading_font">阅读和代码字体</string>
     <string name="settings_reading_text_size">阅读文字大小</string>
-    <string name="settings_edit_text_size">编辑文字大小</string>
+    <string name="settings_edit_text_size">代码文字大小</string>
     <string name="settings_line_numbers">行号</string>
     <string name="settings_line_numbers_summary">在编辑器中显示行号</string>
     <string name="settings_open_in_edit_mode">以编辑模式打开</string>

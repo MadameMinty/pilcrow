@@ -380,8 +380,8 @@
     <string name="settings_reading_font">Reading &amp; code font</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
-    <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
-    <string name="settings_edit_text_size">Edit text size</string>
+    <!-- SettingsScreen: card title for the slider that sets the size of the Edit mode's code font (noun phrase). -->
+    <string name="settings_edit_text_size">Code text size</string>
 
     <!-- SettingsScreen: switch title (noun phrase). -->
     <string name="settings_line_numbers">Line numbers</string>

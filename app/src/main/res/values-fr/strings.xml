@@ -175,7 +175,7 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_reading_font">Police de lecture et de code</string>
     <string name="settings_reading_text_size">Taille du texte de lecture</string>
-    <string name="settings_edit_text_size">Taille du texte d\'édition</string>
+    <string name="settings_edit_text_size">Taille du texte du code</string>
     <string name="settings_line_numbers">Numéros de ligne</string>
     <string name="settings_line_numbers_summary">Afficher les numéros de ligne dans l\'éditeur</string>
     <string name="settings_open_in_edit_mode">Ouvrir en mode édition</string>

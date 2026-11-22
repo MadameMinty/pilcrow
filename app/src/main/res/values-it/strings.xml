@@ -175,7 +175,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_reading_font">Carattere di lettura e del codice</string>
     <string name="settings_reading_text_size">Dimensione del testo in modalità lettura</string>
-    <string name="settings_edit_text_size">Dimensione del testo in modalità modifica</string>
+    <string name="settings_edit_text_size">Dimensione del testo del codice</string>
     <string name="settings_line_numbers">Numeri di riga</string>
     <string name="settings_line_numbers_summary">Mostra i numeri di riga in modalità modifica</string>
     <string name="settings_open_in_edit_mode">Apri in modalità modifica</string>

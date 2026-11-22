@@ -80,8 +80,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
@@ -90,6 +92,7 @@ import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.mdColors
 import kotlin.math.roundToInt
 
@@ -223,11 +226,12 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = previewFontScale, onChange = onPreviewFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live sample in the selected reading font, sized to the preview scale.
+            // Live sample in the selected reading font, sized and line-spaced as Read mode's prose.
             FontSizeSample(
                 text = "Sphinx of black quartz, judge my vow!",
                 family = FontSets.byId(fontSetId).readingFamily,
                 sizeSp = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * previewFontScale,
+                lineSpacingMultiplier = PreviewLineHeightMultiplier,
             )
         }
 
@@ -237,9 +241,10 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = editorFontScale, onChange = onEditorFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live one-line sample in the selected mono font, sized to the editor scale.
+            // Live sample in the selected mono font, sized to the editor scale; its punctuation shows how
+            // distinct ; : / = read at that size.
             FontSizeSample(
-                text = "val sample = 42",
+                text = "var x = 42; // question: answer",
                 family = FontSets.byId(fontSetId).monoFamily,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
             )
@@ -807,14 +812,29 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
  * A live preview under a SizeControl, rendered in [family] at [sizeSp] so the user can judge the
  * chosen size in place while dragging the slider. Never cut: it wraps when the size, the font or the
  * system font scale makes it wider than the card. Color from the token layer (Safeguard 4).
+ *
+ * With [lineSpacingMultiplier], wrapped lines sit as a TextView spaces them with that multiplier: the
+ * font's own line height times it, the extra space below each line but the last.
  */
 @Composable
-private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float) {
+private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, lineSpacingMultiplier: Float? = null) {
+    val style = TextStyle(fontFamily = family, fontSize = sizeSp.sp)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineHeight = if (lineSpacingMultiplier == null) {
+        TextUnit.Unspecified
+    } else {
+        // One line's height with no line height set is the font's ascent to descent, as in a TextView.
+        val naturalPx = remember(style, density) { measurer.measure(text = "A", style = style).size.height }
+        with(density) { (naturalPx * lineSpacingMultiplier).toSp() }
+    }
     Text(
         text = text,
-        color = mdColors().primaryText,
-        fontFamily = family,
-        fontSize = sizeSp.sp,
+        style = style.copy(
+            color = mdColors().primaryText,
+            lineHeight = lineHeight,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.LastLineBottom),
+        ),
     )
 }
 

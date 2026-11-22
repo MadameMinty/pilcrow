@@ -173,7 +173,7 @@
     <string name="settings_theme">थीम</string>
     <string name="settings_reading_font">पढ़ने और कोड का फ़ॉन्ट</string>
     <string name="settings_reading_text_size">रीडिंग टेक्स्ट का आकार</string>
-    <string name="settings_edit_text_size">एडिट टेक्स्ट का आकार</string>
+    <string name="settings_edit_text_size">कोड टेक्स्ट का आकार</string>
     <string name="settings_line_numbers">लाइन नंबर</string>
     <string name="settings_line_numbers_summary">एडिटर में लाइन नंबर दिखाएं</string>
     <string name="settings_open_in_edit_mode">एडिट मोड में खोलें</string>

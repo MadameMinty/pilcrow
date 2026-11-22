@@ -173,7 +173,7 @@
     <string name="settings_theme">Design</string>
     <string name="settings_reading_font">Lese- und Codeschrift</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
-    <string name="settings_edit_text_size">Textgröße beim Bearbeiten</string>
+    <string name="settings_edit_text_size">Textgröße für Code</string>
     <string name="settings_line_numbers">Zeilennummern</string>
     <string name="settings_line_numbers_summary">Zeilennummern im Editor anzeigen</string>
     <string name="settings_open_in_edit_mode">Im Bearbeitungsmodus öffnen</string>
