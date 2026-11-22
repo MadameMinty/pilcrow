@@ -38,12 +38,13 @@ class SettingsSampleFitTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var fontSetId by mutableStateOf(FontSets.ALL.first().id)
+    private var previewScale by mutableStateOf(1f)
 
     private fun show() {
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(DarkColorScheme.primaryBackground)) {
                 CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                    SettingsScreen(fontSetId = fontSetId, appVersion = "1.0.0")
+                    SettingsScreen(fontSetId = fontSetId, previewFontScale = previewScale, appVersion = "1.0.0")
                 }
             }
         }
@@ -82,7 +83,23 @@ class SettingsSampleFitTest {
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = 1.0f)
     fun theReadingSampleFitsA384dpScreen() = assertFitsInEveryFontSet(READING_SAMPLE)
 
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = LARGER_SYSTEM_FONT)
+    fun theReadingSampleWrapsWholeAtTheLargestSize() {
+        previewScale = LARGEST_SCALE
+        show()
+        val cut = FontSets.ALL.mapNotNull { set ->
+            fontSetId = set.id
+            composeRule.waitForIdle()
+            val layout = layoutOf(READING_SAMPLE)
+            set.id.takeIf { (0 until layout.lineCount).any { layout.isLineEllipsized(it) } }
+        }
+        assertEquals("the sample is cut off in", emptyList<String>(), cut)
+    }
+
     private companion object {
+        const val LARGEST_SCALE = 1.6f
+
         const val READING_SAMPLE = "Sphinx of black quartz, judge my vow!"
         const val EDIT_SAMPLE = "val sample = 42"
 
