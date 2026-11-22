@@ -80,7 +80,8 @@ class FootnoteBlockEntry(
      *
      * The glyph follows the scale all the way down; the box that takes the tap stops shrinking at
      * [BACK_LINK_MIN_BOX_DP]. Below that the box overlaps the row's own padding by the difference,
-     * so the row stays as tall as the scaled box would have made it.
+     * so the row stays as tall as the scaled box would have made it. Above the floor, box and inset
+     * are each scaled from dp on their own.
      */
     private fun sizeBackLink(backLink: ImageView) {
         val scaledBoxPx = dp(BACK_LINK_BOX_DP * fontScale)
@@ -92,8 +93,11 @@ class FootnoteBlockEntry(
             topMargin = -overlapPx
             bottomMargin = -overlapPx
         }
-        val glyphPx = dp((BACK_LINK_BOX_DP - 2 * BACK_LINK_INSET_DP) * fontScale)
-        val insetPx = (boxPx - glyphPx) / 2
+        val insetPx = if (boxPx == scaledBoxPx) {
+            dp(BACK_LINK_INSET_DP * fontScale)
+        } else {
+            (boxPx - dp((BACK_LINK_BOX_DP - 2 * BACK_LINK_INSET_DP) * fontScale)) / 2
+        }
         backLink.setPadding(insetPx, insetPx, insetPx, insetPx)
     }
 

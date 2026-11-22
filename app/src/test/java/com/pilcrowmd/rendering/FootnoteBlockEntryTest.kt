@@ -23,6 +23,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The footnote DEFINITION as it is painted.
@@ -133,6 +134,17 @@ class FootnoteBlockEntryTest {
                 dp(16f * scale),
                 holder.backLink.measuredWidth - 2 * holder.backLink.paddingTop,
             )
+        }
+    }
+
+    // A density whose dp sizes fall between pixels, so a rounding step that moved would show.
+    @Test
+    @Config(qualifiers = "420dpi")
+    fun `from the floor up the back-link is sized exactly as before`() {
+        for (scale in listOf(0.75f, 0.8f, 0.85f, 1f, 1.3f, 1.6f, 2f)) {
+            val holder = backLinkAt(scale)
+            assertEquals("box at $scale", dp(32f * scale), holder.backLink.measuredWidth)
+            assertEquals("inset at $scale", dp(8f * scale), holder.backLink.paddingTop)
         }
     }
 
