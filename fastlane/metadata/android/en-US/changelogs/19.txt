@@ -1,4 +1,4 @@
-- Notes folders: add a folder and browse it in My folders. New or changed notes are marked.
+- Vaults: add a folder of notes as a vault and browse it in Vaults. New or changed notes are marked.
 - Links between notes: tap a link to open the other note, press Back to return.
 - Full-screen reading: a Settings switch hides the bars while you read.
 - The open file's name shows above the text.
