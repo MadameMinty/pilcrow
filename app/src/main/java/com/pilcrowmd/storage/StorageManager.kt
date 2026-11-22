@@ -186,6 +186,12 @@ interface StorageManager {
     /** Persist the full-screen reading setting. */
     suspend fun setFullScreenReading(enabled: Boolean)
 
+    /** Flow of the "Full-screen Hybrid" setting: full screen in Hybrid mode. Default: false. */
+    val fullScreenHybrid: Flow<Boolean>
+
+    /** Persist the full-screen Hybrid setting. */
+    suspend fun setFullScreenHybrid(enabled: Boolean)
+
     /**
      * Flow of the selected theme mode. Default: ThemeMode.DARK (ensures Dark remains default).
      * v1: DataStore. vNext: could sync across devices.

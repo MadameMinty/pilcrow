@@ -181,6 +181,7 @@ fun MainScreen(
     val lineNumbersEnabled = viewModel.lineNumbersEnabled.collectAsStateWithLifecycle()
     val openingMode = viewModel.openingMode.collectAsStateWithLifecycle()
     val fullScreenReading = viewModel.fullScreenReading.collectAsStateWithLifecycle()
+    val fullScreenHybrid = viewModel.fullScreenHybrid.collectAsStateWithLifecycle()
     val appLanguageTag = viewModel.appLanguageTag.collectAsStateWithLifecycle()
     // Separate preview/editor scales and selected font set.
     val previewFontScale = viewModel.previewFontScale.collectAsStateWithLifecycle()
@@ -784,10 +785,11 @@ fun MainScreen(
         saveAsLauncher.launch("Recovered ${baseName ?: "document"}.md")
     }
 
-    // S8-A41: full-screen reading. Bars are hidden only while reading a document with the switch
-    // on and no overlay or dialog up; anything else shows them as always.
+    // S8-A41: full screen. Bars are hidden only while a document is shown in Read or Hybrid with that
+    // mode's switch on and no overlay or dialog up; anything else shows them as always.
     val readingBarsOn = readingBarsWanted(
-        fullScreen = fullScreenReading.value,
+        fullScreenReading = fullScreenReading.value,
+        fullScreenHybrid = fullScreenHybrid.value,
         mode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value,
         hasDocument = currentDocument.value != null,
         overlayOpen = showSettings ||
@@ -1070,6 +1072,8 @@ fun MainScreen(
                         onFormattingBarChanged = { viewModel.setFormattingBarEnabled(it) },
                         fullScreenReading = fullScreenReading.value,
                         onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
+                        fullScreenHybrid = fullScreenHybrid.value,
+                        onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
                         themeMode = themeMode.value,
                         onThemeSelected = { viewModel.setThemeMode(it) },
                         pdfColors = pdfColors.value,
@@ -1307,7 +1311,8 @@ fun MainScreen(
                                     key(currentDocument.value!!.id) {
                                         val editedDocument = currentDocument.value!!.id
                                         HybridEditor(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.fillMaxSize()
+                                                .hybridFullScreenBarRoom(readingBarsOn && formattingBarEnabled.value),
                                             content = currentDocument.value!!.content,
                                             onContentChange = { newContent ->
                                                 viewModel.updateContent(editedDocument, newContent)

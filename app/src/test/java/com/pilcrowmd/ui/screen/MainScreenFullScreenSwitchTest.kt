@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,6 +28,7 @@ import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.storage.LocalStorageManager
+import com.pilcrowmd.ui.components.OPEN_FILE_CAPTION_TAG
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
@@ -49,8 +51,9 @@ import java.io.IOException
 
 /**
  * S8-A43: the Settings switch "Full-screen reading" reaches the ViewModel, and from there the
- * reader. S8-A41 shipped with the screen, the policy and the stored value each tested alone and
- * nothing joining them, so a switch wired to nothing passed the whole gate.
+ * reader; "Full-screen Hybrid" likewise reaches Hybrid mode, and neither reaches the other's mode.
+ * S8-A41 shipped with the screen, the policy and the stored value each tested alone and nothing
+ * joining them, so a switch wired to nothing passed the whole gate.
  *
  * With the real [MainScreen]: switch on in Settings, back out, open a note. The ViewModel must say
  * on, and the top bar (found by its "More actions" menu) must be gone from the reader. Both waits
@@ -94,7 +97,7 @@ class MainScreenFullScreenSwitchTest {
 
     private lateinit var storage: LocalStorageManager
 
-    private fun viewModel(): MarkdownViewModel {
+    private fun viewModel(openingMode: ViewMode = ViewMode.READER): MarkdownViewModel {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         storageScope = CoroutineScope(Dispatchers.IO + Job())
         val ds = PreferenceDataStoreFactory.create(scope = storageScope) {
@@ -102,8 +105,8 @@ class MainScreenFullScreenSwitchTest {
         }
         val parse = ParseMarkdownHeadingsUseCase()
         storage = LocalStorageManager(context, ds)
-        // These cases start in the reader; the default opening mode is Hybrid.
-        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        // Each case says which mode its note opens in; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(openingMode) }
         return MarkdownViewModel(
             repository = fileRepo,
             storage = storage,
@@ -129,9 +132,7 @@ class MainScreenFullScreenSwitchTest {
     private fun moreActionsShown() =
         compose.onAllNodesWithContentDescription("More actions").fetchSemanticsNodes().isNotEmpty()
 
-    @Test
-    fun theSettingsSwitchReachesTheViewModelAndHidesTheReadersTopBar() {
-        val vm = viewModel()
+    private fun showMainScreen(vm: MarkdownViewModel) {
         compose.setContent {
             MaterialTheme {
                 MainScreen(
@@ -156,12 +157,14 @@ class MainScreenFullScreenSwitchTest {
             }
         }
         compose.waitForIdle()
-        assertEquals("precondition: the switch starts off", false, vm.fullScreenReading.value)
+    }
 
+    /** Flips the Settings switch titled [title], waits for [reached], leaves Settings and opens the note. */
+    private fun switchOnAndOpenTheNote(vm: MarkdownViewModel, title: String, reached: () -> Boolean) {
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Full-screen reading").performScrollTo().performClick()
-        awaitTrue("the switch never reached the ViewModel") { vm.fullScreenReading.value }
+        compose.onNodeWithText(title).performScrollTo().performClick()
+        awaitTrue("the switch never reached the ViewModel", reached)
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() } // leave Settings
         compose.waitForIdle()
@@ -170,7 +173,41 @@ class MainScreenFullScreenSwitchTest {
             vm.currentDocument.value?.uri == note && vm.fileLoadState.value == FileLoadState.Success
         }
         compose.waitForIdle()
+    }
+
+    @Test
+    fun theSettingsSwitchReachesTheViewModelAndHidesTheReadersTopBar() {
+        val vm = viewModel()
+        showMainScreen(vm)
+        assertEquals("precondition: the switch starts off", false, vm.fullScreenReading.value)
+
+        switchOnAndOpenTheNote(vm, "Full-screen reading") { vm.fullScreenReading.value }
         assertTrue("the reader still shows the top bar with the switch on", !moreActionsShown())
+        assertEquals("the Hybrid switch is its own", false, vm.fullScreenHybrid.value)
+    }
+
+    @Test
+    fun theHybridSwitchReachesTheViewModelAndHidesTheTopBarInHybrid() {
+        val vm = viewModel(openingMode = ViewMode.HYBRID)
+        showMainScreen(vm)
+        assertEquals("precondition: the switch starts off", false, vm.fullScreenHybrid.value)
+
+        switchOnAndOpenTheNote(vm, "Full-screen Hybrid") { vm.fullScreenHybrid.value }
+        assertEquals(ViewMode.HYBRID, vm.mode.value)
+        assertTrue("Hybrid still shows the top bar with its switch on", !moreActionsShown())
+        assertEquals("the reading switch is its own", false, vm.fullScreenReading.value)
+        // The open file's line is one of the things above the text that full screen keeps.
+        compose.onNodeWithTag(OPEN_FILE_CAPTION_TAG).assertExists()
+    }
+
+    @Test
+    fun theReadingSwitchLeavesHybridItsTopBar() {
+        val vm = viewModel(openingMode = ViewMode.HYBRID)
+        showMainScreen(vm)
+
+        switchOnAndOpenTheNote(vm, "Full-screen reading") { vm.fullScreenReading.value }
+        assertEquals(ViewMode.HYBRID, vm.mode.value)
+        assertTrue("Hybrid lost its top bar to the reading switch", moreActionsShown())
     }
 
     private companion object {

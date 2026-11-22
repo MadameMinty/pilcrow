@@ -122,6 +122,8 @@ fun SettingsScreen(
     onFormattingBarChanged: (Boolean) -> Unit = {},
     fullScreenReading: Boolean = false,
     onFullScreenReadingChanged: (Boolean) -> Unit = {},
+    fullScreenHybrid: Boolean = false,
+    onFullScreenHybridChanged: (Boolean) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DARK,
     onThemeSelected: (ThemeMode) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
@@ -370,45 +372,27 @@ fun SettingsScreen(
         }
 
         CardGap()
-        // S8-A41: off by default, so reading looks exactly as before until the reader asks.
+        // S8-A41: off by default, so reading looks exactly as before until the reader asks. Hybrid mode
+        // has a switch of its own, off by default too.
         SettingsCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = fullScreenReading,
-                        role = Role.Switch,
-                        onValueChange = onFullScreenReadingChanged,
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_full_screen_reading))
-                    Text(
-                        text = stringResource(R.string.settings_full_screen_reading_summary),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_full_screen_reading_hint),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                }
-                Switch(
-                    checked = fullScreenReading,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
-            }
+            FullScreenSwitchRow(
+                title = stringResource(R.string.settings_full_screen_reading),
+                summary = stringResource(R.string.settings_full_screen_reading_summary),
+                checked = fullScreenReading,
+                onCheckedChange = onFullScreenReadingChanged,
+            )
+            FullScreenSwitchRow(
+                title = stringResource(R.string.settings_full_screen_hybrid),
+                summary = stringResource(R.string.settings_full_screen_hybrid_summary),
+                checked = fullScreenHybrid,
+                onCheckedChange = onFullScreenHybridChanged,
+            )
+            // Holds for both switches, so it belongs to neither: TalkBack reads it once, after them.
+            Text(
+                text = stringResource(R.string.settings_full_screen_reading_hint),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
         }
 
         Spacer(Modifier.height(18.dp))
@@ -506,6 +490,36 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun CardGap() = Spacer(Modifier.height(8.dp))
+
+/** One of the two full-screen switches: the whole row is the switch, named by [title] and [summary]. */
+@Composable
+private fun FullScreenSwitchRow(title: String, summary: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = mdColors()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            CardTitle(title)
+            Text(text = summary, color = c.secondaryText, fontSize = 12.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.scale(0.8f),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.primaryText,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.secondaryText,
+                uncheckedTrackColor = c.secondarySurface,
+            ),
+        )
+    }
+}
 
 @Composable
 private fun CardTitle(text: String) {

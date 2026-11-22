@@ -123,6 +123,7 @@ class LocalStorageManager(
     private val fontSetIdKey = stringPreferencesKey("font_set_id")
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
+    private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
@@ -190,6 +191,10 @@ class LocalStorageManager(
     override val fullScreenReading: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[fullScreenReadingKey] ?: false // Default: OFF (S8-A41)
     }
+
+    override val fullScreenHybrid: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[fullScreenHybridKey] ?: false // Default: OFF, as full-screen reading
+    }.distinctUntilChanged()
 
     override val formattingBarEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[formattingBarEnabledKey] ?: true // Default: ON (M-217)
@@ -332,6 +337,10 @@ class LocalStorageManager(
 
     override suspend fun setFullScreenReading(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[fullScreenReadingKey] = enabled }
+    }
+
+    override suspend fun setFullScreenHybrid(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[fullScreenHybridKey] = enabled }
     }
 
     override suspend fun setFormattingBarEnabled(enabled: Boolean) {

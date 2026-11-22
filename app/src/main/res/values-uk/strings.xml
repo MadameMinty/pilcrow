@@ -192,6 +192,8 @@
     <string name="settings_wrap_code_lines_summary">У режимі читання переносити, а не прокручувати вбік</string>
     <string name="settings_full_screen_reading">Читання на весь екран</string>
     <string name="settings_full_screen_reading_summary">Ховати верхню та навігаційну панелі під час читання</string>
+    <string name="settings_full_screen_hybrid">Гібридний режим на весь екран</string>
+    <string name="settings_full_screen_hybrid_summary">Ховати верхню та навігаційну панелі в гібридному режимі</string>
     <string name="settings_full_screen_reading_hint">Проведіть пальцем від верхнього або нижнього краю, щоб на кілька секунд повернути їх.</string>
     <string name="settings_language">Мова</string>
     <string name="settings_language_system">Мова системи</string>

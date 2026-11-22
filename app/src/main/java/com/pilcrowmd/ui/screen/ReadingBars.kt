@@ -9,8 +9,11 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -38,16 +41,25 @@ private const val SCROLL_GRACE_MILLIS = 600L
 private const val REVEAL_MILLIS = 3_000L
 
 /**
- * S8-A41: full-screen reading hides the top bar and the system bars only while a document is being
- * READ with the setting on. Edit mode, the welcome screen and every overlay (Settings, search, the
- * contents panel, dialogs) show the bars as always.
+ * S8-A41: full screen hides the top bar and the system bars only while a document is shown in a
+ * mode whose own switch is on: [fullScreenReading] for Read, [fullScreenHybrid] for Hybrid. Edit
+ * mode, the welcome screen and every overlay (Settings, search, the contents panel, dialogs) show
+ * the bars as always.
  */
 internal fun readingBarsWanted(
-    fullScreen: Boolean,
+    fullScreenReading: Boolean,
+    fullScreenHybrid: Boolean,
     mode: ViewMode,
     hasDocument: Boolean,
     overlayOpen: Boolean,
-): Boolean = fullScreen && mode == ViewMode.READER && hasDocument && !overlayOpen
+): Boolean {
+    val modeWantsIt = when (mode) {
+        ViewMode.READER -> fullScreenReading
+        ViewMode.HYBRID -> fullScreenHybrid
+        ViewMode.EDITOR -> false
+    }
+    return modeWantsIt && hasDocument && !overlayOpen
+}
 
 /**
  * The bars' state while [wanted] is true: hidden, or [revealed] for a moment after the reader
@@ -88,7 +100,7 @@ internal class ReadingBars(private val controller: WindowInsetsControllerCompat?
         controller?.show(WindowInsetsCompat.Type.systemBars())
     }
 
-    /** The bars are shown for another reason now (Edit, an overlay): nothing is left to hide. */
+    /** The bars are shown for another reason now (a mode with its switch off, an overlay): nothing is left to hide. */
     fun forget() {
         revealed = false
         menuOpen = false
@@ -176,6 +188,19 @@ internal fun Modifier.edgeSwipeReveal(enabled: Boolean, onSwipe: () -> Unit): Mo
             }
         }
     }
+}
+
+/**
+ * Full-screen Hybrid: keeps the formatting bar out of the navigation bar's place while that bar is
+ * hidden too, so a swiped-in navigation bar covers no button and the bar does not jump as it comes and
+ * goes. The keyboard's own room (the Hybrid editor's imePadding) counts from above this.
+ */
+@OptIn(ExperimentalLayoutApi::class) // the *IgnoringVisibility insets
+@Composable
+internal fun Modifier.hybridFullScreenBarRoom(wanted: Boolean): Modifier = if (wanted) {
+    windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility.only(WindowInsetsSides.Bottom))
+} else {
+    this
 }
 
 /** Reports every touch on the revealed top bar to [bars], never consuming it. */

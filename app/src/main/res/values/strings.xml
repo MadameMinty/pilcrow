@@ -412,7 +412,11 @@
     <string name="settings_full_screen_reading">Full-screen reading</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
     <string name="settings_full_screen_reading_summary">Hide the top bar and navigation bar while reading</string>
-    <!-- SettingsScreen: second switch subtitle, how the hidden bars come back (sentence). -->
+    <!-- SettingsScreen: switch title (noun phrase), under "Full-screen reading": the same for Hybrid mode (toolbar_hybrid). -->
+    <string name="settings_full_screen_hybrid">Full-screen Hybrid</string>
+    <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
+    <string name="settings_full_screen_hybrid_summary">Hide the top bar and navigation bar in Hybrid mode</string>
+    <!-- SettingsScreen: one line under both full-screen switches, how the hidden bars come back (sentence). -->
     <string name="settings_full_screen_reading_hint">Swipe in from the top or bottom edge to bring them back for a few seconds.</string>
 
     <!-- Language (languages spec D1) -->

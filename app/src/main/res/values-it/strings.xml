@@ -190,6 +190,8 @@
     <string name="settings_wrap_code_lines_summary">In modalità lettura, manda a capo invece di scorrere di lato</string>
     <string name="settings_full_screen_reading">Lettura a schermo intero</string>
     <string name="settings_full_screen_reading_summary">Nascondi la barra superiore e la barra di navigazione durante la lettura</string>
+    <string name="settings_full_screen_hybrid">Ibrida a schermo intero</string>
+    <string name="settings_full_screen_hybrid_summary">Nascondi la barra superiore e la barra di navigazione in modalità ibrida</string>
     <string name="settings_full_screen_reading_hint">Scorri dal bordo superiore o inferiore per farle riapparire per qualche secondo.</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_language_system">Predefinita di sistema</string>

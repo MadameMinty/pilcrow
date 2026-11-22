@@ -62,6 +62,8 @@ class SettingsSwitchRowAccessibilityTest {
                         onFormattingBarChanged = { toggled[FORMATTING_BAR] = it },
                         fullScreenReading = false,
                         onFullScreenReadingChanged = { toggled[FULL_SCREEN] = it },
+                        fullScreenHybrid = false,
+                        onFullScreenHybridChanged = { toggled[FULL_SCREEN_HYBRID] = it },
                         appVersion = "1.0.0",
                     )
                 }
@@ -92,6 +94,28 @@ class SettingsSwitchRowAccessibilityTest {
     fun fullScreenReadingRowIsOneLabelledSwitch() = assertRowToggles(FULL_SCREEN, FULL_SCREEN, expected = true)
 
     @Test
+    fun fullScreenHybridRowIsOneLabelledSwitch() =
+        assertRowToggles(FULL_SCREEN_HYBRID, FULL_SCREEN_HYBRID, expected = true)
+
+    @Test
+    fun theSwipeHintIsReadOnceAfterBothFullScreenSwitches() {
+        show()
+        // Neither switch speaks the hint as part of its own name.
+        listOf(FULL_SCREEN, FULL_SCREEN_HYBRID).forEach { title ->
+            val label = switchRow(title).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)
+                ?.joinToString(" ") { it.text }.orEmpty()
+            assertTrue("\"$title\" speaks the hint: $label", SWIPE_HINT !in label)
+        }
+        val hints = composeRule.onAllNodes(hasText(SWIPE_HINT, substring = true)).fetchSemanticsNodes()
+        assertEquals("the hint is one node of its own", 1, hints.size)
+        val hybridRow = switchRow(FULL_SCREEN_HYBRID).fetchSemanticsNode()
+        assertTrue(
+            "the hint comes after both switches",
+            hints.single().positionInRoot.y >= hybridRow.boundsInRoot.bottom,
+        )
+    }
+
+    @Test
     fun wrapCodeLinesRowIsOneLabelledSwitch() = assertRowToggles(WRAP, WRAP, expected = true)
 
     @Test
@@ -101,7 +125,7 @@ class SettingsSwitchRowAccessibilityTest {
     fun noToggleableNodeLacksALabel() {
         show()
         val nodes = composeRule.onAllNodes(isToggleable()).fetchSemanticsNodes()
-        assertEquals("one toggleable node per switch setting", 4, nodes.size)
+        assertEquals("one toggleable node per switch setting", 5, nodes.size)
         nodes.forEach { node ->
             val label = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
             assertTrue("toggleable node ${node.id} has no label", label.isNotBlank())
@@ -113,5 +137,7 @@ class SettingsSwitchRowAccessibilityTest {
         const val WRAP = "Wrap long lines in code blocks"
         const val FORMATTING_BAR = "Show formatting bar"
         const val FULL_SCREEN = "Full-screen reading"
+        const val FULL_SCREEN_HYBRID = "Full-screen Hybrid"
+        const val SWIPE_HINT = "Swipe in from the top or bottom edge"
     }
 }

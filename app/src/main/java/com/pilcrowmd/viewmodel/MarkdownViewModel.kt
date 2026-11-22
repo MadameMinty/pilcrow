@@ -505,6 +505,10 @@ constructor(
     val fullScreenReading: StateFlow<Boolean> = storage.fullScreenReading
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    // The same in Hybrid mode, on its own switch (default off).
+    val fullScreenHybrid: StateFlow<Boolean> = storage.fullScreenHybrid
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     // The app's own language: a BCP-47 tag, or null for the system language (languages spec D1).
     val appLanguageTag: StateFlow<String?> = appLanguageStore.languageTag
 
@@ -2319,6 +2323,10 @@ constructor(
 
     fun setFullScreenReading(enabled: Boolean) {
         viewModelScope.launch { storage.setFullScreenReading(enabled) }
+    }
+
+    fun setFullScreenHybrid(enabled: Boolean) {
+        viewModelScope.launch { storage.setFullScreenHybrid(enabled) }
     }
 
     /** Applies the language app-wide; AppCompat recreates the open activities (languages spec D1). */

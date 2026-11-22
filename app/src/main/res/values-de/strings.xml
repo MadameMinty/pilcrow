@@ -188,6 +188,8 @@
     <string name="settings_wrap_code_lines_summary">Im Lesemodus umbrechen statt seitlich scrollen</string>
     <string name="settings_full_screen_reading">Vollbild-Lesen</string>
     <string name="settings_full_screen_reading_summary">Obere Leiste und Navigationsleiste beim Lesen ausblenden</string>
+    <string name="settings_full_screen_hybrid">Vollbild-Hybrid</string>
+    <string name="settings_full_screen_hybrid_summary">Obere Leiste und Navigationsleiste im Hybridmodus ausblenden</string>
     <string name="settings_full_screen_reading_hint">Wischen Sie vom oberen oder unteren Rand herein, um sie für ein paar Sekunden wieder einzublenden.</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_system">Systemstandard</string>
