@@ -211,7 +211,8 @@
     <string name="settings_section_appearance">Apparence</string>
     <string name="settings_section_feedback">Commentaires</string>
     <string name="settings_theme">Thème</string>
-    <string name="settings_reading_font">Police de lecture et de code</string>
+    <string name="settings_reading_font">Police de lecture</string>
+    <string name="settings_code_font">Police du code</string>
     <string name="settings_reading_text_size">Taille du texte de lecture</string>
     <string name="settings_edit_text_size">Taille du texte d\'édition</string>
     <string name="settings_line_numbers">Numéros de ligne</string>
@@ -287,6 +288,8 @@
     <string name="render_font_set_classic">Classique</string>
     <string name="render_font_set_book">Livre</string>
     <string name="render_font_set_modern">Moderne</string>
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
     <string name="folder_source_internal">Stockage interne</string>
     <string name="folder_source_sd">Carte SD</string>
     <string name="files_title">Mes dossiers</string>

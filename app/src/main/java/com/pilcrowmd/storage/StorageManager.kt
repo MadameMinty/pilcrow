@@ -153,12 +153,21 @@ interface StorageManager {
     suspend fun saveEditorFontScale(scale: Float)
 
     /**
-     * Flow of the selected font-set id. Default: "source".
+     * Flow of the selected reading font id. Default: "source".
      */
     val fontSetId: Flow<String>
 
-    /** Persist the selected font-set id. */
+    /** Persist the selected reading font id. */
     suspend fun saveFontSetId(id: String)
+
+    /**
+     * Flow of the selected code font id. Never chosen: the code font that came with the stored
+     * reading font, so an upgrading user keeps the code font they had.
+     */
+    val codeFontId: Flow<String>
+
+    /** Persist the selected code font id. */
+    suspend fun saveCodeFontId(id: String)
 
     /**
      * Flow of the reader's "Wrap long lines in code blocks" setting. Default: false — long lines

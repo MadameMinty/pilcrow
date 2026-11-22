@@ -35,6 +35,7 @@ import com.pilcrowmd.storage.AppLanguageStore
 import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
+import com.pilcrowmd.ui.theme.CodeFonts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -380,9 +381,6 @@ constructor(
     private val _headingJump = MutableStateFlow<HeadingJump?>(null)
     val headingJump: StateFlow<HeadingJump?> = _headingJump.asStateFlow()
 
-    // Per-file scroll-position memory (keyed by document URI)
-    private val _fileScrollPositions = mutableMapOf<String, Int>()
-
     // The user closed the temporary-file notice. Held in the slot, so another file, a reload or a
     // Save a copy brings the notice back; never persisted.
     val transientNoticeClosed: StateFlow<Boolean> = slot.transientNoticeClosed
@@ -491,9 +489,13 @@ constructor(
     val editorFontScale: StateFlow<Float> = storage.editorFontScale
         .stateIn(viewModelScope, SharingStarted.Eagerly, 1.0f)
 
-    // Selected font set id (drives reading + mono typefaces app-wide).
+    // Selected reading font id (drives the reading typeface app-wide).
     val fontSetId: StateFlow<String> = storage.fontSetId
         .stateIn(viewModelScope, SharingStarted.Eagerly, "source")
+
+    // Selected code font id (drives the mono typeface: editor, code in the reader).
+    val codeFontId: StateFlow<String> = storage.codeFontId
+        .stateIn(viewModelScope, SharingStarted.Eagerly, CodeFonts.DEFAULT.id)
 
     // Reader code blocks: wrap long lines instead of side-scrolling (default off, M-134).
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
@@ -2361,6 +2363,10 @@ constructor(
 
     fun setFontSet(id: String) {
         viewModelScope.launch { storage.saveFontSetId(id) }
+    }
+
+    fun setCodeFont(id: String) {
+        viewModelScope.launch { storage.saveCodeFontId(id) }
     }
 
     fun setWrapCodeLines(enabled: Boolean) {

@@ -16,6 +16,7 @@ import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CodeFonts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -122,6 +123,7 @@ class LocalStorageManager(
     private val previewFontScaleKey = floatPreferencesKey("preview_font_scale")
     private val editorFontScaleKey = floatPreferencesKey("editor_font_scale")
     private val fontSetIdKey = stringPreferencesKey("font_set_id")
+    private val codeFontIdKey = stringPreferencesKey("code_font_id")
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
@@ -182,7 +184,12 @@ class LocalStorageManager(
     }.distinctUntilChanged()
 
     override val fontSetId: Flow<String> = dataStore.data.map { prefs ->
-        prefs[fontSetIdKey] ?: "source" // Default: Source Serif 4 + JetBrains Mono
+        prefs[fontSetIdKey] ?: "source" // Default: Source Serif 4
+    }.distinctUntilChanged()
+
+    // Unset: the code font the stored reading font came with (Book: IBM Plex Mono, else JetBrains Mono).
+    override val codeFontId: Flow<String> = dataStore.data.map { prefs ->
+        prefs[codeFontIdKey] ?: CodeFonts.pairedWith(prefs[fontSetIdKey]).id
     }.distinctUntilChanged()
 
     override val wrapCodeLines: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -326,7 +333,15 @@ class LocalStorageManager(
     }
 
     override suspend fun saveFontSetId(id: String) {
-        dataStore.edit { prefs -> prefs[fontSetIdKey] = id }
+        dataStore.edit { prefs ->
+            // An unset code font is derived from the reading font: store it first so it does not change too.
+            if (prefs[codeFontIdKey] == null) prefs[codeFontIdKey] = CodeFonts.pairedWith(prefs[fontSetIdKey]).id
+            prefs[fontSetIdKey] = id
+        }
+    }
+
+    override suspend fun saveCodeFontId(id: String) {
+        dataStore.edit { prefs -> prefs[codeFontIdKey] = id }
     }
 
     override suspend fun setWrapCodeLines(enabled: Boolean) {

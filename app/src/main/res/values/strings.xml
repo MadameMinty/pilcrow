@@ -432,8 +432,10 @@
 
     <!-- SettingsScreen: card title for the light/dark/AMOLED choice (noun). -->
     <string name="settings_theme">Theme</string>
-    <!-- SettingsScreen: card title for the font-set picker (noun phrase). &amp; is a literal ampersand. -->
-    <string name="settings_reading_font">Reading &amp; code font</string>
+    <!-- SettingsScreen: card title for the reading font picker: the font of text in Read mode (noun phrase). -->
+    <string name="settings_reading_font">Reading font</string>
+    <!-- SettingsScreen: card title for the code font picker: the monospace font of code in Read mode and of all text in Edit mode (noun phrase). -->
+    <string name="settings_code_font">Code font</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
     <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
@@ -595,6 +597,10 @@
     <string name="render_font_set_book">Book</string>
     <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
     <string name="render_font_set_modern">Modern</string>
+    <!-- Name of the JetBrains Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <!-- Name of the IBM Plex Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
     <!-- Grey text after a notes folder's name when two added folders share a name and the
          folder sits at the top of a storage volume. -->
     <string name="folder_source_internal">Internal storage</string>

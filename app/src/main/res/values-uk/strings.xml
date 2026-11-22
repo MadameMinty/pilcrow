@@ -217,7 +217,8 @@
     <string name="settings_section_appearance">Вигляд</string>
     <string name="settings_section_feedback">Зворотний зв\'язок</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_reading_font">Шрифт читання й коду</string>
+    <string name="settings_reading_font">Шрифт читання</string>
+    <string name="settings_code_font">Шрифт коду</string>
     <string name="settings_reading_text_size">Розмір тексту читання</string>
     <string name="settings_edit_text_size">Розмір тексту редактора</string>
     <string name="settings_line_numbers">Номери рядків</string>
@@ -293,6 +294,8 @@
     <string name="render_font_set_classic">Класика</string>
     <string name="render_font_set_book">Книга</string>
     <string name="render_font_set_modern">Сучасний</string>
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
     <string name="folder_source_internal">Внутрішня пам\'ять</string>
     <string name="folder_source_sd">Карта SD</string>
     <string name="files_title">Мої теки</string>

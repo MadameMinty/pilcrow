@@ -11,8 +11,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.pilcrowmd.R
 
 /**
- * A bundled typography set. Each set pairs a reading font (preview body,
- * headings, tables) with a monospace font (fenced code, frontmatter, editor).
+ * The fonts handed to the reader and the editor: a reading font (preview body, headings, tables,
+ * front matter) and a monospace font (fenced and inline code, the editor). [FontSets] lists the
+ * reading choices, each with the code font it came with before the two were chosen apart;
+ * [withCode] swaps in the code font chosen on its own.
  *
  * All families here are SIL OFL — the only license we may bundle (hard constraint).
  *
@@ -37,9 +39,51 @@ data class FontSet(
         Font(monoRegular, FontWeight.Normal),
         Font(monoBold, FontWeight.Bold),
     )
+
+    /** This set's reading font with [code] for everything drawn in monospace. */
+    fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
 }
 
-/** Registry of selectable font sets. Persisted by id (`font_set_id`). */
+/** A bundled monospace font for code. Its name is a proper name, the same in every language. */
+data class CodeFont(
+    val id: String,
+    @StringRes val displayNameRes: Int,
+    @FontRes val regular: Int,
+    @FontRes val bold: Int,
+) {
+    val family: FontFamily = FontFamily(
+        Font(regular, FontWeight.Normal),
+        Font(bold, FontWeight.Bold),
+    )
+}
+
+/** Registry of selectable code fonts. Persisted by id (`code_font_id`). */
+object CodeFonts {
+    val JETBRAINS_MONO = CodeFont(
+        id = "jetbrains_mono",
+        displayNameRes = R.string.render_code_font_jetbrains_mono,
+        regular = R.font.jetbrains_mono_regular,
+        bold = R.font.jetbrains_mono_bold,
+    )
+
+    val IBM_PLEX_MONO = CodeFont(
+        id = "ibm_plex_mono",
+        displayNameRes = R.string.render_code_font_ibm_plex_mono,
+        regular = R.font.ibm_plex_mono_regular,
+        bold = R.font.ibm_plex_mono_bold,
+    )
+
+    val ALL = listOf(JETBRAINS_MONO, IBM_PLEX_MONO)
+    val DEFAULT = JETBRAINS_MONO
+
+    fun byId(id: String?): CodeFont = ALL.firstOrNull { it.id == id } ?: DEFAULT
+
+    /** The code font that came with reading font [fontSetId]: the choice of a user who never picked one. */
+    fun pairedWith(fontSetId: String?): CodeFont =
+        FontSets.byId(fontSetId).let { set -> ALL.firstOrNull { it.regular == set.monoRegular } ?: DEFAULT }
+}
+
+/** Registry of selectable reading fonts. Persisted by id (`font_set_id`). */
 object FontSets {
     // Classic keeps the id "source" so an existing user's persisted selection survives the rename.
     val CLASSIC = FontSet(
@@ -74,4 +118,7 @@ object FontSets {
 
     // Old ids ("literata", "inter") fall back to DEFAULT after the E1 lineup swap.
     fun byId(id: String?): FontSet = ALL.firstOrNull { it.id == id } ?: DEFAULT
+
+    /** The fonts the reader and the editor draw with: reading font [fontSetId], code font [codeFontId]. */
+    fun of(fontSetId: String?, codeFontId: String?): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
 }

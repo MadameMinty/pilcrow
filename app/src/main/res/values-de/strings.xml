@@ -205,7 +205,8 @@
     <string name="settings_section_appearance">Erscheinungsbild</string>
     <string name="settings_section_feedback">Feedback</string>
     <string name="settings_theme">Design</string>
-    <string name="settings_reading_font">Lese- und Codeschrift</string>
+    <string name="settings_reading_font">Leseschrift</string>
+    <string name="settings_code_font">Codeschrift</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
     <string name="settings_edit_text_size">Textgröße beim Bearbeiten</string>
     <string name="settings_line_numbers">Zeilennummern</string>
@@ -281,6 +282,8 @@
     <string name="render_font_set_classic">Klassisch</string>
     <string name="render_font_set_book">Buch</string>
     <string name="render_font_set_modern">Modern</string>
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
     <string name="folder_source_internal">Interner Speicher</string>
     <string name="folder_source_sd">SD-Karte</string>
     <string name="files_title">Meine Ordner</string>
