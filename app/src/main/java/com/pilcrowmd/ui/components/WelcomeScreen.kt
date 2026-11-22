@@ -602,11 +602,11 @@ fun WelcomeScreen(
                         Spacer(Modifier.height(96.dp))
                     }
 
-                    // Footer: line 📄 line — bottom of the >=viewport box.
+                    // Footer: line 📄 line, 51dp above the bottom of the >=viewport box.
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 28.dp),
+                            .padding(bottom = 51.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Row(
