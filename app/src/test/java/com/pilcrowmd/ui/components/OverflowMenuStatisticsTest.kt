@@ -6,6 +6,7 @@ package com.pilcrowmd.ui.components
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The document toolbar's ⋮ menu has a Statistics item when it is given somewhere to go. */
+/** The document toolbar's ⋮ menu has a Statistics item, right after My folders, when it is given somewhere to go. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
 class OverflowMenuStatisticsTest {
@@ -28,10 +29,18 @@ class OverflowMenuStatisticsTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun show(onShowStatistics: (() -> Unit)?) {
+    private fun show(
+        onShowStatistics: (() -> Unit)?,
+        onShowFolderPictures: (() -> Unit)? = null,
+        onOpenFiles: (() -> Unit)? = null,
+    ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                PilcrowToolbar(onShowStatistics = onShowStatistics)
+                PilcrowToolbar(
+                    onShowStatistics = onShowStatistics,
+                    onShowFolderPictures = onShowFolderPictures,
+                    onOpenFiles = onOpenFiles,
+                )
             }
         }
         composeRule.onNodeWithContentDescription("More actions").performClick()
@@ -41,11 +50,19 @@ class OverflowMenuStatisticsTest {
     @Test
     fun tappingStatisticsOpensThemAndClosesTheMenu() {
         var opened = 0
-        show { opened++ }
+        show(onShowStatistics = { opened++ })
         composeRule.onNodeWithText("Statistics").performClick()
         composeRule.waitForIdle()
         assertEquals(1, opened)
         composeRule.onAllNodesWithText("Save a copy").assertCountEquals(0)
+    }
+
+    @Test
+    fun statisticsComesRightAfterMyFolders() {
+        show(onShowStatistics = {}, onShowFolderPictures = {}, onOpenFiles = {})
+        val tops = listOf("Save a copy", "Show pictures from this folder", "My folders", "Statistics")
+            .map { composeRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
     }
 
     @Test
