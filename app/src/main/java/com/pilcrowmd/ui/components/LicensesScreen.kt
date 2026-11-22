@@ -167,13 +167,18 @@ fun LicensesListView(
                         .padding(horizontal = 12.dp, vertical = 11.dp),
                 ) {
                     Text(
-                        text = "PilcrowMD",
+                        text = "HederaMD",
                         color = c.primaryText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
                         text = stringResource(R.string.licenses_app_notice),
+                        color = c.secondaryText,
+                        fontSize = 12.sp,
+                    )
+                    Text(
+                        text = stringResource(R.string.licenses_based_on),
                         color = c.secondaryText,
                         fontSize = 12.sp,
                     )
@@ -523,6 +528,12 @@ fun loadDependencies(context: Context): List<License> {
             name = "Pilcrow Math Text Greek and Cyrillic (subset of CMU Serif)",
             license = "OFL-1.1",
             textAsset = "licenses/OFL-PilcrowMathText.txt",
+        ),
+        // The hedera brand mark is this font's U+2766 outline, drawn as a vector.
+        License(
+            name = "Noto Sans Symbols 2 (hedera glyph outline)",
+            license = "OFL-1.1",
+            textAsset = "licenses/OFL-NotoSansSymbols2.txt",
         ),
         License(name = "VSCode Markdown TextMate Grammar", license = "MIT"),
         License(name = "Mermaid", license = "MIT", textAsset = MERMAID_LICENSE_ASSET),

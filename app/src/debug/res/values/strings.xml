@@ -3,5 +3,5 @@
 <!-- Debug builds only: the launcher name of the test build, which installs beside the Play app as
      com.pilcrowmd.debug (applicationIdSuffix in app/build.gradle.kts, NEW-110). -->
 <resources>
-    <string name="app_name">PilcrowMD debug</string>
+    <string name="app_name">Hedera debug</string>
 </resources>

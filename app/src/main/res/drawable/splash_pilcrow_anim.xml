@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Animated splash mark (~1s, single legible morph beat): the markdown lines draw in top-to-
-     bottom, then fade and lift as the Source Serif 4 ¶ fades + settles in. Played by the system
+     bottom, then fade and lift as the hedera fades + settles in. Played by the system
      SplashScreen in the animated-icon slot; never artificially held (dismisses at first frame). -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/splash_pilcrow">

@@ -23,7 +23,7 @@ import com.pilcrowmd.viewmodel.NoteLinksViewModel
 import com.pilcrowmd.viewmodel.NotesFoldersViewModel
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 
-/** Bounded minimum the branded splash stays up so its lines→¶ morph plays. */
+/** Bounded minimum the branded splash stays up so its lines→hedera morph plays. */
 private const val SPLASH_MIN_DISPLAY_MS = 900L
 
 /** Saved-state key: the Activity's current intent has already been handed to the app (M-139). */
@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         // no save-path contact.
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Hold the splash for a brief, BOUNDED minimum so the lines→¶ morph actually plays before it
+        // Hold the splash for a brief, BOUNDED minimum so the lines→hedera morph actually plays before it
         // dismisses. On a fast device first-frame-ready is near-instant, so without this the animation
         // was imperceptible ("too quick / unfinished"). This is a fixed *upper bound*, not an
         // indefinite gate: the condition becomes false after SPLASH_MIN_DISPLAY_MS regardless of app
