@@ -127,7 +127,7 @@
     <string name="main_pane_title">%1$s, %2$s</string>
     <!-- The line above the text that names the open file, spoken by TalkBack. %1$s is the folder names ("Notes, projects"), %2$s the file name. -->
     <string name="main_open_file_description">File: %1$s, %2$s</string>
-    <!-- Same, for a file that was not opened from My folders. %1$s is the file name. -->
+    <!-- Same, for a file that was not opened from Vaults. %1$s is the file name. -->
     <string name="main_open_file_description_plain">File: %1$s</string>
     <!-- Spoken after the open-file line while the open file has edits that are not saved yet (GitHub #19; the line then ends in "*"). %1$s is the line's spoken text above ("File: notes.md"). -->
     <string name="main_open_file_unsaved">%1$s, unsaved changes</string>
@@ -300,14 +300,14 @@
     <string name="welcome_last_file_not_reopened">Your last file was not reopened because it did not open cleanly.</string>
     <!-- Subtitle under the wordmark. -->
     <string name="welcome_tagline">Beautiful Markdown Reading</string>
-    <!-- Primary button (verb phrase, imperative): opens the file picker for a Markdown file. -->
-    <string name="welcome_open_file">Open file</string>
-    <!-- Secondary button (verb phrase, imperative): creates a new, empty Markdown file. -->
-    <string name="welcome_create_file">New file</string>
-    <!-- Low-emphasis link below the buttons: opens the file picker unfiltered. Imperative verb phrase at the end. -->
-    <string name="welcome_browse_all_files">Can\'t see your file? Browse all files</string>
-    <!-- Footer line under the divider; ".md" is a file extension and stays as written. -->
-    <string name="welcome_supports_md">Supports .md files</string>
+    <!-- Label of the primary square button on the start screen: opens the file picker for a Markdown file. One short imperative verb; the square is small. -->
+    <string name="welcome_open">Open</string>
+    <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->
+    <string name="welcome_new">New</string>
+    <!-- Label of a square button on the start screen: opens the file picker showing every file, for a Markdown file that the Open button's picker hides. One short imperative verb; the square is small. -->
+    <string name="welcome_browse">Browse</string>
+    <!-- What TalkBack reads for the Browse square button: a clearer, longer name. Imperative verb phrase that contains the welcome_browse label word for word, so a user who says the visible label to Voice Access still finds the button. -->
+    <string name="welcome_browse_description">Browse all files</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 
@@ -445,8 +445,8 @@
     <string name="settings_code_ligatures_summary">Draw -&gt; and != as single symbols</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
-    <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
-    <string name="settings_edit_text_size">Edit text size</string>
+    <!-- SettingsScreen: card title for the slider that sets the size of the Edit mode's code font (noun phrase). -->
+    <string name="settings_edit_text_size">Code text size</string>
 
     <!-- SettingsScreen: switch title (noun phrase). -->
     <string name="settings_line_numbers">Line numbers</string>
@@ -519,6 +519,8 @@
     <string name="settings_about_title">About Hedera</string>
     <!-- SettingsScreen: app version line under the About title. %1$s is the version name, e.g. 1.0.16. -->
     <string name="settings_about_version">v%1$s</string>
+    <!-- SettingsScreen: first line of the About card, crediting the app this one is based on; tapping it opens that app's Play listing. %1$s is the app name (PilcrowMD), %2$s its author (pleree); both are proper names, keep them untranslated. -->
+    <string name="settings_about_based_on">Based on %1$s by %2$s</string>
     <!-- SettingsScreen: one-line description of the app (sentence). &amp; is a literal ampersand. -->
     <string name="settings_about_description">A native Markdown reader &amp; editor for Android.</string>
     <!-- SettingsScreen: heading over the list of third-party components (verb phrase: built with the following). -->
@@ -619,7 +621,8 @@
     <string name="folder_source_internal">Internal storage</string>
     <string name="folder_source_sd">SD card</string>
     <!-- M-162b: the Files screen (notes folders, spec sections 2, 3 and 3b). -->
-    <string name="files_title">My folders</string>
+    <!-- Vaults = folders of notes the app keeps access to (Obsidian's term; use Obsidian's word for vaults in your language where it has one). Plural noun: the Files screen's title, its Welcome button and its ⋮ menu item. -->
+    <string name="files_title">Vaults</string>
     <string name="files_back">Back</string>
     <string name="files_add_folder">Add folder</string>
     <string name="files_more">More actions</string>
@@ -684,8 +687,6 @@
         <item quantity="one">%d marked note</item>
         <item quantity="other">%d marked notes</item>
     </plurals>
-    <!-- The Welcome screen's way into the Files screen, and the reader menu's. -->
-    <string name="welcome_browse_folders">My folders</string>
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>

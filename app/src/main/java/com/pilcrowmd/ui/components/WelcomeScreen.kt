@@ -28,8 +28,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
@@ -40,6 +41,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,8 +62,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -71,8 +77,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -80,6 +89,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -96,6 +106,9 @@ import com.pilcrowmd.viewmodel.RecentFileUi
  * image either. A semantics tag is what is left to assert its placement from.
  */
 const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
+
+/** Test handle for each action square's label, which Browse hides from TalkBack behind its spoken name. */
+const val WELCOME_ACTION_LABEL_TEST_TAG = "welcome-action-label"
 
 /**
  * The share of its line the "HederaMD" lockup may occupy before it is scaled down to fit.
@@ -117,6 +130,24 @@ private const val WORDMARK_FIT_SLACK = 0.99f
 private val WORDMARK_SIZE = 58.dp
 
 /**
+ * From the wordmark's baseline to the divider row. Measured on the goldens' ink rows so the gap from
+ * the wordmark down to the ✦ equals the gap from the ✦ down to the tagline.
+ */
+private val WORDMARK_TO_DIVIDER = 19.dp
+
+/**
+ * Ends the layout box at the last baseline. The text still draws in full; only the room under the
+ * baseline ("HederaMD" has no descenders) stops counting as height.
+ */
+private fun Modifier.endingAtBaseline(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val baseline = placeable[LastBaseline]
+    layout(placeable.width, if (baseline == AlignmentLine.Unspecified) placeable.height else baseline) {
+        placeable.place(0, 0)
+    }
+}
+
+/**
  * M-196: the recents rows the lead gap is sized for, whatever the real count. Six puts the block
  * where it sat with six recents before M-196; rows past the screen scroll into view.
  */
@@ -129,8 +160,8 @@ private val RESERVED_RECENTS =
 /**
  * Welcome / start screen (shown when no file is open). Visual design per the
  * reference mockup: faint hedera watermark (upper third), green-accent
- * serif wordmark, sparkle divider, subtitle, cream "Open file" button, recent files
- * list, footer. All colors from the token layer.
+ * serif wordmark, sparkle divider, subtitle, four action squares (cream Open; New, Browse,
+ * Vaults outlined), recent files list, footer. All colors from the token layer.
  */
 /**
  * Places [content] under a leading gap of at most [gapRange]'s end where the viewport has room for it, and shrinks
@@ -219,8 +250,8 @@ fun WelcomeScreen(
     modifier: Modifier = Modifier,
     recentFiles: List<RecentFileUi> = emptyList(),
     /**
-     * A document is being restored. **M-115.** While true the three ways in — Open, New file
-     * and a recent — are disabled and a progress line is shown, because a load that completes emits
+     * A document is being restored. **M-115.** While true the ways in — Open, New, Browse,
+     * Vaults and a recent — are disabled and a progress line is shown, because a load that completes emits
      * its document straight over whatever is in the slot: a document created or opened in that
      * window is silently replaced, and anything typed into it is gone (Safeguard 1).
      *
@@ -362,24 +393,21 @@ fun WelcomeScreen(
                     ) {
                         // M-196: THE BLOCK HAS ONE POSITION. The gap is sized as if the recents
                         // list held RESERVED_RECENT_ROWS rows, whatever it really holds, 0 included,
-                        // so the block (wordmark to "Browse all files") never moves as the list grows
-                        // or empties, and a tap aimed at Open lands on Open. It is where the block sat
-                        // with that many recents before M-196, except that the wordmark never starts
-                        // above the gear's bottom edge (large text, landscape). Rows past the screen continue below
+                        // so the block (wordmark to the four action squares) never moves as the list
+                        // grows or empties, and a tap aimed at Open lands on Open. Where the squares
+                        // leave no room for that many rows, the wordmark sits at the gap's floor, the
+                        // gear's bottom edge (large text, landscape). Rows past the screen continue below
                         // the fold and the page scrolls; nothing is hidden. The list and the transient
                         // loading/error lines sit BELOW the block and are not measured into the gap,
                         // so they cannot move it either. (Supersedes M-67's first-run position, which
                         // gave the empty screen the full gap.)
                         //
                         // The lead gap is 206dp WHERE THERE IS ROOM, and yields where there is not, so
-                        // the Open button is never pushed off the bottom. What is reserved runs
-                        // through the "Browse all files" line BELOW the button, not just the button:
-                        // reserving to the button alone parks it flush against the bottom edge with
-                        // no breathing room and pushes the fallback link off screen, which a device
-                        // pass rejected. 206dp rather than the
-                        // original 186dp because the wordmark font dropped 72dp -> 58dp to fit the
-                        // longer "HederaMD": the text block is shorter, and the 20dp puts the
-                        // divider, tagline and CTA back on their original rows.
+                        // the squares are never pushed off the bottom: [BrandAndActions] sizes them to
+                        // the viewport under the gap's floor, with one square gap of clearance under the
+                        // last row (a block flush against the bottom edge was rejected on a device). 206dp because the
+                        // wordmark font dropped 72dp -> 58dp to fit the longer "HederaMD"; the 20dp
+                        // over the original 186dp put the divider and tagline back on their rows.
                         YieldingTopGap(
                             viewportHeight = viewportHeight,
                             gapRange = gearButtonBottom..206.dp,
@@ -389,9 +417,6 @@ fun WelcomeScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    // M-162b: the notes folders. Under the block, not in it: M-196 gives
-                                    // the block one position, and a row inside it would move Open.
-                                    BrowseFoldersRow(isLoading, onOpenFiles)
                                     // M-115: the restore is running and the actions above are inert —
                                     // say so, rather than leaving taps silently doing nothing. Token
                                     // colour only (Safeguard 4); rendered only while loading, so the
@@ -429,7 +454,7 @@ fun WelcomeScreen(
                                         )
                                     }
                                     NotReopenedNote(notReopenedMessage)
-                                    // M-177/M-174: between the fallback link and Recent. In the slot below
+                                    // M-177/M-174: between the action squares and Recent. In the slot below
                                     // the block, like the recents, so it cannot move the block (M-196).
                                     PromptSlot(
                                         showUpdateNote = showUpdateNote,
@@ -444,179 +469,136 @@ fun WelcomeScreen(
                                 }
                             },
                         ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                // Serif wordmark over the faint hedera watermark (drawn in the outer Box). One
-                                // continuous string at a uniform size: the accent brackets the lockup at both
-                                // ends (H … MD) so "MD" reads as part of the mark, not as a suffix or a title.
-                                //
-                                // SHRINK TO FIT THE LINE, never grow past the design size. The lockup is
-                                // measured against the width it actually has and scaled down only if it
-                                // does not fit inside [WORDMARK_WIDTH_BUDGET]; where it already fits it
-                                // renders untouched. `softWrap = false` is the second half of the rule and
-                                // the more important half: should a fit ever be missed, the run must run
-                                // past its box rather than break "HederaMD" in the middle of a word.
-                                val wordmark = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = c.accent)) { append("H") }
-                                    withStyle(SpanStyle(color = c.primaryText)) { append("edera") }
-                                    withStyle(SpanStyle(color = c.accent)) { append("MD") }
-                                }
-                                val measurer = rememberTextMeasurer()
-                                BoxWithConstraints(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    val style = TextStyle(
-                                        fontFamily = sourceSerif4Family,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = wordmarkFontSize,
-                                    )
-                                    val budget = constraints.maxWidth * WORDMARK_WIDTH_BUDGET
-                                    val natural = measurer
-                                        .measure(wordmark, style, softWrap = false, maxLines = 1)
-                                        .size.width
-                                    // SCALE IN DP, NOT SP. Above the OS's large font settings the sp->px
-                                    // conversion is non-linear (API 34+ `FontScaleConverter`), so
-                                    // multiplying an sp size by a fraction does NOT shrink the drawn text
-                                    // by that fraction — measured here at 842px against an 828px budget
-                                    // when the arithmetic was done in sp. Dp is linear, and `toSp()` is an
-                                    // exact inverse of the converter, so doing the arithmetic in dp and
-                                    // converting once lands on the size that was actually asked for.
-                                    val fittedDp = if (natural == 0 || natural <= budget) {
-                                        WORDMARK_SIZE
-                                    } else {
-                                        WORDMARK_SIZE * (budget / natural) * WORDMARK_FIT_SLACK
+                            BrandAndActions(
+                                viewportHeight = viewportHeight,
+                                floor = gearButtonBottom,
+                                brand = {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        // Serif wordmark over the faint hedera watermark (drawn in the outer Box). One
+                                        // continuous string at a uniform size: the accent brackets the lockup at both
+                                        // ends (H … MD) so "MD" reads as part of the mark, not as a suffix or a title.
+                                        //
+                                        // SHRINK TO FIT THE LINE, never grow past the design size. The lockup is
+                                        // measured against the width it actually has and scaled down only if it
+                                        // does not fit inside [WORDMARK_WIDTH_BUDGET]; where it already fits it
+                                        // renders untouched. `softWrap = false` is the second half of the rule and
+                                        // the more important half: should a fit ever be missed, the run must run
+                                        // past its box rather than break "HederaMD" in the middle of a word.
+                                        val wordmark = buildAnnotatedString {
+                                            withStyle(SpanStyle(color = c.accent)) { append("H") }
+                                            withStyle(SpanStyle(color = c.primaryText)) { append("edera") }
+                                            withStyle(SpanStyle(color = c.accent)) { append("MD") }
+                                        }
+                                        val measurer = rememberTextMeasurer()
+                                        BoxWithConstraints(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            val style = TextStyle(
+                                                fontFamily = sourceSerif4Family,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = wordmarkFontSize,
+                                            )
+                                            val budget = constraints.maxWidth * WORDMARK_WIDTH_BUDGET
+                                            val natural = measurer
+                                                .measure(wordmark, style, softWrap = false, maxLines = 1)
+                                                .size.width
+                                            // SCALE IN DP, NOT SP. Above the OS's large font settings the sp->px
+                                            // conversion is non-linear (API 34+ `FontScaleConverter`), so
+                                            // multiplying an sp size by a fraction does NOT shrink the drawn text
+                                            // by that fraction — measured here at 842px against an 828px budget
+                                            // when the arithmetic was done in sp. Dp is linear, and `toSp()` is an
+                                            // exact inverse of the converter, so doing the arithmetic in dp and
+                                            // converting once lands on the size that was actually asked for.
+                                            val fittedDp = if (natural == 0 || natural <= budget) {
+                                                WORDMARK_SIZE
+                                            } else {
+                                                WORDMARK_SIZE * (budget / natural) * WORDMARK_FIT_SLACK
+                                            }
+                                            val fitted = with(LocalDensity.current) { fittedDp.toSp() }
+                                            Text(
+                                                text = wordmark,
+                                                fontFamily = sourceSerif4Family,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = fitted,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                modifier = Modifier.endingAtBaseline(),
+                                            )
+                                        }
+
+                                        // The wordmark's box ends at its baseline, so this spacer plus the
+                                        // divider's own room above the ✦ is the gap you see, equal to the one
+                                        // under the ✦ down to the tagline's capitals.
+                                        Spacer(Modifier.height(WORDMARK_TO_DIVIDER))
+
+                                        // Sparkle divider: line ✦ line
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            Box(
+                                                Modifier.height(
+                                                    1.dp,
+                                                ).width(44.dp).background(c.accent.copy(alpha = 0.45f)),
+                                            )
+                                            Text(
+                                                text = "✦",
+                                                color = c.accent,
+                                                fontSize = 14.sp,
+                                                modifier = Modifier.clearAndSetSemantics {},
+                                            )
+                                            Box(
+                                                Modifier.height(
+                                                    1.dp,
+                                                ).width(44.dp).background(c.accent.copy(alpha = 0.45f)),
+                                            )
+                                        }
+
+                                        Spacer(Modifier.height(16.dp))
+
+                                        Text(
+                                            text = stringResource(R.string.welcome_tagline),
+                                            fontFamily = sourceSerif4Family,
+                                            fontSize = 16.sp,
+                                            color = c.secondaryText,
+                                        )
                                     }
-                                    val fitted = with(LocalDensity.current) { fittedDp.toSp() }
-                                    Text(
-                                        text = wordmark,
-                                        fontFamily = sourceSerif4Family,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = fitted,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                    )
-                                }
-
-                                Spacer(Modifier.height(16.dp))
-
-                                // Sparkle divider: line ✦ line
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Box(
-                                        Modifier.height(
-                                            1.dp,
-                                        ).width(44.dp).background(c.accent.copy(alpha = 0.45f)),
-                                    )
-                                    Text(
-                                        text = "✦",
-                                        color = c.accent,
-                                        fontSize = 14.sp,
-                                        modifier = Modifier.clearAndSetSemantics {},
-                                    )
-                                    Box(
-                                        Modifier.height(
-                                            1.dp,
-                                        ).width(44.dp).background(c.accent.copy(alpha = 0.45f)),
-                                    )
-                                }
-
-                                Spacer(Modifier.height(16.dp))
-
-                                Text(
-                                    text = stringResource(R.string.welcome_tagline),
-                                    fontFamily = sourceSerif4Family,
-                                    fontSize = 16.sp,
-                                    color = c.secondaryText,
+                                },
+                            ) {
+                                // The primary action: the picker filtered to text/Markdown.
+                                ActionSquare(
+                                    icon = Icons.Outlined.FileOpen,
+                                    label = stringResource(R.string.welcome_open),
+                                    enabled = !isLoading,
+                                    primary = true,
+                                    onClick = onOpenFile,
                                 )
-
-                                Spacer(Modifier.height(44.dp))
-
-                                // Cream CTA. M-117: while disabled it is dimmed with OPAQUE colours, the
-                                // dimmed colour pre-mixed with the screen background, not with alpha:
-                                // it is the one dimmed action with a FILL, and it sits over the hedera
-                                // watermark, so a translucent fill let the watermark show through it as a
-                                // dark band. Flat while disabled, as a disabled button is.
-                                val ctaFill = c.creamButton.dimmedOverWhen(isLoading, c.primaryBackground)
-                                val ctaContent = c.onCreamButton.dimmedOverWhen(isLoading, c.primaryBackground)
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .shadow(if (isLoading) 0.dp else 12.dp, RoundedCornerShape(16.dp), clip = false)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(ctaFill)
-                                        .clickable(enabled = !isLoading, role = Role.Button) { onOpenFile() }
-                                        .padding(vertical = 18.dp),
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.FolderOpen,
-                                        contentDescription = null,
-                                        tint = ctaContent,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        text = stringResource(R.string.welcome_open_file),
-                                        color = ctaContent,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 18.sp,
-                                    )
-                                }
-
-                                // M-91: start from nothing. Deliberately SECONDARY — an outline
-                                // rather than a second cream fill — so the primary action stays
-                                // unambiguous for the far more common case of opening a file that
-                                // already exists. It is also why it is shorter than the CTA above:
-                                // this screen's layout rule (M-67) gives the lead gap away to
-                                // content, so every dp added here is a dp taken from the recents
-                                // list on a short viewport.
-                                Spacer(Modifier.height(12.dp))
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .dimmedWhen(isLoading)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .border(1.dp, c.border, RoundedCornerShape(16.dp))
-                                        .clickable(enabled = !isLoading, role = Role.Button) { onCreateFile() }
-                                        .padding(vertical = 14.dp),
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.NoteAdd,
-                                        contentDescription = null,
-                                        tint = c.primaryText,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        text = stringResource(R.string.welcome_create_file),
-                                        color = c.primaryText,
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = 16.sp,
-                                    )
-                                }
-                                // Secondary, low-emphasis fallback: the primary CTA filters the picker to
-                                // text/Markdown, but some providers report .md as application/octet-stream
-                                // (hidden by that filter). This opens the picker unfiltered so a mislabeled
-                                // Markdown file is still reachable. (Opening any file is read-only — rendering
-                                // never writes back.)
-                                Spacer(Modifier.height(14.dp))
-                                Text(
-                                    text = stringResource(R.string.welcome_browse_all_files),
-                                    color = c.secondaryText,
-                                    fontSize = 13.sp,
-                                    modifier = Modifier
-                                        .dimmedWhen(isLoading)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable(enabled = !isLoading, role = Role.Button) { onOpenAnyFile() }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                // M-91: start from nothing, a blank document in the editor.
+                                ActionSquare(
+                                    icon = Icons.Outlined.NoteAdd,
+                                    label = stringResource(R.string.welcome_new),
+                                    enabled = !isLoading,
+                                    onClick = onCreateFile,
+                                )
+                                // The picker unfiltered: some providers report .md as application/octet-stream, which
+                                // Open's filter hides. Read-only, like Open. Its spoken name says what it lists.
+                                ActionSquare(
+                                    icon = Icons.Outlined.FindInPage,
+                                    label = stringResource(R.string.welcome_browse),
+                                    spokenName = stringResource(R.string.welcome_browse_description),
+                                    enabled = !isLoading,
+                                    onClick = onOpenAnyFile,
+                                )
+                                // M-162b: the Files screen, the folders of notes the user added.
+                                ActionSquare(
+                                    icon = Icons.Outlined.Folder,
+                                    label = stringResource(R.string.files_title),
+                                    enabled = !isLoading,
+                                    onClick = onOpenFiles,
                                 )
                             }
                         }
@@ -625,11 +607,11 @@ fun WelcomeScreen(
                         Spacer(Modifier.height(96.dp))
                     }
 
-                    // Footer: line 📄 line / "Supports .md files" — bottom of the >=viewport box.
+                    // Footer: line 📄 line, 51dp above the bottom of the >=viewport box.
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 28.dp),
+                            .padding(bottom = 51.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Row(
@@ -653,12 +635,6 @@ fun WelcomeScreen(
                                 ).width(36.dp).background(c.secondaryText.copy(alpha = 0.25f)),
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.welcome_supports_md),
-                            color = c.secondaryText.copy(alpha = 0.6f),
-                            fontSize = 13.sp,
-                        )
                     }
                 }
             }
@@ -863,35 +839,172 @@ private fun UpdateNote(onDismiss: () -> Unit) {
     }
 }
 
-/** M-162b: the way into the Files screen, an outline row like New file. Inert while a restore runs (M-115). */
+/** The welcome actions, in reading order: Open, New, Browse, Vaults, two by two. */
+private const val ACTION_COUNT = 4
+
+/** The space between the action squares, and the clearance kept under the block. */
+private val ACTION_GAP = 12.dp
+
+/** Between the brand and the squares, under it or beside it. */
+private val BRAND_TO_ACTIONS = 44.dp
+
+/** The largest square side: phones up to about 430dp wide fill their content width; wider screens center the grid. */
+private val MAX_SQUARE = 180.dp
+
+/** The smallest square side: an icon over a label at the default font size. Below it the page scrolls. */
+private val MIN_SQUARE = 88.dp
+
+/**
+ * [brand] and the four [actions] as equal squares, two by two: the grid under [brand], or beside it
+ * where that gives the larger square (a wide, short viewport such as landscape). Each square is as
+ * large as its area's width allows, up to [MAX_SQUARE], but no larger than fits the viewport between
+ * [floor] (the lead gap's floor) and [ACTION_GAP] of clearance under the last row, so the whole block
+ * stays on screen without the wordmark rising past the floor. Where that is under [MIN_SQUARE], the
+ * squares keep [MIN_SQUARE] and the page scrolls; a square whose content needs more grows taller.
+ *
+ * No orientation or screen-size threshold: the arrangement and the size follow from the measured
+ * width, [viewportHeight], [floor] and [brand]'s height. [viewportHeight] is passed in for the reason
+ * [YieldingTopGap] gives: this sits in a vertical scroll.
+ *
+ * TalkBack reads [brand] first, then the squares row by row, in both arrangements.
+ */
 @Composable
-private fun BrowseFoldersRow(isLoading: Boolean, onOpenFiles: () -> Unit) {
+private fun BrandAndActions(
+    viewportHeight: Dp,
+    floor: Dp,
+    brand: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    // [brand] at the full width, measured for the stacked arrangement's height only: never placed or read.
+    val probe: @Composable () -> Unit = { Box(Modifier.clearAndSetSemantics {}) { brand() } }
+    val shown: @Composable () -> Unit = {
+        Box(
+            Modifier.semantics {
+                isTraversalGroup = true
+                traversalIndex = -1f
+            },
+        ) { brand() }
+    }
+    Layout(
+        contents = listOf(probe, shown, actions),
+        modifier = Modifier.semantics { isTraversalGroup = true },
+    ) { (probeM, brandM, actionsM), constraints ->
+        check(actionsM.size == ACTION_COUNT) { "expected $ACTION_COUNT actions, got ${actionsM.size}" }
+        val width = constraints.maxWidth
+        val gap = ACTION_GAP.roundToPx()
+        val spacing = BRAND_TO_ACTIONS.roundToPx()
+        val maxSide = MAX_SQUARE.roundToPx()
+        val height = viewportHeight.roundToPx() - floor.roundToPx() - gap
+        val probeHeight = probeM.single().measure(Constraints(maxWidth = width)).height
+        val stackedSide = squareSide(width, height - probeHeight - spacing, gap).coerceAtMost(maxSide)
+        val brandWidth = (width - spacing) / 2
+        val gridArea = width - brandWidth - spacing
+        val besideSide = squareSide(gridArea, height, gap).coerceAtMost(maxSide)
+        val beside = besideSide > stackedSide
+        val side = maxOf(if (beside) besideSide else stackedSide, MIN_SQUARE.roundToPx())
+            .coerceAtMost(((if (beside) gridArea else width) - gap) / 2)
+        val brandPlaceable = brandM.single().measure(Constraints(maxWidth = if (beside) brandWidth else width))
+        val squares = actionsM.map { it.measure(Constraints(minWidth = side, maxWidth = side, minHeight = side)) }
+        val firstRow = maxOf(squares[0].height, squares[1].height)
+        val gridWidth = 2 * side + gap
+        val gridHeight = firstRow + gap + maxOf(squares[2].height, squares[3].height)
+        val blockHeight = if (beside) {
+            maxOf(brandPlaceable.height, gridHeight)
+        } else {
+            brandPlaceable.height + spacing + gridHeight
+        }
+        val gridLeft = if (beside) brandWidth + spacing + (gridArea - gridWidth) / 2 else (width - gridWidth) / 2
+        val gridTop = if (beside) (blockHeight - gridHeight) / 2 else brandPlaceable.height + spacing
+        layout(width, blockHeight + gap) {
+            if (beside) {
+                brandPlaceable.placeRelative(0, (blockHeight - brandPlaceable.height) / 2)
+            } else {
+                brandPlaceable.placeRelative((width - brandPlaceable.width) / 2, 0)
+            }
+            squares.forEachIndexed { i, square ->
+                square.placeRelative(
+                    gridLeft + (i % 2) * (side + gap),
+                    gridTop + (i / 2) * (firstRow + gap),
+                )
+            }
+        }
+    }
+}
+
+/** The largest square side with two squares per row across [width] and two rows within [height]. */
+private fun squareSide(width: Int, height: Int, gap: Int): Int = minOf(width - gap, height - gap) / 2
+
+/**
+ * One welcome action: an icon over a short label, one button. [primary] is the cream fill, the
+ * others an outline. Disabled while a restore runs (M-115), and then dimmed (M-117): the outlined
+ * ones with alpha, the cream one with OPAQUE colours, the dimmed colour pre-mixed with the screen
+ * background. It is the one action with a FILL and it can sit over the hedera watermark, where a
+ * translucent fill let the watermark show through as a dark band. Flat while disabled, as a
+ * disabled button is.
+ *
+ * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
+ */
+@Composable
+@Suppress("LongParameterList") // A leaf composable: its look, its label and its action.
+private fun ActionSquare(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    primary: Boolean = false,
+    spokenName: String? = null,
+) {
     val c = mdColors()
-    Spacer(Modifier.height(12.dp))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .dimmedWhen(isLoading)
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, c.border, RoundedCornerShape(16.dp))
-            .clickable(enabled = !isLoading) { onOpenFiles() }
-            .padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = RoundedCornerShape(16.dp)
+    val content = if (primary) c.onCreamButton.dimmedOverWhen(!enabled, c.primaryBackground) else c.primaryText
+    val look = if (primary) {
+        Modifier
+            .shadow(if (enabled) 12.dp else 0.dp, shape, clip = false)
+            .clip(shape)
+            .background(c.creamButton.dimmedOverWhen(!enabled, c.primaryBackground))
+    } else {
+        Modifier.dimmedWhen(!enabled).clip(shape).border(1.dp, c.border, shape)
+    }
+    Column(
+        modifier = look
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(if (spokenName != null) Modifier.semantics { contentDescription = spokenName } else Modifier)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = Icons.Outlined.Folder,
-            contentDescription = null,
-            tint = c.primaryText,
-            modifier = Modifier.size(20.dp),
+        Icon(imageVector = icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.height(10.dp))
+        val style = LocalTextStyle.current.merge(
+            TextStyle(
+                color = content,
+                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+            ),
         )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = stringResource(R.string.welcome_browse_folders),
-            color = c.primaryText,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-        )
+        // One line, shrunk to the square's width where it does not fit (a long word at a large OS
+        // font): a label never breaks mid-word. Sized in dp for the reason the wordmark gives.
+        val measurer = rememberTextMeasurer()
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val natural = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
+            val fitted = if (natural == 0 || natural <= constraints.maxWidth) {
+                style.fontSize
+            } else {
+                with(LocalDensity.current) {
+                    (style.fontSize.toDp() * (constraints.maxWidth.toFloat() / natural) * WORDMARK_FIT_SLACK).toSp()
+                }
+            }
+            Text(
+                text = label,
+                style = style.copy(fontSize = fitted),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .testTag(WELCOME_ACTION_LABEL_TEST_TAG)
+                    .then(if (spokenName != null) Modifier.clearAndSetSemantics {} else Modifier),
+            )
+        }
     }
 }
 
@@ -1008,7 +1121,7 @@ internal fun RecentRow(
  * Translucent by design, which is right for a control with no fill of its own (an outline, text, an
  * icon): whatever is behind it, the scrolling hedera watermark included, already shows through it when it
  * is enabled, so dimming cannot reveal anything new. A FILLED control is different: dimming turns
- * its opaque fill translucent. The Open file button is the one such control, and uses
+ * its opaque fill translucent. The Open square is the one such control, and uses
  * [dimmedOverWhen] instead.
  */
 private fun Modifier.dimmedWhen(disabled: Boolean): Modifier = if (disabled) alpha(DISABLED_ACTION_ALPHA) else this

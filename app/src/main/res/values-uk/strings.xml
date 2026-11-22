@@ -155,10 +155,10 @@
     <string name="welcome_loading_last_document">Відкриваємо ваш останній документ…</string>
     <string name="welcome_last_file_not_reopened">Ваш останній файл не відкрито повторно, бо він не відкрився належним чином.</string>
     <string name="welcome_tagline">Гарне читання Markdown</string>
-    <string name="welcome_open_file">Відкрити файл</string>
-    <string name="welcome_create_file">Новий файл</string>
-    <string name="welcome_browse_all_files">Не бачите свій файл? Переглянути всі файли</string>
-    <string name="welcome_supports_md">Підтримує файли .md</string>
+    <string name="welcome_open">Відкрити</string>
+    <string name="welcome_new">Створити</string>
+    <string name="welcome_browse">Огляд</string>
+    <string name="welcome_browse_description">Огляд усіх файлів</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>
@@ -223,7 +223,7 @@
     <string name="settings_code_ligatures">Лігатури в коді</string>
     <string name="settings_code_ligatures_summary">Показувати -&gt; і != як один символ</string>
     <string name="settings_reading_text_size">Розмір тексту читання</string>
-    <string name="settings_edit_text_size">Розмір тексту редактора</string>
+    <string name="settings_edit_text_size">Розмір тексту коду</string>
     <string name="settings_line_numbers">Номери рядків</string>
     <string name="settings_line_numbers_summary">Показувати номери рядків у редакторі</string>
     <string name="settings_opening_mode">Режим відкриття</string>
@@ -256,6 +256,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Про Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">На основі %1$s від %2$s</string>
     <string name="settings_about_description">Нативний засіб читання та редагування Markdown для Android.</string>
     <string name="settings_built_with">Створено з</string>
     <string name="settings_credit_markwon">Markwon: відображення Markdown (Apache-2.0)</string>
@@ -304,7 +305,7 @@
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">Внутрішня пам\'ять</string>
     <string name="folder_source_sd">Карта SD</string>
-    <string name="files_title">Мої теки</string>
+    <string name="files_title">Сховища</string>
     <string name="files_back">Назад</string>
     <string name="files_add_folder">Додати теку</string>
     <string name="files_more">Більше дій</string>
@@ -378,7 +379,6 @@
         <item quantity="many">%d позначених нотаток</item>
         <item quantity="other">%d позначеної нотатки</item>
     </plurals>
-    <string name="welcome_browse_folders">Мої теки</string>
     <string name="note_link_cannot_open">Не вдається відкрити цей файл</string>
     <string name="note_link_not_found">Нотатку не знайдено: %1$s</string>
     <string name="footnote_marker">Виноска %1$s</string>

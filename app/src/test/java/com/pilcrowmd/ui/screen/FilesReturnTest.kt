@@ -13,9 +13,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * S8-A38: closing a note that was opened from My folders returns to My folders; a note opened any
+ * S8-A38: closing a note that was opened from Vaults returns to Vaults; a note opened any
  * other way closes to Welcome as before. [filesReturnStep] is fed the way the screen feeds it: once
- * per change of the open document, with the note the user picked in My folders.
+ * per change of the open document, with the note the user picked in Vaults.
  *
  * Each case replays a whole sequence, so the guard that answers is the one the sequence reaches: the
  * "other way" cases open a DIFFERENT note than the one picked, so only the identity check can tell.
@@ -27,7 +27,7 @@ class FilesReturnTest {
     private val b = Uri.parse("content://t/b.md")
     private val c = Uri.parse("content://t/c.md")
 
-    /** The screen's state across a run of document changes: what is open, what My folders was asked for. */
+    /** The screen's state across a run of document changes: what is open, what Vaults was asked for. */
     private class Screen(var openedFromFiles: Uri? = null, var pending: Uri? = null, var shown: Uri? = null) {
         var reopenedFiles = false
 
@@ -51,7 +51,7 @@ class FilesReturnTest {
     }
 
     @Test
-    fun closingANoteOpenedFromMyFoldersReopensMyFolders() {
+    fun closingANoteOpenedFromVaultsReopensVaults() {
         val screen = Screen()
         screen.pickInFiles(b)
         screen.documentBecomes(b)
@@ -84,17 +84,17 @@ class FilesReturnTest {
     }
 
     @Test
-    fun theDirtyNoteClosingWhileTheOpenWaitsDoesNotReopenMyFolders() {
+    fun theDirtyNoteClosingWhileTheOpenWaitsDoesNotReopenVaults() {
         val screen = Screen()
         screen.documentBecomes(a)
         screen.pickInFiles(b)
-        screen.documentBecomes(null) // a closed, b has not opened: a was not opened from My folders
+        screen.documentBecomes(null) // a closed, b has not opened: a was not opened from Vaults
         assertFalse(screen.reopenedFiles)
         assertEquals("b is still awaited", b, screen.pending)
     }
 
     @Test
-    fun aNoteReachedFromTheOneOpenedFromMyFoldersGoesBackToWelcome() {
+    fun aNoteReachedFromTheOneOpenedFromVaultsGoesBackToWelcome() {
         val screen = Screen()
         screen.pickInFiles(b)
         screen.documentBecomes(b)
@@ -109,7 +109,7 @@ class FilesReturnTest {
         val screen = Screen()
         screen.pickInFiles(b)
         screen.documentBecomes(b)
-        screen.documentBecomes(null) // back to My folders; the user leaves it
+        screen.documentBecomes(null) // back to Vaults; the user leaves it
         assertTrue(screen.reopenedFiles)
         screen.documentBecomes(b) // from Recent
         screen.documentBecomes(null)
@@ -123,8 +123,8 @@ class FilesReturnTest {
     }
 
     @Test
-    fun aPickCancelledWhileTheNoteOpenedFromMyFoldersIsStillOpenKeepsItsReturn() {
-        // a is open from My folders, b is picked over it, and the unsaved-changes prompt is dismissed.
+    fun aPickCancelledWhileTheNoteOpenedFromVaultsIsStillOpenKeepsItsReturn() {
+        // a is open from Vaults, b is picked over it, and the unsaved-changes prompt is dismissed.
         val screen = Screen()
         screen.pickInFiles(a)
         screen.documentBecomes(a)
@@ -142,7 +142,7 @@ class FilesReturnTest {
         screen.documentBecomes(a)
         screen.pickInFiles(b)
         screen.forgetPick()
-        screen.documentBecomes(b) // from Recent: a is replaced, b was never opened from My folders
+        screen.documentBecomes(b) // from Recent: a is replaced, b was never opened from Vaults
         screen.documentBecomes(null)
         assertFalse(screen.reopenedFiles)
     }

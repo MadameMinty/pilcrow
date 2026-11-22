@@ -145,10 +145,10 @@
     <string name="welcome_loading_last_document">आपका पिछला दस्तावेज़ खोला जा रहा है…</string>
     <string name="welcome_last_file_not_reopened">आपकी पिछली फ़ाइल दोबारा नहीं खोली गई क्योंकि वह ठीक से नहीं खुली थी.</string>
     <string name="welcome_tagline">सुंदर Markdown पठन</string>
-    <string name="welcome_open_file">फ़ाइल खोलें</string>
-    <string name="welcome_create_file">नई फ़ाइल</string>
-    <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
-    <string name="welcome_supports_md">.md फ़ाइलें समर्थित हैं</string>
+    <string name="welcome_open">खोलें</string>
+    <string name="welcome_new">नया</string>
+    <string name="welcome_browse">ब्राउज़ करें</string>
+    <string name="welcome_browse_description">सभी फ़ाइलें ब्राउज़ करें</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
@@ -211,7 +211,7 @@
     <string name="settings_code_ligatures">कोड लिगेचर</string>
     <string name="settings_code_ligatures_summary">-&gt; और != को एक ही चिह्न के रूप में दिखाएँ</string>
     <string name="settings_reading_text_size">रीडिंग टेक्स्ट का आकार</string>
-    <string name="settings_edit_text_size">एडिट टेक्स्ट का आकार</string>
+    <string name="settings_edit_text_size">कोड टेक्स्ट का आकार</string>
     <string name="settings_line_numbers">लाइन नंबर</string>
     <string name="settings_line_numbers_summary">एडिटर में लाइन नंबर दिखाएं</string>
     <string name="settings_opening_mode">खोलने का मोड</string>
@@ -244,6 +244,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Hedera के बारे में</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">%2$s के %1$s पर आधारित</string>
     <string name="settings_about_description">Android के लिए एक नेटिव Markdown रीडर और एडिटर.</string>
     <string name="settings_built_with">इनसे बना है</string>
     <string name="settings_credit_markwon">Markwon: Markdown रेंडरिंग (Apache-2.0)</string>
@@ -292,7 +293,7 @@
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">इंटरनल स्टोरेज</string>
     <string name="folder_source_sd">SD कार्ड</string>
-    <string name="files_title">मेरे फ़ोल्डर</string>
+    <string name="files_title">वॉल्ट</string>
     <string name="files_back">वापस जाएं</string>
     <string name="files_add_folder">फ़ोल्डर जोड़ें</string>
     <string name="files_more">अधिक कार्यवाहियां</string>
@@ -352,7 +353,6 @@
         <item quantity="one">%d चिह्नित नोट</item>
         <item quantity="other">%d चिह्नित नोट</item>
     </plurals>
-    <string name="welcome_browse_folders">मेरे फ़ोल्डर</string>
     <string name="note_link_cannot_open">यह फ़ाइल नहीं खोली जा सकती</string>
     <string name="note_link_not_found">नोट नहीं मिला: %1$s</string>
     <string name="footnote_marker">फ़ुटनोट %1$s</string>

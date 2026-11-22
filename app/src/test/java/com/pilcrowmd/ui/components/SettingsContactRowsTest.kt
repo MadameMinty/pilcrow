@@ -8,9 +8,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -24,8 +26,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * M-392: the "Email us" and "Report an issue on GitHub" rows in the FEEDBACK section. Each row is
- * present, is announced as a button, and a tap calls its own callback and no other.
+ * M-392: the "Report an issue on GitHub" row in the FEEDBACK section, and the About card's "Based on
+ * PilcrowMD by pleree" line. Each is present, is announced as a button, and a tap calls its own
+ * callback and no other. Hedera hides the "Email us" row.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -36,7 +39,9 @@ class SettingsContactRowsTest {
 
     private var emailTaps = 0
     private var issueTaps = 0
+    private var upstreamTaps = 0
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+    private val basedOn = "Based on PilcrowMD by pleree"
 
     private fun setSettings() {
         composeRule.setContent {
@@ -45,34 +50,24 @@ class SettingsContactRowsTest {
                     appVersion = "1.0.0",
                     onEmailUs = { emailTaps++ },
                     onReportIssue = { issueTaps++ },
+                    onOpenUpstream = { upstreamTaps++ },
                 )
             }
         }
     }
 
     @Test
-    fun `contact rows show their title and subtitle`() {
+    fun `the report row shows its title and subtitle`() {
         setSettings()
-        composeRule.onNodeWithText("Email us").performScrollTo().assertExists()
-        composeRule.onNodeWithText("Tell us what to build").performScrollTo().assertExists()
         composeRule.onNodeWithText("Report an issue on GitHub").performScrollTo().assertExists()
         composeRule.onNodeWithText("Opens in your browser").performScrollTo().assertExists()
     }
 
     @Test
-    fun `tapping Email us calls only onEmailUs`() {
+    fun `there is no Email us row`() {
         setSettings()
-        composeRule.onNodeWithText("Email us").performScrollTo().performClick()
-        assertEquals(1, emailTaps)
-        assertEquals(0, issueTaps)
-    }
-
-    @Test
-    fun `tapping the email subtitle calls only onEmailUs`() {
-        setSettings()
-        composeRule.onNodeWithText("Tell us what to build").performScrollTo().performClick()
-        assertEquals(1, emailTaps)
-        assertEquals(0, issueTaps)
+        composeRule.onAllNodesWithText("Email us").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Tell us what to build").assertCountEquals(0)
     }
 
     @Test
@@ -81,12 +76,7 @@ class SettingsContactRowsTest {
         composeRule.onNodeWithText("Report an issue on GitHub").performScrollTo().performClick()
         assertEquals(0, emailTaps)
         assertEquals(1, issueTaps)
-    }
-
-    @Test
-    fun `email row is a button`() {
-        setSettings()
-        composeRule.onNode(hasClickAction() and isButton and hasText("Email us", substring = true)).assertExists()
+        assertEquals(0, upstreamTaps)
     }
 
     @Test
@@ -95,5 +85,14 @@ class SettingsContactRowsTest {
         composeRule.onNode(
             hasClickAction() and isButton and hasText("Report an issue on GitHub", substring = true),
         ).assertExists()
+    }
+
+    @Test
+    fun `the About card credits upstream, and tapping the line calls only onOpenUpstream`() {
+        setSettings()
+        composeRule.onNode(hasClickAction() and isButton and hasText(basedOn)).performScrollTo().performClick()
+        assertEquals(1, upstreamTaps)
+        assertEquals(0, issueTaps)
+        assertEquals(0, emailTaps)
     }
 }

@@ -22,11 +22,11 @@ fun openFileCaption(folderPath: List<String>, name: String): String =
 /**
  * The line that names the open file, above the text in the reader and the editor. [folderPath] holds
  * the names of the added folder and the subfolders down to the one holding the file; it is empty for a
- * file that was not opened from My folders. [unsaved] is the document's dirty state: the line then ends
+ * file that was not opened from Vaults. [unsaved] is the document's dirty state: the line then ends
  * in "*" and TalkBack adds "unsaved changes".
  */
 data class OpenFileLine(val name: String, val folderPath: List<String> = emptyList(), val unsaved: Boolean = false) {
-    /** True for a note opened from My folders; its line carries a folder icon. */
+    /** True for a note opened from Vaults; its line carries a folder icon. */
     val inFolder: Boolean get() = folderPath.isNotEmpty()
 
     val caption: String get() = openFileCaption(folderPath, name) + if (unsaved) UNSAVED_MARK else ""

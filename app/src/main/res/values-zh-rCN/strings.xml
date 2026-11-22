@@ -140,10 +140,10 @@
     <string name="welcome_loading_last_document">正在打开您上次的文档…</string>
     <string name="welcome_last_file_not_reopened">您上次的文件未重新打开，因为它没有正常打开。</string>
     <string name="welcome_tagline">优美的 Markdown 阅读体验</string>
-    <string name="welcome_open_file">打开文件</string>
-    <string name="welcome_create_file">新建文件</string>
-    <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
-    <string name="welcome_supports_md">支持 .md 文件</string>
+    <string name="welcome_open">打开</string>
+    <string name="welcome_new">新建</string>
+    <string name="welcome_browse">浏览</string>
+    <string name="welcome_browse_description">浏览所有文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>
@@ -205,7 +205,7 @@
     <string name="settings_code_ligatures">代码连字</string>
     <string name="settings_code_ligatures_summary">将 -&gt; 和 != 显示为单个符号</string>
     <string name="settings_reading_text_size">阅读文字大小</string>
-    <string name="settings_edit_text_size">编辑文字大小</string>
+    <string name="settings_edit_text_size">代码文字大小</string>
     <string name="settings_line_numbers">行号</string>
     <string name="settings_line_numbers_summary">在编辑器中显示行号</string>
     <string name="settings_opening_mode">打开模式</string>
@@ -238,6 +238,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">关于 Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">基于 %2$s 的 %1$s</string>
     <string name="settings_about_description">适用于 Android 的原生 Markdown 阅读器和编辑器。</string>
     <string name="settings_built_with">构建所用组件</string>
     <string name="settings_credit_markwon">Markwon：Markdown 渲染（Apache-2.0）</string>
@@ -286,7 +287,7 @@
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">内部存储</string>
     <string name="folder_source_sd">SD卡</string>
-    <string name="files_title">我的文件夹</string>
+    <string name="files_title">仓库</string>
     <string name="files_back">返回</string>
     <string name="files_add_folder">添加文件夹</string>
     <string name="files_more">更多操作</string>
@@ -339,7 +340,6 @@
     <plurals name="files_marked_notes">
         <item quantity="other">%d 条已标记的笔记</item>
     </plurals>
-    <string name="welcome_browse_folders">我的文件夹</string>
     <string name="note_link_cannot_open">无法打开此文件</string>
     <string name="note_link_not_found">未找到笔记：%1$s</string>
     <string name="footnote_marker">脚注 %1$s</string>

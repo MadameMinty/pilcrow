@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 
 /**
  * M-268: under TalkBack every tappable control on the Welcome screen announces itself as a button,
- * and the decorative sparkle in the divider is not read at all. Before the fix the six controls were
+ * and the decorative sparkle in the divider is not read at all. Before the fix the controls were
  * bare `clickable`s with no role, so TalkBack read their text and nothing to say they act, and the
  * divider was read as "four-pointed star".
  */
@@ -58,19 +58,28 @@ class WelcomeAccessibilityTest {
     @Test
     fun openMdFileIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("Open file") and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("Open") and hasClickAction()))
     }
 
     @Test
     fun createMdFileIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("New file") and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("New") and hasClickAction()))
+    }
+
+    /** The square shows "Browse"; TalkBack reads the clearer "Browse all files", and only that. */
+    @Test
+    fun browseAllFilesIsAButtonReadAsBrowseAllFiles() {
+        show()
+        val browse = composeRule.onNode(hasContentDescription("Browse all files") and hasClickAction())
+        assertButton(browse)
+        browse.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
     }
 
     @Test
-    fun browseAllFilesIsAButton() {
+    fun vaultsIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("Browse all files", substring = true) and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("Vaults") and hasClickAction()))
     }
 
     @Test
@@ -89,6 +98,12 @@ class WelcomeAccessibilityTest {
     fun removeFromRecentsIsAButton() {
         show()
         assertButton(composeRule.onNode(hasContentDescription("Remove from Recent") and hasClickAction()))
+    }
+
+    @Test
+    fun theFooterHasNoText() {
+        show()
+        composeRule.onNodeWithText("Supports", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

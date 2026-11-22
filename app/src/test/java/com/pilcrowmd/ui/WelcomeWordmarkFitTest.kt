@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -84,9 +84,11 @@ class WelcomeWordmarkFitTest {
         }
         composeRule.waitForIdle()
 
+        // The placed one: the Welcome layout also measures an unplaced, unread copy of the brand.
         val node = composeRule
-            .onNodeWithText(WORDMARK, useUnmergedTree = true)
-            .fetchSemanticsNode()
+            .onAllNodesWithText(WORDMARK, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .single { it.layoutInfo.isPlaced }
         val rootWidth = composeRule.onRoot().fetchSemanticsNode().size.width
         // The Column the wordmark sits in is padded 32dp a side; at 450dpi that is 90px each.
         val available = rootWidth - 2 * HORIZONTAL_PADDING_PX

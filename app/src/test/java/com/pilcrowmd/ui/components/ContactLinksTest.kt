@@ -19,8 +19,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
 
 /**
- * M-392: the two Settings contact hand-offs. The application context is used on purpose: it is not an
- * Activity, so a start without FLAG_ACTIVITY_NEW_TASK would be refused on a device.
+ * M-392: the Settings contact hand-offs, and the About card's link to upstream. The application context
+ * is used on purpose: it is not an Activity, so a start without FLAG_ACTIVITY_NEW_TASK would be refused
+ * on a device.
  *
  * "Nothing handles the intent" is simulated with `checkActivities(true)`, which makes Robolectric
  * throw ActivityNotFoundException for an intent no registered activity resolves, as a device does.
@@ -48,13 +49,13 @@ class ContactLinksTest {
     }
 
     @Test
-    fun `report an issue starts a VIEW of the GitHub issue chooser`() {
+    fun `report an issue starts a VIEW of Hedera's GitHub issues`() {
         openIssueReport(app)
 
         val intent = startedIntent()
         assertNotNull("no activity was started", intent)
         assertEquals(Intent.ACTION_VIEW, intent!!.action)
-        assertEquals("https://github.com/pilcrowmd/pilcrow/issues/new/choose", intent.data.toString())
+        assertEquals("https://github.com/MadameMinty/pilcrow/issues", intent.data.toString())
         assertTrue(
             "a non-Activity context needs FLAG_ACTIVITY_NEW_TASK",
             (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0,
@@ -79,7 +80,34 @@ class ContactLinksTest {
 
         assertNull("nothing should have started", startedIntent())
         assertEquals(
-            "No browser found. The address is github.com/pilcrowmd/pilcrow/issues",
+            "No browser found. The address is github.com/MadameMinty/pilcrow/issues",
+            ShadowToast.getTextOfLatestToast(),
+        )
+    }
+
+    @Test
+    fun `the upstream link starts a VIEW of PilcrowMD's Play listing`() {
+        openUpstreamListing(app)
+
+        val intent = startedIntent()
+        assertNotNull("no activity was started", intent)
+        assertEquals(Intent.ACTION_VIEW, intent!!.action)
+        assertEquals("https://play.google.com/store/apps/details?id=com.pilcrowmd", intent.data.toString())
+        assertTrue(
+            "a non-Activity context needs FLAG_ACTIVITY_NEW_TASK",
+            (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0,
+        )
+    }
+
+    @Test
+    fun `the upstream link with no browser shows the fallback toast and does not throw`() {
+        shadowOf(app).checkActivities(true)
+
+        openUpstreamListing(app)
+
+        assertNull("nothing should have started", startedIntent())
+        assertEquals(
+            "No browser found. The address is play.google.com/store/apps/details?id=com.pilcrowmd",
             ShadowToast.getTextOfLatestToast(),
         )
     }
@@ -101,7 +129,7 @@ class ContactLinksTest {
         openIssueReport(Refusing(app))
 
         assertEquals(
-            "No browser found. The address is github.com/pilcrowmd/pilcrow/issues",
+            "No browser found. The address is github.com/MadameMinty/pilcrow/issues",
             ShadowToast.getTextOfLatestToast(),
         )
     }

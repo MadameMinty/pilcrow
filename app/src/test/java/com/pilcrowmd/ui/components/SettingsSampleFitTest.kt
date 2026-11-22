@@ -2,6 +2,9 @@
 
 package com.pilcrowmd.ui.components
 
+import android.util.TypedValue
+import android.view.View
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,20 +18,28 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LocalMDColors
+import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * The size samples under the text size sliders fit their line at 100%, in every font set: neither
- * ends in an ellipsis. Each is read from its Text's own [TextLayoutResult].
+ * ends in an ellipsis. A wrapped reading sample's lines sit as far apart as Read mode's. Each is read
+ * from its Text's own [TextLayoutResult].
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -73,11 +84,11 @@ class SettingsSampleFitTest {
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-night-xxhdpi", fontScale = 1.0f)
-    fun theEditSampleFitsA360dpScreen() = assertFitsInEveryFontSet(EDIT_SAMPLE)
+    fun theCodeSampleFitsA360dpScreen() = assertFitsInEveryFontSet(CODE_SAMPLE)
 
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = LARGER_SYSTEM_FONT)
-    fun theEditSampleFitsA384dpScreenWithLargerSystemFont() = assertFitsInEveryFontSet(EDIT_SAMPLE)
+    fun theCodeSampleFitsA384dpScreenWithLargerSystemFont() = assertFitsInEveryFontSet(CODE_SAMPLE)
 
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = 1.0f)
@@ -97,13 +108,60 @@ class SettingsSampleFitTest {
         assertEquals("the sample is cut off in", emptyList<String>(), cut)
     }
 
+    /** The baseline-to-baseline distance of a TextView set up as Read mode's prose, at the sample's size and width. */
+    private fun readerLinePitch(set: FontSet, sizeSp: Float, widthPx: Int): Int {
+        val context = composeRule.activity
+        val view = TextView(context).apply {
+            typeface = ResourcesCompat.getFont(context, set.readingRegular)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+            setLineSpacing(0f, PreviewLineHeightMultiplier)
+            // Off so the first line carries no font padding; the pitch between lines is the same either way.
+            includeFontPadding = false
+            text = READING_SAMPLE
+        }
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        assertTrue("the reference wraps", view.layout.lineCount > 1)
+        return view.layout.getLineBaseline(1) - view.layout.getLineBaseline(0)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-night-xxhdpi", fontScale = 1.0f)
+    fun theWrappedReadingSampleIsLineSpacedAsReadMode() = assertLineSpacedAsReadMode()
+
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = LARGEST_SYSTEM_FONT)
+    fun theWrappedReadingSampleIsLineSpacedAsReadModeAtTheLargestSystemFont() = assertLineSpacedAsReadMode()
+
+    private fun assertLineSpacedAsReadMode() {
+        previewScale = LARGEST_SCALE
+        show()
+        val off = FontSets.ALL.mapNotNull { set ->
+            fontSetId = set.id
+            composeRule.waitForIdle()
+            val layout = layoutOf(READING_SAMPLE)
+            assertTrue("${set.id}: the sample wraps", layout.lineCount > 1)
+            val pitch = (layout.getLineBaseline(1) - layout.getLineBaseline(0)).roundToInt()
+            val reader =
+                readerLinePitch(set, PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * LARGEST_SCALE, layout.size.width)
+            "${set.id}: sample ${pitch}px, Read mode ${reader}px".takeIf { abs(pitch - reader) > 1 }
+        }
+        assertEquals("line spacing differs from Read mode", emptyList<String>(), off)
+    }
+
     private companion object {
         const val LARGEST_SCALE = 1.6f
 
         const val READING_SAMPLE = "Sphinx of black quartz, judge my vow!"
-        const val EDIT_SAMPLE = "val sample = 42"
+        const val CODE_SAMPLE = "var x = 42; // question: answer"
 
         /** One step up from the default system font size. */
         const val LARGER_SYSTEM_FONT = 1.15f
+
+        /** Android's largest system font size; the sp to px conversion is non-linear up there. */
+        const val LARGEST_SYSTEM_FONT = 2.0f
     }
 }

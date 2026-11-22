@@ -48,7 +48,6 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
@@ -79,12 +78,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.FontScaleRange
@@ -94,6 +99,7 @@ import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
 import kotlin.math.roundToInt
@@ -142,8 +148,10 @@ fun SettingsScreen(
     onRate: () -> Unit = {},
     onClose: () -> Unit = {},
     onOpenLicenses: () -> Unit = {},
-    onEmailUs: () -> Unit = {},
+    /** Unused while the Email us card is commented out. */
+    @Suppress("UnusedParameter") onEmailUs: () -> Unit = {},
     onReportIssue: () -> Unit = {},
+    onOpenUpstream: () -> Unit = {},
 ) {
     val c = mdColors()
     val screenTitle = stringResource(R.string.settings_title)
@@ -248,11 +256,12 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = previewFontScale, onChange = onPreviewFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live sample in the selected reading font, sized to the preview scale.
+            // Live sample in the selected reading font, sized and line-spaced as Read mode's prose.
             FontSizeSample(
                 text = "Sphinx of black quartz, judge my vow!",
                 family = FontSets.byId(fontSetId).readingFamily,
                 sizeSp = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * previewFontScale,
+                lineSpacingMultiplier = PreviewLineHeightMultiplier,
             )
         }
 
@@ -262,9 +271,10 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = editorFontScale, onChange = onEditorFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live one-line sample in the selected code font, sized to the editor scale.
+            // Live sample in the selected mono font, sized to the editor scale; its punctuation shows how
+            // distinct ; : / = read at that size.
             FontSizeSample(
-                text = "val sample = 42",
+                text = "var x = 42; // question: answer",
                 family = CodeFonts.byId(codeFontId).family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
                 fontFeatureSettings = codeFontFeatures(codeLigatures),
@@ -424,21 +434,22 @@ fun SettingsScreen(
 
         // ───────────── FEEDBACK ─────────────
         SectionLabel(stringResource(R.string.settings_section_feedback))
-        InfoCard(
-            leadingIcon = Icons.Outlined.MailOutline,
-            title = stringResource(R.string.settings_email_us),
-            subtitle = stringResource(R.string.settings_email_us_summary),
-            onClick = onEmailUs,
-            trailing = {
-                Icon(
-                    imageVector = Icons.Outlined.OpenInNew,
-                    contentDescription = null,
-                    tint = c.secondaryText,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-        )
-        CardGap()
+        // Hedera: hidden, since the address is upstream's. Restoring it needs the Icons.Outlined.MailOutline import.
+        // InfoCard(
+        //     leadingIcon = Icons.Outlined.MailOutline,
+        //     title = stringResource(R.string.settings_email_us),
+        //     subtitle = stringResource(R.string.settings_email_us_summary),
+        //     onClick = onEmailUs,
+        //     trailing = {
+        //         Icon(
+        //             imageVector = Icons.Outlined.OpenInNew,
+        //             contentDescription = null,
+        //             tint = c.secondaryText,
+        //             modifier = Modifier.size(20.dp),
+        //         )
+        //     },
+        // )
+        // CardGap()
         InfoCard(
             leadingIcon = Icons.Outlined.BugReport,
             title = stringResource(R.string.settings_report_issue),
@@ -476,7 +487,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(18.dp))
 
         // ───────────── ABOUT ─────────────
-        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses)
+        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses, onOpenUpstream = onOpenUpstream)
 
         Spacer(Modifier.height(16.dp))
     }
@@ -629,8 +640,9 @@ private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) 
     OptionGroup(choices = THEME_CHOICES, selected = themeMode, onSelected = onThemeSelected)
 
 /**
- * M-92: the options sit in one row. When a label would not fit beside its icon in its share of the row
- * (large system font, narrow screen) they stack one per line instead, so no label breaks mid-word.
+ * M-92: the options sit in one row, as the font choices do. When a label would not fit beside its
+ * icon in its share of the row (large system font, narrow screen), the icons go and the labels stay;
+ * a label still too wide shrinks to fit rather than break mid-word.
  */
 @Composable
 private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (T) -> Unit) {
@@ -643,48 +655,40 @@ private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
         val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
         val gapsPx = with(density) { ((choices.size - 1) * 8).dp.toPx() }
-        val fitsInRow = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / choices.size
-        if (fitsInRow) {
-            // The options share the tallest one's height, so a label that wraps does not leave one taller.
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                choices.forEach { choice ->
-                    ThemeOption(
-                        icon = choice.icon,
-                        label = stringResource(choice.labelRes),
-                        selected = selected == choice.value,
-                        onClick = { onSelected(choice.value) },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-            }
-        } else {
-            Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                choices.forEach { choice ->
-                    ThemeOption(
-                        icon = choice.icon,
-                        label = stringResource(choice.labelRes),
-                        selected = selected == choice.value,
-                        onClick = { onSelected(choice.value) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+        val sharePx = (constraints.maxWidth - gapsPx) / choices.size
+        val iconsFit = widestLabelPx + chromePx <= sharePx
+        // Without icons, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
+        val bareChromePx = with(density) { (2 * 12 + 2 * 1).dp.toPx() }
+        val labelScale = if (iconsFit) 1f else ((sharePx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
+        // The options share the tallest one's height, so a label that wraps does not leave one taller.
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            choices.forEach { choice ->
+                ThemeOption(
+                    icon = choice.icon.takeIf { iconsFit },
+                    labelScale = labelScale,
+                    label = stringResource(choice.labelRes),
+                    selected = selected == choice.value,
+                    onClick = { onSelected(choice.value) },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
             }
         }
     }
 }
 
-/** The height of a theme or opening mode choice: short of the 48 dp touch target, for a compact card. */
+/** The height of a theme, opening mode or font choice: short of the 48 dp touch target, for a compact card. */
 private val CHOICE_MIN_HEIGHT = 42.dp
 
 /** A theme or opening mode choice card (icon + label, optional "coming soon" subtitle). */
 @Suppress("LongParameterList")
 @Composable
 private fun ThemeOption(
-    icon: ImageVector,
+    icon: ImageVector?,
     label: String,
+    labelScale: Float = 1f,
     selected: Boolean,
     enabled: Boolean = true,
     subtitle: String? = null,
@@ -711,11 +715,20 @@ private fun ThemeOption(
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+        if (icon != null) {
+            Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+        }
         Column {
-            Text(text = label, color = contentColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(
+                text = label,
+                color = contentColor,
+                fontSize = 13.sp * labelScale,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
             if (subtitle != null) {
                 Text(text = subtitle, color = c.secondaryText.copy(alpha = 0.7f), fontSize = 10.sp)
             }
@@ -741,8 +754,8 @@ private fun RowScope.FontPill(
             modifier = Modifier
                 .fillMaxWidth()
                 // A floor, not a fixed height: at large system font scales the label outgrows it and a
-                // fixed box cut it off at the bottom. 42 dp: near the 48 dp touch target, without the bulk.
-                .heightIn(min = 42.dp)
+                // fixed box cut it off at the bottom.
+                .heightIn(min = CHOICE_MIN_HEIGHT)
                 .clip(RoundedCornerShape(9.dp))
                 .background(if (selected) c.accent else c.primaryBackground)
                 .border(
@@ -869,15 +882,39 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
  * A live preview under a SizeControl, rendered in [family] at [sizeSp] so the user can judge the
  * chosen size in place while dragging the slider. Never cut: it wraps when the size, the font or the
  * system font scale makes it wider than the card. Color from the token layer (Safeguard 4).
+ *
+ * With [lineSpacingMultiplier], wrapped lines sit as a TextView spaces them with that multiplier: the
+ * font's own line height times it, the extra space below each line but the last.
  */
 @Composable
-private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, fontFeatureSettings: String? = null) {
+private fun FontSizeSample(
+    text: String,
+    family: FontFamily,
+    sizeSp: Float,
+    lineSpacingMultiplier: Float? = null,
+    fontFeatureSettings: String? = null,
+) {
+    val style = TextStyle(fontFamily = family, fontSize = sizeSp.sp, fontFeatureSettings = fontFeatureSettings)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineHeight = if (lineSpacingMultiplier == null) {
+        TextUnit.Unspecified
+    } else {
+        // One line's height with no line height set is the font's ascent to descent, as in a TextView.
+        // As a multiple of the font size (em), so no sp conversion, non-linear at large font scales,
+        // comes between the measured and the drawn size.
+        val naturalPerEm = remember(style, density) {
+            measurer.measure(text = "A", style = style).size.height / with(density) { style.fontSize.toPx() }
+        }
+        (naturalPerEm * lineSpacingMultiplier).em
+    }
     Text(
         text = text,
-        color = mdColors().primaryText,
-        fontFamily = family,
-        fontSize = sizeSp.sp,
-        style = LocalTextStyle.current.copy(fontFeatureSettings = fontFeatureSettings),
+        style = style.copy(
+            color = mdColors().primaryText,
+            lineHeight = lineHeight,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.LastLineBottom),
+        ),
     )
 }
 
@@ -967,9 +1004,40 @@ private fun InfoCard(
     }
 }
 
+/** Proper names in the About card's credit line; not translated. */
+private const val UPSTREAM_APP_NAME = "PilcrowMD"
+private const val UPSTREAM_AUTHOR = "pleree"
+
+/** "Based on PilcrowMD by pleree": the app name styled as a link; the whole line opens upstream's listing. */
+@Composable
+private fun BasedOnUpstreamLine(onOpenUpstream: () -> Unit) {
+    val c = mdColors()
+    val line = stringResource(R.string.settings_about_based_on, UPSTREAM_APP_NAME, UPSTREAM_AUTHOR)
+    val start = line.indexOf(UPSTREAM_APP_NAME)
+    val styled = buildAnnotatedString {
+        append(line)
+        if (start >= 0) {
+            addStyle(
+                SpanStyle(color = c.accent, textDecoration = TextDecoration.Underline),
+                start,
+                start + UPSTREAM_APP_NAME.length,
+            )
+        }
+    }
+    Text(
+        text = styled,
+        color = c.secondaryText,
+        fontSize = 12.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onOpenUpstream() }
+            .padding(vertical = 4.dp),
+    )
+}
+
 /** About row that expands to show version + OSS/font credits. Expanded by default. */
 @Composable
-private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
+private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}, onOpenUpstream: () -> Unit = {}) {
     val c = mdColors()
     var expanded by remember { mutableStateOf(true) }
     Column(
@@ -1017,7 +1085,9 @@ private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
             )
         }
         if (expanded) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
+            BasedOnUpstreamLine(onOpenUpstream)
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.settings_about_description),
                 color = c.secondaryText,

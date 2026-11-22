@@ -150,10 +150,10 @@
     <string name="welcome_loading_last_document">Apertura dell\'ultimo documento…</string>
     <string name="welcome_last_file_not_reopened">L\'ultimo file non è stato riaperto perché non si era aperto correttamente.</string>
     <string name="welcome_tagline">Markdown bello da leggere</string>
-    <string name="welcome_open_file">Apri file</string>
-    <string name="welcome_create_file">Nuovo file</string>
-    <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
-    <string name="welcome_supports_md">Supporta i file .md</string>
+    <string name="welcome_open">Apri</string>
+    <string name="welcome_new">Nuovo</string>
+    <string name="welcome_browse">Sfoglia</string>
+    <string name="welcome_browse_description">Sfoglia tutti i file</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>
@@ -217,7 +217,7 @@
     <string name="settings_code_ligatures">Legature del codice</string>
     <string name="settings_code_ligatures_summary">Mostra -&gt; e != come un unico simbolo</string>
     <string name="settings_reading_text_size">Dimensione del testo in modalità lettura</string>
-    <string name="settings_edit_text_size">Dimensione del testo in modalità modifica</string>
+    <string name="settings_edit_text_size">Dimensione del testo del codice</string>
     <string name="settings_line_numbers">Numeri di riga</string>
     <string name="settings_line_numbers_summary">Mostra i numeri di riga in modalità modifica</string>
     <string name="settings_opening_mode">Modalità di apertura</string>
@@ -250,6 +250,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Informazioni su Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">Basato su %1$s di %2$s</string>
     <string name="settings_about_description">App nativa per Android per leggere e scrivere in formato Markdown</string>
     <string name="settings_built_with">Realizzato con</string>
     <string name="settings_credit_markwon">Markwon: visualizzazione Markdown (Apache-2.0)</string>
@@ -298,7 +299,7 @@
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">Memoria interna</string>
     <string name="folder_source_sd">Scheda SD</string>
-    <string name="files_title">Le mie cartelle</string>
+    <string name="files_title">Vault</string>
     <string name="files_back">Indietro</string>
     <string name="files_add_folder">Aggiungi cartella</string>
     <string name="files_more">Altre azioni</string>
@@ -365,7 +366,6 @@
         <item quantity="many">%d note segnate</item>
         <item quantity="other">%d note segnate</item>
     </plurals>
-    <string name="welcome_browse_folders">Le mie cartelle</string>
     <string name="note_link_cannot_open">Impossibile aprire questo file</string>
     <string name="note_link_not_found">Nota non trovata: %1$s</string>
     <string name="footnote_marker">Nota a piè di pagina %1$s</string>

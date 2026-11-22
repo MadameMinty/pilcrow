@@ -24,46 +24,48 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * S8-A38: the screen of added folders is called "My folders" everywhere the user meets its name: the
- * Welcome row that opens it, the reader menu item that opens it, and its own title. The old names
- * ("Browse folders", "Files") must be gone from all three, or two names for one screen is back.
+ * The screen of added folders is called "Vaults" (Obsidian's term) everywhere the user meets its name:
+ * the Welcome button that opens it, the reader menu item that opens it, and its own title. The old
+ * names ("My folders", "Browse folders", "Files") must be gone from all three, or two names for one
+ * screen is back.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-class MyFoldersNameTest {
+class VaultsNameTest {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun assertNamedMyFolders() {
-        composeRule.onNodeWithText("My folders").assertExists()
+    private fun assertNamedVaults() {
+        composeRule.onNodeWithText("Vaults").assertExists()
+        composeRule.onAllNodesWithText("My folders").assertCountEquals(0)
         composeRule.onAllNodesWithText("Browse folders").assertCountEquals(0)
         composeRule.onAllNodesWithText("Files").assertCountEquals(0)
     }
 
     @Test
-    fun theWelcomeRowIsMyFolders() {
+    fun theWelcomeButtonIsVaults() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { WelcomeScreen() }
         }
-        assertNamedMyFolders()
+        assertNamedVaults()
     }
 
     @Test
-    fun theReaderMenuItemIsMyFolders() {
+    fun theReaderMenuItemIsVaults() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { PilcrowToolbar(onOpenFiles = {}) }
         }
         composeRule.onNodeWithContentDescription("More actions").performClick()
         composeRule.waitForIdle()
-        assertNamedMyFolders()
+        assertNamedVaults()
     }
 
     @Test
-    fun theScreenTitleIsMyFolders() {
+    fun theScreenTitleIsVaults() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { FilesScreen(state = FilesSample.loaded) }
         }
-        assertNamedMyFolders()
+        assertNamedVaults()
     }
 }

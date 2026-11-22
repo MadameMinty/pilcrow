@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The folder names the open-file line shows for a note opened from My folders. Every wait is on the
+ * The folder names the open-file line shows for a note opened from Vaults. Every wait is on the
  * names the call publishes: the value in place before they arrive is the document with no folder
  * names, which is none of the answers asserted below.
  */

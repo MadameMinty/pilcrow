@@ -150,10 +150,10 @@
     <string name="welcome_loading_last_document">Abriendo tu último documento…</string>
     <string name="welcome_last_file_not_reopened">Tu último archivo no se reabrió porque no se abrió correctamente.</string>
     <string name="welcome_tagline">Lectura de Markdown con estilo</string>
-    <string name="welcome_open_file">Abrir archivo</string>
-    <string name="welcome_create_file">Nuevo archivo</string>
-    <string name="welcome_browse_all_files">¿No ves tu archivo? Explora todos los archivos</string>
-    <string name="welcome_supports_md">Compatible con archivos .md</string>
+    <string name="welcome_open">Abrir</string>
+    <string name="welcome_new">Nuevo</string>
+    <string name="welcome_browse">Explorar</string>
+    <string name="welcome_browse_description">Explorar todos los archivos</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>
@@ -217,7 +217,7 @@
     <string name="settings_code_ligatures">Ligaduras de código</string>
     <string name="settings_code_ligatures_summary">Muestra -&gt; y != como un solo símbolo</string>
     <string name="settings_reading_text_size">Tamaño del texto de lectura</string>
-    <string name="settings_edit_text_size">Tamaño del texto de edición</string>
+    <string name="settings_edit_text_size">Tamaño del texto del código</string>
     <string name="settings_line_numbers">Números de línea</string>
     <string name="settings_line_numbers_summary">Muestra los números de línea en el editor</string>
     <string name="settings_opening_mode">Modo de apertura</string>
@@ -250,6 +250,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Acerca de Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">Basado en %1$s, de %2$s</string>
     <string name="settings_about_description">Un lector y editor nativo de Markdown para Android.</string>
     <string name="settings_built_with">Creado con</string>
     <string name="settings_credit_markwon">Markwon: renderizado de Markdown (Apache-2.0)</string>
@@ -298,7 +299,7 @@
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">Almacenamiento interno</string>
     <string name="folder_source_sd">Tarjeta SD</string>
-    <string name="files_title">Mis carpetas</string>
+    <string name="files_title">Bóvedas</string>
     <string name="files_back">Atrás</string>
     <string name="files_add_folder">Añadir carpeta</string>
     <string name="files_more">Más acciones</string>
@@ -365,7 +366,6 @@
         <item quantity="many">%d de notas marcadas</item>
         <item quantity="other">%d notas marcadas</item>
     </plurals>
-    <string name="welcome_browse_folders">Mis carpetas</string>
     <string name="note_link_cannot_open">No se puede abrir este archivo</string>
     <string name="note_link_not_found">Nota no encontrada: %1$s</string>
     <string name="footnote_marker">Nota al pie %1$s</string>
