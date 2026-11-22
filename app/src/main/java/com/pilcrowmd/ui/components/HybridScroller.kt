@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package com.pilcrowmd.ui.components
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.widget.ScrollView
+
+/**
+ * The scroller around Hybrid's [HybridEditText], with the reader's pinch to change the Reading text
+ * size. Two fingers are always a pinch: the box under them gets a cancel and never starts a selection.
+ *
+ * During the pinch the box is magnified as a picture around the fingers; the text is laid out again
+ * once, at the end, at the new size. A styled EditText lays out its whole text on a size change, which
+ * takes seconds in a long document, so it cannot follow the fingers frame by frame as the reader's
+ * short block views do. After the layout, the line that was under the fingers is put back under them.
+ */
+@SuppressLint("ViewConstructor") // Built in code only, around one box.
+class HybridScroller(context: Context, private val box: HybridEditText) : ScrollView(context) {
+
+    /** The Reading text size the box shows now, as a multiple of the default. */
+    var fontScale = 1f
+
+    /** A pinch ended at [scale] (quantised, clamped, different from where it started). */
+    var onFontScaleChange: (Float) -> Unit = {}
+
+    private var pinching = false
+    private var gestureScale = 1f
+    private var startScale = 1f
+    private var focusOffset = 0
+    private var focusY = 0f
+
+    // A pinch ended on a new size: the next layout of the box puts the focus line back.
+    private var focusPending = false
+
+    private val detector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                gestureScale = 1f
+                startScale = fontScale
+                focusY = detector.focusY
+                focusOffset = offsetAt(detector.focusX, detector.focusY)
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                gestureScale *= detector.scaleFactor
+                magnify(ReaderZoom.dampedScale(startScale, gestureScale) / startScale, detector.focusX, detector.focusY)
+                return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                magnify(1f, 0f, 0f)
+                val scale = ReaderZoom.clampScale(ReaderZoom.dampedScale(startScale, gestureScale))
+                if (scale == startScale) return
+                focusPending = true
+                onFontScaleChange(scale)
+            }
+        },
+    )
+
+    init {
+        isFillViewport = true
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        detector.onTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN && !pinching) {
+            pinching = true
+            // The box and the scroller let go of the first finger: no selection, no drag.
+            val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        if (!pinching) return super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) pinching = false
+        return true
+    }
+
+    /**
+     * The box now shows [scale]. After a pinch that ended there, the line that was under the fingers
+     * when the pinch began is brought back under them once the box is laid out at that size.
+     */
+    fun showScale(scale: Float) {
+        if (scale == fontScale) return
+        fontScale = scale
+        if (!focusPending) return
+        focusPending = false
+        val offset = focusOffset
+        val y = focusY
+        box.addOnLayoutChangeListener(object : OnLayoutChangeListener {
+            override fun onLayoutChange(
+                v: android.view.View,
+                left: Int,
+                top: Int,
+                right: Int,
+                bottom: Int,
+                oldLeft: Int,
+                oldTop: Int,
+                oldRight: Int,
+                oldBottom: Int,
+            ) {
+                box.removeOnLayoutChangeListener(this)
+                val layout = box.layout ?: return
+                val line = layout.getLineForOffset(offset.coerceIn(0, box.length()))
+                scrollTo(0, (top + box.totalPaddingTop + layout.getLineTop(line) - y).toInt().coerceAtLeast(0))
+            }
+        })
+    }
+
+    private fun offsetAt(x: Float, y: Float): Int {
+        val layout = box.layout ?: return 0
+        val line = layout.getLineForVertical((y + scrollY - box.top - box.totalPaddingTop).toInt())
+        return layout.getOffsetForHorizontal(line, x - box.totalPaddingLeft)
+    }
+
+    /** The box drawn at [factor] of its size around the fingers at ([x], [y]) on the scroller. */
+    private fun magnify(factor: Float, x: Float, y: Float) {
+        box.pivotX = x - box.left
+        box.pivotY = y + scrollY - box.top
+        box.scaleX = factor
+        box.scaleY = factor
+    }
+}

@@ -9,7 +9,6 @@ import android.graphics.Typeface
 import android.text.InputType
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.ScrollView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,12 +77,15 @@ fun HybridEditor(
     undoRedo: UndoRedoState = UndoRedoState(canUndo = true, canRedo = true),
     formattingBarEnabled: Boolean = false,
     openFile: OpenFileLine? = null,
+    // A pinch ended on a new Reading text size (as the reader's pinch does).
+    onFontScaleChange: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
     val c = mdColors()
     val look = remember(fontSet, themeMode, c) { hybridLook(context, c, themeMode, fontSet) }
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
+    val currentOnFontScaleChange by rememberUpdatedState(onFontScaleChange)
 
     DisposableEffect(editor, history) {
         editor.onFileTextChanged = {
@@ -126,8 +128,10 @@ fun HybridEditor(
                 // The box is as tall as its text and the ScrollView does the scrolling: a bounded
                 // EditText scrolls by drag alone, with no fling, and a wrap-content one asks its
                 // scroller for the caret the way every form does.
-                ScrollView(ctx).apply {
-                    isFillViewport = true
+                val shownScale = fontScale
+                HybridScroller(ctx, editor).apply {
+                    this.fontScale = shownScale
+                    this.onFontScaleChange = { currentOnFontScaleChange(it) }
                     setBackgroundColor(c.primaryBackground.toArgb())
                     val params = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -139,6 +143,7 @@ fun HybridEditor(
             update = {
                 editor.look = look
                 editor.setBodySize(PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale)
+                (it as? HybridScroller)?.showScale(fontScale)
                 if (!editor.holdsFileText(content)) {
                     history?.show(documentId, content)
                     editor.setFileText(content)

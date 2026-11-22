@@ -1329,6 +1329,7 @@ fun MainScreen(
                                             onRedo = { hybridEditor.redo() },
                                             undoRedo = undoRedo.value,
                                             formattingBarEnabled = formattingBarEnabled.value,
+                                            onFontScaleChange = { viewModel.setPreviewFontScale(it) },
                                             openFile = openFileLine(
                                                 currentDocument.value?.displayName.orEmpty(),
                                                 currentDocument.value?.uri,
