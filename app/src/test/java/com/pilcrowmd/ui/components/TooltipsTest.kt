@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package com.pilcrowmd.ui.components
+
+import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import com.pilcrowmd.ui.screen.TransientBanner
+import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.LocalMDColors
+import com.pilcrowmd.viewmodel.RecentFileUi
+import com.pilcrowmd.viewmodel.ViewMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * A control that draws only a glyph shows its word on a long press. The guards fail for a button
+ * added to the toolbar, the formatting bar or the search bar without [Tooltip].
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+class TooltipsTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private var clicks = 0
+
+    private fun show(content: @Composable () -> Unit) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme, content = content)
+        }
+    }
+
+    private fun showToolbar(mode: ViewMode, enabled: Boolean = true) {
+        val editing = mode == ViewMode.EDITOR
+        show {
+            PilcrowToolbar(
+                currentMode = mode,
+                onSearch = { clicks++ },
+                onUndo = if (editing) ({}) else null,
+                onRedo = if (editing) ({}) else null,
+                undoRedo = UndoRedoState(canUndo = enabled, canRedo = enabled),
+            )
+        }
+    }
+
+    private fun showFormattingBar() = show { FormattingBar(onAction = {}, onUndo = {}, onRedo = {}) }
+
+    private fun showSearchBar() = show { SearchBar(query = "word", matchCount = 3) }
+
+    private fun assertLongPressShows(label: String) {
+        composeRule.onNodeWithContentDescription(label).performTouchInput { longClick() }
+        composeRule.onNodeWithText(label).assertIsDisplayed()
+    }
+
+    @Test
+    fun readModeToolbarButtonsShowTheirWords() {
+        showToolbar(ViewMode.READER)
+        listOf(
+            "Edit",
+            "Search",
+            "Contents",
+            "Export as PDF",
+            "More actions",
+            "Close file",
+        ).forEach(::assertLongPressShows)
+    }
+
+    @Test
+    fun editModeToolbarButtonsShowTheirWords() {
+        showToolbar(ViewMode.EDITOR)
+        listOf("Read", "Save", "Undo", "Redo").forEach(::assertLongPressShows)
+    }
+
+    @Test
+    fun aDisabledToolbarButtonStillShowsItsWord() {
+        showToolbar(ViewMode.EDITOR, enabled = false)
+        assertLongPressShows("Undo")
+    }
+
+    @Test
+    fun formattingBarButtonsShowTheirWords() {
+        showFormattingBar()
+        composeRule.onNodeWithContentDescription("More formatting").performClick()
+        (FIRST_ROW + SECOND_ROW).forEach(::assertLongPressShows)
+    }
+
+    @Test
+    fun searchBarButtonsShowTheirWords() {
+        showSearchBar()
+        listOf("Previous match", "Next match", "Close search").forEach(::assertLongPressShows)
+    }
+
+    @Test
+    fun settingsCloseAndTextSizeStepsShowTheirWords() {
+        show { SettingsScreen(appVersion = "1.0.0") }
+        assertLongPressShows("Close Settings")
+        // One pair of steps per text size setting; the first pair stands for both.
+        listOf("Smaller text", "Larger text").forEach { label ->
+            composeRule.onAllNodesWithContentDescription(label)[0].performTouchInput { longClick() }
+            composeRule.onNodeWithText(label).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun licensesBackShowsItsWord() {
+        show { LicensesScreen(onClose = {}) }
+        assertLongPressShows("Close")
+    }
+
+    @Test
+    fun removingARecentFileShowsItsWord() {
+        show {
+            RecentRow(RecentFileUi(Uri.parse("content://files/notes.md"), "notes.md", 0L, available = true), {}, {})
+        }
+        assertLongPressShows("Remove from Recent")
+    }
+
+    @Test
+    fun aBannerCloseShowsItsWord() {
+        show { TransientBanner(onClick = {}, onClose = {}) }
+        assertLongPressShows("Close notice")
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aMouseRestingOnAButtonShowsItsWord() {
+        showToolbar(ViewMode.READER)
+        composeRule.onNodeWithContentDescription("Search").performMouseInput { enter(center) }
+        composeRule.onNodeWithText("Search").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLongPressDoesNotClick() {
+        showToolbar(ViewMode.READER)
+        assertLongPressShows("Search")
+        assertEquals(0, clicks)
+    }
+
+    @Test
+    fun aTapStillClicksAndShowsNoTooltip() {
+        showToolbar(ViewMode.READER)
+        composeRule.onNodeWithContentDescription("Search").performClick()
+        assertEquals(1, clicks)
+        composeRule.onNodeWithText("Search").assertDoesNotExist()
+    }
+
+    /**
+     * TalkBack meets the same nodes as without tooltips: the label stays on one node, shown or not,
+     * and no node gains a long-press action.
+     */
+    @Test
+    fun theWrapperAddsNothingForTalkBack() {
+        showToolbar(ViewMode.READER)
+        val unmerged = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode().descendants()
+        assertTrue(unmerged.none { it.config.contains(SemanticsActions.OnLongClick) })
+        composeRule.onAllNodesWithContentDescription("Search").assertCountEquals(1)
+        assertLongPressShows("Search")
+        composeRule.onAllNodesWithContentDescription("Search").assertCountEquals(1)
+    }
+
+    @Test
+    fun everyReadModeToolbarButtonHasATooltip() {
+        showToolbar(ViewMode.READER)
+        assertEveryGlyphButtonHasATooltip(expected = 6)
+    }
+
+    @Test
+    fun everyEditModeToolbarButtonHasATooltip() {
+        showToolbar(ViewMode.EDITOR)
+        assertEveryGlyphButtonHasATooltip(expected = 8)
+    }
+
+    @Test
+    fun everyFormattingBarButtonHasATooltip() {
+        showFormattingBar()
+        composeRule.onNodeWithContentDescription("More formatting").performClick()
+        assertEveryGlyphButtonHasATooltip(expected = FIRST_ROW.size + SECOND_ROW.size)
+    }
+
+    @Test
+    fun everySearchBarButtonHasATooltip() {
+        showSearchBar()
+        assertEveryGlyphButtonHasATooltip(expected = 3)
+    }
+
+    /** Long-presses every node that clicks, has a label and draws no text, and expects its label. */
+    private fun assertEveryGlyphButtonHasATooltip(expected: Int) {
+        val labels = composeRule.onRoot().fetchSemanticsNode().descendants().filter {
+            it.config.contains(SemanticsActions.OnClick) &&
+                it.config.contains(SemanticsProperties.ContentDescription) &&
+                it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() &&
+                !it.config.contains(SemanticsActions.SetText)
+        }.map { it.config[SemanticsProperties.ContentDescription].joinToString() }
+        assertEquals("glyph-only buttons found: $labels", expected, labels.size)
+        labels.forEach(::assertLongPressShows)
+    }
+
+    private fun SemanticsNode.descendants(): List<SemanticsNode> = children.flatMap { listOf(it) + it.descendants() }
+
+    private companion object {
+        val FIRST_ROW =
+            listOf("Bold", "Italic", "Heading", "Bulleted list", "Checkbox", "Link", "Undo", "Redo", "More formatting")
+        val SECOND_ROW = listOf("Inline code", "Quote", "Table", "Strikethrough", "Divider", "Outdent", "Indent")
+    }
+}
