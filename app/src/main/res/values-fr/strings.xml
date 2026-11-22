@@ -246,6 +246,8 @@
     <string name="render_font_set_classic">Classique</string>
     <string name="render_font_set_book">Livre</string>
     <string name="render_font_set_modern">Moderne</string>
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
     <string name="folder_source_internal">Stockage interne</string>
     <string name="folder_source_sd">Carte SD</string>
     <string name="files_title">Mes dossiers</string>
