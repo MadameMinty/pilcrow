@@ -93,6 +93,7 @@ import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.ui.components.AccessibleCodeEditor
 import com.pilcrowmd.ui.components.AppLanguage
+import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
@@ -256,6 +257,10 @@ fun MainScreen(
     var showEditChoice by rememberSaveable { mutableStateOf(false) }
     var showAllowEditing by rememberSaveable { mutableStateOf(false) }
     var showNotSameFile by rememberSaveable { mutableStateOf(false) }
+    var showStatistics by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(currentDocument.value == null) {
+        if (currentDocument.value == null) showStatistics = false
+    }
     val changedOutside = viewModel.changedOutside.collectAsStateWithLifecycle()
     val updatedOutside = viewModel.updatedOutside.collectAsStateWithLifecycle()
     val goneOutside = viewModel.goneOutside.collectAsStateWithLifecycle()
@@ -841,6 +846,7 @@ fun MainScreen(
                     null
                 },
                 onTogglePlainView = { viewModel.toggleRenderMode() },
+                onShowStatistics = { showStatistics = true },
                 onShowFolderPictures = if (imageFolder?.value?.canAskForFolder == true &&
                     mode.value == ViewMode.READER
                 ) {
@@ -1351,6 +1357,15 @@ fun MainScreen(
                             }
                         },
                         onDismiss = { viewModel.dismissOverwriteQuestion() },
+                    )
+                }
+
+                if (showStatistics && currentDocument.value != null) {
+                    CountedStatisticsDialog(
+                        text = currentDocument.value?.content,
+                        renderMode = renderMode.value,
+                        count = viewModel::countStatistics,
+                        onDismiss = { showStatistics = false },
                     )
                 }
 
