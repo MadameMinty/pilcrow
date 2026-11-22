@@ -204,6 +204,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Hedera के बारे में</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">%2$s के %1$s पर आधारित</string>
     <string name="settings_about_description">Android के लिए एक नेटिव Markdown रीडर और एडिटर.</string>
     <string name="settings_built_with">इनसे बना है</string>
     <string name="settings_credit_markwon">Markwon: Markdown रेंडरिंग (Apache-2.0)</string>

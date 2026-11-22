@@ -208,6 +208,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Про Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">На основі %1$s від %2$s</string>
     <string name="settings_about_description">Нативний засіб читання та редагування Markdown для Android.</string>
     <string name="settings_built_with">Створено з</string>
     <string name="settings_credit_markwon">Markwon: відображення Markdown (Apache-2.0)</string>

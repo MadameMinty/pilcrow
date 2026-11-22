@@ -450,6 +450,8 @@
     <string name="settings_about_title">About Hedera</string>
     <!-- SettingsScreen: app version line under the About title. %1$s is the version name, e.g. 1.0.16. -->
     <string name="settings_about_version">v%1$s</string>
+    <!-- SettingsScreen: first line of the About card, crediting the app this one is based on; tapping it opens that app's Play listing. %1$s is the app name (PilcrowMD), %2$s its author (pleree); both are proper names, keep them untranslated. -->
+    <string name="settings_about_based_on">Based on %1$s by %2$s</string>
     <!-- SettingsScreen: one-line description of the app (sentence). &amp; is a literal ampersand. -->
     <string name="settings_about_description">A native Markdown reader &amp; editor for Android.</string>
     <!-- SettingsScreen: heading over the list of third-party components (verb phrase: built with the following). -->

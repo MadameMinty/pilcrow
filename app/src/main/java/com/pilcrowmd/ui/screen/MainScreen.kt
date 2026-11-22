@@ -107,6 +107,7 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
 import com.pilcrowmd.ui.components.openStoreListing
+import com.pilcrowmd.ui.components.openUpstreamListing
 import com.pilcrowmd.ui.components.rememberUndoRedoState
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -1044,6 +1045,7 @@ fun MainScreen(
                         onRate = { openStoreListing(context) },
                         onEmailUs = { openEmailUs(context) },
                         onReportIssue = { openIssueReport(context) },
+                        onOpenUpstream = { openUpstreamListing(context) },
                         onClose = { showSettings = false },
                         // Close Settings as we open Licenses — the modal blocks are checked
                         // showSettings-first, so leaving it true would keep Settings on top.

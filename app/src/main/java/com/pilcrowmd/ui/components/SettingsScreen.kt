@@ -45,7 +45,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
@@ -75,11 +74,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
@@ -129,8 +131,10 @@ fun SettingsScreen(
     onRate: () -> Unit = {},
     onClose: () -> Unit = {},
     onOpenLicenses: () -> Unit = {},
-    onEmailUs: () -> Unit = {},
+    /** Unused while the Email us card is commented out. */
+    @Suppress("UnusedParameter") onEmailUs: () -> Unit = {},
     onReportIssue: () -> Unit = {},
+    onOpenUpstream: () -> Unit = {},
 ) {
     val c = mdColors()
     val screenTitle = stringResource(R.string.settings_title)
@@ -425,21 +429,22 @@ fun SettingsScreen(
 
         // ───────────── FEEDBACK ─────────────
         SectionLabel(stringResource(R.string.settings_section_feedback))
-        InfoCard(
-            leadingIcon = Icons.Outlined.MailOutline,
-            title = stringResource(R.string.settings_email_us),
-            subtitle = stringResource(R.string.settings_email_us_summary),
-            onClick = onEmailUs,
-            trailing = {
-                Icon(
-                    imageVector = Icons.Outlined.OpenInNew,
-                    contentDescription = null,
-                    tint = c.secondaryText,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-        )
-        CardGap()
+        // Hedera: hidden, since the address is upstream's. Restoring it needs the Icons.Outlined.MailOutline import.
+        // InfoCard(
+        //     leadingIcon = Icons.Outlined.MailOutline,
+        //     title = stringResource(R.string.settings_email_us),
+        //     subtitle = stringResource(R.string.settings_email_us_summary),
+        //     onClick = onEmailUs,
+        //     trailing = {
+        //         Icon(
+        //             imageVector = Icons.Outlined.OpenInNew,
+        //             contentDescription = null,
+        //             tint = c.secondaryText,
+        //             modifier = Modifier.size(20.dp),
+        //         )
+        //     },
+        // )
+        // CardGap()
         InfoCard(
             leadingIcon = Icons.Outlined.BugReport,
             title = stringResource(R.string.settings_report_issue),
@@ -477,7 +482,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(18.dp))
 
         // ───────────── ABOUT ─────────────
-        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses)
+        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses, onOpenUpstream = onOpenUpstream)
 
         Spacer(Modifier.height(16.dp))
     }
@@ -848,9 +853,40 @@ private fun InfoCard(
     }
 }
 
+/** Proper names in the About card's credit line; not translated. */
+private const val UPSTREAM_APP_NAME = "PilcrowMD"
+private const val UPSTREAM_AUTHOR = "pleree"
+
+/** "Based on PilcrowMD by pleree": the app name styled as a link; the whole line opens upstream's listing. */
+@Composable
+private fun BasedOnUpstreamLine(onOpenUpstream: () -> Unit) {
+    val c = mdColors()
+    val line = stringResource(R.string.settings_about_based_on, UPSTREAM_APP_NAME, UPSTREAM_AUTHOR)
+    val start = line.indexOf(UPSTREAM_APP_NAME)
+    val styled = buildAnnotatedString {
+        append(line)
+        if (start >= 0) {
+            addStyle(
+                SpanStyle(color = c.accent, textDecoration = TextDecoration.Underline),
+                start,
+                start + UPSTREAM_APP_NAME.length,
+            )
+        }
+    }
+    Text(
+        text = styled,
+        color = c.secondaryText,
+        fontSize = 12.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onOpenUpstream() }
+            .padding(vertical = 4.dp),
+    )
+}
+
 /** About row that expands to show version + OSS/font credits. Expanded by default. */
 @Composable
-private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
+private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}, onOpenUpstream: () -> Unit = {}) {
     val c = mdColors()
     var expanded by remember { mutableStateOf(true) }
     Column(
@@ -898,7 +934,9 @@ private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
             )
         }
         if (expanded) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
+            BasedOnUpstreamLine(onOpenUpstream)
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.settings_about_description),
                 color = c.secondaryText,

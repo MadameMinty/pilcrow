@@ -202,6 +202,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">关于 Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">基于 %2$s 的 %1$s</string>
     <string name="settings_about_description">适用于 Android 的原生 Markdown 阅读器和编辑器。</string>
     <string name="settings_built_with">构建所用组件</string>
     <string name="settings_credit_markwon">Markwon：Markdown 渲染（Apache-2.0）</string>

@@ -13,8 +13,11 @@ import com.pilcrowmd.R
 /** Where mail to the developer goes. */
 internal const val CONTACT_EMAIL = "pilcrowmd@gmail.com"
 
-/** The GitHub issue chooser (bug report, feature request). */
-internal const val ISSUE_REPORT_URL = "https://github.com/pilcrowmd/pilcrow/issues/new/choose"
+/** Hedera's GitHub issues. */
+internal const val ISSUE_REPORT_URL = "https://github.com/MadameMinty/pilcrow/issues"
+
+/** Upstream PilcrowMD's Play listing, which the About card credits. */
+internal const val UPSTREAM_LISTING_URL = PLAY_LISTING_URL + UPSTREAM_PACKAGE_NAME
 
 /**
  * Open the user's email app with a new message to [CONTACT_EMAIL]. Nothing is sent unless the user
@@ -34,15 +37,18 @@ fun openEmailUs(context: Context) {
 }
 
 /**
- * Open the GitHub issue chooser in the user's browser. With no browser, or one the system will not
+ * Open Hedera's GitHub issues in the user's browser. With no browser, or one the system will not
  * open, a toast gives the address instead. Try/catch, not `resolveActivity`, for the same
  * package-visibility reason as [openEmailUs].
  */
-fun openIssueReport(context: Context) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(ISSUE_REPORT_URL))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    val fallback = context.getString(R.string.contact_no_browser, "github.com/pilcrowmd/pilcrow/issues")
-    startOrToast(context, intent, fallback)
+fun openIssueReport(context: Context) = openUrl(context, ISSUE_REPORT_URL)
+
+/** Open upstream PilcrowMD's Play listing (browser or Play app); a toast gives the address if nothing opens it. */
+fun openUpstreamListing(context: Context) = openUrl(context, UPSTREAM_LISTING_URL)
+
+private fun openUrl(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startOrToast(context, intent, context.getString(R.string.contact_no_browser, url.removePrefix("https://")))
 }
 
 /**

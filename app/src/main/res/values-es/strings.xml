@@ -206,6 +206,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">Acerca de Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">Basado en %1$s, de %2$s</string>
     <string name="settings_about_description">Un lector y editor nativo de Markdown para Android.</string>
     <string name="settings_built_with">Creado con</string>
     <string name="settings_credit_markwon">Markwon: renderizado de Markdown (Apache-2.0)</string>
