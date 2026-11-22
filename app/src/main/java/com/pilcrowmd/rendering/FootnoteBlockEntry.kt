@@ -69,17 +69,32 @@ class FootnoteBlockEntry(
         holder.body.styleAsFootnoteBody(colorScheme, fontScale, readingFont)
 
         holder.backLink.setColorFilter(colorScheme.footnoteMarker.toArgb())
-        // The back-link scales with the reader's zoom like everything else on the page: a fixed-dp
-        // icon looks oversized against 0.85 text and lost against 1.6 text. Sized to about one line
-        // of note text so a one-line note is not forced taller than its own words.
-        val boxPx = dp(BACK_LINK_BOX_DP * fontScale)
-        holder.backLink.layoutParams = holder.backLink.layoutParams.apply {
+        sizeBackLink(holder.backLink)
+        return holder
+    }
+
+    /**
+     * The back-link scales with the reader's zoom like everything else on the page: a fixed-dp icon
+     * looks oversized against small text and lost against large text. Sized to about one line of
+     * note text so a one-line note is not forced taller than its own words.
+     *
+     * The glyph follows the scale all the way down; the box that takes the tap stops shrinking at
+     * [BACK_LINK_MIN_BOX_DP]. Below that the box overlaps the row's own padding by the difference,
+     * so the row stays as tall as the scaled box would have made it.
+     */
+    private fun sizeBackLink(backLink: ImageView) {
+        val scaledBoxPx = dp(BACK_LINK_BOX_DP * fontScale)
+        val boxPx = maxOf(scaledBoxPx, dp(BACK_LINK_MIN_BOX_DP))
+        val overlapPx = (boxPx - scaledBoxPx) / 2
+        backLink.layoutParams = (backLink.layoutParams as ViewGroup.MarginLayoutParams).apply {
             width = boxPx
             height = boxPx
+            topMargin = -overlapPx
+            bottomMargin = -overlapPx
         }
-        val insetPx = dp(BACK_LINK_INSET_DP * fontScale)
-        holder.backLink.setPadding(insetPx, insetPx, insetPx, insetPx)
-        return holder
+        val glyphPx = dp((BACK_LINK_BOX_DP - 2 * BACK_LINK_INSET_DP) * fontScale)
+        val insetPx = (boxPx - glyphPx) / 2
+        backLink.setPadding(insetPx, insetPx, insetPx, insetPx)
     }
 
     private fun dp(value: Float): Int = TypedValue.applyDimension(
@@ -99,13 +114,7 @@ class FootnoteBlockEntry(
         // The back-link is sized from the font scale too, so it must be re-applied for the same
         // reason — otherwise a reused holder shows new-scale text beside an old-scale icon, which
         // is a worse result than the stale-but-consistent pair this fix replaced.
-        val boundBoxPx = dp(BACK_LINK_BOX_DP * fontScale)
-        holder.backLink.layoutParams = holder.backLink.layoutParams.apply {
-            width = boundBoxPx
-            height = boundBoxPx
-        }
-        val boundInsetPx = dp(BACK_LINK_INSET_DP * fontScale)
-        holder.backLink.setPadding(boundInsetPx, boundInsetPx, boundInsetPx, boundInsetPx)
+        sizeBackLink(holder.backLink)
         // An unreferenced note has no number to show, so it shows what the author actually typed.
         holder.marker.text = node.ordinal?.toString() ?: node.label
 
@@ -141,6 +150,10 @@ class FootnoteBlockEntry(
         // Touch target and its inset; the glyph is what is left between them (16dp at scale 1.0).
         const val BACK_LINK_BOX_DP = 32f
         const val BACK_LINK_INSET_DP = 8f
+
+        // The smallest box that takes the tap, whatever the font scale; no larger than the row's
+        // vertical padding (6dp a side) can absorb at the smallest scale.
+        const val BACK_LINK_MIN_BOX_DP = 24f
     }
 
     class Holder(itemView: View) : MarkwonAdapter.Holder(itemView) {

@@ -6,6 +6,7 @@ package com.pilcrowmd.rendering
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
@@ -94,6 +95,45 @@ class FootnoteBlockEntryTest {
         entry.bindHolder(markwon, holder, definition("No refs.\n\n[^loose]: orphan\n"))
         assertEquals(View.GONE, holder.backLink.visibility)
         assertTrue("the stale listener must be cleared", !holder.backLink.hasOnClickListeners())
+    }
+
+    private fun dp(value: Float): Int = (value * context.resources.displayMetrics.density).toInt()
+
+    private fun backLinkAt(fontScale: Float): FootnoteBlockEntry.Holder =
+        bind(definition("Ref[^1].\n\n[^1]: note\n"), FootnoteBlockEntry(context, fontScale = fontScale)).also {
+            it.itemView.measure(
+                View.MeasureSpec.makeMeasureSpec(dp(400f), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+        }
+
+    @Test
+    fun `the back-link keeps a tappable box at the smallest text size`() {
+        val holder = backLinkAt(0.5f)
+        val box = holder.backLink.measuredWidth
+        assertEquals("the box stops shrinking at 24dp", dp(24f), box)
+        assertEquals(box, holder.backLink.measuredHeight)
+        assertEquals(
+            "the glyph still follows the text: 16dp at half size",
+            dp(8f),
+            box - 2 * holder.backLink.paddingTop,
+        )
+        // In the row it takes the height of the scaled 16dp box, the rest overlapping the row's padding.
+        val margins = holder.backLink.layoutParams as ViewGroup.MarginLayoutParams
+        assertEquals(dp(16f), box + margins.topMargin + margins.bottomMargin)
+    }
+
+    @Test
+    fun `the back-link follows the text size above the floor`() {
+        for ((scale, boxDp) in listOf(1f to 32f, 2f to 64f)) {
+            val holder = backLinkAt(scale)
+            assertEquals(dp(boxDp), holder.backLink.measuredWidth)
+            assertEquals(
+                "a 16dp glyph at scale 1.0",
+                dp(16f * scale),
+                holder.backLink.measuredWidth - 2 * holder.backLink.paddingTop,
+            )
+        }
     }
 
     @Test
