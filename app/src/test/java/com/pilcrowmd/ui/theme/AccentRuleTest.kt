@@ -33,11 +33,10 @@ class AccentRuleTest {
     }
 
     @Test
-    fun `the rule turns the hue, then lowers HSV value 12 points and raises saturation 8`() {
-        // #8E7CD6: HSV saturation 0.4206, value 0.8392, hue 252.1 turned to 97.1.
-        val ruled = Color(0xFF8E7CD6).underAccentRule()
-        val expected = Color.hsv(97.1f, 0.4206f + 0.08f, 0.8392f - 0.12f)
-        assertEquals(hex(expected), hex(ruled))
+    fun `the rule turns the hue, then scales HSV value and saturation`() {
+        // #8E7CD6: HSV saturation 0.4206, value 0.8392, hue 252.1. Turned to 97.1, then saturation
+        // 0.4206 x 1.08 = 0.4542 and value 0.8392 x 0.88 = 0.7385.
+        assertEquals("#FF88BC67", hex(Color(0xFF8E7CD6).underAccentRule()))
     }
 
     @Test
@@ -45,7 +44,7 @@ class AccentRuleTest {
         // #3300CC: HSV saturation 1, which the rule cannot raise further; value 0.8.
         val ruled = Color(0xFF3300CC).underAccentRule()
         assertEquals("saturation clamped at 1", 0f, minOf(ruled.red, ruled.green, ruled.blue), 0.002f)
-        assertEquals("value 0.8 - 0.12", 0.68f, maxOf(ruled.red, ruled.green, ruled.blue), 0.002f)
+        assertEquals("value 0.8 x 0.88", 0.704f, maxOf(ruled.red, ruled.green, ruled.blue), 0.002f)
     }
 
     @Test

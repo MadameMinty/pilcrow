@@ -9,8 +9,8 @@ import kotlin.math.abs
 
 // The accent rule's three steps; [underAccentRule] applies them.
 private const val ACCENT_HUE_SHIFT = -155f
-private const val ACCENT_VALUE_STEP = -0.12f
-private const val ACCENT_SATURATION_STEP = 0.08f
+private const val ACCENT_VALUE_FACTOR = 0.88f
+private const val ACCENT_SATURATION_FACTOR = 1.08f
 
 private const val PURPLE_HUE_FROM = 235f
 private const val PURPLE_HUE_TO = 320f
@@ -27,7 +27,7 @@ private const val FULL_TURN = 360f
 
 /**
  * This color under the accent rule when it is a purple; any other color unchanged. The rule: HSL hue
- * turned by -155 degrees, then HSV value -12 points and HSV saturation +8 points, clamped to 0..1.
+ * turned by -155 degrees, then HSV value times 0.88 and HSV saturation times 1.08, clamped to 0..1.
  */
 internal fun Color.underAccentRule(): Color {
     val max = maxOf(red, green, blue)
@@ -46,8 +46,8 @@ internal fun Color.underAccentRule(): Color {
     // A hue turn keeps the largest channel and the chroma, so HSV comes from the color as it is.
     return Color.hsv(
         hue = (hue + ACCENT_HUE_SHIFT).mod(FULL_TURN),
-        saturation = (chroma / max + ACCENT_SATURATION_STEP).coerceIn(0f, 1f),
-        value = (max + ACCENT_VALUE_STEP).coerceIn(0f, 1f),
+        saturation = (chroma / max * ACCENT_SATURATION_FACTOR).coerceIn(0f, 1f),
+        value = (max * ACCENT_VALUE_FACTOR).coerceIn(0f, 1f),
         alpha = alpha,
     )
 }

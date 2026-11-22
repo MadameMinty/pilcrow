@@ -178,7 +178,7 @@ val LightCodeSyntax = CodeSyntaxColors(
     deletedLineBg = Color(0xFFE1CAB3), // 12% 0xFFA8352B over the Light panel 0xFFE9DEC6
 )
 
-// Accents: upstream's purples under the accent rule (HSL hue -155 degrees, then HSV value -12, saturation +8).
+// Accents: upstream's purples under the accent rule (HSL hue -155 degrees, then HSV value x0.88, saturation x1.08).
 
 /**
  * Dark color scheme — exact copy of current PilcrowColors object values.
@@ -207,15 +207,15 @@ val DarkColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFF3B3B3B),
     searchHighlight = Color(0xFF4A4327),
     searchHighlightFocused = Color(0xFF8A7322),
-    accent = Color(0xFF7FB75C), // 5.88:1 on the page
-    onAccent = Color(0xFF0D140A), // 7.87:1 on the accent
+    accent = Color(0xFF88BC67), // 6.28:1 on the page
+    onAccent = Color(0xFF1E2D17), // 6.54:1 on the accent
     error = Color(0xFFC0564C), // warm red status surface
     onError = Color(0xFFFBEFEC), // near-white reads on the red surface
     creamButton = Color(0xFFE4E1DC),
     onCreamButton = Color(0xFF2C2C2B),
     scrimOverlay = Color.Black.copy(alpha = 0.32f),
     codeSyntax = OneDarkCodeSyntax,
-    footnoteMarker = Color(0xFF8DBF6C), // 6.52:1 on the page, 6.07:1 on #313131
+    footnoteMarker = Color(0xFF96C378), // 6.91:1 on the page, 6.43:1 on #313131
     link = Color(0xFF80CBC4), // M-219: the teal Dark links already had on the S24+; 7.49:1 on the page
     callouts = CalloutColors(
         note = Color(0xFF5C9CE6),
@@ -250,15 +250,15 @@ val AmoledColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFF343231), // M-92: the card border
     searchHighlight = DarkColorScheme.searchHighlight,
     searchHighlightFocused = DarkColorScheme.searchHighlightFocused,
-    accent = Color(0xFF90D46C), // 11.82:1 on the page, 11.14:1 on the card
-    onAccent = Color(0xFF000000), // 11.82:1 on the accent
+    accent = Color(0xFF97D677), // 12.20:1 on the page, 11.50:1 on the card
+    onAccent = Color(0xFF000000), // 12.20:1 on the accent
     error = DarkColorScheme.error,
     onError = DarkColorScheme.onError,
     creamButton = Color(0xFFD0CBC4), // M-92: the primary text colour
     onCreamButton = Color(0xFF000000), // M-92: the page colour
     scrimOverlay = DarkColorScheme.scrimOverlay,
     codeSyntax = OneDarkCodeSyntax,
-    footnoteMarker = Color(0xFF90D46C), // the accent
+    footnoteMarker = Color(0xFF97D677), // the accent
     link = DarkColorScheme.link,
     callouts = DarkColorScheme.callouts,
 )
@@ -299,8 +299,8 @@ val LightColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFFE0D6C2),
     searchHighlight = Color(0xFFEAD9A0),
     searchHighlightFocused = Color(0xFFE3B94E),
-    accent = Color(0xFF5C8940), // 3.59:1 on the page
-    onAccent = Color(0xFFFBF6EC), // 3.82:1 on the accent
+    accent = Color(0xFF67944C), // 3.10:1 on the page
+    onAccent = Color(0xFFFBF6EC), // 3.29:1 on the accent
     error = Color(0xFFB23B30), // red status surface
     onError = Color(0xFFFBF6EC),
     creamButton = Color(0xFF2E2A24),
@@ -309,7 +309,7 @@ val LightColorScheme = PilcrowColorScheme(
     // May need a visual pass if adjustment is needed.
     scrimOverlay = Color.Black.copy(alpha = 0.32f),
     codeSyntax = LightCodeSyntax,
-    footnoteMarker = Color(0xFF57A528), // more saturated than accent; 2.69:1 on the page
+    footnoteMarker = Color(0xFF5DAC2E), // more saturated than accent; 2.48:1 on the page
     link = Color(0xFF00796B), // M-219: 4.65:1 on the page (the platform teal was 1.63:1)
     callouts = LightCalloutColors,
 )
@@ -341,7 +341,7 @@ val PrintColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFFE0E0E0), // Light gray toolbar border (hidden in PDF)
     searchHighlight = Color(0xFFFFFFCC), // Pale yellow highlight (not used in PDF)
     searchHighlightFocused = Color(0xFFFFDD00), // Bright yellow (not used in PDF)
-    accent = Color(0xFF446B31), // muted green, 6.19:1 on the white page
+    accent = Color(0xFF51793D), // muted green, 5.06:1 on the white page
     onAccent = Color(0xFFFFFFFF), // save-toast tokens are on-screen only; set for completeness
     error = Color(0xFFB23B30),
     onError = Color(0xFFFFFFFF),
@@ -349,7 +349,7 @@ val PrintColorScheme = PilcrowColorScheme(
     onCreamButton = Color(0xFFFFFFFF), // White text on dark buttons
     scrimOverlay = Color.Black.copy(alpha = 0.32f), // Not used in PDF, for consistency
     codeSyntax = LightCodeSyntax, // M-178: the PDF's code takes Light's tokens (see PrintCodeColorScheme)
-    footnoteMarker = Color(0xFF446B31), // same as the print accent
+    footnoteMarker = Color(0xFF51793D), // same as the print accent
     link = LightColorScheme.link, // M-257: Light's teal, 5.32:1 on the white page, the same on every device
     callouts = LightCalloutColors, // new with M-161: nothing exported before used a callout
 )
