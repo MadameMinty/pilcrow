@@ -80,7 +80,6 @@
     <string name="toolbar_read">阅读</string>
     <string name="toolbar_edit">编辑</string>
     <string name="toolbar_hybrid">混合</string>
-    <string name="toolbar_choose_mode">选择模式</string>
     <string name="toolbar_more_actions">更多操作</string>
     <string name="toolbar_save_a_copy">另存副本</string>
     <string name="toolbar_show_folder_pictures">显示此文件夹中的图片</string>

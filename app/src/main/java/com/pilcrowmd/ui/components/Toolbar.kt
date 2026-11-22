@@ -217,11 +217,11 @@ fun PilcrowToolbar(
 }
 
 /**
- * The single mode switch. A tap goes between Read and Edit, and from Hybrid to Read: the button shows
- * the mode the tap goes to, [Icons.Outlined.EditNote] "Edit" in Read mode and
- * [Icons.AutoMirrored.Outlined.MenuBook] "Read" in the other two. A long press opens a menu of all
- * three modes, the current one greyed out: the only way into Hybrid, so no switch between Read and
- * Edit ever passes through it.
+ * The single mode switch: from any mode, a tap goes to one of the other two and a long press to the
+ * third ([tapViewMode], [holdViewMode]). A tap goes between Read and Edit, and from Hybrid to Read; a
+ * long press goes to Hybrid, and from Hybrid to Edit. The button shows the mode the tap goes to,
+ * [Icons.Outlined.EditNote] "Edit" in Read mode and [Icons.AutoMirrored.Outlined.MenuBook] "Read" in
+ * the other two; TalkBack names the long press by the mode it goes to.
  *
  * A [MODE_BUTTON_WIDTH] by [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside
  * the bar, with a [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row).
@@ -232,18 +232,18 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
     val c = mdColors()
     val next = tapViewMode(currentMode)
     val label = stringResource(next.labelRes())
+    val hold = holdViewMode(currentMode)
     val haptics = LocalHapticFeedback.current
-    var menuOpen by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT)
             .clip(CircleShape)
             .combinedClickable(
                 role = Role.Button,
-                onLongClickLabel = stringResource(R.string.toolbar_choose_mode),
+                onLongClickLabel = stringResource(hold.labelRes()),
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    menuOpen = true
+                    onModeSelected(hold)
                 },
                 onClick = { onModeSelected(next) },
             ),
@@ -255,20 +255,6 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
             tint = c.accent,
             modifier = Modifier.size(MODE_ICON_SIZE),
         )
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            ViewMode.entries.forEach { mode ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(mode.labelRes())) },
-                    leadingIcon = { Icon(imageVector = mode.icon(), contentDescription = null) },
-                    // The mode already showing: there, greyed out, so the list always reads the same.
-                    enabled = mode != currentMode,
-                    onClick = {
-                        menuOpen = false
-                        onModeSelected(mode)
-                    },
-                )
-            }
-        }
     }
 }
 
@@ -287,6 +273,9 @@ private fun ViewMode.icon(): ImageVector = when (this) {
 
 /** The mode a tap on the toolbar's button goes to from [mode]: Edit from Read, Read from the other two. */
 internal fun tapViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER
+
+/** The mode a long press on the toolbar's button goes to from [mode]: the one a tap does not reach. */
+internal fun holdViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.HYBRID) ViewMode.EDITOR else ViewMode.HYBRID
 
 /**
  * A toolbar action button: a 42dp touch target (up from 36dp for reliable finger taps) with a 22dp

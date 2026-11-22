@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
@@ -43,8 +42,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The toolbar's left control is ONE mode button. A tap goes between Read and Edit, and from Hybrid to
- * Read; it shows the mode the tap goes to. A long press opens a menu of all three modes with the
- * current one greyed out. Save shows in Edit and Hybrid; the switch is 48dp wide and 48dp tall and
+ * Read; it shows the mode the tap goes to. A long press goes to the third mode: Hybrid, and from Hybrid
+ * to Edit. Save shows in Edit and Hybrid; the switch is 48dp wide and 48dp tall and
  * every other action keeps a 42dp target; all of them fit a 384dp (S24+) bar.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -82,23 +81,40 @@ class ToolbarModeButtonTest {
     }
 
     @Test
-    fun aLongPressOffersEveryModeAndGreysOutTheCurrentOne() {
+    fun tapAndLongPressReachTheTwoOtherModesFromEach() {
+        ViewMode.entries.forEach { mode ->
+            val reached = setOf(tapViewMode(mode), holdViewMode(mode))
+            assertEquals("from $mode", ViewMode.entries.toSet() - mode, reached)
+        }
+    }
+
+    @Test
+    fun aLongPressInReadGoesToHybridAndNothingElse() {
         show(ViewMode.READER)
         button("Edit").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Read").assertIsNotEnabled()
-        composeRule.onNodeWithText("Edit").assertIsEnabled()
-        composeRule.onNodeWithText("Hybrid").assertIsEnabled().performClick()
-        assertEquals("the menu's choice, and no tap besides", listOf(ViewMode.HYBRID), modes)
+        assertEquals("the long press's mode, and no tap besides", listOf(ViewMode.HYBRID), modes)
         composeRule.onNodeWithText("Hybrid").assertDoesNotExist()
     }
 
     @Test
-    fun inHybridTheMenuGreysOutHybrid() {
+    fun aLongPressInEditGoesToHybrid() {
+        show(ViewMode.EDITOR)
+        button("Read").performTouchInput { longClick() }
+        assertEquals(listOf(ViewMode.HYBRID), modes)
+    }
+
+    @Test
+    fun aLongPressInHybridGoesToEdit() {
         show(ViewMode.HYBRID)
         button("Read").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Hybrid").assertIsNotEnabled()
-        composeRule.onNodeWithText("Edit").assertIsEnabled().performClick()
         assertEquals(listOf(ViewMode.EDITOR), modes)
+    }
+
+    @Test
+    fun talkBackNamesTheLongPressByItsMode() {
+        show(ViewMode.READER)
+        val actions = button("Edit").fetchSemanticsNode().config[SemanticsActions.OnLongClick]
+        assertEquals("Hybrid", actions.label)
     }
 
     @Test

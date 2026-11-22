@@ -169,14 +169,12 @@
     <string name="toolbar_close_file">Close file</string>
     <!-- Toolbar button (top bar, reading mode), exports the document as a PDF. Verb phrase, icon button TalkBack label. -->
     <string name="toolbar_export_pdf">Export as PDF</string>
-    <!-- Toolbar mode button, shown in editing mode: switches to reading mode. Verb, button label and an entry of its long-press menu. -->
+    <!-- Toolbar mode button, shown in editing mode: switches to reading mode. Verb, button label. -->
     <string name="toolbar_read">Read</string>
-    <!-- Toolbar mode button, shown in reading mode: switches to editing mode. Verb, button label and an entry of its long-press menu. -->
+    <!-- Toolbar mode button, shown in reading mode: switches to editing mode. Verb, button label, and the name of its long-press action (TalkBack: &quot;double-tap and hold to Edit&quot;). -->
     <string name="toolbar_edit">Edit</string>
-    <!-- Hybrid mode (styled, editable text with the Markdown symbols kept), as an entry of the toolbar mode button's long-press menu and as a Settings option. Noun. -->
+    <!-- Hybrid mode (styled, editable text with the Markdown symbols kept), as the toolbar mode button's long-press action (TalkBack: &quot;double-tap and hold to Hybrid&quot;) and as a Settings option. Noun. -->
     <string name="toolbar_hybrid">Hybrid</string>
-    <!-- Toolbar mode button, long press: opens a menu of the three modes (Read, Edit, Hybrid). TalkBack reads it as the long-press action. Verb phrase. -->
-    <string name="toolbar_choose_mode">Choose mode</string>
     <!-- Toolbar overflow button and its menu title. Noun phrase: the menu of extra actions. -->
     <string name="toolbar_more_actions">More actions</string>
     <!-- Toolbar overflow menu item: saves a copy of the open file to a new location. Verb phrase, menu item label. -->

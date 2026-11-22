@@ -83,7 +83,6 @@
     <string name="toolbar_read">Читати</string>
     <string name="toolbar_edit">Редагувати</string>
     <string name="toolbar_hybrid">Гібридний</string>
-    <string name="toolbar_choose_mode">Вибрати режим</string>
     <string name="toolbar_more_actions">Більше дій</string>
     <string name="toolbar_save_a_copy">Зберегти копію</string>
     <string name="toolbar_show_folder_pictures">Показати зображення з цієї теки</string>
