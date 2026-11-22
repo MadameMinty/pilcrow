@@ -21,12 +21,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,8 +38,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Settings has two font choices: the reading font (Classic, Book, Modern) and the code font (JetBrains
- * Mono, IBM Plex Mono). Each option selects its own font only, shows its name in that font, and the
- * text-size samples follow the font they size.
+ * Mono, IBM Plex Mono), with a switch for the code font's ligatures. Each option selects its own choice
+ * only, shows its name in that font, and the text-size samples follow the font they size.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -47,6 +50,7 @@ class SettingsFontPickersTest {
 
     private var fontSetId by mutableStateOf("source")
     private var codeFontId by mutableStateOf("jetbrains_mono")
+    private var codeLigatures by mutableStateOf(true)
 
     private fun show() {
         composeRule.setContent {
@@ -57,6 +61,8 @@ class SettingsFontPickersTest {
                         onFontSetSelected = { fontSetId = it },
                         codeFontId = codeFontId,
                         onCodeFontSelected = { codeFontId = it },
+                        codeLigatures = codeLigatures,
+                        onCodeLigaturesChanged = { codeLigatures = it },
                         appVersion = "1.0.0",
                     )
                 }
@@ -67,11 +73,13 @@ class SettingsFontPickersTest {
 
     private fun pill(name: String): SemanticsNodeInteraction = composeRule.onNodeWithText(name)
 
-    private fun familyOf(text: String): FontFamily? {
+    private fun familyOf(text: String): FontFamily? = styleOf(text).fontFamily
+
+    private fun styleOf(text: String): TextStyle {
         val node = composeRule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
         val results = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-        return results.single().layoutInput.style.fontFamily
+        return results.single().layoutInput.style
     }
 
     @Test
@@ -129,6 +137,25 @@ class SettingsFontPickersTest {
         composeRule.waitForIdle()
         assertEquals(FontSets.CLASSIC.readingFamily, familyOf(READING_SAMPLE))
         assertEquals(CodeFonts.IBM_PLEX_MONO.family, familyOf(EDIT_SAMPLE))
+    }
+
+    @Test
+    fun `the code ligatures switch sets ligatures only, and the edit sample follows it`() {
+        show()
+        assertNull("on: the font's own features", styleOf(EDIT_SAMPLE).fontFeatureSettings)
+
+        composeRule.onNodeWithText("Code ligatures").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(false, codeLigatures)
+        assertEquals("the code font stays", "jetbrains_mono", codeFontId)
+        assertEquals("the reading font stays", "source", fontSetId)
+        assertEquals(CODE_LIGATURES_OFF, styleOf(EDIT_SAMPLE).fontFeatureSettings)
+        assertNull("the reading sample keeps its features", styleOf(READING_SAMPLE).fontFeatureSettings)
+
+        composeRule.onNodeWithText("Code ligatures").performClick()
+        composeRule.waitForIdle()
+        assertEquals(true, codeLigatures)
+        assertNull(styleOf(EDIT_SAMPLE).fontFeatureSettings)
     }
 
     private companion object {

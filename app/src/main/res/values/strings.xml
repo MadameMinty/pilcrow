@@ -380,6 +380,11 @@
     <string name="settings_reading_font">Reading font</string>
     <!-- SettingsScreen: card title for the code font picker: the monospace font of code in Read mode and of all text in Edit mode (noun phrase). -->
     <string name="settings_code_font">Code font</string>
+    <!-- SettingsScreen: switch title under the code font picker: whether the code font joins character
+         pairs such as -> into one symbol (noun phrase). -->
+    <string name="settings_code_ligatures">Code ligatures</string>
+    <!-- SettingsScreen: summary under the code ligatures switch. Keep -&gt; (shown as ->) and != as typed. -->
+    <string name="settings_code_ligatures_summary">Draw -&gt; and != as single symbols</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
     <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
