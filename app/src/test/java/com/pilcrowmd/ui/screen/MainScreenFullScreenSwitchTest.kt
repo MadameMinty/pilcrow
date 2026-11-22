@@ -206,7 +206,7 @@ class MainScreenFullScreenSwitchTest {
         compose.onNodeWithTag(OPEN_FILE_CAPTION_TAG).assertExists()
     }
 
-    /** How far the formatting bar's Undo button ends above the screen's bottom edge, in px. */
+    /** How far the formatting bar's bottom row (Undo's height) ends above the screen's bottom edge, in px. */
     private fun undoGapToBottom(): Float {
         val root = compose.onRoot().fetchSemanticsNode()
         val undo = compose.onNodeWithContentDescription("Undo").fetchSemanticsNode()
@@ -234,14 +234,14 @@ class MainScreenFullScreenSwitchTest {
         showMainScreen(vm)
         switchOnAndOpenTheNote(vm, "Full-screen Hybrid") { vm.fullScreenHybrid.value }
         assertEquals(ViewMode.HYBRID, vm.mode.value)
-        val atEdge = undoGapToBottom()
+        assertEquals("the bar ends at the bottom edge", 0f, undoGapToBottom(), PX_TOLERANCE)
 
         dispatchBars(navigationBarShown = false)
-        assertEquals("no room is kept for the hidden navigation bar", atEdge, undoGapToBottom(), PX_TOLERANCE)
+        assertEquals("no room is kept for the hidden navigation bar", 0f, undoGapToBottom(), PX_TOLERANCE)
         dispatchBars(navigationBarShown = true)
-        assertEquals("a swiped-in navigation bar does not move the bar", atEdge, undoGapToBottom(), PX_TOLERANCE)
+        assertEquals("a swiped-in navigation bar does not move the bar", 0f, undoGapToBottom(), PX_TOLERANCE)
         dispatchBars(navigationBarShown = false, imePx = IME_PX)
-        assertEquals("the bar rides on the keyboard", atEdge + IME_PX, undoGapToBottom(), PX_TOLERANCE)
+        assertEquals("the bar rides on the keyboard", IME_PX.toFloat(), undoGapToBottom(), PX_TOLERANCE)
     }
 
     @Test
