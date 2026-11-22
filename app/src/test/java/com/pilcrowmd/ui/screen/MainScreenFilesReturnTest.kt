@@ -69,7 +69,7 @@ import java.io.IOException
  * note opened any other way closes to Welcome. The pure rule is in FilesReturnTest; this is the
  * wiring: that the pick is recorded, that the close is seen, and that Welcome is not shown instead.
  *
- * Vaults is told apart from Welcome by "Add folder", which only it has. Every step waits on the
+ * Vaults is told apart from Welcome by "Add vault", which only it has. Every step waits on the
  * state it publishes (the open document, the load state), never on the line after the call.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -284,7 +284,7 @@ class MainScreenFilesReturnTest {
     }
 
     private fun assertVaultsShown(shown: Boolean) {
-        compose.onAllNodesWithContentDescription("Add folder").assertCountEquals(if (shown) 1 else 0)
+        compose.onAllNodesWithContentDescription("Add vault").assertCountEquals(if (shown) 1 else 0)
     }
 
     @Test

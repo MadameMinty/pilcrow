@@ -156,6 +156,7 @@ class TranslationsTest {
             "main_open_file_description" to setOf("values-it"),
             "main_open_file_description_plain" to setOf("values-it"),
             "details_default_summary" to setOf("values-de"), "render_font_set_modern" to setOf("values-de"),
+            "files_title" to setOf("values-de"), "files_section_folders" to setOf("values-de"),
         )
     }
 }

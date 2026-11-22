@@ -537,31 +537,40 @@
     <string name="render_font_set_book">Book</string>
     <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
     <string name="render_font_set_modern">Modern</string>
-    <!-- Grey text after a notes folder's name when two added folders share a name and the
-         folder sits at the top of a storage volume. -->
+    <!-- Grey text after a vault's name when two vaults share a name and the vault sits at the top
+         of a storage volume. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="folder_source_internal">Internal storage</string>
     <string name="folder_source_sd">SD card</string>
-    <!-- M-162b: the Files screen (notes folders, spec sections 2, 3 and 3b). -->
-    <!-- Vaults = folders of notes the app keeps access to (Obsidian's term; use Obsidian's word for vaults in your language where it has one). Plural noun: the Files screen's title, its Welcome button and its ⋮ menu item. -->
+    <!-- M-162b: the Files screen (spec sections 2, 3 and 3b). vault = a folder of notes added to the app (Obsidian's term): use Obsidian's own word for vault in your language. A subfolder inside a vault stays a "folder". -->
+    <!-- Plural noun, vault = a folder of notes added to the app (Obsidian's term): the Files screen's title, its Welcome button and its ⋮ menu item. -->
     <string name="files_title">Vaults</string>
     <string name="files_back">Back</string>
-    <string name="files_add_folder">Add folder</string>
+    <!-- Button and TalkBack label (verb phrase, imperative): adds a vault. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_add_folder">Add vault</string>
     <string name="files_more">More actions</string>
     <string name="files_mark_all_seen">Mark all as seen</string>
-    <string name="files_remove_folder">Remove folder</string>
-    <string name="files_section_folders">Folders</string>
+    <!-- Menu item (verb phrase, imperative): takes the ticked vault off the list; its files stay. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_remove_folder">Remove vault</string>
+    <!-- Section header over the list of vaults, shown in capitals. Plural noun; vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_section_folders">Vaults</string>
     <string name="files_section_markdown">Markdown files</string>
+    <!-- TalkBack for the tick on the chosen vault. Adjective; agrees with vault. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="files_selected">Selected</string>
+    <!-- Grey word after a vault's name when it cannot be read. Adjective; agrees with vault. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="files_folder_unavailable">unavailable</string>
-    <string name="files_no_folders_title">No folders added</string>
-    <string name="files_no_folders_body">Add a folder to browse Markdown files.</string>
-    <string name="files_unavailable">Folder unavailable. It moved or its permission was removed.</string>
+    <!-- Empty state when no vault was added yet. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_no_folders_title">No vaults added</string>
+    <string name="files_no_folders_body">Add a vault to browse Markdown files.</string>
+    <!-- The ticked vault cannot be read. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_unavailable">Vault unavailable. It moved or its permission was removed.</string>
     <string name="files_find_again">Find again</string>
     <string name="files_remove">Remove</string>
-    <string name="files_no_notes">No Markdown files in this folder.</string>
+    <!-- The ticked vault holds no Markdown file in any of its subfolders. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_no_notes">No Markdown files in this vault.</string>
     <string name="files_loading">Loading</string>
-    <string name="files_message_already_listed">That folder is already in the list.</string>
-    <string name="files_message_not_a_folder">Only folders can be added.</string>
+    <!-- Messages after the user picks a folder to add. "folder" is the folder picked; vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_message_already_listed">That folder is already a vault.</string>
+    <string name="files_message_not_a_folder">Only folders can be added as vaults.</string>
     <string name="files_message_permission_refused">Android did not allow access to this folder.</string>
     <!-- The letter inside a note's mark: New, Updated (M1, M2). -->
     <string name="files_mark_new_letter">N</string>
@@ -601,7 +610,7 @@
     <string name="files_note_updated_ago">%1$s, updated, %2$s ago</string>
     <string name="files_note_new_just_now">%1$s, new, added just now</string>
     <string name="files_note_updated_just_now">%1$s, updated, just now</string>
-    <!-- TalkBack for a subfolder row. %1$s: the folder's name. -->
+    <!-- TalkBack for a subfolder row, a folder inside a vault: stays "folder". %1$s: the folder's name. -->
     <string name="files_folder_expanded">%1$s, folder, expanded</string>
     <string name="files_folder_collapsed">%1$s, folder, collapsed</string>
     <plurals name="files_marked_notes">
