@@ -1133,6 +1133,22 @@ constructor(
         viewModelScope.launch { storage.clearRecents() }
     }
 
+    // Fully qualified, as some calls above: an import would move the lines the ktlint baseline names.
+    private val statistics =
+        com.pilcrowmd.domain.usecase.CountStatisticsUseCase(parseHeadingsUseCase::parseTree)
+
+    /**
+     * The open document's statistics, counted off Main on the text the reader shows (its render mode);
+     * null when no document is open or the count ran out of memory. Cancelling the caller stops the count.
+     */
+    suspend fun countStatistics(): com.pilcrowmd.domain.model.DocumentStatistics? {
+        val doc = slot.document.value ?: return null
+        val plain = prepareReaderModel.showsAsPlain(doc.content, slot.renderMode.value)
+        return withContext(cpuDispatcher) {
+            statistics.count(doc.content, plain) { if (!isActive) throw kotlinx.coroutines.CancellationException() }
+        }
+    }
+
     /** The user typed into document [expected]; ignored if it is no longer the open one. */
     fun updateContent(expected: DocumentId, newContent: String) {
         // Dirty is measured against the baseline, not a flag, so type-then-undo is clean again.
