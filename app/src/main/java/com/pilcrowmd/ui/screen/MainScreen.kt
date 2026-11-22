@@ -199,7 +199,7 @@ fun MainScreen(
     val editorCursor = viewModel.editorCursor.collectAsStateWithLifecycle()
     val imageFolder = imageFolderViewModel?.state?.collectAsStateWithLifecycle()
     val recentFiles = viewModel.recentFiles.collectAsStateWithLifecycle()
-    val isPlayInstall = prompts.isPlayInstall.collectAsStateWithLifecycle()
+    val rateCardVisible = prompts.rateCardVisible.collectAsStateWithLifecycle()
     val ratingCardVisible = prompts.ratingCardVisible.collectAsStateWithLifecycle()
     val updateNoteVisible = prompts.updateNoteVisible.collectAsStateWithLifecycle()
     // M-174: About shows the version with its release month. Both inputs are fixed for the process.
@@ -1040,7 +1040,7 @@ fun MainScreen(
                         appLanguage = AppLanguage.fromTag(appLanguageTag.value),
                         onAppLanguageSelected = { viewModel.setAppLanguage(it.tag) },
                         appVersion = aboutVersion,
-                        showRateCard = isPlayInstall.value,
+                        showRateCard = rateCardVisible.value,
                         onRate = { openStoreListing(context) },
                         onEmailUs = { openEmailUs(context) },
                         onReportIssue = { openIssueReport(context) },

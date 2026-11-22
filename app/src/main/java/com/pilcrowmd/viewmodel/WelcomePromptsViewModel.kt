@@ -10,6 +10,7 @@ import com.pilcrowmd.di.AppContainer
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
+import com.pilcrowmd.domain.model.RATING_PROMPTS_ENABLED
 import com.pilcrowmd.domain.model.isRatingCardDue
 import com.pilcrowmd.domain.model.isUpdateNoteDue
 import com.pilcrowmd.storage.StorageManager
@@ -38,6 +39,7 @@ class WelcomePromptsViewModel(
     private val appInfo: AppInfo,
     private val clock: Clock,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val ratingPromptsEnabled: Boolean = RATING_PROMPTS_ENABLED,
 ) : ViewModel() {
 
     private data class InstallFacts(val isPlayInstall: Boolean, val firstInstallMillis: Long?)
@@ -53,9 +55,9 @@ class WelcomePromptsViewModel(
         }
     }
 
-    /** M-176: the Settings rating card shows only on a Play install. False until known. */
-    val isPlayInstall: StateFlow<Boolean> = installFacts
-        .map { it?.isPlayInstall == true }
+    /** M-176: the Settings rating card shows only on a Play install with rating prompts on. False until known. */
+    val rateCardVisible: StateFlow<Boolean> = installFacts
+        .map { ratingPromptsEnabled && it?.isPlayInstall == true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
@@ -78,7 +80,8 @@ class WelcomePromptsViewModel(
         storage.ratingCardDismissed,
         updateNoteDue,
     ) { facts, opens, dismissed, noteDue ->
-        facts != null &&
+        ratingPromptsEnabled &&
+            facts != null &&
             isRatingCardDue(
                 isPlayInstall = facts.isPlayInstall,
                 opens = opens,
