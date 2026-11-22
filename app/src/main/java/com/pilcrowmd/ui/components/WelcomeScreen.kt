@@ -63,7 +63,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -119,6 +122,24 @@ private const val WORDMARK_FIT_SLACK = 0.99f
 
 /** The lockup's design size. Density-pixels, so the OS font scale never changes how big it draws. */
 private val WORDMARK_SIZE = 58.dp
+
+/**
+ * From the wordmark's baseline to the divider row. Measured on the goldens' ink rows so the gap from
+ * the wordmark down to the ✦ equals the gap from the ✦ down to the tagline.
+ */
+private val WORDMARK_TO_DIVIDER = 19.dp
+
+/**
+ * Ends the layout box at the last baseline. The text still draws in full; only the room under the
+ * baseline ("HederaMD" has no descenders) stops counting as height.
+ */
+private fun Modifier.endingAtBaseline(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val baseline = placeable[LastBaseline]
+    layout(placeable.width, if (baseline == AlignmentLine.Unspecified) placeable.height else baseline) {
+        placeable.place(0, 0)
+    }
+}
 
 /**
  * M-196: the recents rows the lead gap is sized for, whatever the real count. Six puts the block
@@ -498,12 +519,14 @@ fun WelcomeScreen(
                                                 fontSize = fitted,
                                                 maxLines = 1,
                                                 softWrap = false,
+                                                modifier = Modifier.endingAtBaseline(),
                                             )
                                         }
 
-                                        // 20% under the 16dp below the divider: the wordmark's line box keeps room
-                                        // under its baseline, so an equal spacer looks taller here.
-                                        Spacer(Modifier.height(13.dp))
+                                        // The wordmark's box ends at its baseline, so this spacer plus the
+                                        // divider's own room above the ✦ is the gap you see, equal to the one
+                                        // under the ✦ down to the tagline's capitals.
+                                        Spacer(Modifier.height(WORDMARK_TO_DIVIDER))
 
                                         // Sparkle divider: line ✦ line
                                         Row(
