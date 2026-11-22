@@ -85,7 +85,7 @@ class WelcomeOpenButtonPositionTest {
 
     /**
      * On the S24+'s portrait viewport six rows do not fit under the squares, so the gap is at its
-     * floor: the wordmark starts at the gear's bottom edge for every count, and Open sits at 238.2 dp.
+     * floor: the wordmark starts at the gear's bottom edge for every count, and Open sits at 225.4 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi")
@@ -94,7 +94,7 @@ class WelcomeOpenButtonPositionTest {
     /**
      * At OS font 2.0 the six-recents rule alone leaves no gap, which would start the wordmark at the
      * top of the screen, under the settings gear. The gap has a floor at the gear button's bottom
-     * edge instead: the wordmark starts there for every count, and Open sits at 309.3 dp.
+     * edge instead: the wordmark starts there for every count, and Open sits at 296.5 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi", fontScale = 2.0f)
@@ -150,8 +150,8 @@ class WelcomeOpenButtonPositionTest {
     }
 
     private companion object {
-        const val S24_PLUS_OPEN_TOP_DP = 238.2f
-        const val LARGE_TEXT_OPEN_TOP_DP = 309.3f
+        const val S24_PLUS_OPEN_TOP_DP = 225.4f
+        const val LARGE_TEXT_OPEN_TOP_DP = 296.5f
 
         /** The recent rows the lead gap is sized for (`RESERVED_RECENT_ROWS`). */
         const val SIX = 6

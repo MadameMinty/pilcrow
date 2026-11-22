@@ -77,8 +77,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -397,9 +399,9 @@ fun WelcomeScreen(
                         // gave the empty screen the full gap.)
                         //
                         // The lead gap is 206dp WHERE THERE IS ROOM, and yields where there is not, so
-                        // the squares are never pushed off the bottom: [BrandOverActions] sizes them to
-                        // the viewport, with one square gap of clearance under the last row (a block
-                        // flush against the bottom edge was rejected on a device). 206dp because the
+                        // the squares are never pushed off the bottom: [BrandAndActions] sizes them to
+                        // the viewport under the gap's floor, with one square gap of clearance under the
+                        // last row (a block flush against the bottom edge was rejected on a device). 206dp because the
                         // wordmark font dropped 72dp -> 58dp to fit the longer "HederaMD"; the 20dp
                         // over the original 186dp put the divider and tagline back on their rows.
                         YieldingTopGap(
@@ -463,8 +465,9 @@ fun WelcomeScreen(
                                 }
                             },
                         ) {
-                            BrandOverActions(
+                            BrandAndActions(
                                 viewportHeight = viewportHeight,
+                                floor = gearButtonBottom,
                                 brand = {
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
@@ -559,8 +562,6 @@ fun WelcomeScreen(
                                             fontSize = 16.sp,
                                             color = c.secondaryText,
                                         )
-
-                                        Spacer(Modifier.height(44.dp))
                                     }
                                 },
                             ) {
@@ -829,57 +830,95 @@ private fun UpdateNote(onDismiss: () -> Unit) {
     }
 }
 
-/** The welcome actions, in reading order: Open, New, Browse, Vaults. */
+/** The welcome actions, in reading order: Open, New, Browse, Vaults, two by two. */
 private const val ACTION_COUNT = 4
 
-/** The space between the action squares, and the clearance kept above and below the block. */
+/** The space between the action squares, and the clearance kept under the block. */
 private val ACTION_GAP = 12.dp
 
+/** Between the brand and the squares, under it or beside it. */
+private val BRAND_TO_ACTIONS = 44.dp
+
+/** The largest square side: phones up to about 430dp wide fill their content width; wider screens center the grid. */
+private val MAX_SQUARE = 180.dp
+
+/** The smallest square side: an icon over a label at the default font size. Below it the page scrolls. */
+private val MIN_SQUARE = 88.dp
+
 /**
- * [brand] above the four [actions] as equal squares: two by two where that gives the larger square,
- * else one row of four (a wide, short viewport such as landscape). Each square is as large as the
- * width allows, but no larger than fits the viewport under [brand] with [ACTION_GAP] of clearance
- * above and below, so the whole block stays on screen; [YieldingTopGap] then yields to that
- * clearance. Where that leaves a square less height than its icon and label need, the squares keep
- * what they need and the page scrolls.
+ * [brand] and the four [actions] as equal squares, two by two: the grid under [brand], or beside it
+ * where that gives the larger square (a wide, short viewport such as landscape). Each square is as
+ * large as its area's width allows, up to [MAX_SQUARE], but no larger than fits the viewport between
+ * [floor] (the lead gap's floor) and [ACTION_GAP] of clearance under the last row, so the whole block
+ * stays on screen without the wordmark rising past the floor. Where that is under [MIN_SQUARE], the
+ * squares keep [MIN_SQUARE] and the page scrolls; a square whose content needs more grows taller.
  *
  * No orientation or screen-size threshold: the arrangement and the size follow from the measured
- * width, [viewportHeight] and [brand]'s height. [viewportHeight] is passed in for the reason
+ * width, [viewportHeight], [floor] and [brand]'s height. [viewportHeight] is passed in for the reason
  * [YieldingTopGap] gives: this sits in a vertical scroll.
+ *
+ * TalkBack reads [brand] first, then the squares row by row, in both arrangements.
  */
 @Composable
-private fun BrandOverActions(viewportHeight: Dp, brand: @Composable () -> Unit, actions: @Composable () -> Unit) {
-    Layout(contents = listOf(brand, actions)) { (brandM, actionsM), constraints ->
+private fun BrandAndActions(
+    viewportHeight: Dp,
+    floor: Dp,
+    brand: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    // [brand] at the full width, measured for the stacked arrangement's height only: never placed or read.
+    val probe: @Composable () -> Unit = { Box(Modifier.clearAndSetSemantics {}) { brand() } }
+    val shown: @Composable () -> Unit = {
+        Box(Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }) { brand() }
+    }
+    Layout(
+        contents = listOf(probe, shown, actions),
+        modifier = Modifier.semantics { isTraversalGroup = true },
+    ) { (probeM, brandM, actionsM), constraints ->
         check(actionsM.size == ACTION_COUNT) { "expected $ACTION_COUNT actions, got ${actionsM.size}" }
         val width = constraints.maxWidth
         val gap = ACTION_GAP.roundToPx()
-        val brandPlaceable = brandM.single().measure(constraints.copy(minHeight = 0))
-        val budget = viewportHeight.roundToPx() - brandPlaceable.height - 2 * gap
-        val columns = if (squareSide(4, width, budget, gap) > squareSide(2, width, budget, gap)) 4 else 2
-        val across = (width - (columns - 1) * gap) / columns
-        val needed = actionsM.maxOf { it.minIntrinsicHeight(across) }
-        val side = maxOf(squareSide(columns, width, budget, gap), needed).coerceIn(0, across)
-        val squares = actionsM.map { it.measure(Constraints.fixed(side, side)) }
-        val rows = ACTION_COUNT / columns
-        val gridLeft = (width - columns * side - (columns - 1) * gap) / 2
-        val gridHeight = rows * side + (rows - 1) * gap
-        layout(width, brandPlaceable.height + gridHeight + gap) {
-            brandPlaceable.placeRelative((width - brandPlaceable.width) / 2, 0)
+        val spacing = BRAND_TO_ACTIONS.roundToPx()
+        val maxSide = MAX_SQUARE.roundToPx()
+        val height = viewportHeight.roundToPx() - floor.roundToPx() - gap
+        val probeHeight = probeM.single().measure(Constraints(maxWidth = width)).height
+        val stackedSide = squareSide(width, height - probeHeight - spacing, gap).coerceAtMost(maxSide)
+        val brandWidth = (width - spacing) / 2
+        val gridArea = width - brandWidth - spacing
+        val besideSide = squareSide(gridArea, height, gap).coerceAtMost(maxSide)
+        val beside = besideSide > stackedSide
+        val side = maxOf(if (beside) besideSide else stackedSide, MIN_SQUARE.roundToPx())
+            .coerceAtMost(((if (beside) gridArea else width) - gap) / 2)
+        val brandPlaceable = brandM.single().measure(Constraints(maxWidth = if (beside) brandWidth else width))
+        val squares = actionsM.map { it.measure(Constraints(minWidth = side, maxWidth = side, minHeight = side)) }
+        val firstRow = maxOf(squares[0].height, squares[1].height)
+        val gridWidth = 2 * side + gap
+        val gridHeight = firstRow + gap + maxOf(squares[2].height, squares[3].height)
+        val blockHeight = if (beside) {
+            maxOf(brandPlaceable.height, gridHeight)
+        } else {
+            brandPlaceable.height + spacing + gridHeight
+        }
+        val gridLeft = if (beside) brandWidth + spacing + (gridArea - gridWidth) / 2 else (width - gridWidth) / 2
+        val gridTop = if (beside) (blockHeight - gridHeight) / 2 else brandPlaceable.height + spacing
+        layout(width, blockHeight + gap) {
+            if (beside) {
+                brandPlaceable.placeRelative(0, (blockHeight - brandPlaceable.height) / 2)
+            } else {
+                brandPlaceable.placeRelative((width - brandPlaceable.width) / 2, 0)
+            }
             squares.forEachIndexed { i, square ->
                 square.placeRelative(
-                    gridLeft + (i % columns) * (side + gap),
-                    brandPlaceable.height + (i / columns) * (side + gap),
+                    gridLeft + (i % 2) * (side + gap),
+                    gridTop + (i / 2) * (firstRow + gap),
                 )
             }
         }
     }
 }
 
-/** The largest square side with [columns] squares per row across [width] and their rows within [height]. */
-private fun squareSide(columns: Int, width: Int, height: Int, gap: Int): Int {
-    val rows = ACTION_COUNT / columns
-    return minOf((width - (columns - 1) * gap) / columns, (height - (rows - 1) * gap) / rows)
-}
+/** The largest square side with two squares per row across [width] and two rows within [height]. */
+private fun squareSide(width: Int, height: Int, gap: Int): Int = minOf(width - gap, height - gap) / 2
 
 /**
  * One welcome action: an icon over a short label, one button. [primary] is the cream fill, the
