@@ -1,7 +1,7 @@
 <!-- Custom PDF-export icon: page + fold + "PDF" lettering. Monochrome line-art meant to be
      TINTED by Compose Icon(tint=…) so the strokes follow the in-app theme (the app uses a Compose
      mdColors() toggle, NOT Android night mode, so an untinted asset can't theme itself). The brand-
-     purple download badge is a separate untinted overlay (ic_pdf_export_badge.xml).
+     green download badge is a separate untinted overlay (ic_pdf_export_badge.xml).
      "PDF" is flattened to fill paths from Atkinson Hyperlegible Bold (font-size 4.4, baseline 13.4,
      centred x=12) because Android vector drawables cannot render <text>. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

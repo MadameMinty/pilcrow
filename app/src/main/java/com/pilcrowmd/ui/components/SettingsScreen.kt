@@ -766,6 +766,7 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
                 thumbColor = c.accent,
                 activeTrackColor = c.accent,
                 inactiveTrackColor = c.border,
+                inactiveTickColor = c.accent,
             ),
         )
         Text(

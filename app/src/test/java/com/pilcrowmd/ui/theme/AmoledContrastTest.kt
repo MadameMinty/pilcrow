@@ -13,9 +13,8 @@ import java.util.Locale
  * M-92 — the AMOLED contrast matrix: every foreground token reaches 7:1
  * (WCAG AAA) on every surface it can appear on, and the text on the accent reaches 7:1 on the accent.
  *
- * The one pair below the floor, the accent on the code-block surface (6.81:1), is not skipped: it is
- * an [EXCLUSIONS] entry with its reason, and [theExclusionIsStillNeeded] fails if it ever passes, so
- * the list cannot outlive the reason. The rule it encodes: the accent never paints inside a code block.
+ * No pair is below the floor. A pair that ever is goes in [EXCLUSIONS] with its reason, and
+ * [theExclusionIsStillNeeded] fails once it passes again, so the list cannot outlive the reason.
  */
 class AmoledContrastTest {
 
@@ -68,32 +67,24 @@ class AmoledContrastTest {
     }
 
     /**
-     * The check is seen to fail: the accent Dark ships, `#8E7CD6`, on AMOLED's card is
-     * 5.66:1, and the checker must report exactly that.
+     * The check is seen to fail: `#8E7CD6` on AMOLED's card is 5.66:1, and the checker must report
+     * exactly that.
      */
     @Test
-    fun theCheckRejectsDarksAccentOnTheAmoledCard() {
+    fun theCheckRejectsADimAccentOnTheAmoledCard() {
         val failures = failures(AmoledColorScheme.copy(accent = Color(0xFF8E7CD6)))
         assertTrue(failures.toString(), "accent on secondarySurface is 5.66:1, below 7.0:1" in failures)
     }
 
     @Test
-    fun theExclusionsAreTheAccentOnTheCodeBlockOnly() {
-        assertEquals(
-            setOf(ColourPair("accent", "codeBlockBg"), ColourPair("footnoteMarker", "codeBlockBg")),
-            EXCLUSIONS.keys,
-        )
+    fun nothingIsExcluded() {
+        assertEquals(emptySet<ColourPair>(), EXCLUSIONS.keys)
     }
 
     private companion object {
         const val FLOOR = 7.0
 
-        const val ACCENT_NOT_IN_CODE = "spec section 4: accent never paints inside code blocks"
-
         /** Pairs exempt from [FLOOR], each with its reason. Nothing else is skipped. */
-        val EXCLUSIONS: Map<ColourPair, String> = mapOf(
-            ColourPair("accent", "codeBlockBg") to ACCENT_NOT_IN_CODE,
-            ColourPair("footnoteMarker", "codeBlockBg") to ACCENT_NOT_IN_CODE,
-        )
+        val EXCLUSIONS: Map<ColourPair, String> = emptyMap()
     }
 }

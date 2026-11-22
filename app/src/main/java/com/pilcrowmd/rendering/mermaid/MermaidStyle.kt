@@ -51,12 +51,12 @@ data class MermaidStyle(
                 slices = if (dark) {
                     // Each one carries a slice label drawn in the panel colour at 4.5:1 or more; the code
                     // tokens' purple (`function`, 4.42:1) and red (`error`, 4.07:1) do not, so the purple
-                    // is the footnote marker's. Ordered so blue and cyan are not neighbours in the first six slices.
+                    // is the important callout's. Ordered so blue and cyan are not neighbours in the first six slices.
                     listOfNotNull(
                         syntax.keyword,
                         syntax.number,
                         syntax.string,
-                        scheme.footnoteMarker,
+                        scheme.callouts.important,
                         syntax.emphasis,
                         syntax.builtin,
                     ).map { it.toCss() }.distinct()
