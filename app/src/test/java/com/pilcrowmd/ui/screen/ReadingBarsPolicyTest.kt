@@ -89,9 +89,9 @@ class ReadingBarsPolicyTest {
     }
 
     @Test
-    fun `staying in Read, or going to Edit, is not a switch to Read`() {
+    fun `staying in a mode is not a switch, going to another mode of the document is`() {
         assertFalse(switchedToRead(before = read, now = read))
-        assertFalse(switchedToRead(before = read, now = edit))
+        assertTrue(switchedToRead(before = read, now = edit))
     }
 
     // Screen 2340 px tall, strips of 136 px (top) and 68 px (bottom), 40 px to count as a swipe.
