@@ -113,7 +113,6 @@
     <string name="welcome_open_file">फ़ाइल खोलें</string>
     <string name="welcome_create_file">नई फ़ाइल</string>
     <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
-    <string name="welcome_supports_md">.md फ़ाइलें समर्थित हैं</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>

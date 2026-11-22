@@ -92,6 +92,12 @@ class WelcomeAccessibilityTest {
     }
 
     @Test
+    fun theFooterHasNoText() {
+        show()
+        composeRule.onNodeWithText("Supports", substring = true, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun decorativeSparkleIsNotRead() {
         show()
         composeRule.onNodeWithText("Beautiful Markdown Reading").assertExists()

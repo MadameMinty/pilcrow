@@ -114,7 +114,6 @@
     <string name="welcome_open_file">Abrir archivo</string>
     <string name="welcome_create_file">Nuevo archivo</string>
     <string name="welcome_browse_all_files">¿No ves tu archivo? Explora todos los archivos</string>
-    <string name="welcome_supports_md">Compatible con archivos .md</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>

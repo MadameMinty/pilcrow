@@ -248,8 +248,6 @@
     <string name="welcome_create_file">New file</string>
     <!-- Low-emphasis link below the buttons: opens the file picker unfiltered. Imperative verb phrase at the end. -->
     <string name="welcome_browse_all_files">Can\'t see your file? Browse all files</string>
-    <!-- Footer line under the divider; ".md" is a file extension and stays as written. -->
-    <string name="welcome_supports_md">Supports .md files</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 

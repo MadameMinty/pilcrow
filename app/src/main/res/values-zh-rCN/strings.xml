@@ -112,7 +112,6 @@
     <string name="welcome_open_file">打开文件</string>
     <string name="welcome_create_file">新建文件</string>
     <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
-    <string name="welcome_supports_md">支持 .md 文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>

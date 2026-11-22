@@ -114,7 +114,6 @@
     <string name="welcome_open_file">Apri file</string>
     <string name="welcome_create_file">Nuovo file</string>
     <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
-    <string name="welcome_supports_md">Supporta i file .md</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>

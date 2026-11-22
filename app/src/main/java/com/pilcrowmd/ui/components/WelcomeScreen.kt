@@ -627,7 +627,7 @@ fun WelcomeScreen(
                         Spacer(Modifier.height(96.dp))
                     }
 
-                    // Footer: line 📄 line / "Supports .md files" — bottom of the >=viewport box.
+                    // Footer: line 📄 line — bottom of the >=viewport box.
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -655,12 +655,6 @@ fun WelcomeScreen(
                                 ).width(36.dp).background(c.secondaryText.copy(alpha = 0.25f)),
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.welcome_supports_md),
-                            color = c.secondaryText.copy(alpha = 0.6f),
-                            fontSize = 13.sp,
-                        )
                     }
                 }
             }

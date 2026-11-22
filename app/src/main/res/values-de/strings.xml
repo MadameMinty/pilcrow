@@ -113,7 +113,6 @@
     <string name="welcome_open_file">Datei öffnen</string>
     <string name="welcome_create_file">Neue Datei</string>
     <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
-    <string name="welcome_supports_md">Unterstützt .md-Dateien</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>
