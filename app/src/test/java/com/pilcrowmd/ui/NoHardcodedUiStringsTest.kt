@@ -65,7 +65,7 @@ class NoHardcodedUiStringsTest {
         /** file suffix to line fragment; the reason for each is beside it. */
         val ALLOWED: List<Pair<String, String>> = listOf(
             // Specimen text drawn in the chosen font and in the code font; a fixture, not UI copy.
-            "SettingsScreen.kt" to "The quick brown fox",
+            "SettingsScreen.kt" to "Sphinx of black quartz",
             "SettingsScreen.kt" to "val sample = 42",
             // The "A" glyph on the smaller and larger text buttons; spoken text is a resource.
             "SettingsScreen.kt" to "text = \"A\"",

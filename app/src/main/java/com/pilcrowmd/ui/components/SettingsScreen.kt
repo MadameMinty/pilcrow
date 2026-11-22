@@ -222,7 +222,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             // Live one-line sample in the selected reading font, sized to the preview scale.
             FontSizeSample(
-                text = "The quick brown fox jumps over the lazy dog.",
+                text = "Sphinx of black quartz, judge my vow!",
                 family = FontSets.byId(fontSetId).readingFamily,
                 sizeSp = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * previewFontScale,
             )
