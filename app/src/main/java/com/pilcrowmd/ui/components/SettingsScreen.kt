@@ -236,7 +236,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             // Live one-line sample in the selected mono font, sized to the editor scale.
             FontSizeSample(
-                text = "val sample = 42  // editor preview",
+                text = "val sample = 42",
                 family = FontSets.byId(fontSetId).monoFamily,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
             )
