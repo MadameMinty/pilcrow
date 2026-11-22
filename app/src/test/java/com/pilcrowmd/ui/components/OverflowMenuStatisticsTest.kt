@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -60,9 +61,17 @@ class OverflowMenuStatisticsTest {
     @Test
     fun statisticsComesRightAfterMyFolders() {
         show(onShowStatistics = {}, onShowFolderPictures = {}, onOpenFiles = {})
-        val tops = listOf("Save a copy", "Show pictures from this folder", "My folders", "Statistics")
-            .map { composeRule.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        // Labels by resource, so renaming an item does not break the order check.
+        val items = listOf(
+            R.string.toolbar_save_a_copy,
+            R.string.toolbar_show_folder_pictures,
+            R.string.files_title,
+            R.string.toolbar_statistics,
+        ).map { composeRule.onNodeWithText(composeRule.activity.getString(it)).getUnclippedBoundsInRoot() }
+        val tops = items.map { it.top }
         assertEquals(tops.sorted(), tops)
+        // Nothing sits between the two: Statistics starts where the folders item ends.
+        assertEquals(items[2].bottom.value, items[3].top.value, 0.5f)
     }
 
     @Test
