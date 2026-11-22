@@ -7,8 +7,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import kotlin.math.abs
 
-/** The accent rule: purple hues turn by this many degrees, saturation and lightness kept. */
-internal const val ACCENT_HUE_SHIFT = -155f
+// The accent rule's three steps; [underAccentRule] applies them.
+private const val ACCENT_HUE_SHIFT = -155f
+private const val ACCENT_VALUE_STEP = -0.12f
+private const val ACCENT_SATURATION_STEP = 0.08f
 
 private const val PURPLE_HUE_FROM = 235f
 private const val PURPLE_HUE_TO = 320f
@@ -23,8 +25,11 @@ private const val GREEN_SECTOR = 2f
 private const val BLUE_SECTOR = 4f
 private const val FULL_TURN = 360f
 
-/** This color with its HSL hue turned by [degrees] when it is a purple; any other color unchanged. */
-internal fun Color.purpleHueShifted(degrees: Float = ACCENT_HUE_SHIFT): Color {
+/**
+ * This color under the accent rule when it is a purple; any other color unchanged. The rule: HSL hue
+ * turned by -155 degrees, then HSV value -12 points and HSV saturation +8 points, clamped to 0..1.
+ */
+internal fun Color.underAccentRule(): Color {
     val max = maxOf(red, green, blue)
     val min = minOf(red, green, blue)
     val chroma = max - min
@@ -38,7 +43,13 @@ internal fun Color.purpleHueShifted(degrees: Float = ACCENT_HUE_SHIFT): Color {
     }
     val hue = sector * HUE_SECTOR
     if (hue !in PURPLE_HUE_FROM..PURPLE_HUE_TO || saturation < NEUTRAL_SATURATION) return this
-    return Color.hsl((hue + degrees).mod(FULL_TURN), saturation, lightness, alpha)
+    // A hue turn keeps the largest channel and the chroma, so HSV comes from the color as it is.
+    return Color.hsv(
+        hue = (hue + ACCENT_HUE_SHIFT).mod(FULL_TURN),
+        saturation = (chroma / max + ACCENT_SATURATION_STEP).coerceIn(0f, 1f),
+        value = (max + ACCENT_VALUE_STEP).coerceIn(0f, 1f),
+        alpha = alpha,
+    )
 }
 
 /**
@@ -47,36 +58,36 @@ internal fun Color.purpleHueShifted(degrees: Float = ACCENT_HUE_SHIFT): Color {
  */
 val HederaMaterialColors: ColorScheme = lightColorScheme().run {
     copy(
-        primary = primary.purpleHueShifted(),
-        onPrimary = onPrimary.purpleHueShifted(),
-        primaryContainer = primaryContainer.purpleHueShifted(),
-        onPrimaryContainer = onPrimaryContainer.purpleHueShifted(),
-        inversePrimary = inversePrimary.purpleHueShifted(),
-        secondary = secondary.purpleHueShifted(),
-        onSecondary = onSecondary.purpleHueShifted(),
-        secondaryContainer = secondaryContainer.purpleHueShifted(),
-        onSecondaryContainer = onSecondaryContainer.purpleHueShifted(),
-        tertiary = tertiary.purpleHueShifted(),
-        onTertiary = onTertiary.purpleHueShifted(),
-        tertiaryContainer = tertiaryContainer.purpleHueShifted(),
-        onTertiaryContainer = onTertiaryContainer.purpleHueShifted(),
-        background = background.purpleHueShifted(),
-        onBackground = onBackground.purpleHueShifted(),
-        surface = surface.purpleHueShifted(),
-        onSurface = onSurface.purpleHueShifted(),
-        surfaceVariant = surfaceVariant.purpleHueShifted(),
-        onSurfaceVariant = onSurfaceVariant.purpleHueShifted(),
-        surfaceTint = surfaceTint.purpleHueShifted(),
-        inverseSurface = inverseSurface.purpleHueShifted(),
-        inverseOnSurface = inverseOnSurface.purpleHueShifted(),
-        outline = outline.purpleHueShifted(),
-        outlineVariant = outlineVariant.purpleHueShifted(),
-        surfaceBright = surfaceBright.purpleHueShifted(),
-        surfaceContainer = surfaceContainer.purpleHueShifted(),
-        surfaceContainerHigh = surfaceContainerHigh.purpleHueShifted(),
-        surfaceContainerHighest = surfaceContainerHighest.purpleHueShifted(),
-        surfaceContainerLow = surfaceContainerLow.purpleHueShifted(),
-        surfaceContainerLowest = surfaceContainerLowest.purpleHueShifted(),
-        surfaceDim = surfaceDim.purpleHueShifted(),
+        primary = primary.underAccentRule(),
+        onPrimary = onPrimary.underAccentRule(),
+        primaryContainer = primaryContainer.underAccentRule(),
+        onPrimaryContainer = onPrimaryContainer.underAccentRule(),
+        inversePrimary = inversePrimary.underAccentRule(),
+        secondary = secondary.underAccentRule(),
+        onSecondary = onSecondary.underAccentRule(),
+        secondaryContainer = secondaryContainer.underAccentRule(),
+        onSecondaryContainer = onSecondaryContainer.underAccentRule(),
+        tertiary = tertiary.underAccentRule(),
+        onTertiary = onTertiary.underAccentRule(),
+        tertiaryContainer = tertiaryContainer.underAccentRule(),
+        onTertiaryContainer = onTertiaryContainer.underAccentRule(),
+        background = background.underAccentRule(),
+        onBackground = onBackground.underAccentRule(),
+        surface = surface.underAccentRule(),
+        onSurface = onSurface.underAccentRule(),
+        surfaceVariant = surfaceVariant.underAccentRule(),
+        onSurfaceVariant = onSurfaceVariant.underAccentRule(),
+        surfaceTint = surfaceTint.underAccentRule(),
+        inverseSurface = inverseSurface.underAccentRule(),
+        inverseOnSurface = inverseOnSurface.underAccentRule(),
+        outline = outline.underAccentRule(),
+        outlineVariant = outlineVariant.underAccentRule(),
+        surfaceBright = surfaceBright.underAccentRule(),
+        surfaceContainer = surfaceContainer.underAccentRule(),
+        surfaceContainerHigh = surfaceContainerHigh.underAccentRule(),
+        surfaceContainerHighest = surfaceContainerHighest.underAccentRule(),
+        surfaceContainerLow = surfaceContainerLow.underAccentRule(),
+        surfaceContainerLowest = surfaceContainerLowest.underAccentRule(),
+        surfaceDim = surfaceDim.underAccentRule(),
     )
 }

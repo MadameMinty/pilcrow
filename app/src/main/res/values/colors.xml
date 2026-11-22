@@ -9,6 +9,6 @@
          layer" for window chrome, resolved before any app code runs (Safeguard 4 — no inline hex
          in the AVD/theme). -->
     <color name="splash_background">#1A1714</color>
-    <color name="splash_glyph">#9ED67C</color>
+    <color name="splash_glyph">#7FB75C</color>
     <color name="splash_lines">#E4E1DC</color>
 </resources>

@@ -17,10 +17,10 @@ class AccentRuleTest {
     private fun hex(color: Color) = "#%08X".format(color.toArgb())
 
     private fun assertRule(token: String, upstreamPurple: Long, actual: Color) =
-        assertEquals(token, hex(Color(upstreamPurple).purpleHueShifted()), hex(actual))
+        assertEquals(token, hex(Color(upstreamPurple).underAccentRule()), hex(actual))
 
     @Test
-    fun `each scheme's accents are upstream's purples turned by the rule`() {
+    fun `each scheme's accents are upstream's purples under the rule`() {
         assertRule("Dark accent", 0xFF8E7CD6, DarkColorScheme.accent)
         assertRule("Dark onAccent", 0xFF221C33, DarkColorScheme.onAccent)
         assertRule("Dark footnoteMarker", 0xFF9E8FDE, DarkColorScheme.footnoteMarker)
@@ -33,25 +33,36 @@ class AccentRuleTest {
     }
 
     @Test
-    fun `the rule keeps saturation and lightness`() {
-        assertEquals("#FF9ED67C", hex(Color(0xFF8E7CD6).purpleHueShifted()))
+    fun `the rule turns the hue, then lowers HSV value 12 points and raises saturation 8`() {
+        // #8E7CD6: HSV saturation 0.4206, value 0.8392, hue 252.1 turned to 97.1.
+        val ruled = Color(0xFF8E7CD6).underAccentRule()
+        val expected = Color.hsv(97.1f, 0.4206f + 0.08f, 0.8392f - 0.12f)
+        assertEquals(hex(expected), hex(ruled))
+    }
+
+    @Test
+    fun `saturation and value stay within 0 to 1`() {
+        // #3300CC: HSV saturation 1, which the rule cannot raise further; value 0.8.
+        val ruled = Color(0xFF3300CC).underAccentRule()
+        assertEquals("saturation clamped at 1", 0f, minOf(ruled.red, ruled.green, ruled.blue), 0.002f)
+        assertEquals("value 0.8 - 0.12", 0.68f, maxOf(ruled.red, ruled.green, ruled.blue), 0.002f)
     }
 
     @Test
     fun `neutrals and other hues are left alone`() {
         listOf(0xFFF6EFE1, 0xFF2C2C2B, 0xFF1D1B20, 0xFF80CBC4, 0xFFC0564C).forEach {
-            assertEquals(hex(Color(it)), hex(Color(it).purpleHueShifted()))
+            assertEquals(hex(Color(it)), hex(Color(it).underAccentRule()))
         }
     }
 
     @Test
-    fun `Material's purple defaults are turned too`() {
+    fun `Material's purple defaults are under the rule too`() {
         val baseline = lightColorScheme()
         assertRule("primary", 0xFF6750A4, HederaMaterialColors.primary)
         assertNotEquals("menu surface", hex(baseline.surfaceContainer), hex(HederaMaterialColors.surfaceContainer))
         assertEquals(
             "menu surface",
-            hex(baseline.surfaceContainer.purpleHueShifted()),
+            hex(baseline.surfaceContainer.underAccentRule()),
             hex(HederaMaterialColors.surfaceContainer),
         )
     }

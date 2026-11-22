@@ -154,10 +154,10 @@ class ContrastFixesTest {
     @Test
     fun `dark footnote markers read on the page and on the code panel`() {
         val marker = DarkColorScheme.footnoteMarker.toArgb()
-        assertEquals("dark footnote marker", hex("#AEDE8F"), marker)
+        assertEquals("dark footnote marker", hex("#8DBF6C"), marker)
         assertTrue(ratio(marker, DarkColorScheme.primaryBackground.toArgb()) >= AA)
         assertTrue(ratio(marker, hex("#313131")) >= AA)
-        assertEquals("accent is a fill colour and is not part of M-219", Color(0xFF9ED67C), DarkColorScheme.accent)
+        assertEquals("accent is a fill colour and is not part of M-219", Color(0xFF7FB75C), DarkColorScheme.accent)
     }
 
     @Test
