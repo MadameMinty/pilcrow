@@ -11,6 +11,7 @@ import com.pilcrowmd.domain.markdown.PlainTextChunks
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.model.DocumentKind
 import com.pilcrowmd.domain.model.EditorSupport
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.HeadingNode
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
@@ -480,7 +481,7 @@ constructor(
     val openInEditMode: StateFlow<Boolean> = storage.openInEditMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    // Font scales (0.85–1.6, persisted in DataStore).
+    // Font scales (within FontScaleRange, persisted in DataStore).
     // Preview and Edit are independent app-wide prefs.
     val previewFontScale: StateFlow<Float> = storage.previewFontScale
         .stateIn(viewModelScope, SharingStarted.Eagerly, 1.0f)
@@ -2297,11 +2298,11 @@ constructor(
     }
 
     fun setPreviewFontScale(multiplier: Float) {
-        viewModelScope.launch { storage.savePreviewFontScale(multiplier.coerceIn(0.85f, 1.6f)) }
+        viewModelScope.launch { storage.savePreviewFontScale(FontScaleRange.clamp(multiplier)) }
     }
 
     fun setEditorFontScale(multiplier: Float) {
-        viewModelScope.launch { storage.saveEditorFontScale(multiplier.coerceIn(0.85f, 1.6f)) }
+        viewModelScope.launch { storage.saveEditorFontScale(FontScaleRange.clamp(multiplier)) }
     }
 
     fun setFontSet(id: String) {

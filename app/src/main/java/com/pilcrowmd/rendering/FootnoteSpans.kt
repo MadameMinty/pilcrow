@@ -30,7 +30,7 @@ import kotlin.math.hypot
  * separator here would silently re-introduce phantom matches.
  */
 
-/** Marker size relative to the surrounding body text. Spiked at 0.85/1.0/1.6 font scale. */
+/** Marker size relative to the surrounding body text. Checked at the smallest, default and largest font scale. */
 const val FOOTNOTE_MARKER_SCALE: Float = 0.75f
 
 /**

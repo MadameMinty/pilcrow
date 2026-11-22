@@ -61,7 +61,7 @@ object RecyclerAdapterEntries {
      *
      * @param context Android context for inflating layouts
      * @param markwon Configured Markwon instance (from MarkwonRenderer) with all plugins
-     * @param fontScale Font scale multiplier (0.85–1.6, default 1.0) applied to all text sizes
+     * @param fontScale Font scale multiplier (within FontScaleRange, default 1.0) applied to all text sizes
      * @param fontSet Selected typography set — drives reading + mono typefaces
      * @param searchHighlight Search highlight state
      * @param colorScheme Active color scheme (Dark or Light) for rendering colors

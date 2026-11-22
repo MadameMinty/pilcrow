@@ -140,7 +140,7 @@ object PilcrowTypography {
 
     /**
      * Footnote definition font size — one step down from body prose, so a note reads as an aside
-     * without becoming unreadable at the 0.85 minimum font scale.
+     * without becoming unreadable at the minimum font scale.
      * Base value: 15sp.
      * Consumed: FootnoteBlockEntry.kt (marker and body), with fontScale multiplier.
      */

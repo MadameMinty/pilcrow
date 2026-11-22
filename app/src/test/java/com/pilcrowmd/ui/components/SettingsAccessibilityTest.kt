@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
  *   named "Smaller text" / "Larger text", with the glyph's own "A" cleared from what is read.
  * - Theme and font choices were bare `clickable`s, so TalkBack could not say which one was chosen.
  *   They are now radio buttons whose Selected state follows the current setting.
- * - The size slider spoke the fraction of its 85–160 % range ("20 percent" at 100 %), not the
+ * - The size slider spoke the fraction of its range, not the
  *   percent the readout beside it shows.
  */
 @RunWith(RobolectricTestRunner::class)

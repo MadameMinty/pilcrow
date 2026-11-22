@@ -3,6 +3,8 @@
 
 package com.pilcrowmd.ui.components
 
+import com.pilcrowmd.domain.model.FontScaleRange
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -11,39 +13,36 @@ import kotlin.math.roundToInt
  * Settings A−/A+ slider writes, so pinch and Settings stay in lockstep (single source of truth).
  */
 object ReaderZoom {
-    /** Preview font-scale bounds — must match `MarkdownViewModel.setPreviewFontScale` (0.85×–1.6×). */
-    const val MIN_SCALE = 0.85f
-    const val MAX_SCALE = 1.6f
-
     // Whole-percent quantisation step (matches the Settings slider's 1% granularity).
     private const val PERCENT = 100f
 
     /**
-     * Damping applied to the raw pinch gesture (UAT feedback): the font-scale range is narrow
-     * (0.85×–1.6×, ~1.9×) while a natural pinch easily spans 2–3×, so a 1:1 mapping saturates
-     * instantly — the zoom felt like a 2-state large/small toggle. Mapping only a fraction of the
-     * gesture span onto the scale makes it gradual and controllable across the whole range.
+     * Damping applied to the raw pinch gesture (UAT feedback): a natural pinch spans 2–3×, which
+     * from 100% is the whole way to either end of [FontScaleRange], so a 1:1 mapping feels like a
+     * large/small toggle. The exponent maps the gesture geometrically: spreading the fingers to
+     * twice their distance and closing them to half of it change the size by the same factor
+     * (√2), and both ends are within reach of one gesture (4× out, ¼ in).
      */
     private const val DAMPING = 0.5f
 
     /**
      * Quantise a raw scale to whole-percent steps (matching the Settings slider's 1% granularity)
-     * and clamp into [[MIN_SCALE], [MAX_SCALE]].
+     * and clamp into [FontScaleRange].
      */
     fun clampScale(raw: Float): Float {
         val rounded = (raw * PERCENT).roundToInt() / PERCENT
-        return rounded.coerceIn(MIN_SCALE, MAX_SCALE)
+        return FontScaleRange.clamp(rounded)
     }
 
     /**
      * Continuous live font scale for a pinch that started at [startScale] and has accumulated
      * [gestureScale] (the product of the detector's per-event scale factors). The gesture is
-     * **damped** so the zoom is gradual, then clamped to [[MIN_SCALE], [MAX_SCALE]] — but **NOT
+     * **damped** so the zoom is gradual, then clamped to [FontScaleRange] — but **NOT
      * quantised**, because this value drives `setTextSize` every frame and must vary continuously
      * for a smooth resize. The persisted value is this run through [clampScale] on gesture end.
      */
     fun dampedScale(startScale: Float, gestureScale: Float): Float {
-        val damped = 1f + (gestureScale - 1f) * DAMPING
-        return (startScale * damped).coerceIn(MIN_SCALE, MAX_SCALE)
+        val damped = gestureScale.coerceAtLeast(0f).pow(DAMPING)
+        return FontScaleRange.clamp(startScale * damped)
     }
 }

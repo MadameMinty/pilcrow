@@ -11,6 +11,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
@@ -158,17 +159,17 @@ class LocalStorageManager(
     }
 
     override val fontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[fontScaleKey] ?: 1.0f // Default: no scaling
+        FontScaleRange.clamp(prefs[fontScaleKey] ?: 1.0f) // Default: no scaling
     }.distinctUntilChanged()
 
     // Preview/Edit scales fall back to the legacy single scale when unset, so an
     // upgrading user's current size carries over to both until they change one explicitly.
     override val previewFontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[previewFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f
+        FontScaleRange.clamp(prefs[previewFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f)
     }.distinctUntilChanged()
 
     override val editorFontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[editorFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f
+        FontScaleRange.clamp(prefs[editorFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f)
     }.distinctUntilChanged()
 
     override val fontSetId: Flow<String> = dataStore.data.map { prefs ->
@@ -300,18 +301,15 @@ class LocalStorageManager(
     }
 
     override suspend fun saveFontScale(scale: Float) {
-        dataStore.edit { prefs ->
-            val clamped = scale.coerceIn(0.85f, 1.6f)
-            prefs[fontScaleKey] = clamped
-        }
+        dataStore.edit { prefs -> prefs[fontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun savePreviewFontScale(scale: Float) {
-        dataStore.edit { prefs -> prefs[previewFontScaleKey] = scale.coerceIn(0.85f, 1.6f) }
+        dataStore.edit { prefs -> prefs[previewFontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun saveEditorFontScale(scale: Float) {
-        dataStore.edit { prefs -> prefs[editorFontScaleKey] = scale.coerceIn(0.85f, 1.6f) }
+        dataStore.edit { prefs -> prefs[editorFontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun saveFontSetId(id: String) {
