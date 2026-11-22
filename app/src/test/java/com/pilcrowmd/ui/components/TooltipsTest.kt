@@ -36,11 +36,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.screen.TransientBanner
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.RecentFileUi
-import com.pilcrowmd.viewmodel.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
