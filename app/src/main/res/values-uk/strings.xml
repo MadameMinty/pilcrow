@@ -112,9 +112,10 @@
     <string name="welcome_loading_last_document">Відкриваємо ваш останній документ…</string>
     <string name="welcome_last_file_not_reopened">Ваш останній файл не відкрито повторно, бо він не відкрився належним чином.</string>
     <string name="welcome_tagline">Гарне читання Markdown</string>
-    <string name="welcome_open_file">Відкрити файл</string>
-    <string name="welcome_create_file">Новий файл</string>
-    <string name="welcome_browse_all_files">Не бачите свій файл? Переглянути всі файли</string>
+    <string name="welcome_open">Відкрити</string>
+    <string name="welcome_new">Створити</string>
+    <string name="welcome_browse">Огляд</string>
+    <string name="welcome_browse_description">Переглянути всі файли</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>

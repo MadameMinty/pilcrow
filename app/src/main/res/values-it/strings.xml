@@ -111,9 +111,10 @@
     <string name="welcome_loading_last_document">Apertura dell\'ultimo documento…</string>
     <string name="welcome_last_file_not_reopened">L\'ultimo file non è stato riaperto perché non si era aperto correttamente.</string>
     <string name="welcome_tagline">Markdown bello da leggere</string>
-    <string name="welcome_open_file">Apri file</string>
-    <string name="welcome_create_file">Nuovo file</string>
-    <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
+    <string name="welcome_open">Apri</string>
+    <string name="welcome_new">Nuovo</string>
+    <string name="welcome_browse">Sfoglia</string>
+    <string name="welcome_browse_description">Sfoglia tutti i file</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>

@@ -110,9 +110,10 @@
     <string name="welcome_loading_last_document">Ihr letztes Dokument wird geöffnet…</string>
     <string name="welcome_last_file_not_reopened">Ihre letzte Datei wurde nicht erneut geöffnet, weil sie sich nicht sauber öffnen ließ.</string>
     <string name="welcome_tagline">Markdown schön lesen</string>
-    <string name="welcome_open_file">Datei öffnen</string>
-    <string name="welcome_create_file">Neue Datei</string>
-    <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
+    <string name="welcome_open">Öffnen</string>
+    <string name="welcome_new">Neu</string>
+    <string name="welcome_browse">Durchsuchen</string>
+    <string name="welcome_browse_description">Alle Dateien durchsuchen</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>

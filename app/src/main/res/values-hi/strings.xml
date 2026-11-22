@@ -110,9 +110,10 @@
     <string name="welcome_loading_last_document">आपका पिछला दस्तावेज़ खोला जा रहा है…</string>
     <string name="welcome_last_file_not_reopened">आपकी पिछली फ़ाइल दोबारा नहीं खोली गई क्योंकि वह ठीक से नहीं खुली थी.</string>
     <string name="welcome_tagline">सुंदर Markdown पठन</string>
-    <string name="welcome_open_file">फ़ाइल खोलें</string>
-    <string name="welcome_create_file">नई फ़ाइल</string>
-    <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
+    <string name="welcome_open">खोलें</string>
+    <string name="welcome_new">नया</string>
+    <string name="welcome_browse">ब्राउज़ करें</string>
+    <string name="welcome_browse_description">सभी फ़ाइलें देखें</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>

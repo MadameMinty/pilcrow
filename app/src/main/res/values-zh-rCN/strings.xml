@@ -109,9 +109,10 @@
     <string name="welcome_loading_last_document">正在打开您上次的文档…</string>
     <string name="welcome_last_file_not_reopened">您上次的文件未重新打开，因为它没有正常打开。</string>
     <string name="welcome_tagline">优美的 Markdown 阅读体验</string>
-    <string name="welcome_open_file">打开文件</string>
-    <string name="welcome_create_file">新建文件</string>
-    <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
+    <string name="welcome_open">打开</string>
+    <string name="welcome_new">新建</string>
+    <string name="welcome_browse">浏览</string>
+    <string name="welcome_browse_description">浏览所有文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>
