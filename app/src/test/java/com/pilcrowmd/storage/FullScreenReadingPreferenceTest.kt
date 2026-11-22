@@ -22,7 +22,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The default is OFF: switch OFF must be exactly today's behaviour (S8-A41). Hybrid's own switch likewise. */
+/** The default is OFF: switch OFF must be exactly today's behavior (S8-A41). Hybrid's own switch likewise. */
 @RunWith(RobolectricTestRunner::class)
 class FullScreenReadingPreferenceTest {
 

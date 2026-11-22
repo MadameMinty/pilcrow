@@ -1693,7 +1693,7 @@ private fun PlainFallbackNotice(text: String) {
 
 /**
  * What an editing mode has to say above the document: that it is too large to edit and the reader is
- * shown (M-154), or that Hybrid may be slow to open it. Token colours only.
+ * shown (M-154), or that Hybrid may be slow to open it. Token colors only.
  */
 @Composable
 private fun EditorNotice(text: String) {

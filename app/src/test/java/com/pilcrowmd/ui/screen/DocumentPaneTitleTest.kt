@@ -54,7 +54,7 @@ class DocumentPaneTitleTest {
 
     @Test
     fun noLengthKeepsADocumentOutOfHybrid() {
-        // The length Hybrid once gave up at, and well past it: the editor's own PLAIN support.
+        // Long enough for the slow notice, short enough for the editor's PLAIN support.
         val support = EditorSupport.of(VERY_LONG)
         assertEquals(EditorSupport.PLAIN, support)
         assertEquals(ViewMode.HYBRID, shownViewMode(ViewMode.HYBRID, support))
