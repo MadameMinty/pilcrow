@@ -18,7 +18,7 @@ import org.commonmark.node.IndentedCodeBlock
 /**
  * Draws inline code and code blocks in [face], the chosen code font. Markwon's code spans set the
  * system monospace on the paint, over the TextView's own typeface; these do the same and then set
- * [face], so colours and sizes stay Markwon's. The theme's `codeTypeface` is not used: with it set,
+ * [face], so colors and sizes stay Markwon's. The theme's `codeTypeface` is not used: with it set,
  * Markwon drops the smaller size of inline code.
  */
 internal class CodeTypefacePlugin(private val face: Typeface) : AbstractMarkwonPlugin() {

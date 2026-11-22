@@ -728,7 +728,7 @@ private fun RowScope.FontPill(label: String, family: FontFamily, selected: Boole
             fontFamily = family,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            // A long name wraps centred at large font scales.
+            // A long name wraps centered at large font scales.
             textAlign = TextAlign.Center,
         )
     }

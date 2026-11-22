@@ -114,7 +114,7 @@ class MarkwonRenderer(
     // M-92: AMOLED's own instance, since its page (the task-list tick) differs from Dark's.
     private val amoledMarkwon: Markwon by lazy { screenMarkwon(AmoledColorScheme) }
 
-    /** A screen instance: its code colours from [scheme], maths at [mathScale], code in [codeFont]. */
+    /** A screen instance: its code colors from [scheme], math at [mathScale], code in [codeFont]. */
     private fun screenMarkwon(
         scheme: PilcrowColorScheme,
         mathScale: Float = 1f,
@@ -191,7 +191,7 @@ class MarkwonRenderer(
     private data class InstanceKey(val scheme: PilcrowColorScheme, val fontScale: Float, @FontRes val codeFont: Int)
 
     /**
-     * The instance whose code colours match [colorScheme], whose maths is sized for [fontScale] and whose
+     * The instance whose code colors match [colorScheme], whose math is sized for [fontScale] and whose
      * code is drawn in [codeFont] — the reader's entry point. At 100% with the default code font it is the
      * same instance as before M-121. A scheme that is not one of the three screen schemes gets Dark's, as
      * it always has.
