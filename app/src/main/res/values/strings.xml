@@ -175,6 +175,56 @@
     <string name="toolbar_save_a_copy">Save a copy</string>
     <!-- Toolbar overflow menu item, shown for a note with pictures in a folder not yet allowed. Menu item label. -->
     <string name="toolbar_show_folder_pictures">Show pictures from this folder</string>
+    <!-- Toolbar overflow menu item, and the title of the dialog it opens: counts of the open document's words, characters and so on. Noun, menu item label and dialog title. -->
+    <string name="toolbar_statistics">Statistics</string>
+    <!-- Statistics dialog row: the number of words. Noun, row label; the number is shown on its right. -->
+    <string name="statistics_words">Words</string>
+    <!-- Statistics dialog row: the number of characters, spaces included. Noun, row label. -->
+    <string name="statistics_characters">Characters</string>
+    <!-- Statistics dialog row: the number of characters that are not spaces. Noun phrase, row label. -->
+    <string name="statistics_characters_without_spaces">Characters without spaces</string>
+    <!-- Statistics dialog row: the number of paragraphs. Noun, row label. -->
+    <string name="statistics_paragraphs">Paragraphs</string>
+    <!-- Statistics dialog row: the number of lines in the file. Noun, row label. -->
+    <string name="statistics_lines">Lines</string>
+    <!-- Statistics dialog row: the number of headings. Noun, row label. -->
+    <string name="statistics_headings">Headings</string>
+    <!-- Statistics dialog row: how long the document takes to read. Noun phrase, row label. -->
+    <string name="statistics_reading_time">Reading time</string>
+    <!-- Statistics dialog: the reading time of a document read in under a minute. Short, like the "5 min" below. -->
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
+    <!-- TalkBack: the same in full words. -->
+    <string name="statistics_reading_time_under_a_minute_long">Less than a minute</string>
+    <!-- Reading time. %1$s: a number already written the language's way, e.g. "1,250". Short forms; the hours and minutes are joined by statistics_hours_and_minutes. -->
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <!-- Reading time in hours, short form. %1$s: a number already written the language's way. -->
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <!-- TalkBack: the reading time in minutes, in full words. -->
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <!-- TalkBack: the reading time in hours, in full words. -->
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s hour</item>
+        <item quantity="other">%1$s hours</item>
+    </plurals>
+    <!-- Hours and minutes together, e.g. "2 h 5 min". %1$s: the hours, %2$s: the minutes, both from the plurals above. -->
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <!-- Statistics dialog while a large document is counted. Gerund with an ellipsis. -->
+    <string name="statistics_counting">Counting…</string>
+    <!-- Statistics dialog when the phone had too little memory to count the document. Full sentence. -->
+    <string name="statistics_out_of_memory">Not enough memory to count this document.</string>
+    <!-- Statistics dialog footnote: what is counted. %1$d is the reading speed the reading time assumes, in words a minute (230). Full sentences. -->
+    <string name="statistics_footnote">Counted on the text reading mode shows: code counts, front matter does not. Lines are the file\'s lines. Reading time at %1$d words a minute.</string>
+    <!-- TalkBack: one Statistics dialog row, read as one item. %1$s: the row label, %2$s: its value, e.g. "Words, 1,234". -->
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
 
     <!-- Formatting bar button: bold text. Adjective used as a button label. -->
     <string name="format_bold">Bold</string>

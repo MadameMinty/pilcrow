@@ -83,6 +83,45 @@
     <string name="toolbar_more_actions">Більше дій</string>
     <string name="toolbar_save_a_copy">Зберегти копію</string>
     <string name="toolbar_show_folder_pictures">Показати зображення з цієї теки</string>
+    <string name="toolbar_statistics">Статистика</string>
+    <string name="statistics_words">Слова</string>
+    <string name="statistics_characters">Символи</string>
+    <string name="statistics_characters_without_spaces">Символи без пробілів</string>
+    <string name="statistics_paragraphs">Абзаци</string>
+    <string name="statistics_lines">Рядки</string>
+    <string name="statistics_headings">Заголовки</string>
+    <string name="statistics_reading_time">Час читання</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 хв</string>
+    <string name="statistics_reading_time_under_a_minute_long">Менше хвилини</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s хв</item>
+        <item quantity="few">%1$s хв</item>
+        <item quantity="many">%1$s хв</item>
+        <item quantity="other">%1$s хв</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s год</item>
+        <item quantity="few">%1$s год</item>
+        <item quantity="many">%1$s год</item>
+        <item quantity="other">%1$s год</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s хвилина</item>
+        <item quantity="few">%1$s хвилини</item>
+        <item quantity="many">%1$s хвилин</item>
+        <item quantity="other">%1$s хвилини</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s година</item>
+        <item quantity="few">%1$s години</item>
+        <item quantity="many">%1$s годин</item>
+        <item quantity="other">%1$s години</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">Підрахунок…</string>
+    <string name="statistics_out_of_memory">Недостатньо пам’яті, щоб порахувати цей документ.</string>
+    <string name="statistics_footnote">Підраховано текст, який показує режим читання: код враховується, front matter ні. Рядки рахуються як у файлі. Час читання за швидкості %1$d слів на хвилину.</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Жирний</string>
     <string name="format_italic">Курсив</string>
     <string name="format_heading">Заголовок</string>

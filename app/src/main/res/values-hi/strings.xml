@@ -81,6 +81,37 @@
     <string name="toolbar_more_actions">अधिक कार्यवाहियां</string>
     <string name="toolbar_save_a_copy">कॉपी सेव करें</string>
     <string name="toolbar_show_folder_pictures">इस फ़ोल्डर की तस्वीरें दिखाएं</string>
+    <string name="toolbar_statistics">आंकड़े</string>
+    <string name="statistics_words">शब्द</string>
+    <string name="statistics_characters">अक्षर</string>
+    <string name="statistics_characters_without_spaces">स्पेस के बिना अक्षर</string>
+    <string name="statistics_paragraphs">अनुच्छेद</string>
+    <string name="statistics_lines">पंक्तियाँ</string>
+    <string name="statistics_headings">शीर्षक</string>
+    <string name="statistics_reading_time">पढ़ने का समय</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 मिनट</string>
+    <string name="statistics_reading_time_under_a_minute_long">एक मिनट से कम</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s मिनट</item>
+        <item quantity="other">%1$s मिनट</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s घंटा</item>
+        <item quantity="other">%1$s घंटे</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s मिनट</item>
+        <item quantity="other">%1$s मिनट</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s घंटा</item>
+        <item quantity="other">%1$s घंटे</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">गिनती हो रही है…</string>
+    <string name="statistics_out_of_memory">इस दस्तावेज़ को गिनने के लिए पर्याप्त मेमोरी नहीं है।</string>
+    <string name="statistics_footnote">रीडिंग मोड में दिखने वाले टेक्स्ट पर गिना गया: कोड गिना जाता है, फ्रंट मैटर नहीं। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर।</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">बोल्ड</string>
     <string name="format_italic">इटैलिक</string>
     <string name="format_heading">शीर्षक</string>
