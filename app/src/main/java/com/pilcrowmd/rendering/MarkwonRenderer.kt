@@ -177,16 +177,19 @@ class MarkwonRenderer(
     }
 
     /**
-     * M-121: instances for reading sizes other than 100%, or for a code font other than the default, a
-     * few kept. JLatexMath takes its text size once, when the plugin is built, so an equation can only
-     * follow the reading size from an instance built for that size; the code spans take their typeface
-     * the same way. Every other block sizes itself from the adapter's font scale and is unaffected by
-     * which instance renders it. Access-ordered, so the instances in use stay cached.
+     * M-121: instances for reading sizes other than 100%, a few kept. JLatexMath takes its text size
+     * once, when the plugin is built, so an equation can only follow the reading size from an
+     * instance built for that size; the code spans take their typeface the same way. Every other block
+     * sizes itself from the adapter's font scale and is unaffected by which instance renders it.
+     * Access-ordered, so the sizes in use stay cached.
      */
-    private val otherInstances = object : LinkedHashMap<InstanceKey, Markwon>(8, 0.75f, true) {
+    private val scaledInstances = object : LinkedHashMap<InstanceKey, Markwon>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<InstanceKey, Markwon>) =
-            size > OTHER_INSTANCES_KEPT
+            size > SCALED_INSTANCES_KEPT
     }
+
+    /** 100% instances with a code font other than the default, kept like the default's three. */
+    private val fullSizeInstances = HashMap<InstanceKey, Markwon>()
 
     private data class InstanceKey(val scheme: PilcrowColorScheme, val fontScale: Float, @FontRes val codeFont: Int)
 
@@ -206,17 +209,17 @@ class MarkwonRenderer(
             colorScheme === AmoledColorScheme -> AmoledColorScheme
             else -> DarkColorScheme
         }
-        if (fontScale == 1f && codeFont == CodeFonts.DEFAULT.regular) {
-            return when {
-                scheme === LightColorScheme -> lightMarkwon
-                scheme === AmoledColorScheme -> amoledMarkwon
-                else -> markwon
+        val key = InstanceKey(scheme, fontScale, codeFont)
+        return when {
+            fontScale != 1f -> synchronized(scaledInstances) {
+                scaledInstances.getOrPut(key) { screenMarkwon(scheme, fontScale, codeFont) }
             }
-        }
-        return synchronized(otherInstances) {
-            otherInstances.getOrPut(InstanceKey(scheme, fontScale, codeFont)) {
-                screenMarkwon(scheme, fontScale, codeFont)
+            codeFont != CodeFonts.DEFAULT.regular -> synchronized(fullSizeInstances) {
+                fullSizeInstances.getOrPut(key) { screenMarkwon(scheme, codeFont = codeFont) }
             }
+            scheme === LightColorScheme -> lightMarkwon
+            scheme === AmoledColorScheme -> amoledMarkwon
+            else -> markwon
         }
     }
 
@@ -288,8 +291,8 @@ class MarkwonRenderer(
     private companion object {
         const val PRE_WARM_JOIN_TIMEOUT_MS = 5_000L
 
-        /** The instance in use and the ones just left, so a pinch back or a font switch back is instant. */
-        const val OTHER_INSTANCES_KEPT = 4
+        /** Two sizes per theme: the one in use and the one just left, so a pinch back is instant. */
+        const val SCALED_INSTANCES_KEPT = 4
     }
 }
 

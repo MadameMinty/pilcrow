@@ -149,6 +149,14 @@ class CodeFontRenderingTest {
         assertCodeFont(CodeFonts.JETBRAINS_MONO, renderer.markwonFor(DarkColorScheme, 1.2f))
     }
 
+    @Test
+    fun `a code font's full-size instance outlasts a pinch session`() {
+        val plex = renderer.markwonFor(DarkColorScheme, 1f, CodeFonts.IBM_PLEX_MONO.regular)
+        PINCHED_SCALES.forEach { renderer.markwonFor(DarkColorScheme, it, CodeFonts.IBM_PLEX_MONO.regular) }
+
+        assertSame("not rebuilt", plex, renderer.markwonFor(DarkColorScheme, 1f, CodeFonts.IBM_PLEX_MONO.regular))
+    }
+
     private fun assertCodeFont(code: CodeFont, markwon: Markwon) {
         val view = TextView(context)
         markwon.setParsedMarkdown(view, markwon.render(markwon.parse("`x`")))
@@ -158,5 +166,8 @@ class CodeFontRenderingTest {
     private companion object {
         // Markwon's inline code size: 87% of the text around it (MarkwonTheme.applyCodeTextStyle).
         const val MARKWON_INLINE_CODE_RATIO = 0.87f
+
+        // More sizes than the reader keeps besides 100%.
+        val PINCHED_SCALES = listOf(0.85f, 1.15f, 1.3f, 1.45f, 1.6f)
     }
 }
