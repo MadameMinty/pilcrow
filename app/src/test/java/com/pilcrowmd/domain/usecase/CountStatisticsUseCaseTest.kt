@@ -147,6 +147,13 @@ class CountStatisticsUseCaseTest {
     }
 
     @Test
+    fun aFormulaIsMeasuredAsParsedWithEscapesAndEmphasisMarkersGone() {
+        // Source "a\\b\{c\}" (9 characters) parses as "a\b{c}" (6); "a*b*c" parses as emphasis, "abc" (3).
+        val stats = markdown("\$\$\na\\\\b\\{c\\}\n\$\$\n\n\$a*b*c\$\n")
+        assertEquals(6 + 3, stats.formulaCharacters)
+    }
+
+    @Test
     fun aLongerFormulaTakesLonger() {
         fun formula(length: Int) = markdown("\$\$\n" + "x".repeat(length) + "\n\$\$\n")
         val perMinute = DocumentStatistics.WORDS_PER_MINUTE * DocumentStatistics.FORMULA_CHARACTERS_PER_WORD

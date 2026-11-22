@@ -17,12 +17,16 @@ data class DocumentStatistics(
     val lines: Int,
     /** Null for a document counted as plain text, which has no headings. */
     val headings: Int?,
-    /** Formula source (`$…$`, `$$…$$`) without its delimiters and spaces: not words, but read. */
+    /**
+     * Formula (`$…$`, `$$…$$`) characters without delimiters and spaces: not words, but read. Counted on
+     * the text as Markdown parses it, so a few characters short of the source: backslash escapes (`\\`,
+     * `\{`, `\,`) lose a backslash and emphasis markers (`$a*b*c$`) are gone.
+     */
     val formulaCharacters: Int = 0,
 ) {
     /**
      * Words the reading time is for: [words], and a word per [FORMULA_CHARACTERS_PER_WORD] characters of
-     * formula source, as typing speeds count a word. LaTeX source is longer than what it draws, and a
+     * formula, as typing speeds count a word. LaTeX source is longer than what it draws, and a
      * formula reads slower than prose: the two roughly cancel.
      */
     val readingWords: Double

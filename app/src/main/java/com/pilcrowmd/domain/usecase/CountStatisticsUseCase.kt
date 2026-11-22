@@ -36,7 +36,7 @@ import java.util.Locale
  *    text inside HTML, a callout's own title, formulas included, as the reader paints their source there;
  *  - not counted: the syntax around them (`#`, emphasis markers, list markers, task boxes, fences,
  *    link and image destinations, HTML tags, footnote markers), front matter, and formulas
- *    (`$…$`, `$$…$$`) anywhere else, which the reader draws as pictures. Their source's characters,
+ *    (`$…$`, `$$…$$`) anywhere else, which the reader draws as pictures. Their characters as parsed,
  *    spaces left out, count toward the reading time ([DocumentStatistics.formulaCharacters]).
  *
  * Plain text, and a document the reader shows as plain text (too large or too deeply nested to
@@ -263,7 +263,7 @@ class CountStatisticsUseCase(
             return out.toString()
         }
 
-        /** The formula at [range] of [inline]: its source without delimiters and spaces; a code span is one. */
+        /** The formula at [range] of [inline]: its parsed text without delimiters and spaces; a code span is one. */
         private fun formulaLength(range: IntRange): Int {
             val delimiter = if (inline[range.first + 1] == '$') 2 else 1
             var length = 0
