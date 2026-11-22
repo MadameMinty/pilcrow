@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -121,6 +123,15 @@ class SettingsFontPickersTest {
         CodeFonts.ALL.forEach { font ->
             val name = composeRule.activity.getString(font.displayNameRes)
             assertEquals(name, font.family, familyOf(name))
+        }
+    }
+
+    @Test
+    fun `every font option is 42 dp tall`() {
+        show()
+        val names = FontSets.ALL.map { it.displayNameRes } + CodeFonts.ALL.map { it.displayNameRes }
+        names.map { composeRule.activity.getString(it) }.forEach { name ->
+            pill(name).performScrollTo().assertHeightIsEqualTo(42.dp)
         }
     }
 

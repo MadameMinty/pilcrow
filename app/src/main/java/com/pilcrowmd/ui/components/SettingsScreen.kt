@@ -702,9 +702,9 @@ private fun RowScope.FontPill(label: String, family: FontFamily, selected: Boole
     Box(
         modifier = Modifier
             .weight(1f)
-            // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
-            // and a fixed box cut it off at the bottom.
-            .heightIn(min = 34.dp)
+            // A floor, not a fixed height: at large system font scales the label outgrows it and a
+            // fixed box cut it off at the bottom. 42 dp: near the 48 dp touch target, without the bulk.
+            .heightIn(min = 42.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(if (selected) c.accent else c.primaryBackground)
             .border(
