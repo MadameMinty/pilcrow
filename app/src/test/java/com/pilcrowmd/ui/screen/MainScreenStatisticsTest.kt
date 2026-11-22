@@ -20,6 +20,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.rendering.MarkwonRenderer
@@ -29,7 +30,6 @@ import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.MarkdownViewModel
-import com.pilcrowmd.viewmodel.ViewMode
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
