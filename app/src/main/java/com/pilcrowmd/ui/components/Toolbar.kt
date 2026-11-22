@@ -95,6 +95,8 @@ fun PilcrowToolbar(
     // Non-null only for .txt documents; the label reflects the mode to switch TO.
     plainToggleLabel: String? = null,
     onTogglePlainView: () -> Unit = {},
+    // Opens the open document's statistics; no menu item when null.
+    onShowStatistics: (() -> Unit)? = null,
     // M-93: present only when a folder grant would show the note's pictures.
     onShowFolderPictures: (() -> Unit)? = null,
     // M-162b: opens the Files screen; no menu item when null.
@@ -192,6 +194,7 @@ fun PilcrowToolbar(
                     enabled = !isSaving,
                     plainToggleLabel = plainToggleLabel,
                     onTogglePlainView = onTogglePlainView,
+                    onShowStatistics = onShowStatistics,
                     onShowFolderPictures = onShowFolderPictures,
                     onOpenFiles = onOpenFiles,
                     onOpenSettings = onOpenSettings,
@@ -372,6 +375,7 @@ private fun OverflowMenu(
     enabled: Boolean = true,
     plainToggleLabel: String? = null,
     onTogglePlainView: () -> Unit = {},
+    onShowStatistics: (() -> Unit)? = null,
     onShowFolderPictures: (() -> Unit)? = null,
     onOpenFiles: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
@@ -417,6 +421,15 @@ private fun OverflowMenu(
                     onClick = {
                         expanded = false
                         onTogglePlainView()
+                    },
+                )
+            }
+            if (onShowStatistics != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.toolbar_statistics)) },
+                    onClick = {
+                        expanded = false
+                        onShowStatistics()
                     },
                 )
             }

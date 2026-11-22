@@ -85,6 +85,41 @@
     <string name="toolbar_more_actions">Actions supplémentaires</string>
     <string name="toolbar_save_a_copy">Enregistrer une copie</string>
     <string name="toolbar_show_folder_pictures">Afficher les images de ce dossier</string>
+    <string name="toolbar_statistics">Statistiques</string>
+    <string name="statistics_words">Mots</string>
+    <string name="statistics_characters">Caractères</string>
+    <string name="statistics_characters_without_spaces">Caractères sans espaces</string>
+    <string name="statistics_paragraphs">Paragraphes</string>
+    <string name="statistics_lines">Lignes</string>
+    <string name="statistics_headings">Titres</string>
+    <string name="statistics_reading_time">Temps de lecture</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
+    <string name="statistics_reading_time_under_a_minute_long">Moins d\'une minute</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s min</item>
+        <item quantity="many">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s h</item>
+        <item quantity="many">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="many">%1$s de minutes</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s heure</item>
+        <item quantity="many">%1$s d\'heures</item>
+        <item quantity="other">%1$s heures</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">Comptage…</string>
+    <string name="statistics_out_of_memory">Mémoire insuffisante pour compter ce document.</string>
+    <string name="statistics_footnote">Compté sur le texte affiché en mode lecture : le code compte, le front matter non. Les lignes sont celles du fichier. Temps de lecture à %1$d mots par minute.</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Gras</string>
     <string name="format_italic">Italique</string>
     <string name="format_heading">Titre</string>

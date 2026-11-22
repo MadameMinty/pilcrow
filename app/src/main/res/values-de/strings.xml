@@ -84,6 +84,37 @@
     <string name="toolbar_more_actions">Weitere Aktionen</string>
     <string name="toolbar_save_a_copy">Kopie speichern</string>
     <string name="toolbar_show_folder_pictures">Bilder aus diesem Ordner anzeigen</string>
+    <string name="toolbar_statistics">Statistik</string>
+    <string name="statistics_words">Wörter</string>
+    <string name="statistics_characters">Zeichen</string>
+    <string name="statistics_characters_without_spaces">Zeichen ohne Leerzeichen</string>
+    <string name="statistics_paragraphs">Absätze</string>
+    <string name="statistics_lines">Zeilen</string>
+    <string name="statistics_headings">Überschriften</string>
+    <string name="statistics_reading_time">Lesezeit</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 Min.</string>
+    <string name="statistics_reading_time_under_a_minute_long">Weniger als eine Minute</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s Min.</item>
+        <item quantity="other">%1$s Min.</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s Std.</item>
+        <item quantity="other">%1$s Std.</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s Minute</item>
+        <item quantity="other">%1$s Minuten</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s Stunde</item>
+        <item quantity="other">%1$s Stunden</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">Wird gezählt…</string>
+    <string name="statistics_out_of_memory">Nicht genug Speicher, um dieses Dokument zu zählen.</string>
+    <string name="statistics_footnote">Gezählt wird der Text, den der Lesemodus zeigt: Code zählt mit, Front Matter nicht. Zeilen sind die Zeilen der Datei. Lesezeit bei %1$d Wörtern pro Minute.</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Fett</string>
     <string name="format_italic">Kursiv</string>
     <string name="format_heading">Überschrift</string>

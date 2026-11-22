@@ -85,6 +85,41 @@
     <string name="toolbar_more_actions">Altre azioni</string>
     <string name="toolbar_save_a_copy">Salva una copia</string>
     <string name="toolbar_show_folder_pictures">Mostra le immagini di questa cartella</string>
+    <string name="toolbar_statistics">Statistiche</string>
+    <string name="statistics_words">Parole</string>
+    <string name="statistics_characters">Caratteri</string>
+    <string name="statistics_characters_without_spaces">Caratteri senza spazi</string>
+    <string name="statistics_paragraphs">Paragrafi</string>
+    <string name="statistics_lines">Righe</string>
+    <string name="statistics_headings">Titoli</string>
+    <string name="statistics_reading_time">Tempo di lettura</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
+    <string name="statistics_reading_time_under_a_minute_long">Meno di un minuto</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s min</item>
+        <item quantity="many">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s h</item>
+        <item quantity="many">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s minuto</item>
+        <item quantity="many">%1$s minuti</item>
+        <item quantity="other">%1$s minuti</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s ora</item>
+        <item quantity="many">%1$s ore</item>
+        <item quantity="other">%1$s ore</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">Conteggio in corso…</string>
+    <string name="statistics_out_of_memory">Memoria insufficiente per contare questo documento.</string>
+    <string name="statistics_footnote">Conteggio sul testo mostrato in modalità lettura: il codice conta, il front matter no. Le righe sono quelle del file. Tempo di lettura a %1$d parole al minuto.</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Grassetto</string>
     <string name="format_italic">Corsivo</string>
     <string name="format_heading">Titolo</string>
