@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -56,8 +58,11 @@ class SettingsChoiceHeightTest {
     fun openingModeAndThemeChoicesAreAtLeast42DpTall() {
         show()
         val density = composeRule.activity.resources.displayMetrics.density
+        // Below the fold on a long Settings screen; bounds are clipped to what the scroller shows.
+        composeRule.onNodeWithText("Hybrid").performScrollTo()
         val modes = listOf("Read", "Edit", "Hybrid").map { choice(it).boundsInRoot }
         assertEquals("the opening modes in one row", 1, modes.map { it.top }.distinct().size)
+        composeRule.onNodeWithText("AMOLED").performScrollTo()
         val themes = listOf("Dark", "AMOLED", "Light").map { choice(it).boundsInRoot }
         (modes + themes).forEach { assertTrue("$it at least 42 dp tall", it.height >= 42 * density - 1) }
     }

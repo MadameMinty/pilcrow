@@ -171,6 +171,6 @@ class SettingsFontPickersTest {
 
     private companion object {
         const val READING_SAMPLE = "Sphinx of black quartz, judge my vow!"
-        const val EDIT_SAMPLE = "val sample = 42"
+        const val EDIT_SAMPLE = "var x = 42; // question: answer"
     }
 }

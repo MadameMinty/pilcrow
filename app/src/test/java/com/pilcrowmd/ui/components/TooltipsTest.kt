@@ -101,7 +101,6 @@ class TooltipsTest {
     fun readModeToolbarButtonsShowTheirWords() {
         showToolbar(ViewMode.READER)
         listOf(
-            "Edit",
             "Search",
             "Contents",
             "Export as PDF",
@@ -113,7 +112,7 @@ class TooltipsTest {
     @Test
     fun editModeToolbarButtonsShowTheirWords() {
         showToolbar(ViewMode.EDITOR)
-        listOf("Read", "Save", "Undo", "Redo").forEach(::assertLongPressShows)
+        listOf("Save", "Undo", "Redo").forEach(::assertLongPressShows)
     }
 
     @Test
@@ -294,7 +293,8 @@ class TooltipsTest {
     fun theWrapperAddsNothingForTalkBack() {
         showToolbar(ViewMode.READER)
         val unmerged = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode().descendants()
-        assertTrue(unmerged.none { it.config.contains(SemanticsActions.OnLongClick) })
+        // Only the mode button has a long press, its own: it switches to the third mode.
+        assertEquals(1, unmerged.count { it.config.contains(SemanticsActions.OnLongClick) })
         composeRule.onAllNodesWithContentDescription("Search").assertCountEquals(1)
         assertLongPressShows("Search")
         composeRule.onAllNodesWithContentDescription("Search").assertCountEquals(1)
@@ -303,13 +303,13 @@ class TooltipsTest {
     @Test
     fun everyReadModeToolbarButtonHasATooltip() {
         showToolbar(ViewMode.READER)
-        assertEveryGlyphButtonHasATooltip(expected = 6)
+        assertEveryGlyphButtonHasATooltip(expected = 5)
     }
 
     @Test
     fun everyEditModeToolbarButtonHasATooltip() {
         showToolbar(ViewMode.EDITOR)
-        assertEveryGlyphButtonHasATooltip(expected = 8)
+        assertEveryGlyphButtonHasATooltip(expected = 7)
     }
 
     @Test
@@ -325,13 +325,17 @@ class TooltipsTest {
         assertEveryGlyphButtonHasATooltip(expected = 3)
     }
 
-    /** Long-presses every node that clicks, has a label and draws no text, and expects its label. */
+    /**
+     * Long-presses every node that clicks, has a label, draws no text and has no long press of its own,
+     * and expects its label.
+     */
     private fun assertEveryGlyphButtonHasATooltip(expected: Int) {
         val labels = composeRule.onRoot().fetchSemanticsNode().descendants().filter {
             it.config.contains(SemanticsActions.OnClick) &&
                 it.config.contains(SemanticsProperties.ContentDescription) &&
                 it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() &&
-                !it.config.contains(SemanticsActions.SetText)
+                !it.config.contains(SemanticsActions.SetText) &&
+                !it.config.contains(SemanticsActions.OnLongClick)
         }.map { it.config[SemanticsProperties.ContentDescription].joinToString() }
         assertEquals("glyph-only buttons found: $labels", expected, labels.size)
         labels.forEach(::assertLongPressShows)
@@ -344,6 +348,6 @@ class TooltipsTest {
             listOf("Bold", "Italic", "Heading", "Bulleted list", "Checkbox", "Link", "Undo", "Redo", "More formatting")
         val SECOND_ROW = listOf("Inline code", "Quote", "Table", "Strikethrough", "Divider", "Outdent", "Indent")
         val FONT_NAMES =
-            listOf("Classic" to "Source Serif 4", "Book" to "Merriweather", "Modern" to "Atkinson Hyperlegible")
+            listOf("Classic" to "Source Serif 4", "Book" to "Merriweather", "Modern" to "Atkinson Hyperlegible Next")
     }
 }
