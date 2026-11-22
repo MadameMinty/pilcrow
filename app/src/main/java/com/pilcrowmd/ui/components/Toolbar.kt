@@ -28,14 +28,9 @@ import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -219,19 +214,12 @@ fun PilcrowToolbar(
  * [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row); a long-press tooltip
  * carries the same word for sighted users (TalkBack reads the label).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit) {
     val c = mdColors()
     val editing = currentMode == ViewMode.EDITOR
     val label = stringResource(if (editing) R.string.toolbar_read else R.string.toolbar_edit)
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = {
-            PlainTooltip(containerColor = c.secondarySurface, contentColor = c.primaryText) { Text(label) }
-        },
-        state = rememberTooltipState(),
-    ) {
+    Tooltip(label) {
         IconButton(
             onClick = { onModeSelected(if (editing) ViewMode.READER else ViewMode.EDITOR) },
             modifier = Modifier.size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT),
@@ -260,17 +248,19 @@ private fun ActionIcon(
     enabled: Boolean = true,
     tint: Color = mdColors().primaryText,
 ) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(42.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
-            modifier = Modifier.size(22.dp),
-        )
+    Tooltip(contentDescription) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(42.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 
@@ -285,23 +275,26 @@ private fun ActionIcon(
  */
 @Composable
 private fun PdfExportActionIcon(onClick: () -> Unit, enabled: Boolean = true) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(42.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(R.drawable.ic_pdf_export),
-                contentDescription = stringResource(R.string.toolbar_export_pdf),
-                tint = mdColors().primaryText,
-                modifier = Modifier.size(24.dp),
-            )
-            Image(
-                painter = painterResource(R.drawable.ic_pdf_export_badge),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-            )
+    val label = stringResource(R.string.toolbar_export_pdf)
+    Tooltip(label) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(42.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_pdf_export),
+                    contentDescription = label,
+                    tint = mdColors().primaryText,
+                    modifier = Modifier.size(24.dp),
+                )
+                Image(
+                    painter = painterResource(R.drawable.ic_pdf_export_badge),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
     }
 }
@@ -348,13 +341,15 @@ private fun OverflowMenu(
     }
     val moreActions = stringResource(R.string.toolbar_more_actions)
     Box {
-        IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(42.dp)) {
-            Icon(
-                imageVector = Icons.Outlined.MoreVert,
-                contentDescription = moreActions,
-                tint = mdColors().primaryText,
-                modifier = Modifier.size(22.dp),
-            )
+        Tooltip(moreActions) {
+            IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(42.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = moreActions,
+                    tint = mdColors().primaryText,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         // M-308: the popup is a window of its own; TalkBack announced it as "Pop-Up Window".
         DropdownMenu(
