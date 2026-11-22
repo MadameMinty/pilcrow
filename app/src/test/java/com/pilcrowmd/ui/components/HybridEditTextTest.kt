@@ -190,6 +190,18 @@ class HybridEditTextTest {
     }
 
     @Test
+    fun `front matter that comes or goes above a line of dashes restyles the blank line under it`() {
+        // With the front matter the dashes are a rule; without it, the underline of the line above.
+        val box = editor("---\nk\n...\n---\n\npara\n")
+        box.typeAt(0, "x")
+        assertStyledAsFresh(box, "breaking the front matter")
+        assertLaidOutAsFresh(box, "breaking the front matter")
+        box.text!!.delete(0, 1)
+        assertStyledAsFresh(box, "mending it")
+        assertLaidOutAsFresh(box, "mending it")
+    }
+
+    @Test
     fun `a setext underline restyles the line above it`() {
         val box = editor(sample)
         val underline = sample.indexOf("===")

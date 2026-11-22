@@ -488,15 +488,6 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val lineStart = lineStartOf(plain, from)
         var lineFrom = if (lineStart == 0) 0 else lineStartOf(plain, lineStart - 1)
         var lineTo = lineEndAfter(plain, to)
-        // A line of only = or - makes the line above it a heading, and reads by that line: while the
-        // last styled line is one, or the next is (it styles the last), the next is styled too.
-        while (lineTo < length) {
-            val nextEnd = plain.indexOf('\n', lineTo + 1).let { if (it < 0) length else it }
-            val chained = underlineLike(plain, lineStartOf(plain, lineTo), lineTo) ||
-                underlineLike(plain, lineTo + 1, nextEnd)
-            if (!chained) break
-            lineTo = nextEnd
-        }
         // Front matter that appeared, went or changed length: its lines, old and new, are styled again.
         val frontMatterNow = HybridStyler.frontMatterEnd(plain)
         val frontMatterWas =
@@ -509,6 +500,15 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         }
         frontMatterEnd = frontMatterNow
         styledLength = length
+        // A line of only = or - makes the line above it a heading, and reads by that line: while the
+        // last styled line is one, or the next is (it styles the last), the next is styled too.
+        while (lineTo < length) {
+            val nextEnd = plain.indexOf('\n', lineTo + 1).let { if (it < 0) length else it }
+            val chained = underlineLike(plain, lineStartOf(plain, lineTo), lineTo) ||
+                underlineLike(plain, lineTo + 1, nextEnd)
+            if (!chained) break
+            lineTo = nextEnd
+        }
         // From the line above the first styled one, which says whether that one is a setext underline;
         // and further up while the line read first could be an underline itself.
         var readFrom = lineFrom
