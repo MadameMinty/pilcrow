@@ -246,6 +246,9 @@
     <string name="render_font_set_classic">Classique</string>
     <string name="render_font_set_book">Livre</string>
     <string name="render_font_set_modern">Moderne</string>
+    <string name="render_reading_font_source_serif_4">Source Serif 4</string>
+    <string name="render_reading_font_merriweather">Merriweather</string>
+    <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible</string>
     <string name="folder_source_internal">Stockage interne</string>
     <string name="folder_source_sd">Carte SD</string>
     <string name="files_title">Mes dossiers</string>

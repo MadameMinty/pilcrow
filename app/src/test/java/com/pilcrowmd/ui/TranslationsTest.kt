@@ -124,6 +124,8 @@ class TranslationsTest {
         val IDENTICAL_OK: Map<String, Set<String>> = mapOf(
             "app_name" to setOf(ALL), "settings_theme_amoled" to setOf(ALL),
             "settings_credit_fonts" to setOf(ALL), "settings_about_version" to setOf(ALL),
+            "render_reading_font_source_serif_4" to setOf(ALL), "render_reading_font_merriweather" to setOf(ALL),
+            "render_reading_font_atkinson_hyperlegible" to setOf(ALL),
             "search_match_count" to setOf(ALL), "search_match_count_none" to setOf(ALL),
             "search_match_count_capped" to setOf(ALL),
             "main_pane_title" to setOf(ALL), "editor_accessibility_name_with_file" to setOf(ALL),
