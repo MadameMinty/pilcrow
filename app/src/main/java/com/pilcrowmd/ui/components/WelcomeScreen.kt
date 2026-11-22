@@ -500,7 +500,9 @@ fun WelcomeScreen(
                                     )
                                 }
 
-                                Spacer(Modifier.height(16.dp))
+                                // 20% under the 16dp below the divider: the wordmark's line box keeps room
+                                // under its baseline, so an equal spacer looks taller here.
+                                Spacer(Modifier.height(13.dp))
 
                                 // Sparkle divider: line ✦ line
                                 Row(
