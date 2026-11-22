@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.MathSourceSpan
 import com.pilcrowmd.rendering.NullMermaidRenderer
@@ -38,7 +39,7 @@ import kotlin.math.roundToInt
 
 /**
  * One screenshot case: a [sample] rendered at a given [fontScale] and [themeMode].
- * The label (e.g. "headings@160_light") names both the parameterized test and the golden file,
+ * The label (e.g. "headings@200_light") names both the parameterized test and the golden file,
  * so a diff is self-describing.
  */
 data class ScreenshotCase(val sample: MarkdownSample, val fontScale: Float, val themeMode: ThemeMode) {
@@ -56,7 +57,7 @@ data class ScreenshotCase(val sample: MarkdownSample, val fontScale: Float, val 
  *
  * Each [MarkdownSample] is rendered by the REAL renderer ([MarkdownPreview] → Markwon →
  * RecyclerView of native TextViews) under Robolectric's NATIVE graphics, then captured — once per
- * font scale (0.85–1.6) and per theme (Dark, Light), so text-clipping and line-height regressions
+ * font scale (0.5–2.0) and per theme (Dark, Light), so text-clipping and line-height regressions
  * at min/default/max zoom and across both themes are caught. Any future change to padding,
  * typography, or line-height that shifts the rendered layout fails the verify task with a pixel diff.
  * AMOLED (M-92) changes colours only, not layout, so it is captured at 100% alone.
@@ -218,9 +219,9 @@ class MarkdownScreenshotTest(private val case: ScreenshotCase) {
         private const val MAX_RENDER_WAIT_PASSES = 50
         private const val RENDER_WAIT_STEP_MS = 200L
 
-        // The app clamps the font scale to 0.85–1.6, so these are the real min/default/max — 2.0 would
-        // never occur on device. Each sample is captured at all three.
-        private val FONT_SCALES = listOf(0.85f, 1.0f, 1.6f)
+        // The app clamps the font scale to FontScaleRange, so these are the real min/default/max.
+        // Each sample is captured at all three.
+        private val FONT_SCALES = listOf(FontScaleRange.MIN, 1.0f, FontScaleRange.MAX)
 
         // Both themes are captured at every scale: Dark + Light.
         private val THEMES = listOf(ThemeMode.DARK, ThemeMode.LIGHT)

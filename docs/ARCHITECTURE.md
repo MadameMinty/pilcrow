@@ -402,7 +402,7 @@ utility tests (font scale, scroll-anchor persistence, intra-block offsets).
 **Visual regression (Roborazzi)** – the core suite renders the Markdown samples
 (headings, emphasis, lists, task lists, blockquotes, fenced code, tables, rules, links/images,
 inline and block LaTeX, degraded diagram, frontmatter, kitchen-sink) across 3 font scales
-(0.85×, 1.0×, 1.6×) and 2 themes (Dark, Light) under Robolectric native graphics, pinned to a fixed
+(0.5×, 1.0×, 2.0×) and 2 themes (Dark, Light) under Robolectric native graphics, pinned to a fixed
 device configuration for determinism. Layout or typography regressions fail the build:
 
 ```bash
