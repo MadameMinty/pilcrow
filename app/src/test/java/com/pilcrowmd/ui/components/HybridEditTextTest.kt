@@ -450,10 +450,31 @@ class HybridEditTextTest {
 
     private fun HybridEditText.blankLines() = styles().filter { it.startsWith("HybridBlankLineSpan") }
 
-    /** The box's top padding and the first line's room above its baseline, in px. */
+    /** A box set up as the screen sets it up, paddings included. */
+    private fun screenBox(text: String, fontSet: FontSet = FontSets.DEFAULT): HybridEditText =
+        HybridEditText(context).apply {
+            look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, fontSet)
+            configureHybridBox(this, context, DarkColorScheme, fontScale = 1f)
+            setFileText(text)
+            measure(
+                View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            layout(0, 0, WIDTH, measuredHeight)
+        }
+
+    /** The screen's box: its top padding and the first line's room above its baseline, in px. */
     private fun firstBaseline(text: String, fontSet: FontSet): Int {
-        val box = readingBox(text, WIDTH, fontSet)
-        return hybridTopPaddingPx(context.resources.displayMetrics.density) + box.layout.getLineBaseline(0)
+        val box = screenBox(text, fontSet)
+        return box.paddingTop + box.layout.getLineBaseline(0)
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `the screen's box starts a reader paragraph's padding below its top`() {
+        val density = context.resources.displayMetrics.density
+        val paragraph = (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt()
+        assertEquals(paragraph, screenBox("para\n").paddingTop)
     }
 
     /**

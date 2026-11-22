@@ -111,7 +111,7 @@ fun HybridEditor(
                 // its holder); one Hybrid surface is ever active, so this never steals from another.
                 (editor.parent as? ViewGroup)?.removeView(editor)
                 editor.look = look
-                configure(editor, ctx, c, fontScale)
+                configureHybridBox(editor, ctx, c, fontScale)
                 if (history != null) {
                     editor.history = history.steps
                     history.show(documentId, content)
@@ -159,7 +159,8 @@ fun HybridEditor(
     }
 }
 
-private fun configure(editor: HybridEditText, context: Context, c: PilcrowColorScheme, fontScale: Float) {
+/** Sets the box up for the screen: its colors, the body size at [fontScale], its input type and its paddings. */
+internal fun configureHybridBox(editor: HybridEditText, context: Context, c: PilcrowColorScheme, fontScale: Float) {
     val density = context.resources.displayMetrics.density
     editor.setBackgroundColor(c.primaryBackground.toArgb())
     editor.setTextColor(c.primaryText.toArgb())
