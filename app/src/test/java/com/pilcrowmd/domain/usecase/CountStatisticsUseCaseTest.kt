@@ -203,6 +203,14 @@ class CountStatisticsUseCaseTest {
     }
 
     @Test
+    fun headingsOfEveryLevelCount() {
+        val atx = (1..6).joinToString("") { "#".repeat(it) + " Level $it\n\n" }
+        val setext = "Setext one\n===\n\nSetext two\n---\n\n"
+        val nested = "> ### In a quote\n\n- #### In a list\n"
+        assertEquals(6 + 2 + 2, markdown(atx + setext + nested).headings)
+    }
+
+    @Test
     fun plainTextIsCountedAsItIs() {
         val stats = plain("# Title\n\n**bold**\nsame paragraph\n")
         assertEquals(4, stats.words)

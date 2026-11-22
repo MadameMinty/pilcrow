@@ -46,7 +46,8 @@ import java.util.Locale
  * ICU splits it, the JDK's iterator does not always), and each Han, Hiragana or Katakana character is
  * one word, Chinese and Japanese being written without spaces. Characters are
  * user-perceived characters (grapheme clusters), line breaks not included. A paragraph is any block
- * that shows text: a paragraph, a list item, a heading, a code block, a table row.
+ * that shows text: a paragraph, a list item, a heading, a code block, a table row. Headings of every
+ * level, 1 to 6, count.
  */
 class CountStatisticsUseCase(
     private val parse: (String) -> Node,
