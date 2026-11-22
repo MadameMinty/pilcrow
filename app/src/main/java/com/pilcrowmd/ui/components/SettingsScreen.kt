@@ -595,8 +595,8 @@ private val THEME_CHOICES = listOf(
 )
 
 /**
- * M-92: the theme options sit in one row. When a label would not fit beside its icon in a third of the row
- * (large system font, narrow screen) they stack one per line instead, so no label breaks mid-word.
+ * M-92: the theme options sit in one row, as the font choices do. When a label would not fit beside its
+ * icon in a third of the row (large system font, narrow screen), the icons go and the labels stay.
  */
 @Composable
 private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
@@ -609,44 +609,33 @@ private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) 
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
         val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
         val gapsPx = with(density) { (2 * 8).dp.toPx() }
-        val fitsInRow = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
-        if (fitsInRow) {
-            // The options share the tallest one's height, so a label that wraps does not leave one taller.
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                THEME_CHOICES.forEach { choice ->
-                    ThemeOption(
-                        icon = choice.icon,
-                        label = stringResource(choice.labelRes),
-                        selected = themeMode == choice.mode,
-                        onClick = { onThemeSelected(choice.mode) },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-            }
-        } else {
-            Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                THEME_CHOICES.forEach { choice ->
-                    ThemeOption(
-                        icon = choice.icon,
-                        label = stringResource(choice.labelRes),
-                        selected = themeMode == choice.mode,
-                        onClick = { onThemeSelected(choice.mode) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+        val iconsFit = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
+        // The options share the tallest one's height, so a label that wraps does not leave one taller.
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            THEME_CHOICES.forEach { choice ->
+                ThemeOption(
+                    icon = choice.icon.takeIf { iconsFit },
+                    label = stringResource(choice.labelRes),
+                    selected = themeMode == choice.mode,
+                    onClick = { onThemeSelected(choice.mode) },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
             }
         }
     }
 }
 
+/** The height of a theme or font choice: short of the 48 dp touch target, for a compact card. */
+private val CHOICE_MIN_HEIGHT = 42.dp
+
 /** A theme choice card (icon + label, optional "coming soon" subtitle). */
 @Suppress("LongParameterList")
 @Composable
 private fun ThemeOption(
-    icon: ImageVector,
+    icon: ImageVector?,
     label: String,
     selected: Boolean,
     enabled: Boolean = true,
@@ -665,7 +654,7 @@ private fun ThemeOption(
         modifier = modifier
             // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
             // grows the option instead of being cut off.
-            .heightIn(min = 40.dp)
+            .heightIn(min = CHOICE_MIN_HEIGHT)
             .clip(RoundedCornerShape(9.dp))
             .background(
                 if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
@@ -674,9 +663,11 @@ private fun ThemeOption(
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+        if (icon != null) {
+            Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+        }
         Column {
             Text(text = label, color = contentColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             if (subtitle != null) {
@@ -693,9 +684,9 @@ private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Un
     Box(
         modifier = Modifier
             .weight(1f)
-            // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
-            // and a fixed box cut it off at the bottom.
-            .heightIn(min = 34.dp)
+            // A floor, not a fixed height: at large system font scales the label outgrows it and a
+            // fixed box cut it off at the bottom.
+            .heightIn(min = CHOICE_MIN_HEIGHT)
             .clip(RoundedCornerShape(9.dp))
             .background(if (selected) c.accent else c.primaryBackground)
             .border(
