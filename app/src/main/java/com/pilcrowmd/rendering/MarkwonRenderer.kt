@@ -5,12 +5,15 @@ package com.pilcrowmd.rendering
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.FontRes
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.domain.markdown.EmojiShortcode
 import com.pilcrowmd.domain.markdown.EmojiShortcodes
 import com.pilcrowmd.domain.markdown.ReaderWords
 import com.pilcrowmd.repository.RelativeImageResolver
 import com.pilcrowmd.ui.theme.AmoledColorScheme
+import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
@@ -89,12 +92,11 @@ class MarkwonRenderer(
     // instance, so concurrent parses on one instance race; the init{} pre-warm below never parses (M-114).
     //
     // M-135: a Markwon instance bakes its code colours in when it is built, so there is one instance
-    // per screen theme, each built once. [markwon] is the Dark one. The screen asks for the instance
+    // per screen theme, each built once, with code in the default code font. [markwon] is the Dark one.
+    // The code font is baked in the same way ([markwonFor]). The screen asks for the instance
     // matching the active scheme through [markwonFor]; nothing is shared or mutated between them, so
     // a theme toggle only switches which instance the adapter is built with.
-    val markwon: Markwon by lazy {
-        buildPilcrowMarkwon(context, DarkColorScheme, images = images, emoji = emoji, words = words)
-    }
+    val markwon: Markwon by lazy { screenMarkwon(DarkColorScheme) }
 
     /**
      * M-136: TextMate colours for the languages Prism4j has no grammar for. One per process, shared by
@@ -107,14 +109,25 @@ class MarkwonRenderer(
      * a long block in the reader, a block over [MAX_HIGHLIGHT_CHARS] in the PDF. Shared like [codeHighlighter].
      */
     val prism4jHighlighter: Prism4jCodeHighlighter by lazy { Prism4jCodeHighlighter() }
-    private val lightMarkwon: Markwon by lazy {
-        buildPilcrowMarkwon(context, LightColorScheme, images = images, emoji = emoji, words = words)
-    }
+    private val lightMarkwon: Markwon by lazy { screenMarkwon(LightColorScheme) }
 
     // M-92: AMOLED's own instance, since its page (the task-list tick) differs from Dark's.
-    private val amoledMarkwon: Markwon by lazy {
-        buildPilcrowMarkwon(context, AmoledColorScheme, images = images, emoji = emoji, words = words)
-    }
+    private val amoledMarkwon: Markwon by lazy { screenMarkwon(AmoledColorScheme) }
+
+    /** A screen instance: its code colours from [scheme], maths at [mathScale], code in [codeFont]. */
+    private fun screenMarkwon(
+        scheme: PilcrowColorScheme,
+        mathScale: Float = 1f,
+        @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
+    ): Markwon = buildPilcrowMarkwon(
+        context,
+        scheme,
+        mathScale = mathScale,
+        images = images,
+        emoji = emoji,
+        words = words,
+        codeFont = codeFont,
+    )
 
     // M-93: one image loader for every screen instance, so its memory cap covers them all. The PDF
     // export's instances get none and keep the alt text, as before.
@@ -164,44 +177,45 @@ class MarkwonRenderer(
     }
 
     /**
-     * M-121: instances for reading sizes other than 100%, a few kept. JLatexMath takes its text size
-     * once, when the plugin is built, so an equation can only follow the reading size from an
-     * instance built for that size. Every other block sizes itself from the adapter's font scale and
-     * is unaffected by which instance renders it. Access-ordered, so the sizes in use stay cached.
+     * M-121: instances for reading sizes other than 100%, or for a code font other than the default, a
+     * few kept. JLatexMath takes its text size once, when the plugin is built, so an equation can only
+     * follow the reading size from an instance built for that size; the code spans take their typeface
+     * the same way. Every other block sizes itself from the adapter's font scale and is unaffected by
+     * which instance renders it. Access-ordered, so the instances in use stay cached.
      */
-    private val scaledInstances = object : LinkedHashMap<Pair<PilcrowColorScheme, Float>, Markwon>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<PilcrowColorScheme, Float>, Markwon>) =
-            size > SCALED_INSTANCES_KEPT
+    private val otherInstances = object : LinkedHashMap<InstanceKey, Markwon>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<InstanceKey, Markwon>) =
+            size > OTHER_INSTANCES_KEPT
     }
 
+    private data class InstanceKey(val scheme: PilcrowColorScheme, val fontScale: Float, @FontRes val codeFont: Int)
+
     /**
-     * The instance whose code colours match [colorScheme] and whose maths is sized for [fontScale] —
-     * the reader's entry point. At 100% it is the same instance as before M-121. A scheme that is not
-     * one of the three screen schemes gets Dark's, as it always has.
+     * The instance whose code colours match [colorScheme], whose maths is sized for [fontScale] and whose
+     * code is drawn in [codeFont] — the reader's entry point. At 100% with the default code font it is the
+     * same instance as before M-121. A scheme that is not one of the three screen schemes gets Dark's, as
+     * it always has.
      */
-    fun markwonFor(colorScheme: PilcrowColorScheme, fontScale: Float = 1f): Markwon {
+    fun markwonFor(
+        colorScheme: PilcrowColorScheme,
+        fontScale: Float = 1f,
+        @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
+    ): Markwon {
         val scheme = when {
             colorScheme === LightColorScheme -> LightColorScheme
             colorScheme === AmoledColorScheme -> AmoledColorScheme
             else -> DarkColorScheme
         }
-        if (fontScale == 1f) {
+        if (fontScale == 1f && codeFont == CodeFonts.DEFAULT.regular) {
             return when {
                 scheme === LightColorScheme -> lightMarkwon
                 scheme === AmoledColorScheme -> amoledMarkwon
                 else -> markwon
             }
         }
-        return synchronized(scaledInstances) {
-            scaledInstances.getOrPut(scheme to fontScale) {
-                buildPilcrowMarkwon(
-                    context,
-                    scheme,
-                    mathScale = fontScale,
-                    images = images,
-                    emoji = emoji,
-                    words = words,
-                )
+        return synchronized(otherInstances) {
+            otherInstances.getOrPut(InstanceKey(scheme, fontScale, codeFont)) {
+                screenMarkwon(scheme, fontScale, codeFont)
             }
         }
     }
@@ -274,8 +288,8 @@ class MarkwonRenderer(
     private companion object {
         const val PRE_WARM_JOIN_TIMEOUT_MS = 5_000L
 
-        /** Two sizes per theme: the one in use and the one just left, so a pinch back is instant. */
-        const val SCALED_INSTANCES_KEPT = 4
+        /** The instance in use and the ones just left, so a pinch back or a font switch back is instant. */
+        const val OTHER_INSTANCES_KEPT = 4
     }
 }
 
@@ -331,7 +345,7 @@ private fun taskListPlugin(colorScheme: PilcrowColorScheme): TaskListPlugin {
     return TaskListPlugin.create(link, link, colorScheme.primaryBackground.toArgb())
 }
 
-// One parameter per way the instances differ: theme, grammars, maths size, images, print.
+// One parameter per way the instances differ: theme, grammars, maths size, images, print, code font.
 @Suppress("LongParameterList", "LongMethod")
 internal fun buildPilcrowMarkwon(
     context: Context,
@@ -354,6 +368,8 @@ internal fun buildPilcrowMarkwon(
     forPrint: Boolean = false,
     // S8-A89: set for the PDF only; images it can print become picture spans.
     printPictures: PrintPictures? = null,
+    // The chosen code font for inline code and code blocks. Null keeps Markwon's system monospace (the PDF).
+    @FontRes codeFont: Int? = null,
 ): Markwon {
     // Prism4j over the kapt-generated grammars, plus the diff/patch aliases unless told otherwise
     val prism4j = Prism4j(grammarLocator)
@@ -468,6 +484,8 @@ internal fun buildPilcrowMarkwon(
         // S8-A48: bold in the scheme's strong-text colour (Dark and AMOLED only; Light and the PDF add nothing).
         .usePlugin(StrongTextColourPlugin(colorScheme))
         .apply { if (printPictures != null) usePlugin(PrintPicturePlugin(printPictures)) }
+        // After CorePlugin, whose code span factories it replaces.
+        .apply { codeFont?.let { ResourcesCompat.getFont(context, it) }?.let { usePlugin(CodeTypefacePlugin(it)) } }
         // Limited HTML (<br>, <sub>, <sup> and the like). `<details>` is NOT handled here: this plugin
         // would only strip its tags. The reader draws it as a collapsible section (M-161, DetailsState).
         .usePlugin(htmlPlugin())

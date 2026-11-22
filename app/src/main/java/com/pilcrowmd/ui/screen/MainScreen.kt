@@ -186,7 +186,8 @@ fun MainScreen(
     val plainToggleAvailable = viewModel.plainToggleAvailable.collectAsStateWithLifecycle()
     val editorFontScale = viewModel.editorFontScale.collectAsStateWithLifecycle()
     val fontSetId = viewModel.fontSetId.collectAsStateWithLifecycle()
-    val fontSet = FontSets.byId(fontSetId.value)
+    val codeFontId = viewModel.codeFontId.collectAsStateWithLifecycle()
+    val fontSet = remember(fontSetId.value, codeFontId.value) { FontSets.of(fontSetId.value, codeFontId.value) }
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
     // Theme mode (Dark/Light)

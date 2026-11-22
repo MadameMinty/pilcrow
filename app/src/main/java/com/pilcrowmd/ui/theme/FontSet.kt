@@ -118,4 +118,7 @@ object FontSets {
 
     // Old ids ("literata", "inter") fall back to DEFAULT after the E1 lineup swap.
     fun byId(id: String?): FontSet = ALL.firstOrNull { it.id == id } ?: DEFAULT
+
+    /** The fonts the reader and the editor draw with: reading font [fontSetId], code font [codeFontId]. */
+    fun of(fontSetId: String?, codeFontId: String?): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
 }

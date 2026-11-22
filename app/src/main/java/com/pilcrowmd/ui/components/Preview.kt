@@ -330,7 +330,7 @@ fun MarkdownPreview(
                     addItemDecoration(DetailsDecoration(context, detailsState, c))
                     adapter = RecyclerAdapterEntries.buildMarkdownAdapter(
                         context,
-                        renderer.markwonFor(c, fontScale),
+                        renderer.markwonFor(c, fontScale, fontSet.monoRegular),
                         fontScale,
                         fontSet,
                         searchHighlight,
@@ -471,7 +471,7 @@ fun MarkdownPreview(
                 // already-populated (swapAdapter keeps the recycled-view pool), then restore the anchor
                 // synchronously so the first layout of the new adapter lands in place — no blank frame,
                 // no reposition flash. A render-mode toggle arrives as a new model instead (path 1).
-                val configKey = "${liveFontScale.value}|${fontSet.id}|$wrapCodeLines|" +
+                val configKey = "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|$wrapCodeLines|" +
                     "${c.primaryBackground}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
@@ -488,7 +488,7 @@ fun MarkdownPreview(
                     val newAdapter = RecyclerAdapterEntries.buildMarkdownAdapter(
                         rv.context,
                         // M-121: the instance matches the scale, so the maths is sized with the text.
-                        renderer.markwonFor(c, liveFontScale.value),
+                        renderer.markwonFor(c, liveFontScale.value, fontSet.monoRegular),
                         liveFontScale.value,
                         fontSet,
                         searchHighlight,
@@ -501,7 +501,7 @@ fun MarkdownPreview(
                         words = renderer.words,
                     )
                     // Populate before attaching → no empty frame.
-                    val markwon = renderer.markwonFor(c, liveFontScale.value)
+                    val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet.monoRegular)
                     newAdapter.show(markwon, model, detailsState, anchorTargets, seamState)
                     rv.detailsDecoration()?.scheme = c
                     // The tail is two body lines, so it follows the scale and the font the blocks were built at.
@@ -547,7 +547,7 @@ fun MarkdownPreview(
                     lastModel.value = model
                     // A tint is an index into the blocks being replaced (M-06).
                     clearReaderHighlight(rv)
-                    val markwon = renderer.markwonFor(c, liveFontScale.value)
+                    val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet.monoRegular)
                     adapter.show(markwon, model, detailsState, anchorTargets, seamState)
                     adapter.notifyDataSetChanged()
                     pendingRestore.post(rv, restore)
@@ -671,7 +671,7 @@ fun MarkdownPreview(
         (openNoteBlock?.let { model?.blocks?.getOrNull(it) } as? FootnoteDefinitionBlock)?.let { note ->
             FootnoteSheet(
                 note = note,
-                markwon = renderer.markwonFor(c, liveFontScale.value),
+                markwon = renderer.markwonFor(c, liveFontScale.value, fontSet.monoRegular),
                 fontScale = liveFontScale.value,
                 fontSet = fontSet,
                 onDismiss = { openNoteBlock = null },
