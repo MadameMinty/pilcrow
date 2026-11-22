@@ -28,7 +28,8 @@ import kotlinx.coroutines.launch
 
 /**
  * A long press on [content], or a mouse resting on it, shows [text] beside it: the word for a control
- * that draws only a glyph, the same string TalkBack reads as its label. A tap still goes to [content].
+ * that draws only a glyph, the same string TalkBack reads as its label, or a detail of a labeled
+ * control that TalkBack does not read. A tap still goes to [content].
  *
  * The wrapper adds no long-press action and no second node with the label, and the tooltip takes no
  * focus. [modifier] places the wrapper where [content] alone would sit: it goes on a plain [Box], the

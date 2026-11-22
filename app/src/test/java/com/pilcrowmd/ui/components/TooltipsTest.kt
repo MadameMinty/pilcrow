@@ -28,6 +28,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -137,6 +138,37 @@ class TooltipsTest {
             composeRule.onAllNodesWithContentDescription(label)[0].performTouchInput { longClick() }
             composeRule.onNodeWithText(label).assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun fontSetButtonsShowTheirFontNames() {
+        show { SettingsScreen(appVersion = "1.0.0") }
+        FONT_NAMES.forEach { (label, font) ->
+            composeRule.onNodeWithText(label).performTouchInput { longClick() }
+            composeRule.onNodeWithText(font).assertIsDisplayed()
+        }
+    }
+
+    /** Each font set button stays one radio button that TalkBack reads by its own label, shown or not. */
+    @Test
+    fun fontSetButtonsKeepTheirTalkBackLabels() {
+        show { SettingsScreen(appVersion = "1.0.0") }
+        val unmerged = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode().descendants()
+        assertTrue(unmerged.none { it.config.contains(SemanticsActions.OnLongClick) })
+        FONT_NAMES.forEach { (label, font) ->
+            composeRule.onNodeWithText(font).assertDoesNotExist()
+            assertSpokenAs(label)
+            composeRule.onNodeWithText(label).performTouchInput { longClick() }
+            assertSpokenAs(label)
+        }
+    }
+
+    private fun assertSpokenAs(label: String) {
+        composeRule.onAllNodesWithText(label).assertCountEquals(1)
+        val node = composeRule.onNodeWithText(label).fetchSemanticsNode()
+        assertEquals(Role.RadioButton, node.config.getOrNull(SemanticsProperties.Role))
+        assertEquals(listOf(label), node.config[SemanticsProperties.Text].map { it.text })
+        assertEquals(null, node.config.getOrNull(SemanticsProperties.ContentDescription))
     }
 
     @Test
@@ -281,5 +313,7 @@ class TooltipsTest {
         val FIRST_ROW =
             listOf("Bold", "Italic", "Heading", "Bulleted list", "Checkbox", "Link", "Undo", "Redo", "More formatting")
         val SECOND_ROW = listOf("Inline code", "Quote", "Table", "Strikethrough", "Divider", "Outdent", "Indent")
+        val FONT_NAMES =
+            listOf("Classic" to "Source Serif 4", "Book" to "Merriweather", "Modern" to "Atkinson Hyperlegible")
     }
 }

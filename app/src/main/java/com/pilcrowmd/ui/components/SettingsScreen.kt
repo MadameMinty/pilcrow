@@ -680,35 +680,40 @@ private fun ThemeOption(
     }
 }
 
-/** A selectable font pill; its label is shown in that set's own reading font. */
+/**
+ * A selectable font pill; its label is shown in that set's own reading font. A long press shows the
+ * font's own name; TalkBack reads only the label.
+ */
 @Composable
 private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Unit) {
     val c = mdColors()
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
-            // and a fixed box cut it off at the bottom.
-            .heightIn(min = 34.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) c.accent else c.primaryBackground)
-            .border(
-                1.dp,
-                if (selected) c.accent else c.border,
-                RoundedCornerShape(9.dp),
+    Tooltip(stringResource(set.readingNameRes), Modifier.weight(1f)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
+                // and a fixed box cut it off at the bottom.
+                .heightIn(min = 34.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(if (selected) c.accent else c.primaryBackground)
+                .border(
+                    1.dp,
+                    if (selected) c.accent else c.border,
+                    RoundedCornerShape(9.dp),
+                )
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
+                .padding(vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(set.displayNameRes),
+                color = if (selected) c.primaryBackground else c.primaryText,
+                fontFamily = set.readingFamily,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
             )
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
-            .padding(vertical = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(set.displayNameRes),
-            color = if (selected) c.primaryBackground else c.primaryText,
-            fontFamily = set.readingFamily,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-        )
+        }
     }
 }
 

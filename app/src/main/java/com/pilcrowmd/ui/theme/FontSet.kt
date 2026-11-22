@@ -24,6 +24,8 @@ import com.pilcrowmd.R
 data class FontSet(
     val id: String,
     @StringRes val displayNameRes: Int,
+    /** The reading font's own name, a proper name. */
+    @StringRes val readingNameRes: Int,
     @FontRes val readingRegular: Int,
     @FontRes val readingBold: Int,
     @FontRes val monoRegular: Int,
@@ -45,6 +47,7 @@ object FontSets {
     val CLASSIC = FontSet(
         id = "source",
         displayNameRes = R.string.render_font_set_classic,
+        readingNameRes = R.string.font_name_source_serif_4,
         readingRegular = R.font.source_serif_4_regular,
         readingBold = R.font.source_serif_4_bold,
         monoRegular = R.font.jetbrains_mono_regular,
@@ -54,6 +57,7 @@ object FontSets {
     val BOOK = FontSet(
         id = "book",
         displayNameRes = R.string.render_font_set_book,
+        readingNameRes = R.string.font_name_merriweather,
         readingRegular = R.font.merriweather_regular,
         readingBold = R.font.merriweather_bold,
         monoRegular = R.font.ibm_plex_mono_regular,
@@ -63,6 +67,7 @@ object FontSets {
     val MODERN = FontSet(
         id = "modern",
         displayNameRes = R.string.render_font_set_modern,
+        readingNameRes = R.string.font_name_atkinson_hyperlegible,
         readingRegular = R.font.atkinson_hyperlegible_regular,
         readingBold = R.font.atkinson_hyperlegible_bold,
         monoRegular = R.font.jetbrains_mono_regular,

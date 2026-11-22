@@ -533,6 +533,10 @@
     <string name="render_font_set_book">Book</string>
     <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
     <string name="render_font_set_modern">Modern</string>
+    <!-- Real names of the reading fonts, shown by a long press on the font set options in Settings. Proper names, the same in every language. -->
+    <string name="font_name_source_serif_4" translatable="false">Source Serif 4</string>
+    <string name="font_name_merriweather" translatable="false">Merriweather</string>
+    <string name="font_name_atkinson_hyperlegible" translatable="false">Atkinson Hyperlegible</string>
     <!-- Grey text after a notes folder's name when two added folders share a name and the
          folder sits at the top of a storage volume. -->
     <string name="folder_source_internal">Internal storage</string>
