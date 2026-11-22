@@ -173,7 +173,8 @@
     <string name="settings_section_appearance">Aspetto</string>
     <string name="settings_section_feedback">Feedback</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_reading_font">Carattere di lettura e del codice</string>
+    <string name="settings_reading_font">Carattere di lettura</string>
+    <string name="settings_code_font">Carattere del codice</string>
     <string name="settings_reading_text_size">Dimensione del testo in modalità lettura</string>
     <string name="settings_edit_text_size">Dimensione del testo in modalità modifica</string>
     <string name="settings_line_numbers">Numeri di riga</string>

@@ -169,7 +169,8 @@
     <string name="settings_section_appearance">外观</string>
     <string name="settings_section_feedback">反馈</string>
     <string name="settings_theme">主题</string>
-    <string name="settings_reading_font">阅读和代码字体</string>
+    <string name="settings_reading_font">阅读字体</string>
+    <string name="settings_code_font">代码字体</string>
     <string name="settings_reading_text_size">阅读文字大小</string>
     <string name="settings_edit_text_size">编辑文字大小</string>
     <string name="settings_line_numbers">行号</string>

@@ -171,7 +171,8 @@
     <string name="settings_section_appearance">Erscheinungsbild</string>
     <string name="settings_section_feedback">Feedback</string>
     <string name="settings_theme">Design</string>
-    <string name="settings_reading_font">Lese- und Codeschrift</string>
+    <string name="settings_reading_font">Leseschrift</string>
+    <string name="settings_code_font">Codeschrift</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
     <string name="settings_edit_text_size">Textgröße beim Bearbeiten</string>
     <string name="settings_line_numbers">Zeilennummern</string>

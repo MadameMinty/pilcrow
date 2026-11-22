@@ -86,7 +86,7 @@ import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
-import com.pilcrowmd.ui.theme.FontSet
+import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.mdColors
@@ -104,6 +104,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     fontSetId: String = "source",
     onFontSetSelected: (String) -> Unit = {},
+    codeFontId: String = CodeFonts.DEFAULT.id,
+    onCodeFontSelected: (String) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
@@ -209,7 +211,28 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FontSets.ALL.forEach { set ->
-                    FontPill(set = set, selected = set.id == fontSetId, onClick = { onFontSetSelected(set.id) })
+                    FontPill(
+                        label = stringResource(set.displayNameRes),
+                        family = set.readingFamily,
+                        selected = set.id == fontSetId,
+                        onClick = { onFontSetSelected(set.id) },
+                    )
+                }
+            }
+        }
+
+        CardGap()
+        SettingsCard {
+            CardTitle(stringResource(R.string.settings_code_font))
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CodeFonts.ALL.forEach { font ->
+                    FontPill(
+                        label = stringResource(font.displayNameRes),
+                        family = font.family,
+                        selected = font.id == codeFontId,
+                        onClick = { onCodeFontSelected(font.id) },
+                    )
                 }
             }
         }
@@ -234,10 +257,10 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = editorFontScale, onChange = onEditorFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live one-line sample in the selected mono font, sized to the editor scale.
+            // Live one-line sample in the selected code font, sized to the editor scale.
             FontSizeSample(
                 text = "val sample = 42  // editor preview",
-                family = FontSets.byId(fontSetId).monoFamily,
+                family = CodeFonts.byId(codeFontId).family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
             )
         }
@@ -677,9 +700,9 @@ private fun ThemeOption(
     }
 }
 
-/** A selectable font pill; its label is shown in that set's own reading font. */
+/** A selectable font pill; its [label] is shown in that font's own [family]. */
 @Composable
-private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Unit) {
+private fun RowScope.FontPill(label: String, family: FontFamily, selected: Boolean, onClick: () -> Unit) {
     val c = mdColors()
     Box(
         modifier = Modifier
@@ -696,15 +719,17 @@ private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Un
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(set.displayNameRes),
+            text = label,
             color = if (selected) c.primaryBackground else c.primaryText,
-            fontFamily = set.readingFamily,
+            fontFamily = family,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
+            // A long name wraps centred at large font scales.
+            textAlign = TextAlign.Center,
         )
     }
 }

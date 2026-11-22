@@ -173,7 +173,8 @@
     <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_section_feedback">Comentarios</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_reading_font">Fuente de lectura y código</string>
+    <string name="settings_reading_font">Fuente de lectura</string>
+    <string name="settings_code_font">Fuente de código</string>
     <string name="settings_reading_text_size">Tamaño del texto de lectura</string>
     <string name="settings_edit_text_size">Tamaño del texto de edición</string>
     <string name="settings_line_numbers">Números de línea</string>

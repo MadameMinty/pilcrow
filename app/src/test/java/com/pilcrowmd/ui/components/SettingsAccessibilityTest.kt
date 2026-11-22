@@ -53,6 +53,7 @@ class SettingsAccessibilityTest {
     private fun show(
         themeMode: ThemeMode = ThemeMode.DARK,
         fontSetId: String = "source",
+        codeFontId: String = "jetbrains_mono",
         previewFontScale: Float = 1.0f,
         editorFontScale: Float = 1.0f,
     ) {
@@ -62,6 +63,7 @@ class SettingsAccessibilityTest {
                     SettingsScreen(
                         themeMode = themeMode,
                         fontSetId = fontSetId,
+                        codeFontId = codeFontId,
                         previewFontScale = previewFontScale,
                         onPreviewFontScaleChanged = { previewScale = it },
                         editorFontScale = editorFontScale,
@@ -112,6 +114,15 @@ class SettingsAccessibilityTest {
         composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
         composeRule.onNode(hasText("Classic") and isRadio).assertIsNotSelected()
         composeRule.onNode(hasText("Modern") and isRadio).assertIsNotSelected()
+    }
+
+    @Test
+    fun codeFontPillsAreRadioButtonsSelectedByTheCurrentCodeFont() {
+        show(fontSetId = "book", codeFontId = "jetbrains_mono")
+        composeRule.onNode(hasText("JetBrains Mono") and isRadio).assertIsSelected()
+        composeRule.onNode(hasText("IBM Plex Mono") and isRadio).assertIsNotSelected()
+        // Chosen apart: Book no longer means IBM Plex Mono.
+        composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
     }
 
     @Test

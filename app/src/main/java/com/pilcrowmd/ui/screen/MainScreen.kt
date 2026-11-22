@@ -1017,6 +1017,8 @@ fun MainScreen(
                             .fillMaxWidth(),
                         fontSetId = fontSetId.value,
                         onFontSetSelected = { viewModel.setFontSet(it) },
+                        codeFontId = codeFontId.value,
+                        onCodeFontSelected = { viewModel.setCodeFont(it) },
                         previewFontScale = previewFontScale.value,
                         onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
                         editorFontScale = editorFontScale.value,

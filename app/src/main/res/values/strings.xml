@@ -376,8 +376,10 @@
 
     <!-- SettingsScreen: card title for the light/dark/AMOLED choice (noun). -->
     <string name="settings_theme">Theme</string>
-    <!-- SettingsScreen: card title for the font-set picker (noun phrase). &amp; is a literal ampersand. -->
-    <string name="settings_reading_font">Reading &amp; code font</string>
+    <!-- SettingsScreen: card title for the reading font picker: the font of text in Read mode (noun phrase). -->
+    <string name="settings_reading_font">Reading font</string>
+    <!-- SettingsScreen: card title for the code font picker: the monospace font of code in Read mode and of all text in Edit mode (noun phrase). -->
+    <string name="settings_code_font">Code font</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
     <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
