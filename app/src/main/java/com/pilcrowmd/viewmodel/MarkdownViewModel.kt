@@ -377,9 +377,6 @@ constructor(
     private val _headingJump = MutableStateFlow<HeadingJump?>(null)
     val headingJump: StateFlow<HeadingJump?> = _headingJump.asStateFlow()
 
-    // Per-file scroll-position memory (keyed by document URI)
-    private val _fileScrollPositions = mutableMapOf<String, Int>()
-
     // The user closed the temporary-file notice. Held in the slot, so another file, a reload or a
     // Save a copy brings the notice back; never persisted.
     val transientNoticeClosed: StateFlow<Boolean> = slot.transientNoticeClosed
