@@ -494,6 +494,10 @@ constructor(
     val codeFontId: StateFlow<String> = storage.codeFontId
         .stateIn(viewModelScope, SharingStarted.Eagerly, CodeFonts.DEFAULT.id)
 
+    // Code font ligatures on or off (editor, code in the reader, the PDF).
+    val codeLigatures: StateFlow<Boolean> = storage.codeLigatures
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     // Reader code blocks: wrap long lines instead of side-scrolling (default off, M-134).
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -2312,6 +2316,10 @@ constructor(
 
     fun setCodeFont(id: String) {
         viewModelScope.launch { storage.saveCodeFontId(id) }
+    }
+
+    fun setCodeLigatures(enabled: Boolean) {
+        viewModelScope.launch { storage.setCodeLigatures(enabled) }
     }
 
     fun setWrapCodeLines(enabled: Boolean) {

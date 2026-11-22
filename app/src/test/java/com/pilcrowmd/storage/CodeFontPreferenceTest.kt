@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 /**
  * The code font is stored apart from the reading font (`code_font_id` next to `font_set_id`). A user who
  * never picked one keeps the code font their reading font came with: Book had IBM Plex Mono, every other
- * set JetBrains Mono.
+ * set JetBrains Mono. Its ligatures are a third setting (`code_ligatures`), on unless turned off.
  */
 @RunWith(RobolectricTestRunner::class)
 class CodeFontPreferenceTest {
@@ -107,6 +107,27 @@ class CodeFontPreferenceTest {
         storage.saveCodeFontId(CodeFonts.JETBRAINS_MONO.id)
         assertEquals("a new code font keeps the reading font", "book", storage.fontSetId.first())
         assertEquals(CodeFonts.JETBRAINS_MONO.id, storage.codeFontId.first())
+    }
+
+    @Test
+    fun `code ligatures are on by default`() = runBlocking {
+        assertEquals(true, storage.codeLigatures.first())
+        storedByAnOlderVersion("book")
+        assertEquals("an upgrade keeps them on", true, storage.codeLigatures.first())
+    }
+
+    @Test
+    fun `code ligatures round-trip apart from the fonts`() = runBlocking {
+        storage.saveCodeFontId(CodeFonts.IBM_PLEX_MONO.id)
+        storage.setCodeLigatures(false)
+        assertEquals(false, storage.codeLigatures.first())
+        assertEquals(CodeFonts.IBM_PLEX_MONO.id, storage.codeFontId.first())
+
+        storage.saveFontSetId("modern")
+        storage.saveCodeFontId(CodeFonts.JETBRAINS_MONO.id)
+        assertEquals("a font choice keeps them off", false, storage.codeLigatures.first())
+        storage.setCodeLigatures(true)
+        assertEquals(true, storage.codeLigatures.first())
     }
 
     @Test
