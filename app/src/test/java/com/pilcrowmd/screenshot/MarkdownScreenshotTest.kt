@@ -3,6 +3,8 @@
 
 package com.pilcrowmd.screenshot
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
@@ -167,9 +169,14 @@ class MarkdownScreenshotTest(private val case: ScreenshotCase) {
     /**
      * Deterministically settle the async JLatexMath renders (see [MarkdownSample.awaitMathRender]):
      * wait for the background executor (ForkJoinPool.commonPool) between looper drains until every
-     * LaTeX span in the view tree has a resolved bitmap, then drain once more so the resulting
-     * invalidation/layout is applied before capture. Fails loudly (never flakes) if resolution
-     * doesn't happen within the pass cap.
+     * LaTeX span in the view tree has a resolved bitmap, then draw one frame and drain once more so
+     * the resulting invalidation/layout is applied before capture. Fails loudly (never flakes) if
+     * resolution doesn't happen within the pass cap.
+     *
+     * The frame matters: a formula that resolves before the first draw takes its real size only when
+     * it is drawn (Markwon's AsyncDrawable waits for the canvas width), and only then is its line laid
+     * out again. A device draws at once; Robolectric draws nothing until the capture, which would then
+     * show each formula squeezed into a line of text height.
      */
     private fun awaitLatexResolved() {
         var guard = 0
@@ -183,7 +190,16 @@ class MarkdownScreenshotTest(private val case: ScreenshotCase) {
             java.util.concurrent.ForkJoinPool.commonPool()
                 .awaitQuiescence(RENDER_WAIT_STEP_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
         }
+        drawFrame()
         drainMainLooper()
+    }
+
+    /** Draw the window once, off screen, as a device's first frame would. */
+    private fun drawFrame() {
+        val root = composeRule.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        bitmap.recycle()
     }
 
     /** Walk the view tree and collect every LaTeX async span (same shape as PdfExporterTest's). */
