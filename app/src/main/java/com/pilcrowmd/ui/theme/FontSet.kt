@@ -134,7 +134,7 @@ object FontSets {
     fun byId(id: String?): FontSet = ALL.firstOrNull { it.id == id } ?: DEFAULT
 
     /**
-     * The fonts the reader and the editor draw with: reading font [fontSetId], code font
+     * The fonts the reader, the editor and the PDF draw with: reading font [fontSetId], code font
      * [codeFontId], its ligatures on or off.
      */
     fun of(fontSetId: String?, codeFontId: String?, codeLigatures: Boolean = true): FontSet =

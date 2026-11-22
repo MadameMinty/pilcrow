@@ -13,6 +13,8 @@ import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidStyle
+import com.pilcrowmd.ui.theme.FontSet
+import com.pilcrowmd.ui.theme.FontSets
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.runBlocking
 import kotlin.runCatching
@@ -37,6 +39,9 @@ import kotlin.runCatching
  *   so body type prints at ~11pt; page geometry and the on-screen reader are unchanged.
  *
  * **Mermaid (M-70):** diagrams are drawn by [mermaidRenderer] in the export's code colours, see [diagram].
+ *
+ * **Fonts:** text prints in the chosen reading font, code in the chosen code font with its ligatures on
+ * or off, as in the reader ([FontSet], passed per export).
  */
 class PdfExporter(
     private val context: Context,
@@ -141,10 +146,12 @@ class PdfExporter(
         fontScale: Float = 1.0f,
         renderMode: com.pilcrowmd.domain.model.RenderMode = com.pilcrowmd.domain.model.RenderMode.MARKDOWN,
         palette: PdfPalette = PdfPalette.PRINT,
+        fontSet: FontSet = FontSets.DEFAULT,
     ): List<Pair<Int, Int>> = runCatching {
         layoutBuilder.palette = palette
+        layoutBuilder.fontSet = fontSet
         val pageContentWidthPx = (ptToPx(PAGE_CONTENT_WIDTH_PT.toFloat()) / PRINT_SCALE).toInt()
-        val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code)
+        val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code, fontSet)
         val nodes = topLevelBlocksForMode(markwon, content, renderMode)
         layoutBuilder.measureBlockBounds(markwon, nodes, pageContentWidthPx, fontScale)
     }.also {
@@ -172,15 +179,18 @@ class PdfExporter(
      * @param fontScale Font scale multiplier
      * @return PdfDocument with all pages rendered
      */
+    @Suppress("LongParameterList") // The document, its mode and the export's colours, note and fonts.
     internal fun paginateAndRenderStreaming(
         content: String,
         fontScale: Float = 1.0f,
         renderMode: com.pilcrowmd.domain.model.RenderMode = com.pilcrowmd.domain.model.RenderMode.MARKDOWN,
         palette: PdfPalette = PdfPalette.PRINT,
         noteUri: android.net.Uri? = null,
+        fontSet: FontSet = FontSets.DEFAULT,
     ): PdfDocument = runCatching {
         exportNoteUri = noteUri
         layoutBuilder.palette = palette
+        layoutBuilder.fontSet = fontSet
         val pageFill = android.graphics.Paint().apply {
             color = palette.page.primaryBackground.toArgb()
             style = android.graphics.Paint.Style.FILL
@@ -194,7 +204,7 @@ class PdfExporter(
         // (per-page render), so a P-page export parses once — not P+1 times. The same node objects
         // are bound multiple times (a block spanning two pages renders on both); binding is a
         // read-only render, so it is idempotent and heights stay deterministic across passes.
-        val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code)
+        val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code, fontSet)
         val nodes = topLevelBlocksForMode(markwon, content, renderMode)
 
         // Pass 1: Compute block bounds (streaming, O(1) live views)
@@ -358,7 +368,7 @@ class PdfExporter(
      *
      * Uses the streaming path (paginateAndRenderStreaming) to minimize memory usage on large docs.
      */
-    @Suppress("LongParameterList") // The document, its destination and the two inputs of its colours.
+    @Suppress("LongParameterList") // The document, its destination, the two inputs of its colours and its fonts.
     fun exportToUri(
         content: String,
         fontScale: Float,
@@ -367,10 +377,17 @@ class PdfExporter(
         colors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
         theme: ThemeMode = ThemeMode.DARK,
         noteUri: android.net.Uri? = null,
+        fontSet: FontSet = FontSets.DEFAULT,
     ) {
         layoutBuilder.resetPeakLiveBlockViews()
-        val pdfDocument =
-            paginateAndRenderStreaming(content, fontScale, renderMode, PdfPalette.of(colors, theme), noteUri)
+        val pdfDocument = paginateAndRenderStreaming(
+            content,
+            fontScale,
+            renderMode,
+            PdfPalette.of(colors, theme),
+            noteUri,
+            fontSet,
+        )
         try {
             writePdfToUri(pdfDocument, uri, context.contentResolver)
         } finally {

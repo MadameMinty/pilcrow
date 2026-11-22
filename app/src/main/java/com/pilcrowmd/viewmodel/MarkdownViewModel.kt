@@ -33,6 +33,7 @@ import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.FontSets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -2471,6 +2472,7 @@ constructor(
                     storage.themeMode.first(),
                     // The note's own address, so its relative pictures resolve whichever mode is on screen.
                     slot.document.value?.uri,
+                    FontSets.of(storage.fontSetId.first(), storage.codeFontId.first(), storage.codeLigatures.first()),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()
