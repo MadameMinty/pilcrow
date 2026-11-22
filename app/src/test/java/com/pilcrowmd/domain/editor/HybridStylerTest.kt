@@ -314,6 +314,16 @@ class HybridStylerTest {
     }
 
     @Test
+    fun `a text starts set apart when its first line is a list item, a quote or a rule`() {
+        listOf("- a\n\nb", "1. a", "- [ ] a", "> a", "> ```", "---\n\nb", "***", "* a").forEach {
+            assertTrue(it, HybridStyler.startsSetApart(it))
+        }
+        listOf("a\n- b", "# a", "-", "```\n- a", "| a |", "", "\n- a", "---\nk: v\n---\n- a").forEach {
+            assertFalse(it, HybridStyler.startsSetApart(it))
+        }
+    }
+
+    @Test
     fun `the fence open after the last styled line is reported`() {
         val text = "a\n```\ncode\n```\nb"
         assertEquals(OpenFence('`', 3), HybridStyler.style(text, 0, text.indexOf("code")).fenceAtEnd)

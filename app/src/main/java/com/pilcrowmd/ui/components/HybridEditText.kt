@@ -67,7 +67,8 @@ class HybridSpacing(
     val blankLinePx: Int,
     /**
      * What a blank line gains for each line next to it that is a list item, a quote or a thematic
-     * break, in px: the reader's padding of those blocks beyond a paragraph's.
+     * break, in px: the reader's padding of those blocks beyond a paragraph's. Also the room above
+     * the text when its first line is one.
      */
     val blankLineNeighborPx: Int,
     /**
@@ -237,6 +238,27 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         }
         frontMatterEnd = HybridStyler.frontMatterEnd(plain)
         styledLength = plain.length
+        placeFirstBlock(plain, frontMatterEnd)
+    }
+
+    // Room above the text beyond the top padding: a first list item, quote or rule's, as the reader pads them.
+    private var firstBlockPx = 0
+
+    /** The top padding, plus the room a first list item, quote or rule takes beyond a paragraph's. */
+    override fun getCompoundPaddingTop(): Int = super.getCompoundPaddingTop() + firstBlockPx
+
+    /** Sets the room above the text for the first line of [plain], whose front matter ends at [frontMatterEnd]. */
+    private fun placeFirstBlock(plain: String, frontMatterEnd: Int) {
+        val look = look
+        val px = if (look != null && HybridStyler.startsSetApart(plain, frontMatterEnd)) {
+            look.spacing.blankLineNeighborPx
+        } else {
+            0
+        }
+        if (px == firstBlockPx) return
+        firstBlockPx = px
+        requestLayout()
+        invalidate()
     }
 
     private var reloadPending = false
@@ -500,6 +522,8 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         }
         frontMatterEnd = frontMatterNow
         styledLength = length
+        // Only an edit on the first line, or of the front matter, changes what the first line is.
+        if (lineFrom == 0) placeFirstBlock(plain, frontMatterNow)
         // A line of only = or - makes the line above it a heading, and reads by that line: while the
         // last styled line is one, or the next is (it styles the last), the next is styled too.
         while (lineTo < length) {

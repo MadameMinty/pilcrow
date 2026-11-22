@@ -191,6 +191,8 @@ internal fun configureHybridBox(editor: HybridEditText, context: Context, c: Pil
  * first block starts with its own padding, then the font's room above the first line. The box's first
  * line has that room too, and a heading's first line adds the rest of a heading's padding
  * ([HybridSpacing.headingTopPx]), so the first baseline is as far below the line as in the reader.
+ * Above a first list item, quote or rule the box adds the rest of their padding itself
+ * ([HybridSpacing.blankLineNeighborPx]).
  */
 internal fun hybridTopPaddingPx(density: Float): Int = (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt()
 

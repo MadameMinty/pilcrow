@@ -680,7 +680,10 @@ private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (
     }
 }
 
-/** A theme choice card (icon + label, optional "coming soon" subtitle). */
+/** The height of a theme or opening mode choice: short of the 48 dp touch target, for a compact card. */
+private val CHOICE_MIN_HEIGHT = 42.dp
+
+/** A theme or opening mode choice card (icon + label, optional "coming soon" subtitle). */
 @Suppress("LongParameterList")
 @Composable
 private fun ThemeOption(
@@ -703,7 +706,7 @@ private fun ThemeOption(
         modifier = modifier
             // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
             // grows the option instead of being cut off.
-            .heightIn(min = 40.dp)
+            .heightIn(min = CHOICE_MIN_HEIGHT)
             .clip(RoundedCornerShape(9.dp))
             .background(
                 if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
