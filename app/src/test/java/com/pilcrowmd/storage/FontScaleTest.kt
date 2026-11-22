@@ -4,8 +4,13 @@
 package com.pilcrowmd.storage
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.domain.model.FontScaleRange
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +37,7 @@ class FontScaleTest {
     val tempFolder = TemporaryFolder()
 
     private lateinit var context: Context
+    private lateinit var dataStore: DataStore<Preferences>
     private lateinit var storage: LocalStorageManager
     private lateinit var scope: CoroutineScope
 
@@ -42,7 +48,7 @@ class FontScaleTest {
         // state (or the process-singleton's in-memory cache) can leak across methods. This is why
         // LocalStorageManager takes an injectable DataStore — production still uses the singleton.
         scope = CoroutineScope(Dispatchers.IO + Job())
-        val dataStore = PreferenceDataStoreFactory.create(scope = scope) {
+        dataStore = PreferenceDataStoreFactory.create(scope = scope) {
             tempFolder.newFile("fontscale_test.preferences_pb")
         }
         storage = LocalStorageManager(context, dataStore)
@@ -72,26 +78,26 @@ class FontScaleTest {
 
     @Test
     fun fontScale_clamped_to_lower_bound() = runBlocking {
-        // Values below 0.85 should be clamped to 0.85
-        storage.saveFontScale(0.5f)
+        // Values below the minimum should be clamped to it
+        storage.saveFontScale(0.4f)
 
         val retrieved = storage.fontScale.first()
-        assertEquals(0.85f, retrieved)
+        assertEquals(FontScaleRange.MIN, retrieved)
     }
 
     @Test
     fun fontScale_clamped_to_upper_bound() = runBlocking {
-        // Values above 1.6 should be clamped to 1.6
-        storage.saveFontScale(2.0f)
+        // Values above the maximum should be clamped to it
+        storage.saveFontScale(2.1f)
 
         val retrieved = storage.fontScale.first()
-        assertEquals(1.6f, retrieved)
+        assertEquals(FontScaleRange.MAX, retrieved)
     }
 
     @Test
     fun fontScale_valid_range_preserved() = runBlocking {
-        // Values within [0.85, 1.6] should be preserved exactly
-        val testValues = listOf(0.85f, 0.9f, 1.0f, 1.2f, 1.5f, 1.6f)
+        // Values within [0.5, 2.0] should be preserved exactly
+        val testValues = listOf(0.5f, 0.85f, 0.9f, 1.0f, 1.2f, 1.5f, 1.6f, 2.0f)
 
         for (value in testValues) {
             storage.saveFontScale(value)
@@ -102,20 +108,20 @@ class FontScaleTest {
 
     @Test
     fun fontScale_edge_case_zero_clamped() = runBlocking {
-        // Zero should clamp to 0.85
+        // Zero should clamp to the minimum
         storage.saveFontScale(0f)
 
         val retrieved = storage.fontScale.first()
-        assertEquals(0.85f, retrieved)
+        assertEquals(FontScaleRange.MIN, retrieved)
     }
 
     @Test
     fun fontScale_edge_case_negative_clamped() = runBlocking {
-        // Negative values should clamp to 0.85
+        // Negative values should clamp to the minimum
         storage.saveFontScale(-1f)
 
         val retrieved = storage.fontScale.first()
-        assertEquals(0.85f, retrieved)
+        assertEquals(FontScaleRange.MIN, retrieved)
     }
 
     @Test
@@ -127,5 +133,54 @@ class FontScaleTest {
 
         val retrieved = storage.fontScale.first()
         assertEquals(1.5f, retrieved)
+    }
+
+    @Test
+    fun range_is_50_to_200_percent() {
+        assertEquals(0.5f, FontScaleRange.MIN)
+        assertEquals(2.0f, FontScaleRange.MAX)
+    }
+
+    @Test
+    fun preview_and_editor_scales_keep_both_ends_across_a_reload() = runBlocking {
+        storage.savePreviewFontScale(0.5f)
+        storage.saveEditorFontScale(2.0f)
+
+        // A second manager on the same store reads what the first one wrote.
+        val reloaded = LocalStorageManager(context, dataStore)
+        assertEquals(0.5f, reloaded.previewFontScale.first())
+        assertEquals(2.0f, reloaded.editorFontScale.first())
+
+        reloaded.savePreviewFontScale(2.0f)
+        reloaded.saveEditorFontScale(0.5f)
+        assertEquals(2.0f, storage.previewFontScale.first())
+        assertEquals(0.5f, storage.editorFontScale.first())
+    }
+
+    @Test
+    fun preview_and_editor_scales_clamp_on_save() = runBlocking {
+        storage.savePreviewFontScale(0.49f)
+        storage.saveEditorFontScale(2.01f)
+        assertEquals(FontScaleRange.MIN, storage.previewFontScale.first())
+        assertEquals(FontScaleRange.MAX, storage.editorFontScale.first())
+
+        storage.savePreviewFontScale(5f)
+        storage.saveEditorFontScale(-1f)
+        assertEquals(FontScaleRange.MAX, storage.previewFontScale.first())
+        assertEquals(FontScaleRange.MIN, storage.editorFontScale.first())
+    }
+
+    @Test
+    fun stored_values_outside_the_range_clamp_on_read() = runBlocking {
+        // Written past the manager, as a build with other bounds would have left them.
+        dataStore.edit { prefs ->
+            prefs[floatPreferencesKey("font_scale")] = 0.1f
+            prefs[floatPreferencesKey("preview_font_scale")] = 3f
+            prefs[floatPreferencesKey("editor_font_scale")] = 0.2f
+        }
+
+        assertEquals(FontScaleRange.MIN, storage.fontScale.first())
+        assertEquals(FontScaleRange.MAX, storage.previewFontScale.first())
+        assertEquals(FontScaleRange.MIN, storage.editorFontScale.first())
     }
 }

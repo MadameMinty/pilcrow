@@ -4,6 +4,7 @@
 package com.pilcrowmd.storage
 
 import android.net.Uri
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
@@ -129,7 +130,7 @@ interface StorageManager {
 
     /**
      * Save the font scale multiplier to storage.
-     * Clamped to [0.85, 1.6]; out-of-bounds values are rejected.
+     * Clamped to [FontScaleRange].
      */
     suspend fun saveFontScale(scale: Float)
 
@@ -139,7 +140,7 @@ interface StorageManager {
      */
     val previewFontScale: Flow<Float>
 
-    /** Save the Preview font scale. Clamped to [0.85, 1.6]. */
+    /** Save the Preview font scale. Clamped to [FontScaleRange]. */
     suspend fun savePreviewFontScale(scale: Float)
 
     /**
@@ -148,7 +149,7 @@ interface StorageManager {
      */
     val editorFontScale: Flow<Float>
 
-    /** Save the Edit font scale. Clamped to [0.85, 1.6]. */
+    /** Save the Edit font scale. Clamped to [FontScaleRange]. */
     suspend fun saveEditorFontScale(scale: Float)
 
     /**

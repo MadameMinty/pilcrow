@@ -407,7 +407,7 @@ fun MarkdownPreview(
                     // (anchor the block under the fingers by its fractional offset, re-scroll after the
                     // reflow lays out) so the text grows/shrinks around the fingers instead of jumping.
                     // The gesture is DAMPED (ReaderZoom.dampedScale) so the zoom is gradual across the
-                    // narrow 0.85–1.6 range; the value is continuous (un-quantised) for a smooth resize.
+                    // font-scale range; the value is continuous (un-quantised) for a smooth resize.
                     // On gesture END the real font scale (quantised) is applied ONCE — a single crisp
                     // adapter rebuild (`liveFontScale`, see `update`) re-renders every block perfectly and
                     // is PERSISTED via onFontScaleChange → the same setting the Settings slider writes

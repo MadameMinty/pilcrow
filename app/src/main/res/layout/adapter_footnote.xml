@@ -23,7 +23,7 @@
     <!--
         The note itself is nested so the leading rule's match_parent resolves to the height of the
         TEXT, not of the whole row. Without this level the taller back-link box stretches the rule
-        past the words it is marking — visibly so at the 1.6 font scale.
+        past the words it is marking — visibly so at a large font scale.
     -->
     <LinearLayout
         android:layout_width="0dp"

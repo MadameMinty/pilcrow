@@ -68,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -87,6 +88,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
@@ -729,13 +731,13 @@ private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Un
     }
 }
 
-private const val SCALE_MIN_PCT = 85
-private const val SCALE_MAX_PCT = 160
 private const val PERCENT = 100
+private const val SCALE_MIN_PCT = (FontScaleRange.MIN * PERCENT).toInt()
+private const val SCALE_MAX_PCT = (FontScaleRange.MAX * PERCENT).toInt()
 private const val STEP_PCT = 5
 
 /**
- * Scale (0.85–1.6) as a clean integer percent. `roundToInt` (not `toInt`) — 1.05f is really
+ * Scale as a clean integer percent. `roundToInt` (not `toInt`) — 1.05f is really
  * ~1.0499999, so truncation produced "104"; rounding gives 105.
  */
 internal fun scaleToPercent(scale: Float): Int = (scale * PERCENT).roundToInt()
@@ -773,19 +775,22 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
         Slider(
             value = scale,
             onValueChange = { onChange((it * 100f).roundToInt() / 100f) }, // snap to whole-% steps
-            valueRange = 0.85f..1.6f,
-            // 75 stops = 1% increments across 85%–160%; 100% lands exactly on the grid.
-            steps = 74,
+            valueRange = FontScaleRange.MIN..FontScaleRange.MAX,
+            // One stop per whole percent of the range; 100% lands exactly on the grid.
+            steps = SCALE_MAX_PCT - SCALE_MIN_PCT - 1,
             modifier = Modifier
                 .weight(1f)
                 .height(28.dp)
                 .padding(horizontal = 4.dp)
-                // Speak the percent the readout shows, not the fraction of the 85–160 range.
+                // Speak the percent the readout shows, not the fraction of the range.
                 .semantics { stateDescription = percentText },
             colors = SliderDefaults.colors(
                 thumbColor = c.accent,
                 activeTrackColor = c.accent,
                 inactiveTrackColor = c.border,
+                // 151 stops are too close to read as marks; they merge into a line.
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
             ),
         )
         Text(
