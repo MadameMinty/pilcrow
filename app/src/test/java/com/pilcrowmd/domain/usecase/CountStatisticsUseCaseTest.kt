@@ -128,6 +128,32 @@ class CountStatisticsUseCaseTest {
     }
 
     @Test
+    fun escapedDollarsAreTextAsTheReaderShowsThem() {
+        // "Write $x$ here."
+        val stats = markdown("Write \\\$x\\\$ here.\n")
+        assertEquals(3, stats.words)
+        assertEquals(15, stats.characters)
+        // "Use $PATH and $HOME$ vars."
+        assertEquals(5, markdown("Use \\\$PATH and \\\$HOME\\\$ vars.\n").words)
+        // "a $5 b": the emphasis around an escaped dollar still parses.
+        assertEquals(6, markdown("a *\\\$5* b\n").characters)
+    }
+
+    @Test
+    fun escapedDollarsInCodeKeepTheirBackslash() {
+        // "Run \$HOME now." | "echo \$x"
+        val stats = markdown("Run `\\\$HOME` now.\n\n```\necho \\\$x\n```\n")
+        assertEquals(15 + 8, stats.characters)
+    }
+
+    @Test
+    fun anEscapedBackslashOrBacktickBeforeAFormulaLeavesItAFormula() {
+        // "a \ b" and "a `` b": the reader draws x as a formula.
+        assertEquals(2, markdown("a \\\\\$x\$ b\n").words)
+        assertEquals(2, markdown("a \\`\$x\$\\` b\n").words)
+    }
+
+    @Test
     fun footnoteMarkersAreNotCountedButTheirNotesAre() {
         assertEquals(3, markdown("Text[^1].\n\n[^1]: Note body.\n").words)
     }

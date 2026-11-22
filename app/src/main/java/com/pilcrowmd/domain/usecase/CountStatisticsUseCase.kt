@@ -56,7 +56,7 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
      */
     @Suppress("SwallowedException") // out of memory is reported as null, not as an error
     fun count(content: String, plain: Boolean, ensureActive: () -> Unit = {}): DocumentStatistics? = try {
-        val tree = if (plain) null else markdownTree(content)
+        val tree = if (plain) null else markdownTree(markEscapedDollars(content))
         val tally = Tally(ensureActive)
         if (tree == null) tally.plain(content) else tally.block(tree)
         tally.statistics(lines = lineCount(content), headings = tree?.let { tally.headings })
@@ -122,16 +122,16 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
                     paragraph(inlineText(node))
                 }
                 is Paragraph -> paragraph(inlineText(node))
-                is FencedCodeBlock -> if (!node.isFrontmatter()) paragraph(node.literal.orEmpty())
-                is IndentedCodeBlock -> paragraph(node.literal.orEmpty())
-                is HtmlBlock -> paragraph(htmlText(node.literal.orEmpty()))
+                is FencedCodeBlock -> if (!node.isFrontmatter()) paragraph(asWritten(node.literal))
+                is IndentedCodeBlock -> paragraph(asWritten(node.literal))
+                is HtmlBlock -> paragraph(htmlText(asWritten(node.literal)))
                 is TableRow -> {
                     var shows = false
                     forEachChild(node) { cell -> shows = add(inlineText(cell)) || shows }
                     if (shows) paragraphs++
                 }
                 is CalloutBlock -> {
-                    node.title?.let(::paragraph)
+                    node.title?.let { paragraph(it.replace(ESCAPED_DOLLAR, '$')) }
                     forEachChild(node, ::block)
                 }
                 // Documents, quotes, lists, footnote bodies, a table's head and body: their blocks count.
@@ -208,7 +208,7 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
             when (node) {
                 is Text -> inline.append(node.literal)
                 is Code -> {
-                    codeSpans.add(node.literal.orEmpty())
+                    codeSpans.add(asWritten(node.literal))
                     inline.append(CODE)
                 }
                 is SoftLineBreak -> inline.append(SOFT_BREAK)
@@ -224,13 +224,12 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
             TASK_BOXES.firstOrNull { inline.startsWith(it) }?.let { inline.delete(0, it.length) }
         }
 
-        /** [inline] with its formulas left out, its code spans put back and its soft breaks as spaces. */
+        /**
+         * [inline] with its formulas left out, its code spans put back, its soft breaks as spaces and its
+         * escaped dollars as `$`.
+         */
         private fun withoutFormulas(): String {
-            val formulas = if (inline.indexOf("$") < 0) {
-                emptyList()
-            } else {
-                InlineMathDelimiters.mathRanges(inline.toString().replace(SOFT_BREAK, '\n'))
-            }
+            val formulas = if (inline.indexOf("$") < 0) emptyList() else InlineMathDelimiters.mathRanges(mathSource())
             val out = StringBuilder(inline.length)
             var formula = 0
             var code = 0
@@ -242,12 +241,38 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
                         val literal = codeSpans.getOrNull(code++)
                         if (!inFormula) out.append(literal ?: c)
                     }
-                    SOFT_BREAK -> if (!inFormula) out.append(' ')
-                    else -> if (!inFormula) out.append(c)
+                    else -> if (!inFormula) out.append(shown(c))
                 }
             }
             return out.toString()
         }
+
+        private fun shown(c: Char): Char = when (c) {
+            SOFT_BREAK -> ' '
+            ESCAPED_DOLLAR -> '$'
+            else -> c
+        }
+
+        /**
+         * [inline] as the formula scan reads it. Its backslashes and backticks are already unescaped
+         * text, so they become plain letters: they neither escape a `$` nor open a code span here.
+         */
+        private fun mathSource(): String {
+            val source = StringBuilder(inline.length)
+            for (c in inline) {
+                source.append(
+                    when (c) {
+                        SOFT_BREAK -> '\n'
+                        '\\', '`' -> 'x'
+                        else -> c
+                    },
+                )
+            }
+            return source.toString()
+        }
+
+        /** Code or HTML as written: an escaped dollar keeps its backslash. */
+        private fun asWritten(literal: String?): String = literal.orEmpty().replace(ESCAPED_DOLLAR.toString(), "\\$")
 
         /** An HTML block's text without its tags, its white space collapsed as a browser does. */
         private fun htmlText(literal: String): String =
@@ -266,6 +291,27 @@ class CountStatisticsUseCase(private val parse: (String) -> Node) {
         // Private-use characters that stand for a code span and a soft line break in a block's inline text.
         val CODE = Char(0xE000)
         val SOFT_BREAK = Char(0xE001)
+
+        // Stands for an escaped `\$` in the parsed text: never a formula delimiter. A punctuation mark
+        // (U+2E3C), as `\` and `$` are, so emphasis next to it parses as next to `\$`.
+        val ESCAPED_DOLLAR = Char(0x2E3C)
+
+        /** [content] with each escaped `\$` as [ESCAPED_DOLLAR]; as it is when it holds that mark already. */
+        fun markEscapedDollars(content: String): String {
+            if (!content.contains("\\$") || content.indexOf(ESCAPED_DOLLAR) >= 0) return content
+            val marked = StringBuilder(content.length)
+            var backslashes = 0
+            for (c in content) {
+                if (c == '$' && backslashes % 2 == 1) {
+                    marked.setLength(marked.length - 1)
+                    marked.append(ESCAPED_DOLLAR)
+                } else {
+                    marked.append(c)
+                }
+                backslashes = if (c == '\\') backslashes + 1 else 0
+            }
+            return marked.toString()
+        }
 
         // What the reader draws as a checkbox at the start of a list item.
         val TASK_BOXES = listOf("[ ] ", "[x] ", "[X] ")
