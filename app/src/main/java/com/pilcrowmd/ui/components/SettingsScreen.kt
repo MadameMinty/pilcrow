@@ -381,12 +381,14 @@ fun SettingsScreen(
                 checked = fullScreenReading,
                 onCheckedChange = onFullScreenReadingChanged,
             )
+            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
             FullScreenSwitchRow(
                 title = stringResource(R.string.settings_full_screen_hybrid),
                 summary = stringResource(R.string.settings_full_screen_hybrid_summary),
                 checked = fullScreenHybrid,
                 onCheckedChange = onFullScreenHybridChanged,
             )
+            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
             // Holds for both switches, so it belongs to neither: TalkBack reads it once, after them.
             Text(
                 text = stringResource(R.string.settings_full_screen_reading_hint),
@@ -490,6 +492,9 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun CardGap() = Spacer(Modifier.height(8.dp))
+
+/** Between the two full-screen switches, and between them and their hint. */
+private val FULL_SCREEN_ROW_GAP = 8.dp
 
 /** One of the two full-screen switches: the whole row is the switch, named by [title] and [summary]. */
 @Composable
