@@ -660,6 +660,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             }
             HybridStyle.LINK_URL -> set(HybridColorSpan(c.url.toArgb()))
             HybridStyle.BLANK -> set(HybridBlankLineSpan(look.spacing))
+            HybridStyle.BLOCK_END -> set(HybridBlockEndSpan(look.spacing))
         }
     }
 
@@ -867,6 +868,36 @@ private class HybridBlankLineSpan(private val spacing: HybridSpacing) :
     private companion object {
         /** The share of a blank line above its baseline, about a text line's own. */
         const val BLANK_LINE_ASCENT = 0.8f
+    }
+}
+
+/**
+ * A block's last line without the box's line spacing under it, as the reader has it: there each block
+ * is a text of its own, and a text's last line gets none. Sits on the line's newline. A heading's
+ * last line is left to [HybridHeadingLineSpan].
+ */
+private class HybridBlockEndSpan(private val spacing: HybridSpacing) :
+    LineHeightSpan,
+    UpdateLayout,
+    HybridSpan {
+    override val look: Any get() = spacing
+
+    override fun chooseHeight(
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        spanstartv: Int,
+        lineHeight: Int,
+        fm: Paint.FontMetricsInt,
+    ) {
+        val spanned = text as? Spanned ?: return
+        // Called for every line of the paragraph; only the one that holds the newline ends the block.
+        if (spanned.getSpanStart(this) !in start until end) return
+        if (spanned.getSpans(start, end, HybridHeadingLineSpan::class.java).isNotEmpty()) return
+        // The box multiplies whatever height is chosen here, so choose the one that comes out natural.
+        val natural = fm.descent - fm.ascent
+        fm.descent = fm.ascent + (natural / spacing.multiplier).roundToInt()
+        fm.bottom = fm.descent
     }
 }
 

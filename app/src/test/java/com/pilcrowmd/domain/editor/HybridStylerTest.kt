@@ -232,8 +232,16 @@ class HybridStylerTest {
 
     @Test
     fun `a blank line takes its newline, a line of spaces too, the last line nothing`() {
-        assertEquals(listOf("BLANK:\n", "BLANK:  \n"), pieces("a\n\n  \nb\n"))
+        assertEquals(listOf("BLOCK_END:\n", "BLANK:\n", "BLANK:  \n"), pieces("a\n\n  \nb\n"))
         assertEquals(emptyList<String>(), pieces("a\n"))
+    }
+
+    @Test
+    fun `the newline before a blank line ends a block`() {
+        assertEquals(listOf("BLOCK_END:\n", "BLANK:\n"), pieces("a\nb\n\nc"))
+        // Not before the text's last line, which is no gap, and not inside a code block.
+        assertEquals(emptyList<String>(), pieces("a\n").filter { it.startsWith("BLOCK_END") })
+        assertEquals(emptyList<String>(), pieces("```\na\n\nb\n```").filter { it.startsWith("BLOCK_END") })
     }
 
     @Test

@@ -401,6 +401,18 @@ class HybridEditTextTest {
     }
 
     @Test
+    fun `a block's last line has no line spacing under it, as a text's last line in the reader`() {
+        val box = readingBox("one\ntwo\n\nthree\n", WIDTH)
+        val fm = box.paint.fontMetricsInt
+        val natural = (fm.descent - fm.ascent).toFloat()
+        assertTrue("a line inside the block keeps its spacing", box.lineHeight(0) > natural + PX_TOLERANCE)
+        assertEquals(natural, box.lineHeight(1).toFloat(), PX_TOLERANCE)
+        // Baseline to baseline across the gap: the font's height and the reader's padding, nothing more.
+        val across = box.layout.getLineBaseline(3) - box.layout.getLineBaseline(1)
+        assertEquals(natural + 2 * ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP, across.toFloat(), 2 * PX_TOLERANCE)
+    }
+
+    @Test
     fun `a heading stands off the text around it as in the reader`() {
         val box = readingBox("before\n\n## Heading\n\nafter\n", WIDTH)
         val plain = readingBox("before\n\n## Heading", WIDTH)

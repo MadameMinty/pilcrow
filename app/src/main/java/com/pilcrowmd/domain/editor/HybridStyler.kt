@@ -57,6 +57,12 @@ enum class HybridStyle {
 
     /** A blank line outside a code block, with its newline: the gap between two blocks. */
     BLANK,
+
+    /**
+     * The newline of a block's last line, where a blank line follows outside a code block. The reader
+     * ends a block there, and the block's last line has no line spacing after it.
+     */
+    BLOCK_END,
 }
 
 /** [style] on `[start, end)` of the text; [level] is a heading's level and 0 for everything else. */
@@ -149,6 +155,9 @@ object HybridStyler {
                 else -> {
                     val line = styleLine(text, start, end, emit, previous)
                     fence = line.opensFence
+                    if (fence == null && endsBlock(text, start, end)) {
+                        emit?.add(StyleRun(end, end + 1, HybridStyle.BLOCK_END))
+                    }
                     line.kind
                 }
             }
@@ -541,4 +550,13 @@ private class InlineScanner(private val text: CharSequence, private val out: Mut
         const val BOLD_LENGTH = 2
         const val BOLD_ITALIC_LENGTH = 3
     }
+}
+
+/** Whether the line `[start, end)` has text and the line after it is blank and not the text's last. */
+private fun endsBlock(text: CharSequence, start: Int, end: Int): Boolean {
+    if (end >= text.length || text.subSequence(start, end).isBlank()) return false
+    var nextEnd = end + 1
+    while (nextEnd < text.length && text[nextEnd] != '\n') nextEnd++
+    // Like a blank line itself: the text's last line is no gap.
+    return nextEnd < text.length && text.subSequence(end + 1, nextEnd).isBlank()
 }
