@@ -144,6 +144,35 @@ class CodeLigaturesRenderingTest {
     }
 
     @Test
+    fun `the front matter card keeps reading-font ligatures after a code block without them`() {
+        val classic = { features: String? ->
+            TextPaint().apply {
+                typeface = ResourcesCompat.getFont(context, ligaturesOff.readingRegular)
+                textSize = TEXT_SIZE_PX
+                fontFeatureSettings = features
+            }
+        }
+        assertNotEquals(
+            "precondition: the reading font joins fi",
+            glyphs(classic(CODE_LIGATURES_OFF), FI),
+            glyphs(classic(null), FI),
+        )
+        val markwon = markwonFor(ligaturesOff)
+        val code = FencedCodeBlockEntry(context, fontSet = ligaturesOff)
+        val holder = code.createHolder(inflater, FrameLayout(context))
+        code.bindHolder(markwon, holder, block(markwon, "```kotlin\nval f = { x -> x }\n```") as FencedCodeBlock)
+
+        val yaml = FencedCodeBlock().apply {
+            info = "yaml"
+            literal = "title: The ${FI}rst\n"
+        }
+        FrontmatterBlockEntry(context, fontSet = ligaturesOff).bindHolder(markwon, holder, yaml)
+
+        val card = holder.codeView
+        assertEquals(glyphs(classic(null), FI), glyphs(paintAt(card, card.text.indexOf(FI)), FI))
+    }
+
+    @Test
     fun `ligatures on and off have their own reader instances`() {
         assertSame("on is the default instance", renderer.markwon, markwonFor(ligaturesOn))
         val off = markwonFor(ligaturesOff)
@@ -158,6 +187,7 @@ class CodeLigaturesRenderingTest {
 
     private companion object {
         const val ARROW = "->"
+        const val FI = "fi"
         const val TEXT_SIZE_PX = 40f
     }
 }
