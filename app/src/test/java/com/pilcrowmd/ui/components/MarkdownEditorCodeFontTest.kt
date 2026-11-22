@@ -10,14 +10,17 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.R
 import com.pilcrowmd.testing.withRealSize
+import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Edit mode draws in the chosen code font, whatever reading font it is chosen with. */
+/** Edit mode draws in the chosen code font, whatever reading font it is chosen with, and its ligatures as set. */
 @RunWith(RobolectricTestRunner::class)
 class MarkdownEditorCodeFontTest {
 
@@ -26,18 +29,31 @@ class MarkdownEditorCodeFontTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun editorFace(fontSetId: String, codeFontId: String): Any? {
+    private fun editor(fontSet: FontSet): AccessibleCodeEditor {
         val editor = AccessibleCodeEditor(context).withRealSize()
         compose.setContent {
             MarkdownEditor(
-                content = "# Title\n\n`code`\n",
+                content = "# Title\n\n`a -> b`\n",
                 onContentChange = {},
                 codeEditorInstance = editor,
-                fontSet = FontSets.of(fontSetId, codeFontId),
+                fontSet = fontSet,
             )
         }
         compose.waitForIdle()
-        return editor.typefaceText
+        return editor
+    }
+
+    private fun editorFace(fontSetId: String, codeFontId: String): Any? =
+        editor(FontSets.of(fontSetId, codeFontId)).typefaceText
+
+    @Test
+    fun `the editor draws ligatures by default`() {
+        assertTrue(editor(FontSets.of("source", "jetbrains_mono")).isLigatureEnabled)
+    }
+
+    @Test
+    fun `the editor draws no ligatures when they are off`() {
+        assertFalse(editor(FontSets.of("source", "jetbrains_mono", codeLigatures = false)).isLigatureEnabled)
     }
 
     @Test

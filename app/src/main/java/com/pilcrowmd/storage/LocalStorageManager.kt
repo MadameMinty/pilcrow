@@ -124,6 +124,7 @@ class LocalStorageManager(
     private val editorFontScaleKey = floatPreferencesKey("editor_font_scale")
     private val fontSetIdKey = stringPreferencesKey("font_set_id")
     private val codeFontIdKey = stringPreferencesKey("code_font_id")
+    private val codeLigaturesKey = booleanPreferencesKey("code_ligatures")
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
@@ -190,6 +191,10 @@ class LocalStorageManager(
     // Unset: the code font the stored reading font came with (Book: IBM Plex Mono, else JetBrains Mono).
     override val codeFontId: Flow<String> = dataStore.data.map { prefs ->
         prefs[codeFontIdKey] ?: CodeFonts.pairedWith(prefs[fontSetIdKey]).id
+    }.distinctUntilChanged()
+
+    override val codeLigatures: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[codeLigaturesKey] ?: true // Default: ON, as code always drew
     }.distinctUntilChanged()
 
     override val wrapCodeLines: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -342,6 +347,10 @@ class LocalStorageManager(
 
     override suspend fun saveCodeFontId(id: String) {
         dataStore.edit { prefs -> prefs[codeFontIdKey] = id }
+    }
+
+    override suspend fun setCodeLigatures(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[codeLigaturesKey] = enabled }
     }
 
     override suspend fun setWrapCodeLines(enabled: Boolean) {

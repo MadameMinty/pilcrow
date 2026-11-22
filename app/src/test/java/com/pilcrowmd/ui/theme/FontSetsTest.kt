@@ -5,6 +5,8 @@ package com.pilcrowmd.ui.theme
 
 import com.pilcrowmd.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The reading font and the code font combine into the one [FontSet] the reader and the editor draw with. */
@@ -23,6 +25,18 @@ class FontSetsTest {
         assertEquals(R.font.merriweather_regular, bookJetBrains.readingRegular)
         assertEquals(R.font.jetbrains_mono_regular, bookJetBrains.monoRegular)
         assertEquals(R.font.jetbrains_mono_bold, bookJetBrains.monoBold)
+    }
+
+    @Test
+    fun `code ligatures are on unless turned off, whatever the fonts`() {
+        val on = FontSets.of("book", "jetbrains_mono")
+        assertTrue(on.codeLigatures)
+        assertNull("the font's own features", on.codeFeatures)
+
+        val off = FontSets.of("book", "jetbrains_mono", codeLigatures = false)
+        assertEquals(CODE_LIGATURES_OFF, off.codeFeatures)
+        assertEquals("the same fonts", on.copy(codeLigatures = false), off)
+        assertTrue("a new code font keeps the setting", off.withCode(CodeFonts.IBM_PLEX_MONO).codeFeatures != null)
     }
 
     @Test

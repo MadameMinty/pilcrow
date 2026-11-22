@@ -36,6 +36,7 @@ import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.FontSets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -496,6 +497,10 @@ constructor(
     // Selected code font id (drives the mono typeface: editor, code in the reader).
     val codeFontId: StateFlow<String> = storage.codeFontId
         .stateIn(viewModelScope, SharingStarted.Eagerly, CodeFonts.DEFAULT.id)
+
+    // Code font ligatures on or off (editor, code in the reader, the PDF).
+    val codeLigatures: StateFlow<Boolean> = storage.codeLigatures
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     // Reader code blocks: wrap long lines instead of side-scrolling (default off, M-134).
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
@@ -2369,6 +2374,10 @@ constructor(
         viewModelScope.launch { storage.saveCodeFontId(id) }
     }
 
+    fun setCodeLigatures(enabled: Boolean) {
+        viewModelScope.launch { storage.setCodeLigatures(enabled) }
+    }
+
     fun setWrapCodeLines(enabled: Boolean) {
         viewModelScope.launch { storage.setWrapCodeLines(enabled) }
     }
@@ -2522,6 +2531,7 @@ constructor(
                     storage.themeMode.first(),
                     // The note's own address, so its relative pictures resolve whichever mode is on screen.
                     slot.document.value?.uri,
+                    FontSets.of(storage.fontSetId.first(), storage.codeFontId.first(), storage.codeLigatures.first()),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()

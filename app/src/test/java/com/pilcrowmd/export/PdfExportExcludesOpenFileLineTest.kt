@@ -15,6 +15,8 @@ import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.storage.LocalStorageManager
+import com.pilcrowmd.ui.theme.FontSet
+import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import io.mockk.mockk
@@ -24,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,7 +43,7 @@ import org.robolectric.Shadows.shadowOf
  * The line that names the open file is a view over the document, never part of it: the text an
  * export is given is the document's own text, byte for byte. The note is opened from a nested folder
  * path and has a long name, so neither the folder names nor the file name could be in the text by
- * any route other than someone putting the line there.
+ * any route other than someone putting the line there. The export also gets the fonts chosen in Settings.
  */
 @RunWith(RobolectricTestRunner::class)
 class PdfExportExcludesOpenFileLineTest {
@@ -76,17 +79,21 @@ class PdfExportExcludesOpenFileLineTest {
         override suspend fun discardSlot(key: String) = Result.success(Unit)
     }
 
-    @Test
-    fun theTextHandedToTheExporterIsTheDocumentsOwnText() {
-        val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val exporter = mockk<PdfExporter>(relaxed = true)
+    private val storage by lazy {
         val dataStore = PreferenceDataStoreFactory.create(scope = storageScope) {
             tempFolder.newFile("pdf_open_file_test.preferences_pb")
         }
+        LocalStorageManager(context, dataStore)
+    }
+
+    /** A view model over [storage] with the note open, exported once. */
+    private fun export() {
         val headings = ParseMarkdownHeadingsUseCase()
-        val exporter = mockk<PdfExporter>(relaxed = true)
         val viewModel = MarkdownViewModel(
             repository = repository,
-            storage = LocalStorageManager(context, dataStore),
+            storage = storage,
             parseHeadingsUseCase = headings,
             searchUseCase = SearchMarkdownUseCase(headings),
             pdfExporter = exporter,
@@ -102,13 +109,36 @@ class PdfExportExcludesOpenFileLineTest {
         }
 
         viewModel.exportPdf(Uri.parse("content://t/out.pdf"))
+    }
+
+    @Test
+    fun theTextHandedToTheExporterIsTheDocumentsOwnText() {
+        export()
         val exported = slot<String>()
-        verify(timeout = 5_000L) { exporter.exportToUri(capture(exported), any(), any(), any(), any(), any(), any()) }
+        verify(timeout = 5_000L) {
+            exporter.exportToUri(capture(exported), any(), any(), any(), any(), any(), any(), any())
+        }
 
         assertEquals(noteText, exported.captured)
         assertFalse(exported.captured.contains("quarterly-plan-draft"))
         assertFalse(exported.captured.contains("projects"))
         assertTrue(exported.captured.startsWith("# Heading"))
+    }
+
+    @Test
+    fun theExportGetsTheChosenFonts() {
+        runBlocking {
+            storage.saveFontSetId("book")
+            storage.saveCodeFontId("ibm_plex_mono")
+            storage.setCodeLigatures(false)
+        }
+        export()
+        val fonts = slot<FontSet>()
+        verify(timeout = 5_000L) {
+            exporter.exportToUri(any(), any(), any(), any(), any(), any(), any(), capture(fonts))
+        }
+
+        assertEquals(FontSets.of("book", "ibm_plex_mono", codeLigatures = false), fonts.captured)
     }
 
     private fun awaitTrue(message: String, condition: () -> Boolean) {

@@ -260,6 +260,7 @@ fun MarkdownEditor(
                         if (typeface != null) {
                             editor.setTypefaceText(typeface)
                         }
+                        editor.isLigatureEnabled = fontSet.codeLigatures
                     } catch (e: Exception) {
                         Log.w("MarkdownEditor", "Failed to load JetBrains Mono font", e)
                     }

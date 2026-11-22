@@ -214,6 +214,8 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_reading_font">Police de lecture</string>
     <string name="settings_code_font">Police du code</string>
+    <string name="settings_code_ligatures">Ligatures du code</string>
+    <string name="settings_code_ligatures_summary">Affiche -&gt; et != comme un seul symbole</string>
     <string name="settings_reading_text_size">Taille du texte de lecture</string>
     <string name="settings_edit_text_size">Taille du texte d\'édition</string>
     <string name="settings_line_numbers">Numéros de ligne</string>

@@ -169,6 +169,12 @@ interface StorageManager {
     /** Persist the selected code font id. */
     suspend fun saveCodeFontId(id: String)
 
+    /** Flow of the code font's ligatures (`->` drawn as an arrow) on or off. Default: true. */
+    val codeLigatures: Flow<Boolean>
+
+    /** Persist the code ligatures setting. */
+    suspend fun setCodeLigatures(enabled: Boolean)
+
     /**
      * Flow of the reader's "Wrap long lines in code blocks" setting. Default: false — long lines
      * side-scroll, as they always have (M-134; the default is a public commitment on issue #8).

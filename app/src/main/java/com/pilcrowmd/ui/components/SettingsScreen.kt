@@ -94,6 +94,7 @@ import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
 import kotlin.math.roundToInt
 
@@ -111,6 +112,8 @@ fun SettingsScreen(
     onFontSetSelected: (String) -> Unit = {},
     codeFontId: String = CodeFonts.DEFAULT.id,
     onCodeFontSelected: (String) -> Unit = {},
+    codeLigatures: Boolean = true,
+    onCodeLigaturesChanged: (Boolean) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
@@ -234,18 +237,9 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_code_font))
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CodeFonts.ALL.forEach { font ->
-                    FontPill(
-                        label = stringResource(font.displayNameRes),
-                        family = font.family,
-                        selected = font.id == codeFontId,
-                        onClick = { onCodeFontSelected(font.id) },
-                    )
-                }
-            }
+            CodeFontPicker(codeFontId = codeFontId, onCodeFontSelected = onCodeFontSelected)
+            Spacer(Modifier.height(4.dp))
+            CodeLigaturesRow(codeLigatures = codeLigatures, onCodeLigaturesChanged = onCodeLigaturesChanged)
         }
 
         CardGap()
@@ -273,6 +267,7 @@ fun SettingsScreen(
                 text = "val sample = 42",
                 family = CodeFonts.byId(codeFontId).family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
+                fontFeatureSettings = codeFontFeatures(codeLigatures),
             )
         }
 
@@ -876,13 +871,65 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
  * system font scale makes it wider than the card. Color from the token layer (Safeguard 4).
  */
 @Composable
-private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float) {
+private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, fontFeatureSettings: String? = null) {
     Text(
         text = text,
         color = mdColors().primaryText,
         fontFamily = family,
         fontSize = sizeSp.sp,
+        style = LocalTextStyle.current.copy(fontFeatureSettings = fontFeatureSettings),
     )
+}
+
+/** The code font options: one radio button per font, each name drawn in its font. */
+@Composable
+private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> Unit) {
+    CardTitle(stringResource(R.string.settings_code_font))
+    Spacer(Modifier.height(8.dp))
+    Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CodeFonts.ALL.forEach { font ->
+            FontPill(
+                label = stringResource(font.displayNameRes),
+                family = font.family,
+                selected = font.id == codeFontId,
+                onClick = { onCodeFontSelected(font.id) },
+            )
+        }
+    }
+}
+
+/** The code ligatures switch: one toggleable row, named by its title, as every switch setting. */
+@Composable
+private fun CodeLigaturesRow(codeLigatures: Boolean, onCodeLigaturesChanged: (Boolean) -> Unit) {
+    val c = mdColors()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = codeLigatures, role = Role.Switch, onValueChange = onCodeLigaturesChanged),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            CardTitle(stringResource(R.string.settings_code_ligatures))
+            Text(
+                text = stringResource(R.string.settings_code_ligatures_summary),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
+        }
+        Switch(
+            checked = codeLigatures,
+            onCheckedChange = null,
+            modifier = Modifier.scale(0.8f),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.primaryText,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.secondaryText,
+                uncheckedTrackColor = c.secondarySurface,
+            ),
+        )
+    }
 }
 
 /** A generic icon + title + subtitle row card with an optional trailing slot. */
