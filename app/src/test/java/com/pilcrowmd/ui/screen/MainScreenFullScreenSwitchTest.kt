@@ -5,6 +5,8 @@ package com.pilcrowmd.ui.screen
 
 import android.net.Uri
 import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
@@ -13,8 +15,12 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
@@ -200,6 +206,44 @@ class MainScreenFullScreenSwitchTest {
         compose.onNodeWithTag(OPEN_FILE_CAPTION_TAG).assertExists()
     }
 
+    /** How far the formatting bar's Undo button ends above the screen's bottom edge, in px. */
+    private fun undoGapToBottom(): Float {
+        val root = compose.onRoot().fetchSemanticsNode()
+        val undo = compose.onNodeWithContentDescription("Undo").fetchSemanticsNode()
+        return root.size.height - (undo.positionInRoot.y + undo.size.height)
+    }
+
+    /** Hands the screen a navigation bar [NAV_BAR_PX] tall, shown or hidden, and a keyboard [imePx] tall. */
+    private fun dispatchBars(navigationBarShown: Boolean, imePx: Int = 0) {
+        val nav = Insets.of(0, 0, 0, NAV_BAR_PX)
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), if (navigationBarShown) nav else Insets.NONE)
+            .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars(), nav)
+            .setVisible(WindowInsetsCompat.Type.navigationBars(), navigationBarShown)
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, imePx))
+            .setVisible(WindowInsetsCompat.Type.ime(), imePx > 0)
+            .build()
+        val host: View = compose.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(host, insets) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun fullScreenHybridPutsTheFormattingBarAtTheBottomEdgeAndOnTheKeyboard() {
+        val vm = viewModel(openingMode = ViewMode.HYBRID)
+        showMainScreen(vm)
+        switchOnAndOpenTheNote(vm, "Full-screen Hybrid") { vm.fullScreenHybrid.value }
+        assertEquals(ViewMode.HYBRID, vm.mode.value)
+        val atEdge = undoGapToBottom()
+
+        dispatchBars(navigationBarShown = false)
+        assertEquals("no room is kept for the hidden navigation bar", atEdge, undoGapToBottom(), PX_TOLERANCE)
+        dispatchBars(navigationBarShown = true)
+        assertEquals("a swiped-in navigation bar does not move the bar", atEdge, undoGapToBottom(), PX_TOLERANCE)
+        dispatchBars(navigationBarShown = false, imePx = IME_PX)
+        assertEquals("the bar rides on the keyboard", atEdge + IME_PX, undoGapToBottom(), PX_TOLERANCE)
+    }
+
     @Test
     fun theReadingSwitchLeavesHybridItsTopBar() {
         val vm = viewModel(openingMode = ViewMode.HYBRID)
@@ -213,5 +257,8 @@ class MainScreenFullScreenSwitchTest {
     private companion object {
         const val AWAIT_TIMEOUT_MS = 5_000L
         const val POLL_MS = 20L
+        const val NAV_BAR_PX = 48
+        const val IME_PX = 200
+        const val PX_TOLERANCE = 0.5f
     }
 }

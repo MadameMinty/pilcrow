@@ -9,11 +9,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -188,19 +185,6 @@ internal fun Modifier.edgeSwipeReveal(enabled: Boolean, onSwipe: () -> Unit): Mo
             }
         }
     }
-}
-
-/**
- * Full-screen Hybrid: keeps the formatting bar out of the navigation bar's place while that bar is
- * hidden too, so a swiped-in navigation bar covers no button and the bar does not jump as it comes and
- * goes. The keyboard's own room (the Hybrid editor's imePadding) counts from above this.
- */
-@OptIn(ExperimentalLayoutApi::class) // the *IgnoringVisibility insets
-@Composable
-internal fun Modifier.hybridFullScreenBarRoom(wanted: Boolean): Modifier = if (wanted) {
-    windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility.only(WindowInsetsSides.Bottom))
-} else {
-    this
 }
 
 /** Reports every touch on the revealed top bar to [bars], never consuming it. */

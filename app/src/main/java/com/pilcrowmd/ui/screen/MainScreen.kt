@@ -1311,8 +1311,7 @@ fun MainScreen(
                                     key(currentDocument.value!!.id) {
                                         val editedDocument = currentDocument.value!!.id
                                         HybridEditor(
-                                            modifier = Modifier.fillMaxSize()
-                                                .hybridFullScreenBarRoom(readingBarsOn && formattingBarEnabled.value),
+                                            modifier = Modifier.fillMaxSize(),
                                             content = currentDocument.value!!.content,
                                             onContentChange = { newContent ->
                                                 viewModel.updateContent(editedDocument, newContent)
