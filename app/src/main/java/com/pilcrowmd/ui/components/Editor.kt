@@ -5,6 +5,7 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.util.Log
+import android.util.TypedValue
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.folders.OpenFileLine
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
@@ -115,7 +117,7 @@ fun MarkdownEditor(
     // Sora's setTextSize(float) takes SP (it applies display density internally), so pass sp directly.
     // (Passing px here double-applied density and made the text far too large.)
     // Base 13sp (intentionally smaller than the 14sp design baseline); fontScale
-    // scales it live in the 0.85-1.6 range.
+    // scales it live within FontScaleRange.
     val editorFontSizeSp = PilcrowTypography.EDITOR_BASE_FONT_SIZE_SP * fontScale
 
     // Reference to the native Sora CodeEditor for updates
@@ -224,6 +226,7 @@ fun MarkdownEditor(
 
                     // Configure editor appearance and behavior
                     editor.setTextSize(editorFontSizeSp)
+                    applyPinchZoomBounds(editor)
                     // Soft wrap, no horizontal scroll, with right-aligned RTL rows.
                     // The three arguments are (wordwrap, antiWordBreaking, rtlDisplaySupport).
                     // The one-argument overload is exactly (true, true, false), so this changes
@@ -444,6 +447,20 @@ internal fun applyEditorLanguage(editor: CodeEditor, plainText: Boolean) {
     } else if (!plainText && current !is TextMateLanguage && editor.colorScheme is TextMateColorScheme) {
         editor.setEditorLanguage(TextMateLanguage.create("text.html.markdown", false))
     }
+}
+
+/**
+ * Sora's own pinch zoom, held to the sizes the "Edit text size" setting can reach. Sora's defaults
+ * (8sp to 26sp) leave a text below 8sp unable to be pinched at all.
+ */
+internal fun applyPinchZoomBounds(editor: CodeEditor) {
+    val metrics = editor.resources.displayMetrics
+    fun px(scale: Float) = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP,
+        PilcrowTypography.EDITOR_BASE_FONT_SIZE_SP * scale,
+        metrics,
+    )
+    editor.setScaleTextSizes(px(FontScaleRange.MIN), px(FontScaleRange.MAX))
 }
 
 /**
