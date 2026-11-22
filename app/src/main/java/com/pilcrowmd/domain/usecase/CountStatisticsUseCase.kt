@@ -36,7 +36,8 @@ import java.util.Locale
  *    text inside HTML, a callout's own title, formulas included, as the reader paints their source there;
  *  - not counted: the syntax around them (`#`, emphasis markers, list markers, task boxes, fences,
  *    link and image destinations, HTML tags, footnote markers), front matter, and formulas
- *    (`$…$`, `$$…$$`) anywhere else, which the reader draws as pictures.
+ *    (`$…$`, `$$…$$`) anywhere else, which the reader draws as pictures. Their source's characters,
+ *    spaces left out, count toward the reading time ([DocumentStatistics.formulaCharacters]).
  *
  * Plain text, and a document the reader shows as plain text (too large or too deeply nested to
  * render), is counted as it is.
@@ -86,6 +87,7 @@ class CountStatisticsUseCase(
         private var characters = 0
         private var nonSpaceCharacters = 0
         private var paragraphs = 0
+        private var formulaCharacters = 0
         var headings = 0
             private set
 
@@ -102,6 +104,7 @@ class CountStatisticsUseCase(
             paragraphs = paragraphs,
             lines = lines,
             headings = headings,
+            formulaCharacters = formulaCharacters,
         )
 
         /** Plain text: a paragraph is a run of lines with text, ended by a blank line. */
@@ -242,6 +245,7 @@ class CountStatisticsUseCase(
          */
         private fun withoutFormulas(): String {
             val formulas = if (inline.indexOf("$") < 0) emptyList() else InlineMathDelimiters.mathRanges(mathSource())
+            for (range in formulas) formulaCharacters += formulaLength(range)
             val out = StringBuilder(inline.length)
             var formula = 0
             var code = 0
@@ -257,6 +261,17 @@ class CountStatisticsUseCase(
                 }
             }
             return out.toString()
+        }
+
+        /** The formula at [range] of [inline]: its source without delimiters and spaces; a code span is one. */
+        private fun formulaLength(range: IntRange): Int {
+            val delimiter = if (inline[range.first + 1] == '$') 2 else 1
+            var length = 0
+            for (i in range.first + delimiter..range.last - delimiter) {
+                val c = inline[i]
+                if (c != SOFT_BREAK && !isSpace(c.code)) length++
+            }
+            return length
         }
 
         private fun shown(c: Char): Char = when (c) {

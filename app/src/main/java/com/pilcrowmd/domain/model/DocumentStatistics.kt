@@ -3,6 +3,8 @@
 
 package com.pilcrowmd.domain.model
 
+import kotlin.math.ceil
+
 /**
  * What the Statistics dialog shows for one version of a document's text, counted on the text the
  * reader shows (`CountStatisticsUseCase`). [lines] are the file's own lines, as Edit mode numbers them.
@@ -15,12 +17,23 @@ data class DocumentStatistics(
     val lines: Int,
     /** Null for a document counted as plain text, which has no headings. */
     val headings: Int?,
+    /** Formula source (`$…$`, `$$…$$`) without its delimiters and spaces: not words, but read. */
+    val formulaCharacters: Int = 0,
 ) {
+    /**
+     * Words the reading time is for: [words], and a word per [FORMULA_CHARACTERS_PER_WORD] characters of
+     * formula source, as typing speeds count a word. LaTeX source is longer than what it draws, and a
+     * formula reads slower than prose: the two roughly cancel.
+     */
+    val readingWords: Double
+        get() = words + formulaCharacters.toDouble() / FORMULA_CHARACTERS_PER_WORD
+
     /** Reading time in whole minutes at [WORDS_PER_MINUTE], rounded up; 0 below one minute. */
     val readingMinutes: Int
-        get() = if (words < WORDS_PER_MINUTE) 0 else (words + WORDS_PER_MINUTE - 1) / WORDS_PER_MINUTE
+        get() = if (readingWords < WORDS_PER_MINUTE) 0 else ceil(readingWords / WORDS_PER_MINUTE).toInt()
 
     companion object {
         const val WORDS_PER_MINUTE = 230
+        const val FORMULA_CHARACTERS_PER_WORD = 5
     }
 }

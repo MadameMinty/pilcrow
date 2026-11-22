@@ -134,6 +134,26 @@ class CountStatisticsUseCaseTest {
         val stats = markdown("The area is \$\\pi r^2\$ here.\n\n\$\$\nE = mc^2\n\$\$\n")
         assertEquals(4, stats.words)
         assertEquals(1, stats.paragraphs)
+        // "\pi r^2" and "E = mc^2", spaces and delimiters left out.
+        assertEquals(6 + 6, stats.formulaCharacters)
+    }
+
+    @Test
+    fun aFormulaAloneHasNoWordsButTakesReadingTime() {
+        val stats = markdown("\$\$\n\\frac{a}{b}\n\$\$\n")
+        assertEquals(0, stats.words)
+        assertEquals(11, stats.formulaCharacters)
+        assertTrue("reading words: ${stats.readingWords}", stats.readingWords > 0)
+    }
+
+    @Test
+    fun aLongerFormulaTakesLonger() {
+        fun formula(length: Int) = markdown("\$\$\n" + "x".repeat(length) + "\n\$\$\n")
+        val perMinute = DocumentStatistics.WORDS_PER_MINUTE * DocumentStatistics.FORMULA_CHARACTERS_PER_WORD
+        assertTrue(formula(20).readingWords > formula(10).readingWords)
+        assertEquals(0, formula(perMinute - 1).readingMinutes)
+        assertEquals(1, formula(perMinute).readingMinutes)
+        assertEquals(2, formula(perMinute + 1).readingMinutes)
     }
 
     @Test
@@ -179,6 +199,7 @@ class CountStatisticsUseCaseTest {
         val stats = markdown("> [!NOTE] Sum \$x\$ here\n> Body.\n")
         assertEquals(4, stats.words)
         assertEquals(12 + 5, stats.characters)
+        assertEquals(0, stats.formulaCharacters)
     }
 
     @Test
@@ -237,6 +258,18 @@ class CountStatisticsUseCaseTest {
         assertEquals(1, minutes(230))
         assertEquals(2, minutes(231))
         assertEquals(240, minutes(230 * 240))
+    }
+
+    @Test
+    fun formulaSourceReadsAsAWordPerFiveCharacters() {
+        fun statistics(words: Int, formulaCharacters: Int) =
+            DocumentStatistics(words, 0, 0, 0, 0, null, formulaCharacters = formulaCharacters)
+        assertEquals(0.0, statistics(0, 0).readingWords, 0.0)
+        assertEquals(1.0, statistics(0, 5).readingWords, 0.0)
+        assertEquals(229.2, statistics(229, 1).readingWords, 1e-9)
+        assertEquals(0, statistics(229, 4).readingMinutes)
+        assertEquals(1, statistics(225, 25).readingMinutes)
+        assertEquals(2, statistics(230, 1).readingMinutes)
     }
 
     @Test
