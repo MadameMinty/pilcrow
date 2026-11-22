@@ -225,6 +225,7 @@ fun SettingsScreen(
                         label = stringResource(set.displayNameRes),
                         family = set.readingFamily,
                         selected = set.id == fontSetId,
+                        fontName = stringResource(set.readingNameRes),
                         onClick = { onFontSetSelected(set.id) },
                     )
                 }
@@ -727,38 +728,50 @@ private fun ThemeOption(
     }
 }
 
-/** A selectable font pill; its [label] is shown in that font's own [family]. */
+/**
+ * A selectable font pill; its [label] is shown in that font's own [family]. With [fontName], a long
+ * press shows the font's own name; TalkBack reads only the label.
+ */
 @Composable
-private fun RowScope.FontPill(label: String, family: FontFamily, selected: Boolean, onClick: () -> Unit) {
+private fun RowScope.FontPill(
+    label: String,
+    family: FontFamily,
+    selected: Boolean,
+    fontName: String? = null,
+    onClick: () -> Unit,
+) {
     val c = mdColors()
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
-            // and a fixed box cut it off at the bottom.
-            .heightIn(min = 34.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) c.accent else c.primaryBackground)
-            .border(
-                1.dp,
-                if (selected) c.accent else c.border,
-                RoundedCornerShape(9.dp),
+    val pill: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                // A floor, not a fixed height: at large system font scales the label outgrows it and a
+                // fixed box cut it off at the bottom. 42 dp: near the 48 dp touch target, without the bulk.
+                .heightIn(min = 42.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(if (selected) c.accent else c.primaryBackground)
+                .border(
+                    1.dp,
+                    if (selected) c.accent else c.border,
+                    RoundedCornerShape(9.dp),
+                )
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                color = if (selected) c.primaryBackground else c.primaryText,
+                fontFamily = family,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                // A long name wraps centered at large font scales.
+                textAlign = TextAlign.Center,
             )
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
-            .padding(horizontal = 4.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = if (selected) c.primaryBackground else c.primaryText,
-            fontFamily = family,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            // A long name wraps centered at large font scales.
-            textAlign = TextAlign.Center,
-        )
+        }
     }
+    if (fontName == null) Box(Modifier.weight(1f)) { pill() } else Tooltip(fontName, Modifier.weight(1f), pill)
 }
 
 private const val PERCENT = 100

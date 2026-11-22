@@ -603,6 +603,12 @@
     <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
     <!-- Name of the IBM Plex Mono code font, shown on its option in Settings. Proper name, keep as is. -->
     <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
+    <!-- Name of the Source Serif 4 reading font, shown by a long press on the Classic option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_source_serif_4">Source Serif 4</string>
+    <!-- Name of the Merriweather reading font, shown by a long press on the Book option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_merriweather">Merriweather</string>
+    <!-- Name of the Atkinson Hyperlegible Next reading font, shown by a long press on the Modern option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <!-- Grey text after a notes folder's name when two added folders share a name and the
          folder sits at the top of a storage volume. -->
     <string name="folder_source_internal">Internal storage</string>

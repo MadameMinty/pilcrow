@@ -285,6 +285,9 @@
     <string name="render_font_set_modern">आधुनिक</string>
     <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
     <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
+    <string name="render_reading_font_source_serif_4">Source Serif 4</string>
+    <string name="render_reading_font_merriweather">Merriweather</string>
+    <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <string name="folder_source_internal">इंटरनल स्टोरेज</string>
     <string name="folder_source_sd">SD कार्ड</string>
     <string name="files_title">मेरे फ़ोल्डर</string>
