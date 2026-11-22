@@ -41,6 +41,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -105,6 +106,9 @@ import com.pilcrowmd.viewmodel.RecentFileUi
  * image either. A semantics tag is what is left to assert its placement from.
  */
 const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
+
+/** Test handle for each action square's label, which Browse hides from TalkBack behind its spoken name. */
+const val WELCOME_ACTION_LABEL_TEST_TAG = "welcome-action-label"
 
 /**
  * The share of its line the "HederaMD" lockup may occupy before it is scaled down to fit.
@@ -961,14 +965,36 @@ private fun ActionSquare(
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
         Spacer(Modifier.height(10.dp))
-        Text(
-            text = label,
-            color = content,
-            fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
-            fontSize = 16.sp,
-            textAlign = TextAlign.Center,
-            modifier = if (spokenName != null) Modifier.clearAndSetSemantics {} else Modifier,
+        val style = LocalTextStyle.current.merge(
+            TextStyle(
+                color = content,
+                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+            ),
         )
+        // One line, shrunk to the square's width where it does not fit (a long word at a large OS
+        // font): a label never breaks mid-word. Sized in dp for the reason the wordmark gives.
+        val measurer = rememberTextMeasurer()
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val natural = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
+            val fitted = if (natural == 0 || natural <= constraints.maxWidth) {
+                style.fontSize
+            } else {
+                with(LocalDensity.current) {
+                    (style.fontSize.toDp() * (constraints.maxWidth.toFloat() / natural) * WORDMARK_FIT_SLACK).toSp()
+                }
+            }
+            Text(
+                text = label,
+                style = style.copy(fontSize = fitted),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .testTag(WELCOME_ACTION_LABEL_TEST_TAG)
+                    .then(if (spokenName != null) Modifier.clearAndSetSemantics {} else Modifier),
+            )
+        }
     }
 }
 
