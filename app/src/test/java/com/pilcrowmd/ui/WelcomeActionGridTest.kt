@@ -72,7 +72,10 @@ class WelcomeActionGridTest {
             assertNear("every square as wide as Open", side, it.size.width.toFloat())
             assertNear("every square as tall as it is wide", side, it.size.height.toFloat())
         }
-        val (o, n, b, v) = squares
+        val o = squares[0]
+        val n = squares[1]
+        val b = squares[2]
+        val v = squares[3]
         assertNear("New beside Open", o.positionInRoot.y, n.positionInRoot.y)
         assertNear("Vaults beside Browse", b.positionInRoot.y, v.positionInRoot.y)
         assertNear("Browse under Open", o.positionInRoot.x, b.positionInRoot.x)
@@ -122,7 +125,10 @@ class WelcomeActionGridTest {
         val all = squares()
         assertEqualSquaresTwoByTwo(all)
         val density = composeRule.density.density
-        assertTrue("a square is at most ${MAX_SQUARE_DP}dp", all[0].size.width <= MAX_SQUARE_DP * density + PX_TOLERANCE)
+        assertTrue(
+            "a square is at most ${MAX_SQUARE_DP}dp",
+            all[0].size.width <= MAX_SQUARE_DP * density + PX_TOLERANCE,
+        )
         val right = all[1].positionInRoot.x + all[1].size.width
         assertNear("the grid is centered", screenWidth - right, all[0].positionInRoot.x)
         val w = wordmark()

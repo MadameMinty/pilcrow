@@ -68,7 +68,9 @@ class WelcomeBrandGapsTest {
         val top = wordmark.positionInRoot.y.toInt()
         val bottom = (tagline.positionInRoot.y + tagline.size.height).toInt()
         val bg = DarkColorScheme.primaryBackground.toArgb()
-        val ink = (top until bottom).map { y -> (left until left + 2 * half).any { x -> isInk(image.getPixel(x, y), bg) } }
+        val ink = (top until bottom).map { y ->
+            (left until left + 2 * half).any { x -> isInk(image.getPixel(x, y), bg) }
+        }
         val runs = runsOf(ink)
         assertEquals("ink runs (wordmark, divider, tagline): $runs", RUNS, runs.size)
         val above = (runs[1].first - runs[0].last) / density

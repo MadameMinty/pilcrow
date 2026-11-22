@@ -873,7 +873,12 @@ private fun BrandAndActions(
     // [brand] at the full width, measured for the stacked arrangement's height only: never placed or read.
     val probe: @Composable () -> Unit = { Box(Modifier.clearAndSetSemantics {}) { brand() } }
     val shown: @Composable () -> Unit = {
-        Box(Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }) { brand() }
+        Box(
+            Modifier.semantics {
+                isTraversalGroup = true
+                traversalIndex = -1f
+            },
+        ) { brand() }
     }
     Layout(
         contents = listOf(probe, shown, actions),
