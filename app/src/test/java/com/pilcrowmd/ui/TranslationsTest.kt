@@ -34,6 +34,22 @@ class TranslationsTest {
         )
     }
 
+    /**
+     * The Browse square shows `welcome_browse` and TalkBack reads `welcome_browse_description` instead,
+     * so the spoken name must contain the visible label (WCAG 2.5.3): a Voice Access user says what
+     * they see.
+     */
+    @Test
+    fun `the Browse square's spoken name contains its visible label in every language`() {
+        val problems = (listOf("values") + LANGUAGES.keys).mapNotNull { folder ->
+            val strings = read(File(res, "$folder/strings.xml"))
+            val label = strings.getValue("welcome_browse").texts.single()
+            val spoken = strings.getValue("welcome_browse_description").texts.single()
+            "$folder: '$spoken' does not contain '$label'".takeUnless { spoken.contains(label, ignoreCase = true) }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     private fun check(folder: String, quantities: List<String>, english: Map<String, Entry>): List<String> {
         val file = File(res, "$folder/strings.xml")
         if (!file.isFile) return listOf("$folder: file missing")

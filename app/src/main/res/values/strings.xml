@@ -248,7 +248,7 @@
     <string name="welcome_new">New</string>
     <!-- Label of a square button on the start screen: opens the file picker showing every file, for a Markdown file that the Open button's picker hides. One short imperative verb; the square is small. -->
     <string name="welcome_browse">Browse</string>
-    <!-- What TalkBack reads for the Browse square button: a clearer, longer name. Imperative verb phrase. -->
+    <!-- What TalkBack reads for the Browse square button: a clearer, longer name. Imperative verb phrase that contains the welcome_browse label word for word, so a user who says the visible label to Voice Access still finds the button. -->
     <string name="welcome_browse_description">Browse all files</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>

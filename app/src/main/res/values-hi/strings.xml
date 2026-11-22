@@ -113,7 +113,7 @@
     <string name="welcome_open">खोलें</string>
     <string name="welcome_new">नया</string>
     <string name="welcome_browse">ब्राउज़ करें</string>
-    <string name="welcome_browse_description">सभी फ़ाइलें देखें</string>
+    <string name="welcome_browse_description">सभी फ़ाइलें ब्राउज़ करें</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
