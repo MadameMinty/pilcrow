@@ -123,7 +123,7 @@
     <string name="main_pane_title">%1$s, %2$s</string>
     <!-- The line above the text that names the open file, spoken by TalkBack. %1$s is the folder names ("Notes, projects"), %2$s the file name. -->
     <string name="main_open_file_description">File: %1$s, %2$s</string>
-    <!-- Same, for a file that was not opened from My folders. %1$s is the file name. -->
+    <!-- Same, for a file that was not opened from Vaults. %1$s is the file name. -->
     <string name="main_open_file_description_plain">File: %1$s</string>
     <!-- Spoken after the open-file line while the open file has edits that are not saved yet (GitHub #19; the line then ends in "*"). %1$s is the line's spoken text above ("File: notes.md"). -->
     <string name="main_open_file_unsaved">%1$s, unsaved changes</string>
@@ -540,7 +540,8 @@
     <string name="folder_source_internal">Internal storage</string>
     <string name="folder_source_sd">SD card</string>
     <!-- M-162b: the Files screen (notes folders, spec sections 2, 3 and 3b). -->
-    <string name="files_title">My folders</string>
+    <!-- Vaults = folders of notes the app keeps access to (Obsidian's term; use Obsidian's word for vaults in your language where it has one). Plural noun: the Files screen's title, its Welcome button and its ⋮ menu item. -->
+    <string name="files_title">Vaults</string>
     <string name="files_back">Back</string>
     <string name="files_add_folder">Add folder</string>
     <string name="files_more">More actions</string>
@@ -605,8 +606,6 @@
         <item quantity="one">%d marked note</item>
         <item quantity="other">%d marked notes</item>
     </plurals>
-    <!-- The Welcome screen's way into the Files screen, and the reader menu's. -->
-    <string name="welcome_browse_folders">My folders</string>
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>

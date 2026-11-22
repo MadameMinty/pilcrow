@@ -301,7 +301,7 @@ fun MainScreen(
 
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
-    // S8-A38: a note opened from My folders closes back to it.
+    // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { showFiles = true }
     NoteSeenEffect(notesFoldersViewModel, currentDocument.value?.uri, currentDocument.value?.id)
     val canGoBackLink = noteLinksViewModel?.canGoBack?.collectAsStateWithLifecycle()
@@ -565,7 +565,7 @@ fun MainScreen(
                 )
                 statusToastError = true
                 statusToastVisible = true
-                filesReturn.forget() // a note picked in My folders that failed to open is not awaited
+                filesReturn.forget() // a note picked in Vaults that failed to open is not awaited
                 viewModel.resetLoadErrorState()
             }
             else -> {}

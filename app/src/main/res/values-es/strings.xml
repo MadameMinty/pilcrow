@@ -249,7 +249,7 @@
     <string name="render_font_set_modern">Moderna</string>
     <string name="folder_source_internal">Almacenamiento interno</string>
     <string name="folder_source_sd">Tarjeta SD</string>
-    <string name="files_title">Mis carpetas</string>
+    <string name="files_title">Bóvedas</string>
     <string name="files_back">Atrás</string>
     <string name="files_add_folder">Añadir carpeta</string>
     <string name="files_more">Más acciones</string>
@@ -316,7 +316,6 @@
         <item quantity="many">%d de notas marcadas</item>
         <item quantity="other">%d notas marcadas</item>
     </plurals>
-    <string name="welcome_browse_folders">Mis carpetas</string>
     <string name="note_link_cannot_open">No se puede abrir este archivo</string>
     <string name="note_link_not_found">Nota no encontrada: %1$s</string>
     <string name="footnote_marker">Nota al pie %1$s</string>

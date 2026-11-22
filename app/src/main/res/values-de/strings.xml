@@ -247,7 +247,7 @@
     <string name="render_font_set_modern">Modern</string>
     <string name="folder_source_internal">Interner Speicher</string>
     <string name="folder_source_sd">SD-Karte</string>
-    <string name="files_title">Meine Ordner</string>
+    <string name="files_title">Tresore</string>
     <string name="files_back">Zurück</string>
     <string name="files_add_folder">Ordner hinzufügen</string>
     <string name="files_more">Weitere Aktionen</string>
@@ -307,7 +307,6 @@
         <item quantity="one">%d markierte Notiz</item>
         <item quantity="other">%d markierte Notizen</item>
     </plurals>
-    <string name="welcome_browse_folders">Meine Ordner</string>
     <string name="note_link_cannot_open">Diese Datei kann nicht geöffnet werden</string>
     <string name="note_link_not_found">Notiz nicht gefunden: %1$s</string>
     <string name="footnote_marker">Fußnote %1$s</string>

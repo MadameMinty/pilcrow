@@ -245,7 +245,7 @@
     <string name="render_font_set_modern">现代</string>
     <string name="folder_source_internal">内部存储</string>
     <string name="folder_source_sd">SD卡</string>
-    <string name="files_title">我的文件夹</string>
+    <string name="files_title">仓库</string>
     <string name="files_back">返回</string>
     <string name="files_add_folder">添加文件夹</string>
     <string name="files_more">更多操作</string>
@@ -298,7 +298,6 @@
     <plurals name="files_marked_notes">
         <item quantity="other">%d 条已标记的笔记</item>
     </plurals>
-    <string name="welcome_browse_folders">我的文件夹</string>
     <string name="note_link_cannot_open">无法打开此文件</string>
     <string name="note_link_not_found">未找到笔记：%1$s</string>
     <string name="footnote_marker">脚注 %1$s</string>

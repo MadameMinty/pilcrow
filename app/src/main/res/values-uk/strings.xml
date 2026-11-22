@@ -251,7 +251,7 @@
     <string name="render_font_set_modern">Сучасний</string>
     <string name="folder_source_internal">Внутрішня пам\'ять</string>
     <string name="folder_source_sd">Карта SD</string>
-    <string name="files_title">Мої теки</string>
+    <string name="files_title">Сховища</string>
     <string name="files_back">Назад</string>
     <string name="files_add_folder">Додати теку</string>
     <string name="files_more">Більше дій</string>
@@ -325,7 +325,6 @@
         <item quantity="many">%d позначених нотаток</item>
         <item quantity="other">%d позначеної нотатки</item>
     </plurals>
-    <string name="welcome_browse_folders">Мої теки</string>
     <string name="note_link_cannot_open">Не вдається відкрити цей файл</string>
     <string name="note_link_not_found">Нотатку не знайдено: %1$s</string>
     <string name="footnote_marker">Виноска %1$s</string>

@@ -85,7 +85,7 @@ class FilesReturnEffectTest {
         compose.waitForIdle()
         assertEquals(0, returns)
 
-        openNote(null) // the user closes the restored note: it still came from My folders
+        openNote(null) // the user closes the restored note: it still came from Vaults
         assertEquals(1, returns)
     }
 
@@ -94,7 +94,7 @@ class FilesReturnEffectTest {
         val tester = StateRestorationTester(compose)
         show(tester)
         openNote(x) // opened some other way
-        compose.runOnIdle { picks!!.picked(x) } // then picked again in My folders: nothing will change
+        compose.runOnIdle { picks!!.picked(x) } // then picked again in Vaults: nothing will change
 
         openNote(null)
         assertEquals(1, returns)

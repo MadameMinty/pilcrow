@@ -249,7 +249,7 @@
     <string name="render_font_set_modern">Moderno</string>
     <string name="folder_source_internal">Memoria interna</string>
     <string name="folder_source_sd">Scheda SD</string>
-    <string name="files_title">Le mie cartelle</string>
+    <string name="files_title">Vault</string>
     <string name="files_back">Indietro</string>
     <string name="files_add_folder">Aggiungi cartella</string>
     <string name="files_more">Altre azioni</string>
@@ -316,7 +316,6 @@
         <item quantity="many">%d note segnate</item>
         <item quantity="other">%d note segnate</item>
     </plurals>
-    <string name="welcome_browse_folders">Le mie cartelle</string>
     <string name="note_link_cannot_open">Impossibile aprire questo file</string>
     <string name="note_link_not_found">Nota non trovata: %1$s</string>
     <string name="footnote_marker">Nota a piè di pagina %1$s</string>

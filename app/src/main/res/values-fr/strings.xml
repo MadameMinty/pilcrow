@@ -249,7 +249,7 @@
     <string name="render_font_set_modern">Moderne</string>
     <string name="folder_source_internal">Stockage interne</string>
     <string name="folder_source_sd">Carte SD</string>
-    <string name="files_title">Mes dossiers</string>
+    <string name="files_title">Coffres</string>
     <string name="files_back">Retour</string>
     <string name="files_add_folder">Ajouter un dossier</string>
     <string name="files_more">Actions supplémentaires</string>
@@ -316,7 +316,6 @@
         <item quantity="many">%d de notes marquées</item>
         <item quantity="other">%d notes marquées</item>
     </plurals>
-    <string name="welcome_browse_folders">Mes dossiers</string>
     <string name="note_link_cannot_open">Impossible d\'ouvrir ce fichier</string>
     <string name="note_link_not_found">Note introuvable : %1$s</string>
     <string name="footnote_marker">Note de bas de page %1$s</string>

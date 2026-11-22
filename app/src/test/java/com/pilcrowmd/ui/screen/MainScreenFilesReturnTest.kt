@@ -65,11 +65,11 @@ import org.robolectric.shadows.ShadowDialog
 import java.io.IOException
 
 /**
- * S8-A38: with the real [MainScreen], a note opened from My folders closes back to My folders, and a
+ * S8-A38: with the real [MainScreen], a note opened from Vaults closes back to Vaults, and a
  * note opened any other way closes to Welcome. The pure rule is in FilesReturnTest; this is the
  * wiring: that the pick is recorded, that the close is seen, and that Welcome is not shown instead.
  *
- * My folders is told apart from Welcome by "Add folder", which only it has. Every step waits on the
+ * Vaults is told apart from Welcome by "Add folder", which only it has. Every step waits on the
  * state it publishes (the open document, the load state), never on the line after the call.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -85,7 +85,7 @@ class MainScreenFilesReturnTest {
     private val note = DocumentsContract.buildDocumentUriUsingTree(tree, "plan-id")
     private val other = DocumentsContract.buildDocumentUriUsingTree(tree, "other-id")
 
-    /** While set, other.md cannot be read: the open of a note picked in My folders fails. */
+    /** While set, other.md cannot be read: the open of a note picked in Vaults fails. */
     private var otherUnreadable = false
 
     private lateinit var storageScope: CoroutineScope
@@ -221,26 +221,26 @@ class MainScreenFilesReturnTest {
         compose.waitForIdle()
     }
 
-    /** Welcome's row to My folders, then the note's row in the list. */
+    /** Welcome's row to Vaults, then the note's row in the list. */
     private fun openFromMyFolders(vm: MarkdownViewModel, name: String, uri: Uri) {
-        compose.onNodeWithText("My folders").performClick()
+        compose.onNodeWithText("Vaults").performClick()
         compose.waitForIdle()
         pickInList(name)
         awaitNoteOpen(vm, uri)
     }
 
     private fun pickInList(name: String) {
-        awaitTrue("$name never appeared in My folders") {
+        awaitTrue("$name never appeared in Vaults") {
             compose.onAllNodesWithContentDescription(name).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription(name).performClick()
         compose.waitForIdle()
     }
 
-    /** The reader's own way to My folders, with a note open. */
+    /** The reader's own way to Vaults, with a note open. */
     private fun openMyFoldersFromReader() {
         compose.onNodeWithContentDescription("More actions").performClick()
-        compose.onNodeWithText("My folders").performClick()
+        compose.onNodeWithText("Vaults").performClick()
         compose.waitForIdle()
     }
 
@@ -291,9 +291,9 @@ class MainScreenFilesReturnTest {
     fun aNoteOpenedFromMyFoldersClosesBackToMyFolders() {
         val vm = viewModel()
         showMainScreen(vm)
-        compose.onNodeWithText("My folders").performClick() // Welcome's row
+        compose.onNodeWithText("Vaults").performClick() // Welcome's row
         compose.waitForIdle()
-        awaitTrue("the note never appeared in My folders") {
+        awaitTrue("the note never appeared in Vaults") {
             compose.onAllNodesWithContentDescription("plan.md").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("plan.md").performClick()
@@ -310,9 +310,9 @@ class MainScreenFilesReturnTest {
     fun systemBackFromANoteOpenedFromMyFoldersReturnsToMyFolders() {
         val vm = viewModel()
         showMainScreen(vm)
-        compose.onNodeWithText("My folders").performClick()
+        compose.onNodeWithText("Vaults").performClick()
         compose.waitForIdle()
-        awaitTrue("the note never appeared in My folders") {
+        awaitTrue("the note never appeared in Vaults") {
             compose.onAllNodesWithContentDescription("plan.md").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("plan.md").performClick()
@@ -333,7 +333,7 @@ class MainScreenFilesReturnTest {
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
         assertMyFoldersShown(false)
-        compose.onNodeWithText("My folders").assertExists() // Welcome's row
+        compose.onNodeWithText("Vaults").assertExists() // Welcome's row
     }
 
     @Test
@@ -407,7 +407,7 @@ class MainScreenFilesReturnTest {
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
         assertMyFoldersShown(false)
-        compose.onNodeWithText("My folders").assertExists() // Welcome's row
+        compose.onNodeWithText("Vaults").assertExists() // Welcome's row
     }
 
     @Test

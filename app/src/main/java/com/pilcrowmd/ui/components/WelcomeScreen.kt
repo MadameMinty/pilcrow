@@ -878,7 +878,7 @@ private fun BrowseFoldersRow(isLoading: Boolean, onOpenFiles: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            text = stringResource(R.string.welcome_browse_folders),
+            text = stringResource(R.string.files_title),
             color = c.primaryText,
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,

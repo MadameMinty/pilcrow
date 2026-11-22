@@ -35,7 +35,7 @@ internal const val OPEN_FILE_CAPTION_TAG = "open_file_caption"
 
 /**
  * One small line that names the open file: a folder icon and "Folder › sub › name.md" for a note
- * opened from My folders, a document icon and the file name for any other file. Not tappable. Long
+ * opened from Vaults, a document icon and the file name for any other file. Not tappable. Long
  * text is shortened in the middle, so the end of the name (".md") stays visible. TalkBack reads it
  * once, as "File: Folder, sub, name.md", whatever the line shows. While the file has unsaved changes
  * the line ends in "*" and TalkBack adds ", unsaved changes" (GitHub #19). Colours come from the token
