@@ -5,13 +5,22 @@ package com.pilcrowmd.ui.components
 
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -26,6 +35,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.pilcrowmd.ui.screen.TransientBanner
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
@@ -177,6 +187,32 @@ class TooltipsTest {
     fun aLongPressDoesNotClick() {
         showToolbar(ViewMode.READER)
         assertLongPressShows("Search")
+        assertEquals(0, clicks)
+    }
+
+    @Test
+    fun aDragAfterALongPressStillScrollsTheRow() {
+        val scroll = ScrollState(0)
+        show {
+            Row(Modifier.width(200.dp).horizontalScroll(scroll)) {
+                repeat(20) { i ->
+                    Tooltip("Step $i") {
+                        IconButton(
+                            onClick = { clicks++ },
+                            modifier = Modifier.semantics { contentDescription = "Step $i" },
+                        ) {}
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithContentDescription("Step 0").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(20) { moveBy(Offset(-10f, 0f)) }
+            up()
+        }
+        composeRule.waitForIdle()
+        assertTrue("scrolled ${scroll.value}px", scroll.value > 0)
         assertEquals(0, clicks)
     }
 

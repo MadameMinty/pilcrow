@@ -55,7 +55,7 @@ fun Tooltip(text: String, modifier: Modifier = Modifier, content: @Composable ()
 
 /**
  * Watches a finger or stylus from the pass that runs before [Tooltip]'s content, and keeps the release
- * of a long press from it.
+ * of a long press from it. Moves are not consumed.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.showOnLongPress(state: TooltipState, scope: CoroutineScope) = pointerInput(state) {
@@ -70,10 +70,8 @@ private fun Modifier.showOnLongPress(state: TooltipState, scope: CoroutineScope)
         }
         if (ended == null) {
             scope.launch { state.show(MutatePriority.UserInput) }
-            do {
-                val event = awaitPointerEvent(pass)
-                event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
+            // Moves pass on, so a parent can still scroll.
+            waitForUpOrCancellation(pass)?.consume()
         }
     }
 }
