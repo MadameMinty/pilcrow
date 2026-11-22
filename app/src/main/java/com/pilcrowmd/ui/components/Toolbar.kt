@@ -424,15 +424,6 @@ private fun OverflowMenu(
                     },
                 )
             }
-            if (onShowStatistics != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.toolbar_statistics)) },
-                    onClick = {
-                        expanded = false
-                        onShowStatistics()
-                    },
-                )
-            }
             if (onShowFolderPictures != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.toolbar_show_folder_pictures)) },
@@ -448,6 +439,15 @@ private fun OverflowMenu(
                     onClick = {
                         expanded = false
                         onOpenFiles()
+                    },
+                )
+            }
+            if (onShowStatistics != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.toolbar_statistics)) },
+                    onClick = {
+                        expanded = false
+                        onShowStatistics()
                     },
                 )
             }

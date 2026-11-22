@@ -113,7 +113,8 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">गिनती हो रही है…</string>
     <string name="statistics_out_of_memory">इस दस्तावेज़ को गिनने के लिए पर्याप्त मेमोरी नहीं है।</string>
-    <string name="statistics_footnote">रीडिंग मोड में दिखने वाले टेक्स्ट पर गिना गया: कोड गिना जाता है, फ्रंट मैटर नहीं। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर।</string>
+    <string name="statistics_footnote">रीडिंग मोड में दिखने वाले टेक्स्ट पर गिना गया: कोड गिना जाता है, फ्रंट मैटर और सूत्र नहीं। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर, सूत्र के हर %2$d वर्णों को एक शब्द मानकर।</string>
+    <string name="statistics_footnote_plain">टेक्स्ट जैसा लिखा है, वैसा ही गिना गया। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर।</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">बोल्ड</string>
     <string name="format_italic">इटैलिक</string>

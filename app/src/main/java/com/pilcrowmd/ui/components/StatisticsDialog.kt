@@ -145,8 +145,17 @@ private fun StatisticsRows(statistics: DocumentStatistics) {
             value = readingTime(statistics.readingMinutes, ::number, spoken = false),
             spoken = readingTime(statistics.readingMinutes, ::number, spoken = true),
         )
+        // Headings are null when the text was counted as plain text, Markdown syntax and formulas included.
         Text(
-            text = stringResource(R.string.statistics_footnote, DocumentStatistics.WORDS_PER_MINUTE),
+            text = if (statistics.headings == null) {
+                stringResource(R.string.statistics_footnote_plain, DocumentStatistics.WORDS_PER_MINUTE)
+            } else {
+                stringResource(
+                    R.string.statistics_footnote,
+                    DocumentStatistics.WORDS_PER_MINUTE,
+                    DocumentStatistics.FORMULA_CHARACTERS_PER_WORD,
+                )
+            },
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 12.dp),
         )

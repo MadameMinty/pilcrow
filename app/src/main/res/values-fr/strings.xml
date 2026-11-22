@@ -118,7 +118,8 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">Comptage…</string>
     <string name="statistics_out_of_memory">Mémoire insuffisante pour compter ce document.</string>
-    <string name="statistics_footnote">Compté sur le texte affiché en mode lecture : le code compte, le front matter non. Les lignes sont celles du fichier. Temps de lecture à %1$d mots par minute.</string>
+    <string name="statistics_footnote">Compté sur le texte affiché en mode lecture : le code compte, le front matter et les formules non. Les lignes sont celles du fichier. Temps de lecture à %1$d mots par minute, chaque groupe de %2$d caractères d\'une formule comptant pour un mot.</string>
+    <string name="statistics_footnote_plain">Compté sur le texte tel qu\'il est écrit. Les lignes sont celles du fichier. Temps de lecture à %1$d mots par minute.</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Gras</string>
     <string name="format_italic">Italique</string>
