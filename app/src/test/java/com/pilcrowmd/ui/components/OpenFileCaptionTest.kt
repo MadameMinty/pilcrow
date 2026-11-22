@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.folders.OpenFileLine
-import com.pilcrowmd.ui.theme.DarkColorScheme
 import io.github.rosemoe.sora.widget.CodeEditor
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -93,19 +92,5 @@ class OpenFileCaptionTest {
 
         compose.onNodeWithTag(OPEN_FILE_CAPTION_TAG).assertContentDescriptionEquals("File: plan.md, unsaved changes")
         compose.onNodeWithText("plan.md*", useUnmergedTree = true).assertExists()
-    }
-
-    /** The reader's line, a view of its own, shows and speaks the same. */
-    @Test
-    fun theReadersLineShowsAndSpeaksTheSame() {
-        val line = OpenFileCaptionView(ApplicationProvider.getApplicationContext())
-
-        line.bind(OpenFileLine("plan.md", listOf("Notes"), unsaved = true), DarkColorScheme, 1f)
-        assertEquals("Notes › plan.md*", line.text.toString())
-        assertEquals("File: Notes, plan.md, unsaved changes", line.contentDescription)
-
-        line.bind(OpenFileLine("plan.md", listOf("Notes")), DarkColorScheme, 1f)
-        assertEquals("Notes › plan.md", line.text.toString())
-        assertEquals("File: Notes, plan.md", line.contentDescription)
     }
 }

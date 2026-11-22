@@ -72,8 +72,7 @@ class WelcomeOpenButtonPositionTest {
     /**
      * At OS font 2.0 the six-recents rule alone leaves no gap, which would start the wordmark at the
      * top of the screen, under the settings gear. The gap has a floor at the gear button's bottom
-     * edge instead: the wordmark starts there for every count, and Open sits at 309.7 dp (261.7 dp
-     * without the floor).
+     * edge instead: the wordmark starts there for every count, and Open sits at 312.2 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi", fontScale = 2.0f)
@@ -84,7 +83,7 @@ class WelcomeOpenButtonPositionTest {
             composeRule.waitForIdle()
             val gearBottom = composeRule.onNodeWithContentDescription("Settings")
                 .fetchSemanticsNode().boundsInRoot.bottom
-            val wordmarkTop = composeRule.onNodeWithText("PilcrowMD", substring = true)
+            val wordmarkTop = composeRule.onNodeWithText("HederaMD", substring = true)
                 .fetchSemanticsNode().positionInRoot.y
             assertTrue(
                 "wordmark top $wordmarkTop px must not be above the gear's bottom $gearBottom px ($count recents)",
@@ -128,7 +127,7 @@ class WelcomeOpenButtonPositionTest {
 
     private companion object {
         const val SIX_RECENTS_OPEN_TOP_DP = 307.6f
-        const val LARGE_TEXT_OPEN_TOP_DP = 309.7f
+        const val LARGE_TEXT_OPEN_TOP_DP = 312.2f
 
         // Half a dp at 450 dpi (2.8125 px per dp): rounding of the gap, not a real overlap.
         const val HALF_DP_TOLERANCE_PX = 1.5f

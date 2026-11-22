@@ -3,10 +3,9 @@
 
 package com.pilcrowmd.ui.components
 
-import android.graphics.Paint
-import android.graphics.Rect
 import android.net.Uri
 import android.text.format.DateUtils
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,23 +54,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -87,18 +83,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 import com.pilcrowmd.viewmodel.RecentFileUi
-import kotlin.math.ceil
-
-private const val PILCROW = "¶"
 
 /**
- * Test handle for the ¶ mark. It is decorative — no text, no content description — and a golden
+ * Test handle for the hedera mark. It is decorative — no text, no content description — and a golden
  * cannot bound it: the welcome goldens' tolerance passes a 40dp shift, and the wordmark's
  * antialiased edges fall inside the mark's own luminance band, so no threshold reads it off an
  * image either. A semantics tag is what is left to assert its placement from.
@@ -106,7 +98,7 @@ private const val PILCROW = "¶"
 const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
 
 /**
- * The share of its line the "PilcrowMD" lockup may occupy before it is scaled down to fit.
+ * The share of its line the "HederaMD" lockup may occupy before it is scaled down to fit.
  *
  * This is a SAFETY MARGIN, not a taste decision. At the S24+'s real portrait viewport the lockup at
  * its design size measured 895px against 900px available — a 0.55% margin — and the final "D" left
@@ -117,6 +109,9 @@ const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
  * the last glyph off the release's headline element again.
  */
 private const val WORDMARK_WIDTH_BUDGET = 0.92f
+
+/** Text does not shrink exactly in step with its size, so a fitted lockup aims just under the budget. */
+private const val WORDMARK_FIT_SLACK = 0.99f
 
 /** The lockup's design size. Density-pixels, so the OS font scale never changes how big it draws. */
 private val WORDMARK_SIZE = 58.dp
@@ -133,7 +128,7 @@ private val RESERVED_RECENTS =
 
 /**
  * Welcome / start screen (shown when no file is open). Visual design per the
- * reference mockup: faint ¶ pilcrow serif watermark (upper third), purple-accent
+ * reference mockup: faint hedera watermark (upper third), green-accent
  * serif wordmark, sparkle divider, subtitle, cream "Open file" button, recent files
  * list, footer. All colors from the token layer.
  */
@@ -189,48 +184,24 @@ private fun YieldingTopGap(
 }
 
 /**
- * The faint ¶ brand mark, laid out so that **the top edge of its ink is the top edge of this
- * composable**. That is the whole point of it existing rather than a `Text`.
+ * The faint hedera brand mark. Its drawable's viewport is the glyph's ink box, so **the top edge of
+ * its ink is the top edge of this composable** and it can be anchored with a plain positive padding.
  *
- * A `Text` is laid out to the FONT's line box, and at this size Source Serif 4's ascent leaves
- * ~106dp of empty leading above the ¶'s ink. Anchoring the ink to anything therefore means
- * cancelling that leading, and the only way to cancel it on a `Text` is a negative offset — which
- * drags the glyph's clip rectangle up with it and strands a hard flat edge in mid-screen. So the
- * glyph is measured and drawn directly instead: [android.graphics.Paint.getTextBounds] returns the
- * INK box (relative to the drawing origin, y measured from the baseline and negative above it),
- * which is reported as this layout's height and used to place the baseline. There is no leading to
- * cancel and no negative offset anywhere.
- *
- * The reported WIDTH is the glyph's ADVANCE, not its ink, so that centring this composable places
- * the mark exactly where centring the old `Text` did — the mark moves vertically in this change and
- * in no other direction.
- *
- * The size is taken in [Dp] and converted at the current density on purpose: the mark is a brand
- * graphic, not body text, and must not scale with the OS accessibility font setting.
+ * The size is taken in [Dp]: the mark is a brand graphic, not body text, and must not scale with
+ * the OS accessibility font setting.
  */
 @Composable
-private fun PilcrowInkMark(fontSize: Dp, color: Color, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val density = LocalDensity.current
-    val paint = remember(context, density, fontSize, color) {
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = ResourcesCompat.getFont(context, R.font.source_serif_4_bold)
-            textSize = with(density) { fontSize.toPx() }
-            this.color = color.toArgb()
-        }
-    }
-    val ink = remember(paint) { Rect().also { paint.getTextBounds(PILCROW, 0, PILCROW.length, it) } }
-    Layout(
+private fun HederaMark(height: Dp, color: Color, modifier: Modifier = Modifier) {
+    val painter = painterResource(R.drawable.ic_hedera)
+    val aspect = painter.intrinsicSize.width / painter.intrinsicSize.height
+    Image(
+        painter = painter,
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(color),
         modifier = modifier
             .testTag(WELCOME_WATERMARK_TEST_TAG)
-            .drawBehind {
-                // ink.top is NEGATIVE (the ink starts above the baseline), so a baseline at
-                // -ink.top puts the ink's top edge on this node's own top edge — the anchor.
-                drawIntoCanvas { it.nativeCanvas.drawText(PILCROW, 0f, -ink.top.toFloat(), paint) }
-            },
-    ) { _, _ ->
-        layout(ceil(paint.measureText(PILCROW)).toInt(), ink.height()) {}
-    }
+            .size(width = height * aspect, height = height),
+    )
 }
 
 /** M-307: moves focus to [target] when this enters composition, in keyboard mode only. */
@@ -306,10 +277,10 @@ fun WelcomeScreen(
     var showClearConfirm by rememberSaveable { mutableStateOf(false) }
     // The wordmark is a brand graphic, not body text: size it in density-pixels (dp → sp at the
     // current density) so it stays stable under the OS accessibility font scale instead of
-    // ballooning/truncating. Identical to sp at the default scale. (The ¶ mark is sized the same
-    // way, in [PilcrowInkMark], which takes its size in dp directly.)
+    // ballooning/truncating. Identical to sp at the default scale. (The hedera mark takes its size
+    // in dp directly, in [HederaMark].)
     //
-    // The two edges the ¶ mark is anchored between, in root coordinates, so their difference is
+    // The two edges the hedera mark is anchored between, in root coordinates, so their difference is
     // this Box's own top-to-gear-bottom distance whatever sits above the screen. Written by
     // onGloballyPositioned during layout; read one frame later. Measuring beats deriving here: the
     // gear's bottom is 4dp of padding plus half a minimum-touch-target IconButton plus half a 22dp
@@ -332,44 +303,20 @@ fun WelcomeScreen(
             .background(c.primaryBackground)
             .onGloballyPositioned { boxTopInRoot = it.positionInRoot().y }
             // M-309: TalkBack speaks the pane title when the screen appears.
-            .semantics { paneTitle = "PilcrowMD" },
+            .semantics { paneTitle = "HederaMD" },
     ) {
-        // Large faint ¶ mark behind the wordmark. It is BACKGROUND TEXTURE, not a frame: its ink
+        // Large faint hedera mark behind the wordmark. It is BACKGROUND TEXTURE, not a frame: its ink
         // is narrower than the wordmark and the word overhangs it, which is intentional.
         //
-        // WHERE IT SITS IS A RULE, NOT A NUMBER: the TOP EDGE OF THE ¶'s INK sits on the BOTTOM
+        // WHERE IT SITS IS A RULE, NOT A NUMBER: the TOP EDGE OF THE MARK'S INK sits on the BOTTOM
         // EDGE OF THE SETTINGS GEAR, in both orientations. That edge is read from the layout below
         // (`gearBottomInRoot`), so moving the gear, repadding it or resizing its glyph moves the
-        // mark with it. The figure it replaced — `padding(top = 40.dp)` — was a tuned number that
-        // put the mark far too low in landscape and let the wordmark cross its bowl in portrait.
+        // mark with it. No negative offset: [HederaMark]'s box IS the ink, so a positive padding
+        // expresses the rule, and the only cut that remains is the screen's own bottom edge.
         //
-        // DO NOT enlarge it. DO NOT give it a negative offset. The offset ban is why this is drawn
-        // by [PilcrowInkMark] and not by a `Text`: a `Text` is 106dp of empty leading above the
-        // glyph's ink at this size, so anchoring its INK to an edge 39dp down the screen would have
-        // meant placing the Text at -67dp. A negative offset drags the clip rectangle up with the
-        // glyph and strands a hard flat edge in MID-SCREEN — that defect reached a device once, at
-        // 620dp with offset(y = -206.dp). [PilcrowInkMark] has no leading to cancel: its box IS the
-        // ink, so a POSITIVE padding expresses the rule exactly, and the only cut that remains is
-        // the screen's own bottom edge, which is flush and invisible.
-        //
-        // 280dp is the ORIGINAL size and not a free parameter. It was enlarged to 324dp during the
-        // PilcrowMD rename on the theory that a wider wordmark needed a wider mark behind it, and the
-        // device rejected that: the ¶ reached down to the Open button in portrait, and in landscape
-        // the wordmark sat on the bottom edge.
-        //
-        // DO NOT tune toward "it clears the viewport". At 280dp it does not clear the S24+ — it bleeds
-        // a few dp off the bottom edge in landscape, which is the harmless flush case above, and is
-        // what the pre-rename composition did too. No size clears every phone; a 360dp-wide one
-        // overruns even at 280dp. So there is no dp figure here on purpose: ASK THE DEVICE with
-        // `adb shell wm size` and `adb shell wm density`, and never read geometry off a golden. A
-        // hardcoded viewport in this comment once went stale against the hardware and a whole round
-        // of reasoning was correct arithmetic on a screen nobody owns.
-        //
-        // The goldens do NOT guard this placement and must not be cited as if they did: their 0.05
-        // tolerance passes a 40dp shift and an 11% size change over a mark drawn at 0.06 alpha, and
-        // the wordmark's antialiased edges fall inside the mark's own luminance band, so no
-        // threshold can bound the glyph from an image either. WelcomeWatermarkAnchorTest reads the
-        // rule off the layout instead, in both orientations.
+        // The goldens do NOT guard this placement: their 0.05 tolerance passes a 40dp shift over a
+        // mark drawn at 0.06 alpha. WelcomeWatermarkAnchorTest reads the rule off the layout instead,
+        // in both orientations.
         //
         // Composed only once the gear has been measured — one frame later, at 6% alpha, which is
         // why this is a plain null check and not a placeholder.
@@ -382,8 +329,8 @@ fun WelcomeScreen(
             (gearButtonBottomInRoot - boxTopInRoot).takeIf { it.isFinite() }?.toDp() ?: 0.dp
         }
         if (gearBottom != null) {
-            PilcrowInkMark(
-                fontSize = 280.dp,
+            HederaMark(
+                height = 230.dp,
                 color = c.primaryText.copy(alpha = 0.06f),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -431,7 +378,7 @@ fun WelcomeScreen(
                         // no breathing room and pushes the fallback link off screen, which a device
                         // pass rejected. 206dp rather than the
                         // original 186dp because the wordmark font dropped 72dp -> 58dp to fit the
-                        // longer "PilcrowMD": the text block is shorter, and the 20dp puts the
+                        // longer "HederaMD": the text block is shorter, and the 20dp puts the
                         // divider, tagline and CTA back on their original rows.
                         YieldingTopGap(
                             viewportHeight = viewportHeight,
@@ -501,19 +448,19 @@ fun WelcomeScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                // Serif wordmark over the faint ¶ watermark (drawn in the outer Box). One
+                                // Serif wordmark over the faint hedera watermark (drawn in the outer Box). One
                                 // continuous string at a uniform size: the accent brackets the lockup at both
-                                // ends (P … MD) so "MD" reads as part of the mark, not as a suffix or a title.
+                                // ends (H … MD) so "MD" reads as part of the mark, not as a suffix or a title.
                                 //
                                 // SHRINK TO FIT THE LINE, never grow past the design size. The lockup is
                                 // measured against the width it actually has and scaled down only if it
                                 // does not fit inside [WORDMARK_WIDTH_BUDGET]; where it already fits it
                                 // renders untouched. `softWrap = false` is the second half of the rule and
                                 // the more important half: should a fit ever be missed, the run must run
-                                // past its box rather than break "PilcrowMD" in the middle of a word.
+                                // past its box rather than break "HederaMD" in the middle of a word.
                                 val wordmark = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = c.accent)) { append("P") }
-                                    withStyle(SpanStyle(color = c.primaryText)) { append("ilcrow") }
+                                    withStyle(SpanStyle(color = c.accent)) { append("H") }
+                                    withStyle(SpanStyle(color = c.primaryText)) { append("edera") }
                                     withStyle(SpanStyle(color = c.accent)) { append("MD") }
                                 }
                                 val measurer = rememberTextMeasurer()
@@ -540,7 +487,7 @@ fun WelcomeScreen(
                                     val fittedDp = if (natural == 0 || natural <= budget) {
                                         WORDMARK_SIZE
                                     } else {
-                                        WORDMARK_SIZE * (budget / natural)
+                                        WORDMARK_SIZE * (budget / natural) * WORDMARK_FIT_SLACK
                                     }
                                     val fitted = with(LocalDensity.current) { fittedDp.toSp() }
                                     Text(
@@ -591,7 +538,7 @@ fun WelcomeScreen(
 
                                 // Cream CTA. M-117: while disabled it is dimmed with OPAQUE colours, the
                                 // dimmed colour pre-mixed with the screen background, not with alpha:
-                                // it is the one dimmed action with a FILL, and it sits over the ¶
+                                // it is the one dimmed action with a FILL, and it sits over the hedera
                                 // watermark, so a translucent fill let the watermark show through it as a
                                 // dark band. Flat while disabled, as a disabled button is.
                                 val ctaFill = c.creamButton.dimmedOverWhen(isLoading, c.primaryBackground)
@@ -731,7 +678,7 @@ fun WelcomeScreen(
                     imageVector = Icons.Outlined.Settings,
                     contentDescription = settingsLabel,
                     tint = c.secondaryText,
-                    // The ¶ mark's anchor: the gear GLYPH's bottom edge, not the 48dp touch target's.
+                    // The hedera mark's anchor: the gear GLYPH's bottom edge, not the 48dp touch target's.
                     modifier = Modifier
                         .size(22.dp)
                         .onGloballyPositioned {
@@ -1059,7 +1006,7 @@ internal fun RecentRow(
  * exactly like an enabled one. The opacity is a theme token; every colour stays a token.
  *
  * Translucent by design, which is right for a control with no fill of its own (an outline, text, an
- * icon): whatever is behind it, the scrolling ¶ watermark included, already shows through it when it
+ * icon): whatever is behind it, the scrolling hedera watermark included, already shows through it when it
  * is enabled, so dimming cannot reveal anything new. A FILLED control is different: dimming turns
  * its opaque fill translucent. The Open file button is the one such control, and uses
  * [dimmedOverWhen] instead.

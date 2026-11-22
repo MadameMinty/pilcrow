@@ -1,6 +1,6 @@
-<!-- Download badge for the PDF-export icon: brand-purple disc + white down-arrow. Rendered as an
+<!-- Download badge for the PDF-export icon: brand-green disc + dark down-arrow. Rendered as an
      untinted Compose Image so it keeps its colour while the line-art (ic_pdf_export.xml) is theme-
-     tinted. Purple #8E7CD6 = DarkColorScheme.accent (the canonical brand accent, kept FIXED across
+     tinted. Green #9ED67C = DarkColorScheme.accent, arrow #23331C = its onAccent (the canonical brand accent, kept FIXED across
      themes; it can't reference the Compose token from XML). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -9,15 +9,15 @@
     android:viewportHeight="24">
     <path
         android:pathData="M13.3 18.2 a4.1 4.1 0 1 0 8.2 0 a4.1 4.1 0 1 0 -8.2 0 Z"
-        android:fillColor="#8E7CD6" />
+        android:fillColor="#9ED67C" />
     <path
         android:pathData="M17.4 16.2 V20.2"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#23331C"
         android:strokeWidth="1.3"
         android:strokeLineCap="round" />
     <path
         android:pathData="M15.8 18.5 L17.4 20.3 L19 18.5"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#23331C"
         android:strokeWidth="1.3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />

@@ -17,13 +17,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.ui.screen.MainScreen
+import com.pilcrowmd.ui.theme.HederaMaterialColors
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
 import com.pilcrowmd.viewmodel.NotesFoldersViewModel
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 
-/** Bounded minimum the branded splash stays up so its lines→¶ morph plays. */
+/** Bounded minimum the branded splash stays up so its lines→hedera morph plays. */
 private const val SPLASH_MIN_DISPLAY_MS = 900L
 
 /** Saved-state key: the Activity's current intent has already been handed to the app (M-139). */
@@ -61,7 +62,7 @@ class MainActivity : AppCompatActivity() {
         // no save-path contact.
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Hold the splash for a brief, BOUNDED minimum so the lines→¶ morph actually plays before it
+        // Hold the splash for a brief, BOUNDED minimum so the lines→hedera morph actually plays before it
         // dismisses. On a fast device first-frame-ready is near-instant, so without this the animation
         // was imperceptible ("too quick / unfinished"). This is a fixed *upper bound*, not an
         // indefinite gate: the condition becomes false after SPLASH_MIN_DISPLAY_MS regardless of app
@@ -172,7 +173,7 @@ fun PilcrowApp(
     onIntentConsumed: () -> Unit,
     launchedToOpenFile: Boolean = false,
 ) {
-    MaterialTheme {
+    MaterialTheme(colorScheme = HederaMaterialColors) {
         // Obtain the composition root (AppContainer) from the Application instance.
         // applicationContext is always available and never destroyed until process death,
         // so this is safe for retained ViewModels (Safeguard: ViewModel never holds

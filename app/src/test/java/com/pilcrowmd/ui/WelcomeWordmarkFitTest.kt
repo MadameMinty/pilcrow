@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The "PilcrowMD" lockup must never break mid-word, and must not sit at the edge of the width it
+ * The "HederaMD" lockup must never break mid-word, and must not sit at the edge of the width it
  * has. This is the release's headline element, so "it happens to fit" is not good enough.
  *
  * WHY A HEADROOM ASSERT AND NOT "does it fit". Measured on the S24+'s real portrait viewport
@@ -109,7 +109,7 @@ class WelcomeWordmarkFitTest {
     }
 
     private companion object {
-        const val WORDMARK = "PilcrowMD"
+        const val WORDMARK = "HederaMD"
 
         /**
          * 32dp of `padding(horizontal = ...)` at 450dpi (density 2.8125) = 90px a side.

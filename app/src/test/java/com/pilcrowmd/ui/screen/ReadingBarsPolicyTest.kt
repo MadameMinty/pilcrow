@@ -71,6 +71,29 @@ class ReadingBarsPolicyTest {
         }
     }
 
+    private val edit = ReadingPlace(ViewMode.EDITOR, "a")
+    private val read = ReadingPlace(ViewMode.READER, "a")
+
+    @Test
+    fun `a switch from Edit to Read in the same document shows the bars first`() =
+        assertTrue(switchedToRead(before = edit, now = read))
+
+    @Test
+    fun `a document that opens straight into Read does not`() {
+        assertFalse(switchedToRead(before = null, now = read))
+        assertFalse(switchedToRead(before = ReadingPlace(ViewMode.READER, null), now = read))
+        assertFalse(
+            "another document was in Edit",
+            switchedToRead(before = ReadingPlace(ViewMode.EDITOR, "b"), now = read),
+        )
+    }
+
+    @Test
+    fun `staying in Read, or going to Edit, is not a switch to Read`() {
+        assertFalse(switchedToRead(before = read, now = read))
+        assertFalse(switchedToRead(before = read, now = edit))
+    }
+
     // Screen 2340 px tall, strips of 136 px (top) and 68 px (bottom), 40 px to count as a swipe.
     private val strips = EdgeStrips(top = 136f, bottom = 68f)
 

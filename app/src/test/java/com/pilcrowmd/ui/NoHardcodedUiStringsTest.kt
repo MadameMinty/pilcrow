@@ -65,7 +65,7 @@ class NoHardcodedUiStringsTest {
         /** file suffix to line fragment; the reason for each is beside it. */
         val ALLOWED: List<Pair<String, String>> = listOf(
             // Specimen text drawn in the chosen font and in the code font; a fixture, not UI copy.
-            "SettingsScreen.kt" to "The quick brown fox",
+            "SettingsScreen.kt" to "Sphinx of black quartz",
             "SettingsScreen.kt" to "val sample = 42",
             // The "A" glyph on the smaller and larger text buttons; spoken text is a resource.
             "SettingsScreen.kt" to "text = \"A\"",
@@ -73,7 +73,7 @@ class NoHardcodedUiStringsTest {
             // names on disk, so they stay as written. Owner call recorded in DECISIONS NEW-127.
             "MainScreen.kt" to "Launcher.launch(\"",
             // The brand name.
-            "LicensesScreen.kt" to "text = \"PilcrowMD\"",
+            "LicensesScreen.kt" to "text = \"Hedera\"",
             // Subject lines of e-mails to the developer, who filters on them; not shown in the app.
             "ContactLinks.kt" to "Uri.encode(\"PilcrowMD\")",
         )

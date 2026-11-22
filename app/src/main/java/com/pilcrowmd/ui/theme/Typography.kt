@@ -132,11 +132,10 @@ object PilcrowTypography {
 
     /**
      * Caption font size: the line that names the open file.
-     * Base value: 12sp, the smallest size the screens use for secondary text.
-     * Consumed: OpenFileCaption.kt (the editor's line: a Compose Text, so it follows the system font size
-     * only) and ReaderOpenFileHeader.kt (the reader's line, times the reader's font scale).
+     * Consumed: OpenFileCaption.kt, the one line every mode shows: a Compose Text, so it follows the
+     * system font size only, never the reading or edit text size.
      */
-    const val CAPTION_FONT_SIZE_SP: Float = 12f
+    const val CAPTION_FONT_SIZE_SP: Float = 9.6f
 
     /**
      * Footnote definition font size — one step down from body prose, so a note reads as an aside.
