@@ -299,8 +299,8 @@ val LightColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFFE0D6C2),
     searchHighlight = Color(0xFFEAD9A0),
     searchHighlightFocused = Color(0xFFE3B94E),
-    accent = Color(0xFF79A85C),
-    onAccent = Color(0xFFFBF6EC), // light text reads on the deeper light-theme accent
+    accent = Color(0xFF79A85C), // 2.42:1 on the page
+    onAccent = Color(0xFFFBF6EC), // 2.58:1 on the accent
     error = Color(0xFFB23B30), // red status surface
     onError = Color(0xFFFBF6EC),
     creamButton = Color(0xFF2E2A24),
@@ -309,7 +309,7 @@ val LightColorScheme = PilcrowColorScheme(
     // May need a visual pass if adjustment is needed.
     scrimOverlay = Color.Black.copy(alpha = 0.32f),
     codeSyntax = LightCodeSyntax,
-    footnoteMarker = Color(0xFF71C43F), // more saturated than accent, so a small raised digit is findable
+    footnoteMarker = Color(0xFF71C43F), // more saturated than accent; 1.90:1 on the page
     link = Color(0xFF00796B), // M-219: 4.65:1 on the page (the platform teal was 1.63:1)
     callouts = LightCalloutColors,
 )
@@ -341,7 +341,7 @@ val PrintColorScheme = PilcrowColorScheme(
     toolbarBorder = Color(0xFFE0E0E0), // Light gray toolbar border (hidden in PDF)
     searchHighlight = Color(0xFFFFFFCC), // Pale yellow highlight (not used in PDF)
     searchHighlightFocused = Color(0xFFFFDD00), // Bright yellow (not used in PDF)
-    accent = Color(0xFF5F8A4A), // Muted green (desaturated for print safety)
+    accent = Color(0xFF5F8A4A), // muted green, 4.02:1 on the white page
     onAccent = Color(0xFFFFFFFF), // save-toast tokens are on-screen only; set for completeness
     error = Color(0xFFB23B30),
     onError = Color(0xFFFFFFFF),
