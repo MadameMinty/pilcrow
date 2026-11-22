@@ -1133,7 +1133,7 @@ constructor(
         viewModelScope.launch { storage.clearRecents() }
     }
 
-    // Fully qualified, as some calls above: an import would move the lines the ktlint baseline names.
+    // Counts the open document for the Statistics dialog.
     private val statistics =
         com.pilcrowmd.domain.usecase.CountStatisticsUseCase(parseHeadingsUseCase::parseTree)
 
