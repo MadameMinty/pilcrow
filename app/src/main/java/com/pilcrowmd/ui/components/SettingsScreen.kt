@@ -85,6 +85,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.PdfColors
@@ -609,7 +610,11 @@ private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) 
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
         val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
         val gapsPx = with(density) { (2 * 8).dp.toPx() }
-        val iconsFit = widestLabelPx + chromePx <= (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
+        val thirdPx = (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
+        val iconsFit = widestLabelPx + chromePx <= thirdPx
+        // Without icons, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
+        val bareChromePx = with(density) { (2 * 12 + 2 * 1).dp.toPx() }
+        val labelScale = if (iconsFit) 1f else ((thirdPx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
         // The options share the tallest one's height, so a label that wraps does not leave one taller.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
@@ -618,6 +623,7 @@ private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) 
             THEME_CHOICES.forEach { choice ->
                 ThemeOption(
                     icon = choice.icon.takeIf { iconsFit },
+                    labelScale = labelScale,
                     label = stringResource(choice.labelRes),
                     selected = themeMode == choice.mode,
                     onClick = { onThemeSelected(choice.mode) },
@@ -637,6 +643,7 @@ private val CHOICE_MIN_HEIGHT = 42.dp
 private fun ThemeOption(
     icon: ImageVector?,
     label: String,
+    labelScale: Float = 1f,
     selected: Boolean,
     enabled: Boolean = true,
     subtitle: String? = null,
@@ -669,7 +676,14 @@ private fun ThemeOption(
             Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
         }
         Column {
-            Text(text = label, color = contentColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(
+                text = label,
+                color = contentColor,
+                fontSize = 13.sp * labelScale,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
             if (subtitle != null) {
                 Text(text = subtitle, color = c.secondaryText.copy(alpha = 0.7f), fontSize = 10.sp)
             }
@@ -816,8 +830,12 @@ private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, line
         TextUnit.Unspecified
     } else {
         // One line's height with no line height set is the font's ascent to descent, as in a TextView.
-        val naturalPx = remember(style, density) { measurer.measure(text = "A", style = style).size.height }
-        with(density) { (naturalPx * lineSpacingMultiplier).toSp() }
+        // As a multiple of the font size (em), so no sp conversion, non-linear at large font scales,
+        // comes between the measured and the drawn size.
+        val naturalPerEm = remember(style, density) {
+            measurer.measure(text = "A", style = style).size.height / with(density) { style.fontSize.toPx() }
+        }
+        (naturalPerEm * lineSpacingMultiplier).em
     }
     Text(
         text = text,

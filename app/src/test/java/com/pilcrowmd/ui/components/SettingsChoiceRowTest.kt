@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.text.TextLayoutResult
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -68,4 +70,16 @@ class SettingsChoiceRowTest {
     @Test
     @Config(qualifiers = "w360dp-h800dp-night-xxhdpi", fontScale = 1.3f)
     fun withALargerSystemFontOnANarrowScreen() = assertOneRowOfTallChoices()
+
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = 2.0f)
+    fun atTheLargestSystemFontNoThemeLabelBreaks() {
+        assertOneRowOfTallChoices()
+        listOf("Dark", "AMOLED", "Light").forEach { label ->
+            val node = composeRule.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().first()
+            val results = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            assertEquals("$label on one line", 1, results.single().lineCount)
+        }
+    }
 }

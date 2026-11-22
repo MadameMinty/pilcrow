@@ -130,7 +130,13 @@ class SettingsSampleFitTest {
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-night-xxhdpi", fontScale = 1.0f)
-    fun theWrappedReadingSampleIsLineSpacedAsReadMode() {
+    fun theWrappedReadingSampleIsLineSpacedAsReadMode() = assertLineSpacedAsReadMode()
+
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = LARGEST_SYSTEM_FONT)
+    fun theWrappedReadingSampleIsLineSpacedAsReadModeAtTheLargestSystemFont() = assertLineSpacedAsReadMode()
+
+    private fun assertLineSpacedAsReadMode() {
         previewScale = LARGEST_SCALE
         show()
         val off = FontSets.ALL.mapNotNull { set ->
@@ -154,5 +160,8 @@ class SettingsSampleFitTest {
 
         /** One step up from the default system font size. */
         const val LARGER_SYSTEM_FONT = 1.15f
+
+        /** Android's largest system font size; the sp to px conversion is non-linear up there. */
+        const val LARGEST_SYSTEM_FONT = 2.0f
     }
 }
