@@ -100,6 +100,7 @@ class Styled(val runs: List<StyleRun>, val fenceAtEnd: OpenFence?)
  *
  * No run is ever empty, and runs of different kinds may nest (a bold word inside a heading).
  */
+@Suppress("TooManyFunctions") // One per shape a line can take, and the questions the editor asks of the text.
 object HybridStyler {
 
     private const val MAX_FENCE_INDENT = 3
@@ -338,6 +339,13 @@ object HybridStyler {
         while (i < end) if (text[i] == ' ' || text[i] == '\t') i++ else return false
         return true
     }
+
+    /**
+     * Whether the text's first line is a list item, a quote or a thematic break, which the reader
+     * pads more than a paragraph as a first block. A front matter line is none of them.
+     */
+    fun startsSetApart(text: CharSequence, frontMatterEnd: Int = frontMatterEnd(text)): Boolean =
+        frontMatterEnd == 0 && styleLine(text, 0, lineEnd(text, 0), null, LineKind.OTHER).setApart
 
     /** Where the front matter ends (the offset after its closing line's newline), or 0 for none. */
     fun frontMatterEnd(text: CharSequence): Int {

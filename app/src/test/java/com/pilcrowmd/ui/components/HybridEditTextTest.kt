@@ -254,17 +254,26 @@ class HybridEditTextTest {
         assertStyledAsFresh(box, "one letter")
     }
 
-    /** The edited box must be laid out exactly as a box given the same text at once is: every line's start and top. */
+    /**
+     * The edited box must be laid out exactly as a box given the same text at once is: the room above
+     * the text, and every line's start and top.
+     */
     private fun assertLaidOutAsFresh(box: HybridEditText, after: String) {
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         box.measure(
             View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
+        val fresh = editor(box.fileText())
         val a = box.layout
-        val b = editor(box.fileText()).layout
+        val b = fresh.layout
         fun lines(l: android.text.Layout) = (0..l.lineCount).map { "${l.getLineStart(it)}@${l.getLineTop(it)}" }
         assertEquals("lines after $after of\n${box.fileText()}", lines(b), lines(a))
+        assertEquals(
+            "room above the text after $after of\n${box.fileText()}",
+            fresh.totalPaddingTop,
+            box.totalPaddingTop,
+        )
     }
 
     @Test
@@ -453,6 +462,7 @@ class HybridEditTextTest {
     /** A box set up as the screen sets it up, paddings included. */
     private fun screenBox(text: String, fontSet: FontSet = FontSets.DEFAULT): HybridEditText =
         HybridEditText(context).apply {
+            layoutParams = ViewGroup.LayoutParams(WIDTH, ViewGroup.LayoutParams.WRAP_CONTENT)
             look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, fontSet)
             configureHybridBox(this, context, DarkColorScheme, fontScale = 1f)
             setFileText(text)
@@ -463,11 +473,11 @@ class HybridEditTextTest {
             layout(0, 0, WIDTH, measuredHeight)
         }
 
-    /** The screen's box: its top padding and the first line's room above its baseline, in px. */
-    private fun firstBaseline(text: String, fontSet: FontSet): Int {
-        val box = screenBox(text, fontSet)
-        return box.paddingTop + box.layout.getLineBaseline(0)
-    }
+    /** The screen's box: its room above the text and the first line's above its baseline, in px. */
+    private fun firstBaseline(text: String, fontSet: FontSet = FontSets.DEFAULT): Int =
+        screenBox(text, fontSet).firstBaseline()
+
+    private fun HybridEditText.firstBaseline(): Int = totalPaddingTop + layout.getLineBaseline(0)
 
     @Test
     @org.robolectric.annotation.Config(qualifiers = DENSE)
@@ -524,6 +534,61 @@ class HybridEditTextTest {
                 )
             }
         }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `a first list item, quote or rule's baseline is as far below the box's top as the reader's`() {
+        FontSets.ALL.forEach { fontSet ->
+            val reader = readerFirstBaseline(ProseBlockEntry.PROSE_VERTICAL_PADDING_DP, 1f, fontSet)
+            SET_APART_BLOCKS.forEach { block ->
+                assertEquals("${fontSet.id}: $block", reader, firstBaseline("$block\n\npara\n", fontSet))
+            }
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = DENSE)
+    fun `the first baseline follows an edit that changes what the first line is`() {
+        val paragraph = readerFirstBaseline(ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP, 1f, FontSets.DEFAULT)
+        val list = readerFirstBaseline(ProseBlockEntry.PROSE_VERTICAL_PADDING_DP, 1f, FontSets.DEFAULT)
+        val box = screenBox("item\n\npara\n")
+        fun baseline(): Int {
+            box.measure(
+                View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            return box.firstBaseline()
+        }
+        assertEquals("a paragraph", paragraph, baseline())
+        box.typeAt(0, "-")
+        assertEquals("a dash alone is a paragraph", paragraph, baseline())
+        box.typeAt(1, " ")
+        assertEquals("a paragraph made a list item", list, baseline())
+        val frontMatter = "---\nk: v\n---\n"
+        box.typeAt(0, frontMatter)
+        // The front matter's first line is the first line now, as it is above a paragraph.
+        val aboveParagraph = screenBox(frontMatter + "item\n\npara\n").firstBaseline()
+        assertEquals("front matter above the list", aboveParagraph, baseline())
+        box.text!!.delete(0, frontMatter.length)
+        assertEquals("the front matter gone", list, baseline())
+        box.text!!.delete(0, 2)
+        assertEquals("a list item made a paragraph", paragraph, baseline())
+    }
+
+    @Test
+    fun `the room above the text follows edits of the first line as a fresh box has it`() {
+        val box = editor("item\n\npara\n")
+        box.typeAt(0, "> ")
+        assertLaidOutAsFresh(box, "a paragraph made a quote")
+        box.text!!.replace(0, 1, "-")
+        assertLaidOutAsFresh(box, "a quote made a list item")
+        box.typeAt(0, "---\nk: v\n---\n")
+        assertLaidOutAsFresh(box, "front matter above the list")
+        box.text!!.delete(0, 1)
+        assertLaidOutAsFresh(box, "the front matter broken")
+        box.text!!.delete(0, box.fileText().indexOf("item"))
+        assertLaidOutAsFresh(box, "a list item made a paragraph")
     }
 
     @Test
@@ -620,5 +685,8 @@ class HybridEditTextTest {
         const val SECTIONS = 200
         const val LAYOUT_FUZZ_EDITS = 400
         const val TAP_MILLIS = 50L
+
+        /** The first blocks the reader pads as a list, a quote or a rule, not as a paragraph. */
+        val SET_APART_BLOCKS = listOf("- item", "1. item", "- [ ] task", "> quote", "---", "***")
     }
 }
