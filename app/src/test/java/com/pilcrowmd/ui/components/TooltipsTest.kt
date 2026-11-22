@@ -154,6 +154,19 @@ class TooltipsTest {
         composeRule.onNodeWithText("Search").assertIsDisplayed()
     }
 
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aMouseButtonHeldPastTheLongPressTimeoutStillClicks() {
+        showToolbar(ViewMode.READER)
+        composeRule.onNodeWithContentDescription("Search").performMouseInput {
+            moveTo(center)
+            press()
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis * 2)
+            release()
+        }
+        assertEquals(1, clicks)
+    }
+
     @Test
     fun aLongPressDoesNotClick() {
         showToolbar(ViewMode.READER)

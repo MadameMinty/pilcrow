@@ -53,12 +53,17 @@ fun Tooltip(text: String, modifier: Modifier = Modifier, content: @Composable ()
     )
 }
 
-/** Watches from the pass that runs before [Tooltip]'s content, and keeps the release of a long press from it. */
+/**
+ * Watches a finger or stylus from the pass that runs before [Tooltip]'s content, and keeps the release
+ * of a long press from it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.showOnLongPress(state: TooltipState, scope: CoroutineScope) = pointerInput(state) {
     awaitEachGesture {
         val pass = PointerEventPass.Initial
-        awaitFirstDown(requireUnconsumed = false, pass = pass)
+        val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+        // A mouse has hover for this; its held click stays a click.
+        if (down.type != PointerType.Touch && down.type != PointerType.Stylus) return@awaitEachGesture
         val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
             waitForUpOrCancellation(pass)
             true
