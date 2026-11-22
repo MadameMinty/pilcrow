@@ -49,7 +49,7 @@ class OpenFileCaptionTest {
     }
 
     @Test
-    fun aNoteFromMyFoldersShowsItsFolderPathAndTalkBackReadsItOnce() {
+    fun aNoteFromVaultsShowsItsFolderPathAndTalkBackReadsItOnce() {
         showEditor(OpenFileLine("plan.md", listOf("Notes", "projects")))
 
         compose.onNodeWithTag(OPEN_FILE_CAPTION_TAG).assertContentDescriptionEquals("File: Notes, projects, plan.md")

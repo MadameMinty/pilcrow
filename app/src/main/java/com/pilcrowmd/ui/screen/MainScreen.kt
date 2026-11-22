@@ -641,7 +641,7 @@ fun MainScreen(
         }
     }
 
-    // "Browse all files" fallback picker. Uses OpenAnyDocument (no EXTRA_MIME_TYPES) so EVERY openable
+    // Browse fallback picker. Uses OpenAnyDocument (no EXTRA_MIME_TYPES) so EVERY openable
     // file is selectable — OpenDocument's `arrayOf("*/*")` left non-Markdown files greyed on Samsung's
     // picker (it doesn't treat a literal "*/*" mime entry as "all"; S24+ UAT). Same read-only load.
     val openAnyFileLauncher = rememberLauncherForActivityResult(
@@ -1111,7 +1111,7 @@ fun MainScreen(
                                     // Default: soft-filter the picker to text/Markdown so document
                                     // files surface and binaries (PNG/PDF) don't. Providers that
                                     // mislabel .md as application/octet-stream are served by the
-                                    // "Browse all files" fallback below (onOpenAnyFile).
+                                    // Browse fallback below (onOpenAnyFile).
                                     filePickerLauncher.launch(
                                         arrayOf("text/markdown", "text/plain", "text/*"),
                                     )

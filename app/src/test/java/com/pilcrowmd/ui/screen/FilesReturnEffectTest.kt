@@ -54,7 +54,7 @@ class FilesReturnEffectTest {
     }
 
     @Test
-    fun aRotationKeepsTheNoteOpenedFromMyFolders() {
+    fun aRotationKeepsTheNoteOpenedFromVaults() {
         val tester = StateRestorationTester(compose)
         show(tester)
         compose.runOnIdle { picks!!.picked(x) }
@@ -69,7 +69,7 @@ class FilesReturnEffectTest {
     }
 
     @Test
-    fun aRestoreAfterProcessDeathDoesNotReopenMyFoldersOverTheNote() {
+    fun aRestoreAfterProcessDeathDoesNotReopenVaultsOverTheNote() {
         val tester = StateRestorationTester(compose)
         show(tester)
         compose.runOnIdle { picks!!.picked(x) }
@@ -90,7 +90,7 @@ class FilesReturnEffectTest {
     }
 
     @Test
-    fun pickingTheNoteThatIsAlreadyOpenCountsAsOpenedFromMyFolders() {
+    fun pickingTheNoteThatIsAlreadyOpenCountsAsOpenedFromVaults() {
         val tester = StateRestorationTester(compose)
         show(tester)
         openNote(x) // opened some other way

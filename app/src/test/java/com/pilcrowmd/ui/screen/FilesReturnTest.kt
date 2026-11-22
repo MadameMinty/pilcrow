@@ -51,7 +51,7 @@ class FilesReturnTest {
     }
 
     @Test
-    fun closingANoteOpenedFromMyFoldersReopensMyFolders() {
+    fun closingANoteOpenedFromVaultsReopensVaults() {
         val screen = Screen()
         screen.pickInFiles(b)
         screen.documentBecomes(b)
@@ -84,7 +84,7 @@ class FilesReturnTest {
     }
 
     @Test
-    fun theDirtyNoteClosingWhileTheOpenWaitsDoesNotReopenMyFolders() {
+    fun theDirtyNoteClosingWhileTheOpenWaitsDoesNotReopenVaults() {
         val screen = Screen()
         screen.documentBecomes(a)
         screen.pickInFiles(b)
@@ -94,7 +94,7 @@ class FilesReturnTest {
     }
 
     @Test
-    fun aNoteReachedFromTheOneOpenedFromMyFoldersGoesBackToWelcome() {
+    fun aNoteReachedFromTheOneOpenedFromVaultsGoesBackToWelcome() {
         val screen = Screen()
         screen.pickInFiles(b)
         screen.documentBecomes(b)
@@ -123,7 +123,7 @@ class FilesReturnTest {
     }
 
     @Test
-    fun aPickCancelledWhileTheNoteOpenedFromMyFoldersIsStillOpenKeepsItsReturn() {
+    fun aPickCancelledWhileTheNoteOpenedFromVaultsIsStillOpenKeepsItsReturn() {
         // a is open from Vaults, b is picked over it, and the unsaved-changes prompt is dismissed.
         val screen = Screen()
         screen.pickInFiles(a)

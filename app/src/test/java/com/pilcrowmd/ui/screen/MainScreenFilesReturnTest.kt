@@ -222,7 +222,7 @@ class MainScreenFilesReturnTest {
     }
 
     /** Welcome's row to Vaults, then the note's row in the list. */
-    private fun openFromMyFolders(vm: MarkdownViewModel, name: String, uri: Uri) {
+    private fun openFromVaults(vm: MarkdownViewModel, name: String, uri: Uri) {
         compose.onNodeWithText("Vaults").performClick()
         compose.waitForIdle()
         pickInList(name)
@@ -238,7 +238,7 @@ class MainScreenFilesReturnTest {
     }
 
     /** The reader's own way to Vaults, with a note open. */
-    private fun openMyFoldersFromReader() {
+    private fun openVaultsFromReader() {
         compose.onNodeWithContentDescription("More actions").performClick()
         compose.onNodeWithText("Vaults").performClick()
         compose.waitForIdle()
@@ -283,12 +283,12 @@ class MainScreenFilesReturnTest {
         compose.waitForIdle()
     }
 
-    private fun assertMyFoldersShown(shown: Boolean) {
+    private fun assertVaultsShown(shown: Boolean) {
         compose.onAllNodesWithContentDescription("Add folder").assertCountEquals(if (shown) 1 else 0)
     }
 
     @Test
-    fun aNoteOpenedFromMyFoldersClosesBackToMyFolders() {
+    fun aNoteOpenedFromVaultsClosesBackToVaults() {
         val vm = viewModel()
         showMainScreen(vm)
         compose.onNodeWithText("Vaults").performClick() // Welcome's row
@@ -298,16 +298,16 @@ class MainScreenFilesReturnTest {
         }
         compose.onNodeWithContentDescription("plan.md").performClick()
         awaitNoteOpen(vm)
-        assertMyFoldersShown(false)
+        assertVaultsShown(false)
 
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
         assertEquals(null, vm.currentDocument.value)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
-    fun systemBackFromANoteOpenedFromMyFoldersReturnsToMyFolders() {
+    fun systemBackFromANoteOpenedFromVaultsReturnsToVaults() {
         val vm = viewModel()
         showMainScreen(vm)
         compose.onNodeWithText("Vaults").performClick()
@@ -320,7 +320,7 @@ class MainScreenFilesReturnTest {
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         awaitNoteClosed(vm)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
@@ -332,18 +332,18 @@ class MainScreenFilesReturnTest {
 
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(false)
+        assertVaultsShown(false)
         compose.onNodeWithText("Vaults").assertExists() // Welcome's row
     }
 
     @Test
-    fun aDirtyNoteSavedForAPickedNoteReturnsToMyFoldersFromThePickedNote() {
+    fun aDirtyNoteSavedForAPickedNoteReturnsToVaultsFromThePickedNote() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
         makeDirty(vm)
 
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitPrompt()
         compose.onNodeWithText("Save").performClick()
@@ -351,17 +351,17 @@ class MainScreenFilesReturnTest {
 
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
-    fun aDirtyNoteDiscardedForAPickedNoteReturnsToMyFoldersFromThePickedNote() {
+    fun aDirtyNoteDiscardedForAPickedNoteReturnsToVaultsFromThePickedNote() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
         makeDirty(vm)
 
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitPrompt()
         compose.onNodeWithText("Discard").performClick()
@@ -369,16 +369,16 @@ class MainScreenFilesReturnTest {
 
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
-    fun aDismissedPromptLeavesTheOpenNoteReturningToMyFolders() {
+    fun aDismissedPromptLeavesTheOpenNoteReturningToVaults() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
         makeDirty(vm)
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitPrompt()
         dismissPrompt(vm)
@@ -387,16 +387,16 @@ class MainScreenFilesReturnTest {
         makeClean(vm)
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
     fun aDismissedPickIsNotRememberedWhenThatNoteOpensAnotherWay() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
         makeDirty(vm)
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitPrompt()
         dismissPrompt(vm)
@@ -406,34 +406,34 @@ class MainScreenFilesReturnTest {
         awaitNoteOpen(vm, other)
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(false)
+        assertVaultsShown(false)
         compose.onNodeWithText("Vaults").assertExists() // Welcome's row
     }
 
     @Test
-    fun aPickThatFailsToLoadLeavesTheOpenNoteReturningToMyFolders() {
+    fun aPickThatFailsToLoadLeavesTheOpenNoteReturningToVaults() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
 
         otherUnreadable = true
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitLoadFailedToast()
         assertEquals(note, vm.currentDocument.value?.uri)
 
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(true)
+        assertVaultsShown(true)
     }
 
     @Test
     fun aPickThatFailedToLoadIsNotRememberedWhenThatNoteOpensAnotherWay() {
         val vm = viewModel()
         showMainScreen(vm)
-        openFromMyFolders(vm, "plan.md", note)
+        openFromVaults(vm, "plan.md", note)
         otherUnreadable = true
-        openMyFoldersFromReader()
+        openVaultsFromReader()
         pickInList("other.md")
         awaitLoadFailedToast()
 
@@ -442,7 +442,7 @@ class MainScreenFilesReturnTest {
         awaitNoteOpen(vm, other)
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
-        assertMyFoldersShown(false)
+        assertVaultsShown(false)
     }
 
     private companion object {
