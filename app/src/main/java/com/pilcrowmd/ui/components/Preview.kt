@@ -1134,22 +1134,24 @@ private fun rememberTouchExplorationEnabled(): Boolean {
 @Composable
 private fun JumpButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     val c = mdColors()
-    Surface(
-        shape = CircleShape,
-        color = c.secondarySurface.copy(alpha = 0.85f),
-        // M-220: the label and the role sit on the clickable node itself, so TalkBack reads one node,
-        // "Scroll to top, button", rather than merging a label up from the icon.
-        modifier = Modifier
-            .size(40.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = c.secondaryText,
-            modifier = Modifier.padding(8.dp),
-        )
+    Tooltip(description) {
+        Surface(
+            shape = CircleShape,
+            color = c.secondarySurface.copy(alpha = 0.85f),
+            // M-220: the label and the role sit on the clickable node itself, so TalkBack reads one node,
+            // "Scroll to top, button", rather than merging a label up from the icon.
+            modifier = Modifier
+                .size(40.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description },
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = c.secondaryText,
+                modifier = Modifier.padding(8.dp),
+            )
+        }
     }
 }
 

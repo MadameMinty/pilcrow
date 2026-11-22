@@ -103,6 +103,7 @@ import com.pilcrowmd.ui.components.MarkdownPreview
 import com.pilcrowmd.ui.components.PilcrowToolbar
 import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
+import com.pilcrowmd.ui.components.Tooltip
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
@@ -1542,12 +1543,15 @@ internal fun TransientBanner(
                 Text(text = text, color = c.primaryText.copy(alpha = dim), fontSize = 13.sp)
             }
             if (onClose != null) {
-                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.main_banner_close),
-                        tint = c.secondaryText,
-                    )
+                val closeLabel = stringResource(R.string.main_banner_close)
+                Tooltip(closeLabel) {
+                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = closeLabel,
+                            tint = c.secondaryText,
+                        )
+                    }
                 }
             }
         }
