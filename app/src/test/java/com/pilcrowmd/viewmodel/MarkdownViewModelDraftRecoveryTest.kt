@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
-import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.ByteFingerprint
@@ -301,7 +300,7 @@ class MarkdownViewModelDraftRecoveryTest {
 
         vm.restoreDraft()
         vm.recoveryOffer.first { it == null }
-        vm.mode.first { it == ViewMode.EDITOR }
+        vm.mode.first { it.isEditing }
 
         val restored = vm.currentDocument.value!!
         assertEquals("the restored text is what was typed", typed, restored.content)
