@@ -42,7 +42,6 @@
     <string name="main_plain_notice_too_large">Ce document est trop volumineux pour être mis en forme sur cet appareil, il est donc affiché en texte brut.</string>
     <string name="main_plain_notice_unrenderable">Ce document n\'a pas pu être mis en forme, il est donc affiché en texte brut.</string>
     <string name="main_editor_too_large">Ce fichier est trop volumineux pour être modifié ici. Vous pouvez toujours le lire et y rechercher.</string>
-    <string name="main_hybrid_too_long">Ce fichier est trop long pour le mode hybride, il est donc affiché en mode édition.</string>
     <string name="main_hybrid_slow">Ce fichier est long, le mode hybride peut donc mettre du temps à l’ouvrir.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d fichier récupéré à enregistrer : appuyez pour résoudre</item>

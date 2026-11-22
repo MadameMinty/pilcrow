@@ -42,7 +42,6 @@
     <string name="main_plain_notice_too_large">Este documento es demasiado grande para darle formato en este dispositivo, así que se muestra como texto sin formato.</string>
     <string name="main_plain_notice_unrenderable">No se pudo dar formato a este documento, así que se muestra como texto sin formato.</string>
     <string name="main_editor_too_large">Este archivo es demasiado grande para editarlo aquí. Aún puedes leerlo y buscar en él.</string>
-    <string name="main_hybrid_too_long">Este archivo es demasiado largo para el modo híbrido, así que se muestra en modo de edición.</string>
     <string name="main_hybrid_slow">Este archivo es largo, así que el modo híbrido puede tardar en abrirlo.</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d archivo recuperado para guardar: toca para resolver</item>

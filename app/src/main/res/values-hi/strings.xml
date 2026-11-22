@@ -42,7 +42,6 @@
     <string name="main_plain_notice_too_large">यह दस्तावेज़ इस डिवाइस पर प्रारूपित करने के लिए बहुत बड़ा है, इसलिए सादे टेक्स्ट में दिखाया गया है.</string>
     <string name="main_plain_notice_unrenderable">यह दस्तावेज़ प्रारूपित नहीं हो सका, इसलिए सादे टेक्स्ट में दिखाया गया है.</string>
     <string name="main_editor_too_large">यह फ़ाइल यहां बदलाव करने के लिए बहुत बड़ी है. आप इसे अब भी पढ़ और खोज सकते हैं.</string>
-    <string name="main_hybrid_too_long">यह फ़ाइल हाइब्रिड मोड के लिए बहुत लंबी है, इसलिए इसे एडिट मोड में दिखाया गया है.</string>
     <string name="main_hybrid_slow">यह फ़ाइल लंबी है, इसलिए हाइब्रिड मोड इसे खोलने में समय ले सकता है।</string>
     <plurals name="main_recovered_files_to_save">
         <item quantity="one">%1$d रिकवर की गई फ़ाइल सेव करनी है: हल करने के लिए टैप करें</item>

@@ -397,7 +397,7 @@ fun MainScreen(
     // RecyclerView bind kills the process before this resumes, which is the case the ViewModel's
     // restore flag exists to catch; only then is the flag cleared.
     val shownDocumentId = currentDocument.value?.takeIf { doc ->
-        shownViewMode(mode.value, doc.editorSupport, doc.content.length).isEditing ||
+        shownViewMode(mode.value, doc.editorSupport).isEditing ||
             readerModel.value?.content === doc.content
     }?.id
     androidx.compose.runtime.LaunchedEffect(shownDocumentId) {
@@ -1019,8 +1019,7 @@ fun MainScreen(
                     ) {
                         EditorNotice(stringResource(R.string.main_editor_too_large))
                     }
-                    // Hybrid mode says when a long document may be slow to open, and when one is too long
-                    // for its surface and is shown in the source editor instead.
+                    // Hybrid mode says when a long document may be slow to open; it opens it all the same.
                     val hybridNotice = if (mode.value == ViewMode.HYBRID && !tooLargeToEdit) {
                         hybridLengthNoticeText(currentDocument.value?.content?.length ?: 0)
                     } else {
@@ -1129,7 +1128,6 @@ fun MainScreen(
                             mode.value,
                             doc.editorSupport,
                             doc.displayName,
-                            doc.content.length,
                         )
                         Modifier.semantics { paneTitle = paneName }
                     } ?: Modifier
@@ -1187,7 +1185,7 @@ fun MainScreen(
                             // Scroll position and edits preserved across mode toggles
                             // M-154: a document too large to edit stays in the reader in editor mode.
                             val editorSupport = currentDocument.value!!.editorSupport
-                            when (shownViewMode(mode.value, editorSupport, currentDocument.value!!.content.length)) {
+                            when (shownViewMode(mode.value, editorSupport)) {
                                 ViewMode.READER -> {
                                     // Preview mode (block-level RecyclerView). Restores scroll
                                     // from previewScroll and reports changes via callback.
@@ -1640,14 +1638,10 @@ private const val TRANSIENT_BANNER_DISABLED_ALPHA = 0.5f
 
 /**
  * The mode the open document is SHOWN in: a document too large to edit (M-154) stays in the reader
- * when the mode is Editor or Hybrid, and one too long for Hybrid's surface
- * ([EditorSupport.HYBRID_CEILING_CHARS]) shows the source editor when the mode is Hybrid.
+ * when the mode is Editor or Hybrid. No length keeps a document out of Hybrid.
  */
-internal fun shownViewMode(mode: ViewMode, editorSupport: EditorSupport, contentLength: Int = 0): ViewMode = when {
-    editorSupport == EditorSupport.READ_ONLY -> ViewMode.READER
-    mode == ViewMode.HYBRID && contentLength > EditorSupport.HYBRID_CEILING_CHARS -> ViewMode.EDITOR
-    else -> mode
-}
+internal fun shownViewMode(mode: ViewMode, editorSupport: EditorSupport): ViewMode =
+    if (editorSupport == EditorSupport.READ_ONLY) ViewMode.READER else mode
 
 /** M-309: the pane title TalkBack speaks as a document opens or switches mode, e.g. "Reader, notes.md". */
 internal fun documentPaneTitle(
@@ -1655,10 +1649,9 @@ internal fun documentPaneTitle(
     mode: ViewMode,
     editorSupport: EditorSupport,
     displayName: String,
-    contentLength: Int = 0,
 ): String {
     val shown = context.getString(
-        when (shownViewMode(mode, editorSupport, contentLength)) {
+        when (shownViewMode(mode, editorSupport)) {
             ViewMode.READER -> R.string.main_pane_reader
             ViewMode.EDITOR -> R.string.main_pane_editor
             ViewMode.HYBRID -> R.string.main_pane_hybrid
@@ -1694,8 +1687,8 @@ private fun PlainFallbackNotice(text: String) {
 }
 
 /**
- * Why an editing mode shows something else: the reader for a document too large to edit (M-154), the
- * source editor for one too long for Hybrid. Token colours only.
+ * What an editing mode has to say above the document: that it is too large to edit and the reader is
+ * shown (M-154), or that Hybrid may be slow to open it. Token colours only.
  */
 @Composable
 private fun EditorNotice(text: String) {
