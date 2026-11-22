@@ -765,9 +765,10 @@ fun MainScreen(
 
     // S8-A41: full-screen reading. Bars are hidden only while reading a document with the switch
     // on and no overlay or dialog up; anything else shows them as always.
+    val shownMode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value
     val readingBarsOn = readingBarsWanted(
         fullScreen = fullScreenReading.value,
-        mode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value,
+        mode = shownMode,
         hasDocument = currentDocument.value != null,
         overlayOpen = showSettings ||
             showLicenses ||
@@ -779,7 +780,7 @@ fun MainScreen(
             (strandedDialogVisible.value && (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty())) ||
             recoveryOffer.value != null,
     )
-    val readingBars = rememberReadingBars(readingBarsOn)
+    val readingBars = rememberReadingBars(readingBarsOn, ReadingPlace(shownMode, currentDocument.value?.id))
 
     // UI hierarchy.
     // background() fills the whole window (incl. behind the status bar) with the dark

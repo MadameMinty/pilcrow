@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,20 @@ internal fun readingBarsWanted(
     overlayOpen: Boolean,
 ): Boolean = fullScreen && mode == ViewMode.READER && hasDocument && !overlayOpen
 
+/** Where the screen is: the mode shown and the open document's identity, null for none. */
+internal data class ReadingPlace(val mode: ViewMode, val document: Any?)
+
+/**
+ * True when [now] was reached by switching from Edit to Read in the same document. Full-screen
+ * reading then shows the bars for a moment before it hides them, so the switch is seen and can be
+ * undone. A document that opens straight into Read is not a switch.
+ */
+internal fun switchedToRead(before: ReadingPlace?, now: ReadingPlace): Boolean = before != null &&
+    now.document != null &&
+    before.document == now.document &&
+    before.mode == ViewMode.EDITOR &&
+    now.mode == ViewMode.READER
+
 /**
  * The bars' state while [wanted] is true: hidden, or [revealed] for a moment after the reader
  * swiped in from an edge. The top bar follows the system bars.
@@ -58,6 +73,9 @@ internal class ReadingBars(private val controller: WindowInsetsControllerCompat?
     var revealed by mutableStateOf(false)
         private set
     private var revealedAt = 0L
+
+    /** The place seen by the last composition, to tell a switch to Read from any other way in. */
+    var lastPlace: ReadingPlace? = null
 
     /** Counts touches on the revealed top bar, so each one restarts the 3 s. */
     var touches by mutableStateOf(0)
@@ -88,6 +106,12 @@ internal class ReadingBars(private val controller: WindowInsetsControllerCompat?
         controller?.show(WindowInsetsCompat.Type.systemBars())
     }
 
+    /** Read was entered by a switch from Edit: the bars, still shown, stay for the reveal time. */
+    fun onSwitchedToRead() {
+        revealed = true
+        revealedAt = SystemClock.uptimeMillis()
+    }
+
     /** The bars are shown for another reason now (Edit, an overlay): nothing is left to hide. */
     fun forget() {
         revealed = false
@@ -103,20 +127,22 @@ internal class ReadingBars(private val controller: WindowInsetsControllerCompat?
 }
 
 @Composable
-internal fun rememberReadingBars(wanted: Boolean): ReadingBars {
+internal fun rememberReadingBars(wanted: Boolean, place: ReadingPlace? = null): ReadingBars {
     val view = LocalView.current
     val window = (view.context as? Activity)?.window
     val controller = remember(window, view) {
         window?.let { WindowCompat.getInsetsController(it, view) }
     }
     val bars = remember(controller) { ReadingBars(controller) }
+    val switched = place != null && switchedToRead(bars.lastPlace, place)
+    SideEffect { bars.lastPlace = place }
 
     // Only undo what this effect did: with the switch off nothing here touches the window.
     var hidSystemBars by remember(controller) { mutableStateOf(false) }
     LaunchedEffect(wanted, controller) {
         if (wanted) {
             controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller?.hide(WindowInsetsCompat.Type.systemBars())
+            if (switched) bars.onSwitchedToRead() else controller?.hide(WindowInsetsCompat.Type.systemBars())
             hidSystemBars = true
         } else if (hidSystemBars) {
             bars.forget()
