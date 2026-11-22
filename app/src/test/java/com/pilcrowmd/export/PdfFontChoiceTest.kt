@@ -101,7 +101,7 @@ class PdfFontChoiceTest {
         val reading = face(mixed.readingRegular)
         val code = Printed(face(mixed.monoRegular), CODE_LIGATURES_OFF)
 
-        listOf("Prose", "around", "Notes", "See").forEach { assertSame(it, reading, printed.getValue(it).face) }
+        listOf("Prose", "around", "text", "Notes", "See").forEach { assertSame(it, reading, printed.getValue(it).face) }
         listOf("inline", "answer", "cell", "noted").forEach { assertEquals(it, code, printed.getValue(it)) }
     }
 
@@ -145,6 +145,6 @@ class PdfFontChoiceTest {
         const val CONTENT = "---\ntitle: Notes\n---\n\nProse `inline -> x` around.\n\n" +
             "```kotlin\nval answer = { a -> a }\n```\n\n| Col |\n|---|\n| `cell()` text |\n\n" +
             "A remark[^1].\n\n[^1]: See `noted()` here.\n"
-        val WORDS = listOf("Prose", "around", "inline", "answer", "cell", "Notes", "See", "noted")
+        val WORDS = listOf("Prose", "around", "inline", "answer", "cell", "text", "Notes", "See", "noted")
     }
 }
