@@ -56,14 +56,14 @@ that looks designed rather than dumped.
   Markdown highlighting, a line-number gutter, and soft wrap.
 - **In-document search** with match highlighting and next/previous navigation.
 - **Contents** panel generated from your headings, with tap-to-jump.
-- **Notes folders** – add a folder of notes and browse it in My folders; new or changed notes are
+- **Vaults** – add a folder of notes as a vault and browse it in Vaults; new or changed notes are
   marked until you open them. Browsing never changes, renames or deletes your files.
-- **Links between notes** – in a notes folder, tap a link to another note to open it (at its
+- **Links between notes** – in a vault, tap a link to another note to open it (at its
   heading, if the link names one) and press Back to return.
 - **Full-screen reading** – an optional switch hides the top bar, status bar and navigation bar while
   you read; swipe in from the edge to bring them back.
 - **Open file name** – a small line above the text names the open file, and for a note inside a
-  folder you added, the folders it sits in.
+  vault, the folders it sits in.
 - **YAML frontmatter** rendered as a tidy metadata card.
 - **Export to PDF** – paginated and print-styled, on white pages.
 - **Three themes** – a default dark theme, a true-black AMOLED theme and a warm-cream light theme.

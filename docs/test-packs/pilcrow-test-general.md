@@ -32,12 +32,12 @@ few minutes how it looks on your phone. Open it, read it top to bottom in readin
 - An HTML `<table>` runs its cells together on one line.
 - A new note made with New file and not yet saved has no kept copy: if the app is closed before
   its first save, the text is lost.
-- A link in a note that is not inside a folder you added does nothing, with no message.
-- In a cloud folder such as Google Drive, a change made on another device in the 2 minutes after
-  you save a note is not marked in My folders if the file size stays exactly the same. This also
-  holds when you reopen the note in those 2 minutes.
-- In a cloud folder, if you leave PilcrowMD within 20 seconds of saving a note and do not come
-  back to My folders within 2 minutes, your own save can mark that note as updated.
+- A link in a note that is not inside a vault does nothing, with no message.
+- In a vault in the cloud, such as a Google Drive folder, a change made on another device in the
+  2 minutes after you save a note is not marked in Vaults if the file size stays exactly the same.
+  This also holds when you reopen the note in those 2 minutes.
+- In a vault in the cloud, if you leave PilcrowMD within 20 seconds of saving a note and do not
+  come back to Vaults within 2 minutes, your own save can mark that note as updated.
 - A file in Downloads that another app changes is reloaded only after Android scans it again; file
   managers and sync apps do that, a raw write from a computer does not.
 - If another app replaces the file with a new copy instead of changing it, PilcrowMD says the file
