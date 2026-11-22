@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">Export fehlgeschlagen</string>
     <string name="main_banner_not_utf8">Diese Datei ist nicht UTF-8, daher würde Speichern sie verändern.\nTippen Sie, um eine Kopie zu speichern…</string>
     <string name="main_banner_transient">Schreibgeschützt: in einer anderen App geöffnet.\nTippen Sie, um das Bearbeiten zu erlauben oder eine Kopie zu speichern…</string>
-    <string name="main_banner_changed">Diese Datei wurde gerade außerhalb von HederaMD geändert. Tippen Sie zum Neuladen.</string>
-    <string name="main_banner_changed_edits">Diese Datei wurde gerade außerhalb von HederaMD geändert.</string>
+    <string name="main_banner_changed">Diese Datei wurde gerade außerhalb von Hedera geändert. Tippen Sie zum Neuladen.</string>
+    <string name="main_banner_changed_edits">Diese Datei wurde gerade außerhalb von Hedera geändert.</string>
     <string name="main_action_reload">Neu laden</string>
     <string name="main_action_keep_mine">Meine behalten</string>
     <string name="main_notice_updated">Von einer anderen App aktualisiert.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">Eine andere App hat diese Datei geändert. Überschreiben ersetzt jene Version durch Ihre.</string>
     <string name="main_action_overwrite">Überschreiben</string>
     <string name="main_dialog_edit_title">Diese Datei bearbeiten?</string>
-    <string name="main_dialog_edit_text">Die App, die diese Datei gesendet hat, erlaubt HederaMD nur das Lesen.</string>
+    <string name="main_dialog_edit_text">Die App, die diese Datei gesendet hat, erlaubt Hedera nur das Lesen.</string>
     <string name="main_action_allow_editing">Bearbeiten erlauben</string>
     <string name="main_dialog_allow_editing_title">Bearbeiten erlauben</string>
-    <string name="main_dialog_allow_editing_text">Android zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann HederaMD darin speichern.</string>
+    <string name="main_dialog_allow_editing_text">Android zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann Hedera darin speichern.</string>
     <string name="main_action_continue">Weiter</string>
     <string name="main_dialog_not_same_file_title">Das ist nicht dieselbe Datei</string>
     <string name="main_dialog_not_same_file_text">Die ausgewählte Datei unterscheidet sich von der hier geöffneten, daher wurde nichts geändert.</string>
@@ -62,7 +62,7 @@
     <string name="main_view_as_markdown">Als Markdown anzeigen</string>
     <string name="main_view_as_plain_text">Als reinen Text anzeigen</string>
     <string name="main_draft_title">Nicht gespeicherte Änderungen in %1$s</string>
-    <string name="main_draft_text">HederaMD hat um %1$s eine Kopie Ihrer Eingabe aufbewahrt. „Wiederherstellen“ legt sie zurück in den Editor. Ihre Datei bleibt unverändert, bis Sie speichern.</string>
+    <string name="main_draft_text">Hedera hat um %1$s eine Kopie Ihrer Eingabe aufbewahrt. „Wiederherstellen“ legt sie zurück in den Editor. Ihre Datei bleibt unverändert, bis Sie speichern.</string>
     <string name="main_draft_text_file_changed">Diese Datei hat sich geändert, nachdem diese Änderungen um %1$s vorgenommen wurden. „Wiederherstellen“ legt den aufbewahrten Text in den Editor; Ihre Datei bleibt unverändert, bis Sie speichern. Oder speichern Sie den aufbewahrten Text als Kopie.</string>
     <string name="main_draft_restore">Wiederherstellen</string>
     <string name="main_recover_title">Nicht gespeicherte Dateien wiederherstellen</string>
@@ -119,7 +119,7 @@
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>
     <string name="welcome_clear_recents_confirm">Alle löschen</string>
     <string name="welcome_clear_recents_cancel">Abbrechen</string>
-    <string name="welcome_rating_title">Gefällt Ihnen HederaMD?</string>
+    <string name="welcome_rating_title">Gefällt Ihnen Hedera?</string>
     <string name="welcome_rating_not_now">Nicht jetzt</string>
     <string name="welcome_rating_rate">Bei Play bewerten</string>
     <string name="welcome_recent_header">Kürzlich geöffnet</string>
@@ -132,7 +132,7 @@
         <item quantity="one">Diese Notiz hat %1$d Bild in ihrem Ordner.</item>
         <item quantity="other">Diese Notiz hat %1$d Bilder in ihrem Ordner.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Erlauben Sie HederaMD, den Ordner zu öffnen, um sie anzuzeigen.</string>
+    <string name="banner_ask_folder_detail">Erlauben Sie Hedera, den Ordner zu öffnen, um sie anzuzeigen.</string>
     <string name="banner_cannot_show_title">Bilder aus diesem Ordner können nicht angezeigt werden.</string>
     <string name="banner_cannot_show_detail">Verschieben Sie die Notiz und ihre Bilder in einen Unterordner.</string>
     <string name="banner_pick_folder_detail">Android hat nicht mitgeteilt, um welchen Ordner es sich handelt. Wählen Sie den Ordner mit %1$s aus, um sie anzuzeigen.</string>
@@ -195,14 +195,14 @@
     <string name="settings_email_us_summary">Sagen Sie uns, was wir bauen sollen</string>
     <string name="settings_report_issue">Problem auf GitHub melden</string>
     <string name="settings_report_issue_summary">Wird in Ihrem Browser geöffnet</string>
-    <string name="settings_rate">HederaMD bewerten</string>
+    <string name="settings_rate">Hedera bewerten</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Hell</string>
     <string name="settings_smaller_text">Kleinerer Text</string>
     <string name="settings_larger_text">Größerer Text</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">Über HederaMD</string>
+    <string name="settings_about_title">Über Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_description">Ein nativer Markdown-Leser und -Editor für Android.</string>
     <string name="settings_built_with">Erstellt mit</string>

@@ -43,7 +43,7 @@ class SettingsInfoCardAccessibilityTest {
     }
 
     @Test
-    fun rateCardIsAButton() = assertCardIsButton("Rate HederaMD")
+    fun rateCardIsAButton() = assertCardIsButton("Rate Hedera")
 
     @Test
     fun gitHubCardIsAButton() = assertCardIsButton("Tell us what to build")

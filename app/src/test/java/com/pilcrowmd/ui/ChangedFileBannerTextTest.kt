@@ -19,7 +19,7 @@ class ChangedFileBannerTextTest {
     fun `the notice with no unsaved edits has the chosen wording`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertEquals(
-            "This file was just changed outside HederaMD. Tap to reload.",
+            "This file was just changed outside Hedera. Tap to reload.",
             context.getString(R.string.main_banner_changed),
         )
     }
@@ -28,7 +28,7 @@ class ChangedFileBannerTextTest {
     fun `the notice with unsaved edits has the same wording before its two choices`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertEquals(
-            "This file was just changed outside HederaMD.",
+            "This file was just changed outside Hedera.",
             context.getString(R.string.main_banner_changed_edits),
         )
     }

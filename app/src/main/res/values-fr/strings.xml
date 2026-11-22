@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">Échec de l\'exportation</string>
     <string name="main_banner_not_utf8">Ce fichier n\'est pas en UTF-8, l\'enregistrer le modifierait.\nAppuyez pour enregistrer une copie…</string>
     <string name="main_banner_transient">Lecture seule : ouvert depuis une autre application.\nAppuyez pour autoriser la modification ou enregistrer une copie…</string>
-    <string name="main_banner_changed">Ce fichier vient d\'être modifié en dehors de HederaMD. Appuyez pour le recharger.</string>
-    <string name="main_banner_changed_edits">Ce fichier vient d\'être modifié en dehors de HederaMD.</string>
+    <string name="main_banner_changed">Ce fichier vient d\'être modifié en dehors de Hedera. Appuyez pour le recharger.</string>
+    <string name="main_banner_changed_edits">Ce fichier vient d\'être modifié en dehors de Hedera.</string>
     <string name="main_action_reload">Recharger</string>
     <string name="main_action_keep_mine">Garder ma version</string>
     <string name="main_notice_updated">Mis à jour par une autre app.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">Une autre app a modifié ce fichier. Écraser remplace cette version par la vôtre.</string>
     <string name="main_action_overwrite">Écraser</string>
     <string name="main_dialog_edit_title">Modifier ce fichier ?</string>
-    <string name="main_dialog_edit_text">L\'application qui a envoyé ce fichier autorise seulement HederaMD à le lire.</string>
+    <string name="main_dialog_edit_text">L\'application qui a envoyé ce fichier autorise seulement Hedera à le lire.</string>
     <string name="main_action_allow_editing">Autoriser la modification</string>
     <string name="main_dialog_allow_editing_title">Autoriser la modification</string>
-    <string name="main_dialog_allow_editing_text">Android va afficher vos fichiers. Choisissez ce même fichier une seule fois, et HederaMD pourra y enregistrer par la suite.</string>
+    <string name="main_dialog_allow_editing_text">Android va afficher vos fichiers. Choisissez ce même fichier une seule fois, et Hedera pourra y enregistrer par la suite.</string>
     <string name="main_action_continue">Continuer</string>
     <string name="main_dialog_not_same_file_title">Ce n\'est pas le même fichier</string>
     <string name="main_dialog_not_same_file_text">Le fichier que vous avez choisi est différent de celui ouvert ici, donc rien n\'a été modifié.</string>
@@ -63,7 +63,7 @@
     <string name="main_view_as_markdown">Afficher en Markdown</string>
     <string name="main_view_as_plain_text">Afficher en texte brut</string>
     <string name="main_draft_title">Modifications non enregistrées dans %1$s</string>
-    <string name="main_draft_text">HederaMD a conservé une copie de ce que vous avez saisi à %1$s. Restaurer la remet dans l\'éditeur. Votre fichier reste tel quel tant que vous ne l\'enregistrez pas.</string>
+    <string name="main_draft_text">Hedera a conservé une copie de ce que vous avez saisi à %1$s. Restaurer la remet dans l\'éditeur. Votre fichier reste tel quel tant que vous ne l\'enregistrez pas.</string>
     <string name="main_draft_text_file_changed">Ce fichier a changé après ces modifications effectuées à %1$s. Restaurer place le texte conservé dans l\'éditeur ; votre fichier reste tel quel tant que vous ne l\'enregistrez pas. Vous pouvez aussi enregistrer le texte conservé en tant que copie.</string>
     <string name="main_draft_restore">Restaurer</string>
     <string name="main_recover_title">Récupérer les fichiers non enregistrés</string>
@@ -120,7 +120,7 @@
     <string name="welcome_clear_recents_message">Cela supprime toutes les entrées de votre liste Récents. Vos fichiers ne sont pas supprimés.</string>
     <string name="welcome_clear_recents_confirm">Tout supprimer</string>
     <string name="welcome_clear_recents_cancel">Annuler</string>
-    <string name="welcome_rating_title">Vous aimez HederaMD ?</string>
+    <string name="welcome_rating_title">Vous aimez Hedera ?</string>
     <string name="welcome_rating_not_now">Pas maintenant</string>
     <string name="welcome_rating_rate">Noter sur Play</string>
     <string name="welcome_recent_header">Récents</string>
@@ -134,7 +134,7 @@
         <item quantity="many">Cette note a %1$d d\'images dans son dossier.</item>
         <item quantity="other">Cette note a %1$d images dans son dossier.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Autorisez HederaMD à ouvrir le dossier pour les afficher.</string>
+    <string name="banner_ask_folder_detail">Autorisez Hedera à ouvrir le dossier pour les afficher.</string>
     <string name="banner_cannot_show_title">Les images ne peuvent pas être affichées depuis ce dossier.</string>
     <string name="banner_cannot_show_detail">Déplacez la note et ses images dans un sous-dossier.</string>
     <string name="banner_pick_folder_detail">Android n\'a pas indiqué de quel dossier il s\'agit. Choisissez le dossier qui contient %1$s pour les afficher.</string>
@@ -197,14 +197,14 @@
     <string name="settings_email_us_summary">Dites-nous quoi créer</string>
     <string name="settings_report_issue">Signaler un problème sur GitHub</string>
     <string name="settings_report_issue_summary">S\'ouvre dans votre navigateur</string>
-    <string name="settings_rate">Noter HederaMD</string>
+    <string name="settings_rate">Noter Hedera</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_smaller_text">Texte plus petit</string>
     <string name="settings_larger_text">Texte plus grand</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">À propos de HederaMD</string>
+    <string name="settings_about_title">À propos de Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_description">Un lecteur et éditeur Markdown natif pour Android.</string>
     <string name="settings_built_with">Conçu avec</string>

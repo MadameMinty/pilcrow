@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">Esportazione non riuscita</string>
     <string name="main_banner_not_utf8">Questo file non è UTF-8, quindi il salvataggio lo modificherebbe.\nTocca per salvare una copia…</string>
     <string name="main_banner_transient">Sola lettura: il file è aperto da un\'altra app.\nTocca per consentire la modifica o salvare una copia…</string>
-    <string name="main_banner_changed">Questo file è appena stato modificato fuori da HederaMD. Tocca per ricaricarlo.</string>
-    <string name="main_banner_changed_edits">Questo file è appena stato modificato fuori da HederaMD.</string>
+    <string name="main_banner_changed">Questo file è appena stato modificato fuori da Hedera. Tocca per ricaricarlo.</string>
+    <string name="main_banner_changed_edits">Questo file è appena stato modificato fuori da Hedera.</string>
     <string name="main_action_reload">Ricarica</string>
     <string name="main_action_keep_mine">Mantieni le mie modifiche</string>
     <string name="main_notice_updated">Aggiornato da un\'altra app.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">Un\'altra app ha modificato questo file. Sovrascrivi sostituisce quella versione con la tua.</string>
     <string name="main_action_overwrite">Sovrascrivi</string>
     <string name="main_dialog_edit_title">Modificare questo file?</string>
-    <string name="main_dialog_edit_text">L\'app che ha inviato questo file consente a HederaMD di aprirlo in sola lettura.</string>
+    <string name="main_dialog_edit_text">L\'app che ha inviato questo file consente a Hedera di aprirlo in sola lettura.</string>
     <string name="main_action_allow_editing">Consenti modifica</string>
     <string name="main_dialog_allow_editing_title">Consenti modifica</string>
-    <string name="main_dialog_allow_editing_text">Android mostrerà i tuoi file. Scegli una volta questo stesso file e da quel momento HederaMD potrà salvarlo.</string>
+    <string name="main_dialog_allow_editing_text">Android mostrerà i tuoi file. Scegli una volta questo stesso file e da quel momento Hedera potrà salvarlo.</string>
     <string name="main_action_continue">Continua</string>
     <string name="main_dialog_not_same_file_title">Non è lo stesso file</string>
     <string name="main_dialog_not_same_file_text">Il file scelto è diverso da quello già aperto, quindi non è stato modificato nulla.</string>
@@ -63,7 +63,7 @@
     <string name="main_view_as_markdown">Visualizza come Markdown</string>
     <string name="main_view_as_plain_text">Visualizza come testo semplice</string>
     <string name="main_draft_title">Modifiche non salvate in %1$s</string>
-    <string name="main_draft_text">HederaMD ha conservato una copia di ciò che hai scritto alle %1$s. Ripristina la apre in modalità modifica. Il file resta com\'è finché non salvi.</string>
+    <string name="main_draft_text">Hedera ha conservato una copia di ciò che hai scritto alle %1$s. Ripristina la apre in modalità modifica. Il file resta com\'è finché non salvi.</string>
     <string name="main_draft_text_file_changed">Questo file è cambiato dopo le modifiche fatte alle %1$s. Ripristina apre il testo conservato in modalità modifica; il file resta com\'è finché non salvi. Oppure salva il testo conservato come copia.</string>
     <string name="main_draft_restore">Ripristina</string>
     <string name="main_recover_title">Recupera file non salvati</string>
@@ -120,7 +120,7 @@
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>
     <string name="welcome_clear_recents_confirm">Cancella tutto</string>
     <string name="welcome_clear_recents_cancel">Annulla</string>
-    <string name="welcome_rating_title">Ti piace HederaMD?</string>
+    <string name="welcome_rating_title">Ti piace Hedera?</string>
     <string name="welcome_rating_not_now">Non ora</string>
     <string name="welcome_rating_rate">Valuta su Play</string>
     <string name="welcome_recent_header">Recenti</string>
@@ -134,7 +134,7 @@
         <item quantity="many">Questa nota ha %1$d immagini nella sua cartella.</item>
         <item quantity="other">Questa nota ha %1$d immagini nella sua cartella.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Consenti a HederaMD di aprire la cartella per mostrarle.</string>
+    <string name="banner_ask_folder_detail">Consenti a Hedera di aprire la cartella per mostrarle.</string>
     <string name="banner_cannot_show_title">Non è possibile mostrare le immagini di questa cartella.</string>
     <string name="banner_cannot_show_detail">Sposta la nota e le sue immagini in una sottocartella.</string>
     <string name="banner_pick_folder_detail">Android non ha indicato di quale cartella si tratta. Scegli la cartella che contiene %1$s per mostrarle.</string>
@@ -197,14 +197,14 @@
     <string name="settings_email_us_summary">Dicci cosa realizzare</string>
     <string name="settings_report_issue">Segnala un problema su GitHub</string>
     <string name="settings_report_issue_summary">Si apre nel browser</string>
-    <string name="settings_rate">Valuta HederaMD</string>
+    <string name="settings_rate">Valuta Hedera</string>
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_smaller_text">Testo più piccolo</string>
     <string name="settings_larger_text">Testo più grande</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">Informazioni su HederaMD</string>
+    <string name="settings_about_title">Informazioni su Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_description">App nativa per Android per leggere e scrivere in formato Markdown</string>
     <string name="settings_built_with">Realizzato con</string>

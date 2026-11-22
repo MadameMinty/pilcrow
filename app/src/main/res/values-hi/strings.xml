@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">निर्यात नहीं हो सका</string>
     <string name="main_banner_not_utf8">यह फ़ाइल UTF-8 नहीं है, इसलिए सेव करने से यह बदल जाएगी.\nकॉपी सेव करने के लिए टैप करें…</string>
     <string name="main_banner_transient">केवल पढ़ने के लिए: दूसरे ऐप से खोली गई.\nबदलाव की अनुमति देने या कॉपी सेव करने के लिए टैप करें…</string>
-    <string name="main_banner_changed">यह फ़ाइल अभी-अभी HederaMD के बाहर बदली गई है. फिर से लोड करने के लिए टैप करें.</string>
-    <string name="main_banner_changed_edits">यह फ़ाइल अभी-अभी HederaMD के बाहर बदली गई है.</string>
+    <string name="main_banner_changed">यह फ़ाइल अभी-अभी Hedera के बाहर बदली गई है. फिर से लोड करने के लिए टैप करें.</string>
+    <string name="main_banner_changed_edits">यह फ़ाइल अभी-अभी Hedera के बाहर बदली गई है.</string>
     <string name="main_action_reload">फिर से लोड करें</string>
     <string name="main_action_keep_mine">मेरा रखें</string>
     <string name="main_notice_updated">किसी दूसरे ऐप ने अपडेट किया.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">किसी दूसरे ऐप ने यह फ़ाइल बदली है. ओवरराइट करने पर वह संस्करण आपके संस्करण से बदल जाएगा.</string>
     <string name="main_action_overwrite">ओवरराइट करें</string>
     <string name="main_dialog_edit_title">इस फ़ाइल में बदलाव करें?</string>
-    <string name="main_dialog_edit_text">जिस ऐप ने यह फ़ाइल भेजी है, वह HederaMD को केवल इसे पढ़ने देता है.</string>
+    <string name="main_dialog_edit_text">जिस ऐप ने यह फ़ाइल भेजी है, वह Hedera को केवल इसे पढ़ने देता है.</string>
     <string name="main_action_allow_editing">बदलाव की अनुमति दें</string>
     <string name="main_dialog_allow_editing_title">बदलाव की अनुमति दें</string>
-    <string name="main_dialog_allow_editing_text">Android आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर HederaMD आगे से इसमें सेव कर सकेगा.</string>
+    <string name="main_dialog_allow_editing_text">Android आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर Hedera आगे से इसमें सेव कर सकेगा.</string>
     <string name="main_action_continue">जारी रखें</string>
     <string name="main_dialog_not_same_file_title">यह वही फ़ाइल नहीं है</string>
     <string name="main_dialog_not_same_file_text">आपकी चुनी हुई फ़ाइल यहां खुली फ़ाइल से अलग है, इसलिए कुछ नहीं बदला गया.</string>
@@ -62,7 +62,7 @@
     <string name="main_view_as_markdown">Markdown के रूप में देखें</string>
     <string name="main_view_as_plain_text">सादे टेक्स्ट के रूप में देखें</string>
     <string name="main_draft_title">%1$s में सेव न किए गए बदलाव</string>
-    <string name="main_draft_text">HederaMD ने %1$s पर आपके टाइप किए टेक्स्ट की एक कॉपी रखी थी. पुनर्स्थापित करें दबाने पर वह एडिटर में वापस आ जाएगा. जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी.</string>
+    <string name="main_draft_text">Hedera ने %1$s पर आपके टाइप किए टेक्स्ट की एक कॉपी रखी थी. पुनर्स्थापित करें दबाने पर वह एडिटर में वापस आ जाएगा. जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी.</string>
     <string name="main_draft_text_file_changed">ये बदलाव %1$s पर किए गए थे, उसके बाद यह फ़ाइल बदल गई. पुनर्स्थापित करें दबाने पर रखा हुआ टेक्स्ट एडिटर में आ जाएगा; जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी. या रखे हुए टेक्स्ट को कॉपी के रूप में सेव करें.</string>
     <string name="main_draft_restore">पुनर्स्थापित करें</string>
     <string name="main_recover_title">सेव न की गई फ़ाइलें रिकवर करें</string>
@@ -119,7 +119,7 @@
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
     <string name="welcome_clear_recents_confirm">सभी साफ करें</string>
     <string name="welcome_clear_recents_cancel">रद्द करें</string>
-    <string name="welcome_rating_title">HederaMD पसंद आ रहा है?</string>
+    <string name="welcome_rating_title">Hedera पसंद आ रहा है?</string>
     <string name="welcome_rating_not_now">अभी नहीं</string>
     <string name="welcome_rating_rate">Play पर रेट करें</string>
     <string name="welcome_recent_header">हाल के</string>
@@ -132,7 +132,7 @@
         <item quantity="one">इस नोट के फ़ोल्डर में %1$d तस्वीर है.</item>
         <item quantity="other">इस नोट के फ़ोल्डर में %1$d तस्वीरें हैं.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">उन्हें दिखाने के लिए HederaMD को फ़ोल्डर खोलने की अनुमति दें.</string>
+    <string name="banner_ask_folder_detail">उन्हें दिखाने के लिए Hedera को फ़ोल्डर खोलने की अनुमति दें.</string>
     <string name="banner_cannot_show_title">इस फ़ोल्डर से तस्वीरें नहीं दिखाई जा सकतीं.</string>
     <string name="banner_cannot_show_detail">नोट और उसकी तस्वीरों को किसी सबफ़ोल्डर में ले जाएं.</string>
     <string name="banner_pick_folder_detail">Android ने नहीं बताया कि वह कौन-सा फ़ोल्डर है. उन्हें दिखाने के लिए वह फ़ोल्डर चुनें जिसमें %1$s है.</string>
@@ -195,14 +195,14 @@
     <string name="settings_email_us_summary">बताएं कि हमें क्या बनाना चाहिए</string>
     <string name="settings_report_issue">GitHub पर समस्या बताएं</string>
     <string name="settings_report_issue_summary">आपके ब्राउज़र में खुलता है</string>
-    <string name="settings_rate">HederaMD को रेट करें</string>
+    <string name="settings_rate">Hedera को रेट करें</string>
     <string name="settings_theme_dark">गहरा</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">लाइट</string>
     <string name="settings_smaller_text">छोटा टेक्स्ट</string>
     <string name="settings_larger_text">बड़ा टेक्स्ट</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">HederaMD के बारे में</string>
+    <string name="settings_about_title">Hedera के बारे में</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_description">Android के लिए एक नेटिव Markdown रीडर और एडिटर.</string>
     <string name="settings_built_with">इनसे बना है</string>

@@ -24,7 +24,7 @@
     <string name="main_toast_not_saved_pick_new_file">Not saved: pick a new file for the copy</string>
     <!-- S8-A55: status toast (also read by TalkBack) after "Allow editing" worked; the read-only banner goes away. Short status phrase. -->
     <string name="main_toast_edit_allowed">Editing allowed</string>
-    <!-- S8-A55: status toast when Android would not let HederaMD keep write access to the picked file. Full sentences. -->
+    <!-- S8-A55: status toast when Android would not let Hedera keep write access to the picked file. Full sentences. -->
     <string name="main_toast_edit_read_only">Couldn\'t get permission to edit this file. Use Save a copy instead.</string>
     <!-- Toast and welcome-screen message when a file fails to open. Full sentence. -->
     <string name="main_load_failed">Couldn\'t open that file</string>
@@ -41,9 +41,9 @@
     <string name="main_banner_transient">Read-only: opened from another app.\nTap to allow editing or save a copy…</string>
 
     <!-- Banner under the toolbar: the open file changed on another device just after it was opened, and there are no unsaved edits. One line (S8-A52); the whole banner is tappable. -->
-    <string name="main_banner_changed">This file was just changed outside HederaMD. Tap to reload.</string>
+    <string name="main_banner_changed">This file was just changed outside Hedera. Tap to reload.</string>
     <!-- Banner under the toolbar: the open file changed on another device just after it was opened, while there are unsaved edits. Followed by the Reload and Keep mine buttons. Full sentence. -->
-    <string name="main_banner_changed_edits">This file was just changed outside HederaMD.</string>
+    <string name="main_banner_changed_edits">This file was just changed outside Hedera.</string>
     <!-- Button on the "file changed" banner: read the file again. Short imperative. -->
     <string name="main_action_reload">Reload</string>
     <!-- Button on the "file changed" banner: keep the unsaved edits; saving will write them over the other version. Short phrase. -->
@@ -61,16 +61,16 @@
     <!-- S8-A55: title of the dialog Save (or the banner) opens for a file another app opened read-only. Question. -->
     <string name="main_dialog_edit_title">Edit this file?</string>
     <!-- S8-A55: text of that dialog. Full sentence. -->
-    <string name="main_dialog_edit_text">The app that sent this file only lets HederaMD read it.</string>
+    <string name="main_dialog_edit_text">The app that sent this file only lets Hedera read it.</string>
     <!-- S8-A55: button that starts "Allow editing"; also the title of the next dialog. Short imperative. -->
     <string name="main_action_allow_editing">Allow editing</string>
     <!-- S8-A55: title of the dialog shown before the system file picker opens. Short imperative (same words as the button). -->
     <string name="main_dialog_allow_editing_title">Allow editing</string>
     <!-- S8-A55: text of that dialog. Full sentences. -->
-    <string name="main_dialog_allow_editing_text">Android will show your files. Pick this same file once, and HederaMD can save to it from then on.</string>
+    <string name="main_dialog_allow_editing_text">Android will show your files. Pick this same file once, and Hedera can save to it from then on.</string>
     <!-- S8-A55: button of that dialog that opens the system file picker. Short imperative. -->
     <string name="main_action_continue">Continue</string>
-    <!-- S8-A55: title of the dialog when the picked file is not the one open in HederaMD. Full sentence. -->
+    <!-- S8-A55: title of the dialog when the picked file is not the one open in Hedera. Full sentence. -->
     <string name="main_dialog_not_same_file_title">That isn\'t the same file</string>
     <!-- S8-A55: text of that dialog. Full sentence. -->
     <string name="main_dialog_not_same_file_text">The file you picked is different from the one open here, so nothing was changed.</string>
@@ -136,7 +136,7 @@
     <!-- Title of the dialog offering text the app kept from before it was ended. %1$s is the file name, e.g. "notes.md". -->
     <string name="main_draft_title">Unsaved changes in %1$s</string>
     <!-- Body of that dialog. %1$s is the time the text was kept, e.g. "14:32". Then what Restore does, and that the file itself is untouched. -->
-    <string name="main_draft_text">HederaMD kept a copy of what you typed at %1$s. Restore puts it back in the editor. Your file stays as it is until you save.</string>
+    <string name="main_draft_text">Hedera kept a copy of what you typed at %1$s. Restore puts it back in the editor. Your file stays as it is until you save.</string>
     <!-- Body of that dialog when the file was changed after the kept text was typed (for example by another app). %1$s is the time the text was kept, e.g. "14:32". -->
     <string name="main_draft_text_file_changed">This file changed after these edits were made at %1$s. Restore puts the kept text in the editor; your file stays as it is until you save. Or save the kept text as a copy.</string>
     <!-- Button on that dialog: put the kept text back in the editor. -->
@@ -262,7 +262,7 @@
     <string name="welcome_clear_recents_cancel">Cancel</string>
 
     <!-- One-time rating card, shown in the prompt slot on the welcome screen. -->
-    <string name="welcome_rating_title">Enjoying HederaMD?</string>
+    <string name="welcome_rating_title">Enjoying Hedera?</string>
     <!-- Card button (adverb phrase): dismisses the rating card for good. -->
     <string name="welcome_rating_not_now">Not now</string>
     <!-- Card button (verb phrase, imperative): opens the Play Store rating page. -->
@@ -289,7 +289,7 @@
         <item quantity="one">This note has %1$d picture in its folder.</item>
         <item quantity="other">This note has %1$d pictures in its folder.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Allow HederaMD to open the folder to show them.</string>
+    <string name="banner_ask_folder_detail">Allow Hedera to open the folder to show them.</string>
     <string name="banner_cannot_show_title">Pictures can\'t be shown from this folder.</string>
     <string name="banner_cannot_show_detail">Move the note and its pictures into a subfolder.</string>
     <!-- %1$s is the note's file name. -->
@@ -430,7 +430,7 @@
     <!-- SettingsScreen: subtitle of the report-issue card; it opens a browser (sentence). -->
     <string name="settings_report_issue_summary">Opens in your browser</string>
     <!-- SettingsScreen: card title, opens the Play Store listing; the brand name stays as written (verb phrase). -->
-    <string name="settings_rate">Rate HederaMD</string>
+    <string name="settings_rate">Rate Hedera</string>
 
     <!-- SettingsScreen: theme option label (adjective used as a noun: dark colour scheme). -->
     <string name="settings_theme_dark">Dark</string>
@@ -447,7 +447,7 @@
     <string name="settings_percent">%1$d%%</string>
 
     <!-- SettingsScreen: title of the About card, the app name is a brand and stays as written (noun phrase). -->
-    <string name="settings_about_title">About HederaMD</string>
+    <string name="settings_about_title">About Hedera</string>
     <!-- SettingsScreen: app version line under the About title. %1$s is the version name, e.g. 1.0.16. -->
     <string name="settings_about_version">v%1$s</string>
     <!-- SettingsScreen: one-line description of the app (sentence). &amp; is a literal ampersand. -->
@@ -473,7 +473,7 @@
     <string name="licenses_close">Close</string>
     <!-- LicensesScreen: content description of the back arrow on the licence detail view (verb command, returns to the list). -->
     <string name="licenses_back">Back</string>
-    <!-- LicensesScreen: notice about HederaMD's own licence, shown above the third-party list (sentence). The licence identifier GPL-3.0-or-later and the copyright line stay as written. -->
+    <!-- LicensesScreen: notice about Hedera's own licence, shown above the third-party list (sentence). The licence identifier GPL-3.0-or-later and the copyright line stay as written. -->
     <string name="licenses_app_notice">© 2026 pleree — free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later). You may redistribute and/or modify it under the terms of the GPL; it comes with NO WARRANTY.</string>
     <!-- LicensesScreen: names the upstream app this one is a fork of (sentence). The names PilcrowMD and pleree stay as written. -->
     <string name="licenses_based_on">Based on PilcrowMD by pleree, under the same license.</string>
