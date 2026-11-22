@@ -33,10 +33,10 @@ import java.util.Locale
  * Markdown is parsed with [parse] (production: the TOC's parity parser) and the reader's footnote and
  * callout passes, then walked:
  *  - counted: prose, link text, image alt text, inline code, code block contents, table cells, the
- *    text inside HTML, a callout's own title;
+ *    text inside HTML, a callout's own title, formulas included, as the reader paints their source there;
  *  - not counted: the syntax around them (`#`, emphasis markers, list markers, task boxes, fences,
  *    link and image destinations, HTML tags, footnote markers), front matter, and formulas
- *    (`$…$`, `$$…$$`), which the reader draws as pictures.
+ *    (`$…$`, `$$…$$`) anywhere else, which the reader draws as pictures.
  *
  * Plain text, and a document the reader shows as plain text (too large or too deeply nested to
  * render), is counted as it is.

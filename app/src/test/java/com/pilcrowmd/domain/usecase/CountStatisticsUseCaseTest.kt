@@ -174,6 +174,14 @@ class CountStatisticsUseCaseTest {
     }
 
     @Test
+    fun aFormulaInACalloutTitleCountsAsTheSourceTheReaderPaints() {
+        // "Sum $x$ here" | "Body."
+        val stats = markdown("> [!NOTE] Sum \$x\$ here\n> Body.\n")
+        assertEquals(4, stats.words)
+        assertEquals(12 + 5, stats.characters)
+    }
+
+    @Test
     fun taskBoxesAreNotCounted() {
         val stats = markdown("- [ ] buy milk\n- [x] done\n")
         assertEquals(3, stats.words)
