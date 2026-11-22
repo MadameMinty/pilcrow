@@ -108,6 +108,30 @@ class FilesScreenTest {
     }
 
     @Test
+    fun an_added_folder_is_a_vault_and_a_subfolder_stays_a_folder() {
+        show()
+        composeRule.onNodeWithText("VAULTS").assertExists()
+        composeRule.onNodeWithContentDescription("Add vault").assertExists()
+        composeRule.onNodeWithContentDescription("More actions").performClick()
+        composeRule.onNodeWithText("Remove vault").assertExists()
+        composeRule.onNodeWithContentDescription("projects, folder, expanded").assertExists()
+    }
+
+    @Test
+    fun the_empty_state_speaks_of_vaults() {
+        show(FilesSample.empty)
+        composeRule.onNodeWithText("No vaults added").assertExists()
+        composeRule.onNodeWithText("Add a vault to browse Markdown files.").assertExists()
+        composeRule.onNodeWithText("Add vault").assertExists()
+    }
+
+    @Test
+    fun an_unavailable_vault_says_vault() {
+        show(FilesSample.unavailable)
+        composeRule.onNodeWithText("Vault unavailable. It moved or its permission was removed.").assertExists()
+    }
+
+    @Test
     fun one_document_in_two_open_folders_shows_twice() {
         val loaded = FilesSample.loaded.listing as ListingUi.Loaded
         val shared = FileRowUi.Note("doc-1", "shared.md", depth = 1, mark = null, ago = null)

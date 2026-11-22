@@ -50,6 +50,28 @@ class TranslationsTest {
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
+    /**
+     * Vaults is Obsidian's term, so each language uses Obsidian's own word: the screen title and the
+     * section header are its plural, and every string about an added folder names it with its singular.
+     */
+    @Test
+    fun `every language names vaults with Obsidian's word`() {
+        assertTrue(VAULT_TERMS.keys == setOf("values") + LANGUAGES.keys)
+        val problems = VAULT_TERMS.flatMap { (folder, terms) ->
+            val (plural, singular) = terms
+            val strings = read(File(res, "$folder/strings.xml"))
+            fun text(key: String) = strings.getValue(key).texts.single()
+            listOf("files_title", "files_section_folders").mapNotNull { key ->
+                "$folder: $key is '${text(key)}', not '$plural'".takeUnless { text(key) == plural }
+            } + VAULT_KEYS.mapNotNull { key ->
+                "$folder: $key '${text(key)}' lacks '$singular'".takeUnless {
+                    text(key).contains(singular, ignoreCase = true)
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     private fun check(folder: String, quantities: List<String>, english: Map<String, Entry>): List<String> {
         val file = File(res, "$folder/strings.xml")
         if (!file.isFile) return listOf("$folder: file missing")
@@ -163,6 +185,34 @@ class TranslationsTest {
             "main_open_file_description" to setOf("values-it"),
             "main_open_file_description_plain" to setOf("values-it"),
             "details_default_summary" to setOf("values-de"), "render_font_set_modern" to setOf("values-de"),
+            "files_title" to setOf("values-de"), "files_section_folders" to setOf("values-de"),
+        )
+
+        /**
+         * Obsidian's own word for vault in each language (obsidianmd/obsidian-translations): the plural
+         * that names the screen, and the singular (or its stem, for inflected forms) the vault strings use.
+         */
+        val VAULT_TERMS: Map<String, Pair<String, String>> = mapOf(
+            "values" to ("Vaults" to "vault"),
+            "values-de" to ("Vaults" to "Vault"),
+            "values-es" to ("Bóvedas" to "bóveda"),
+            "values-fr" to ("Coffres" to "coffre"),
+            "values-hi" to ("तिजोरियाँ" to "तिजोरी"),
+            "values-it" to ("Vault" to "vault"),
+            "values-uk" to ("Сховища" to "сховищ"),
+            "values-zh-rCN" to ("仓库" to "仓库"),
+        )
+
+        /** The strings about a vault (an added folder), each of which must name it with the agreed word. */
+        val VAULT_KEYS = listOf(
+            "files_add_folder",
+            "files_remove_folder",
+            "files_no_folders_title",
+            "files_no_folders_body",
+            "files_unavailable",
+            "files_no_notes",
+            "files_message_already_listed",
+            "files_message_not_a_folder",
         )
     }
 }
