@@ -80,7 +80,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
@@ -220,7 +219,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = previewFontScale, onChange = onPreviewFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live one-line sample in the selected reading font, sized to the preview scale.
+            // Live sample in the selected reading font, sized to the preview scale.
             FontSizeSample(
                 text = "Sphinx of black quartz, judge my vow!",
                 family = FontSets.byId(fontSetId).readingFamily,
@@ -800,9 +799,9 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
 }
 
 /**
- * A single live preview line under a SizeControl, rendered in [family] at [sizeSp] so the
- * user can judge the chosen size in place while dragging the slider. One line, ellipsized so the
- * card height stays stable at large scales. Color from the token layer (Safeguard 4).
+ * A live preview under a SizeControl, rendered in [family] at [sizeSp] so the user can judge the
+ * chosen size in place while dragging the slider. Never cut: it wraps when the size, the font or the
+ * system font scale makes it wider than the card. Color from the token layer (Safeguard 4).
  */
 @Composable
 private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float) {
@@ -811,8 +810,6 @@ private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float) {
         color = mdColors().primaryText,
         fontFamily = family,
         fontSize = sizeSp.sp,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 
