@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hedera settles in with a gentle overshoot scale (pivot = canvas centre, set on the group). -->
+<!-- Hedera settles in with a gentle overshoot scale (pivot = canvas center, set on the group). -->
 <set xmlns:android="http://schemas.android.com/apk/res/android">
     <objectAnimator
         android:propertyName="scaleX"

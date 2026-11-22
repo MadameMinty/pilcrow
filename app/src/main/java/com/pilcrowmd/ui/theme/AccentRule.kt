@@ -13,7 +13,7 @@ internal const val ACCENT_HUE_SHIFT = -155f
 private const val PURPLE_HUE_FROM = 235f
 private const val PURPLE_HUE_TO = 320f
 
-/** Below this HSL saturation a colour is a neutral, whatever its hue. */
+/** Below this HSL saturation a color is a neutral, whatever its hue. */
 private const val NEUTRAL_SATURATION = 0.12f
 
 // HSL from RGB: the hue circle is six 60-degree sectors, red's starting at 0, green's at 2, blue's at 4.
@@ -23,7 +23,7 @@ private const val GREEN_SECTOR = 2f
 private const val BLUE_SECTOR = 4f
 private const val FULL_TURN = 360f
 
-/** This colour with its HSL hue turned by [degrees] when it is a purple; any other colour unchanged. */
+/** This color with its HSL hue turned by [degrees] when it is a purple; any other color unchanged. */
 internal fun Color.purpleHueShifted(degrees: Float = ACCENT_HUE_SHIFT): Color {
     val max = maxOf(red, green, blue)
     val min = minOf(red, green, blue)
@@ -42,7 +42,7 @@ internal fun Color.purpleHueShifted(degrees: Float = ACCENT_HUE_SHIFT): Color {
 }
 
 /**
- * Material's baseline light colours under the accent rule. They paint what the app leaves at
+ * Material's baseline light colors under the accent rule. They paint what the app leaves at
  * Material's defaults: the ⋮ menus, the pull-to-refresh indicator, the search field's selection.
  */
 val HederaMaterialColors: ColorScheme = lightColorScheme().run {
