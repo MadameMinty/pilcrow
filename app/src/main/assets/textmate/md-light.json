@@ -27,7 +27,7 @@
     {
       "scope": ["markup.italic", "markup.italic.markdown"],
       "settings": {
-        "foreground": "#6B5CA8",
+        "foreground": "#79A85C",
         "fontStyle": "italic"
       }
     },
