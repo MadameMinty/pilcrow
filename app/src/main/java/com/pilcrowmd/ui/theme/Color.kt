@@ -178,8 +178,7 @@ val LightCodeSyntax = CodeSyntaxColors(
     deletedLineBg = Color(0xFFE1CAB3), // 12% 0xFFA8352B over the Light panel 0xFFE9DEC6
 )
 
-// Accent rule for every scheme: the upstream purple accents with their HSL hue rotated by -155 degrees
-// (saturation and lightness kept), which makes them green. Neutrals, code tokens and callouts are upstream's.
+// Accents: upstream's purples with the HSL hue turned by -155 degrees, saturation and lightness kept.
 
 /**
  * Dark color scheme — exact copy of current PilcrowColors object values.

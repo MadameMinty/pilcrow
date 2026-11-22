@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.ui.screen.MainScreen
+import com.pilcrowmd.ui.theme.HederaMaterialColors
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
@@ -172,7 +173,7 @@ fun PilcrowApp(
     onIntentConsumed: () -> Unit,
     launchedToOpenFile: Boolean = false,
 ) {
-    MaterialTheme {
+    MaterialTheme(colorScheme = HederaMaterialColors) {
         // Obtain the composition root (AppContainer) from the Application instance.
         // applicationContext is always available and never destroyed until process death,
         // so this is safe for retained ViewModels (Safeguard: ViewModel never holds
