@@ -5,8 +5,16 @@ package com.pilcrowmd.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -38,6 +46,8 @@ class StatisticsDialogTest {
         }
         composeRule.waitForIdle()
     }
+
+    private val isPoliteLiveRegion = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
     private fun counted(words: Int, headings: Int? = 3) =
         StatisticsState.Counted(DocumentStatistics(words, 5_678, 4_321, 12, 40, headings))
@@ -101,6 +111,45 @@ class StatisticsDialogTest {
         composeRule.onAllNodesWithText("Counting…").assertCountEquals(0)
         composeRule.mainClock.advanceTimeBy(PAST_PROGRESS_DELAY_MS)
         composeRule.onNodeWithText("Counting…").assertExists()
+    }
+
+    @Test
+    fun theProgressRowIsOneItem() {
+        countThen(afterMs = PAST_PROGRESS_DELAY_MS) { }
+        val progressOrText = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo) or
+            hasText("Counting…")
+        composeRule.onAllNodes(progressOrText).assertCountEquals(1)
+        composeRule.onNode(hasText("Counting…") and hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate))
+            .assertExists()
+    }
+
+    @Test
+    fun aCountThatShowedProgressAnnouncesItsResult() {
+        countThen(afterMs = PAST_PROGRESS_DELAY_MS) { it.value = counted(words = 1_234) }
+        assertRow("Words, 1,234")
+        composeRule.onAllNodes(isPoliteLiveRegion).assertCountEquals(1)
+    }
+
+    @Test
+    fun aQuickCountIsNotAnnounced() {
+        countThen(afterMs = 0) { it.value = counted(words = 1_234) }
+        assertRow("Words, 1,234")
+        composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).assertCountEquals(0)
+    }
+
+    /** Shows a running count, lets [afterMs] pass, runs [then] on the state, and lets a frame pass. */
+    private fun countThen(afterMs: Long, then: (MutableState<StatisticsState>) -> Unit) {
+        val state = mutableStateOf<StatisticsState>(StatisticsState.Counting)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                StatisticsDialog(state = state.value, onDismiss = {})
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeBy(afterMs)
+        then(state)
+        composeRule.mainClock.advanceTimeByFrame()
     }
 
     @Test

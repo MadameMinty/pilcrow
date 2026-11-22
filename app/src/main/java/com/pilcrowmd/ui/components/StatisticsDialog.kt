@@ -4,6 +4,7 @@
 package com.pilcrowmd.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,8 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
@@ -60,11 +68,12 @@ internal fun CountedStatisticsDialog(
 /**
  * The open document's statistics, built like [PdfColorsDialog]. Each row is one TalkBack item, read
  * as "Words, 1,234". Numbers are grouped as the app's language groups them. A count that takes longer
- * than a few frames shows a progress row until it is done.
+ * than a few frames shows a progress row until it is done, and TalkBack then reads the result as it comes.
  */
 @Composable
 internal fun StatisticsDialog(state: StatisticsState, onDismiss: () -> Unit) {
     val c = mdColors()
+    var showedProgress by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.secondarySurface,
@@ -72,10 +81,13 @@ internal fun StatisticsDialog(state: StatisticsState, onDismiss: () -> Unit) {
         textContentColor = c.secondaryText,
         title = { Text(stringResource(R.string.toolbar_statistics)) },
         text = {
-            when (state) {
-                StatisticsState.Counting -> CountingRow()
-                is StatisticsState.Counted -> StatisticsRows(state.statistics)
-                StatisticsState.OutOfMemory -> Text(stringResource(R.string.statistics_out_of_memory))
+            val announced = if (showedProgress) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+            Box(announced) {
+                when (state) {
+                    StatisticsState.Counting -> CountingRow(onShown = { showedProgress = true })
+                    is StatisticsState.Counted -> StatisticsRows(state.statistics)
+                    StatisticsState.OutOfMemory -> Text(stringResource(R.string.statistics_out_of_memory))
+                }
             }
         },
         confirmButton = {
@@ -86,21 +98,30 @@ internal fun StatisticsDialog(state: StatisticsState, onDismiss: () -> Unit) {
     )
 }
 
+/** A progress row after [PROGRESS_DELAY_MS], one TalkBack item; [onShown] when it appears. */
 @Composable
-private fun CountingRow() {
+private fun CountingRow(onShown: () -> Unit) {
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(PROGRESS_DELAY_MS)
         slow = true
+        onShown()
     }
     if (!slow) return
+    val counting = stringResource(R.string.statistics_counting)
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = ROW_HEIGHT),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ROW_HEIGHT)
+            .clearAndSetSemantics {
+                text = AnnotatedString(counting)
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = mdColors().accent, strokeWidth = 2.dp)
-        Text(stringResource(R.string.statistics_counting))
+        Text(counting)
     }
 }
 
