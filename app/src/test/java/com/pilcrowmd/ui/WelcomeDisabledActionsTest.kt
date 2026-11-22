@@ -178,8 +178,7 @@ class WelcomeDisabledActionsTest {
      * hide. The contrast test above still pins that the button is dimmed at all.
      */
     @Test
-    // The S24+'s portrait viewport: the Open square's top edge sits in the mark's lower lobe. In
-    // landscape the squares form one row and Open sits left of the mark, so nothing is behind it.
+    // The S24+'s portrait viewport: the Open square's top edge sits in the mark's lower lobe.
     @Config(qualifiers = "w384dp-h832dp-night-450dpi")
     fun theDisabledOpenButtonHidesTheWatermarkBehindIt() {
         show()
