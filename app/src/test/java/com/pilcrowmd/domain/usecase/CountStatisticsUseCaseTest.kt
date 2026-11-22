@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package com.pilcrowmd.domain.usecase
+
+import com.pilcrowmd.domain.model.DocumentStatistics
+import com.pilcrowmd.largefile.LargeMarkdownFixture
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.concurrent.CancellationException
+
+/** The Statistics dialog's counts: on the text a reader reads, not on the Markdown source. */
+class CountStatisticsUseCaseTest {
+
+    private val useCase = CountStatisticsUseCase(ParseMarkdownHeadingsUseCase()::parseTree)
+
+    private fun markdown(content: String): DocumentStatistics = requireNotNull(useCase.count(content, plain = false))
+
+    private fun plain(content: String): DocumentStatistics = requireNotNull(useCase.count(content, plain = true))
+
+    @Test
+    fun markdownSyntaxIsNotCounted() {
+        val stats = markdown(
+            "# Title\n\n" +
+                "Some **bold** and *italic* text with a [link](https://example.com/a/long/path) " +
+                "and ![alt words](pictures/photo.png).\n\n" +
+                "- one\n- two\n\n" +
+                "Inline <span class=\"note\">tagged</span> text.\n",
+        )
+        // Title | Some bold and italic text with a link and alt words | one | two | Inline tagged text
+        assertEquals(1 + 11 + 1 + 1 + 3, stats.words)
+        assertEquals(1, stats.headings)
+        assertEquals(5, stats.paragraphs)
+    }
+
+    @Test
+    fun charactersAreTheShownTextWithASpaceForEachSoftBreak() {
+        val stats = markdown("**Hi** there,\n_you_.\n")
+        // "Hi there, you."
+        assertEquals(14, stats.characters)
+        assertEquals(12, stats.charactersWithoutSpaces)
+    }
+
+    @Test
+    fun polishWordsAndLetters() {
+        val stats = markdown("Zażółć gęślą jaźń.\n")
+        assertEquals(3, stats.words)
+        assertEquals(18, stats.characters)
+        assertEquals(16, stats.charactersWithoutSpaces)
+    }
+
+    @Test
+    fun ukrainianWords() {
+        assertEquals(4, markdown("Привіт, світе! Як справи?\n").words)
+    }
+
+    @Test
+    fun chineseCountsEachCharacterAsAWord() {
+        val stats = markdown("我爱读书。\n")
+        assertEquals(4, stats.words)
+        assertEquals(5, stats.characters)
+    }
+
+    @Test
+    fun japaneseCountsEachKanjiAndKanaAsAWord() {
+        // 日本語 (3) の (1) テキスト (4); コーヒー keeps its long vowel mark (4).
+        assertEquals(8, markdown("日本語のテキスト\n").words)
+        assertEquals(4, markdown("コーヒー\n").words)
+    }
+
+    @Test
+    fun latinNextToChineseIsAWordOfItsOwn() {
+        assertEquals(1 + 5, markdown("Kotlin是一种语言\n").words)
+    }
+
+    @Test
+    fun numbersAreWordsAndPunctuationIsNot() {
+        assertEquals(8, markdown("Version 2.5 has 1,234 users and 3 bugs.\n").words)
+        assertEquals(0, markdown("— … !!! ? -- * ;\n").words)
+    }
+
+    @Test
+    fun anEmojiIsOneCharacter() {
+        val stats = markdown("👍🏽 ok\n")
+        assertEquals(4, stats.characters)
+        assertEquals(1, stats.words)
+    }
+
+    @Test
+    fun anEmptyDocumentHasNothing() {
+        assertEquals(DocumentStatistics(0, 0, 0, 0, 0, 0), markdown(""))
+        assertEquals(DocumentStatistics(0, 0, 0, 0, 0, null), plain(""))
+        assertEquals(0, markdown("").readingMinutes)
+    }
+
+    @Test
+    fun frontMatterIsNotCounted() {
+        val stats = markdown("---\ntitle: A Long Title Here\ntags: one, two\n---\n\nBody text here.\n")
+        assertEquals(3, stats.words)
+        assertEquals(1, stats.paragraphs)
+        assertEquals(6, stats.lines)
+    }
+
+    @Test
+    fun codeIsCountedButNotItsFences() {
+        val stats = markdown("```kotlin\nval x = 1\n```\n\nUse `val` here.\n")
+        // val x 1 | Use val here
+        assertEquals(6, stats.words)
+        assertEquals(9 + 13, stats.characters)
+        assertEquals(2, stats.paragraphs)
+    }
+
+    @Test
+    fun tableCellsAreCountedAndEachRowIsAParagraph() {
+        val stats = markdown("| Name | Age |\n|---|---|\n| Ann | 30 |\n| Bob | 41 |\n")
+        assertEquals(6, stats.words)
+        assertEquals(3, stats.paragraphs)
+    }
+
+    @Test
+    fun formulasAreNotCounted() {
+        val stats = markdown("The area is \$\\pi r^2\$ here.\n\n\$\$\nE = mc^2\n\$\$\n")
+        assertEquals(4, stats.words)
+        assertEquals(1, stats.paragraphs)
+    }
+
+    @Test
+    fun footnoteMarkersAreNotCountedButTheirNotesAre() {
+        assertEquals(3, markdown("Text[^1].\n\n[^1]: Note body.\n").words)
+    }
+
+    @Test
+    fun aCalloutCountsItsOwnTitleButNotItsMarker() {
+        assertEquals(2, markdown("> [!NOTE]\n> Be careful.\n").words)
+        assertEquals(3, markdown("> [!TIP] Quick tip\n> Body.\n").words)
+    }
+
+    @Test
+    fun taskBoxesAreNotCounted() {
+        val stats = markdown("- [ ] buy milk\n- [x] done\n")
+        assertEquals(3, stats.words)
+        assertEquals(8 + 4, stats.characters)
+    }
+
+    @Test
+    fun htmlBlocksCountTheirTextOnly() {
+        val stats = markdown("<div>\n<p>Hello <b>world</b></p>\n<!-- a comment -->\n</div>\n")
+        assertEquals(2, stats.words)
+        assertEquals(11, stats.characters)
+    }
+
+    @Test
+    fun paragraphsAreTheBlocksThatShowText() {
+        val stats = markdown("One.\n\nTwo\nstill two.\n\n> Quote.\n\n```\ncode\n```\n\n---\n\n## Heading\n")
+        assertEquals(5, stats.paragraphs)
+        assertEquals(1, stats.headings)
+    }
+
+    @Test
+    fun plainTextIsCountedAsItIs() {
+        val stats = plain("# Title\n\n**bold**\nsame paragraph\n")
+        assertEquals(4, stats.words)
+        assertEquals(7 + 8 + 14, stats.characters)
+        assertEquals(2, stats.paragraphs)
+        assertEquals(4, stats.lines)
+        assertNull(stats.headings)
+    }
+
+    @Test
+    fun linesAreTheFilesLines() {
+        assertEquals(2, plain("a\nb\n").lines)
+        assertEquals(2, plain("a\nb").lines)
+        assertEquals(3, plain("a\n\nb").lines)
+        assertEquals(2, plain("a\r\nb\r\n").lines)
+        assertEquals(2, plain("a\r\nb\r\n").characters)
+    }
+
+    @Test
+    fun readingTimeIsWholeMinutesAt230WordsRoundedUp() {
+        fun minutes(words: Int) = DocumentStatistics(words, 0, 0, 0, 0, null).readingMinutes
+        assertEquals(0, minutes(0))
+        assertEquals(0, minutes(229))
+        assertEquals(1, minutes(230))
+        assertEquals(2, minutes(231))
+        assertEquals(240, minutes(230 * 240))
+    }
+
+    @Test
+    fun aCancelledCountStops() {
+        var calls = 0
+        val stop = { if (++calls > 3) throw CancellationException("dialog closed") }
+        assertThrows(CancellationException::class.java) {
+            useCase.count("# a\n\nb\n\nc\n\nd\n\ne\n", plain = false, ensureActive = stop)
+        }
+        calls = 0
+        assertThrows(CancellationException::class.java) {
+            useCase.count("a\nb\nc\nd\ne\n", plain = true, ensureActive = stop)
+        }
+    }
+
+    @Test
+    fun aMillionCharacterDocumentIsCountedInGoodTime() {
+        val content = LargeMarkdownFixture.generate(LargeMarkdownFixture.MB)
+        val started = System.nanoTime()
+        val stats = markdown(content)
+        val markdownMs = (System.nanoTime() - started) / NANOS_PER_MS
+        val plainStarted = System.nanoTime()
+        val plainStats = plain(content)
+        val plainMs = (System.nanoTime() - plainStarted) / NANOS_PER_MS
+        println("Statistics of 1,000,000 chars: Markdown $markdownMs ms, plain $plainMs ms; $stats")
+        assertTrue("words: $stats", stats.words > 100_000)
+        assertTrue("Markdown took $markdownMs ms", markdownMs < TIME_BOUND_MS)
+        assertTrue("plain took $plainMs ms", plainMs < TIME_BOUND_MS)
+        assertTrue("plain counts the syntax too", plainStats.characters > stats.characters)
+    }
+
+    private companion object {
+        const val NANOS_PER_MS = 1_000_000L
+
+        // Generous: a loaded build machine, not a phone. The measured time is printed.
+        const val TIME_BOUND_MS = 15_000L
+    }
+}
