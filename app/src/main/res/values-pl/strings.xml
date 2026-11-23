@@ -229,7 +229,7 @@
     <string name="settings_line_numbers">Numery wierszy</string>
     <string name="settings_line_numbers_summary">Pokazuj numery wierszy w edytorze</string>
     <string name="settings_opening_mode">Tryb otwierania</string>
-    <string name="settings_opening_mode_summary">Jak otwiera się dokument: Czytaj, Edytuj lub Hybrydowy</string>
+    <string name="settings_opening_mode_summary">W jakim trybie otwierają się dokumenty: Czytaj, Edytuj lub Hybrydowy</string>
     <string name="settings_formatting_bar">Pokazuj pasek formatowania</string>
     <string name="settings_formatting_bar_summary">Przyciski pogrubienia, list i łączy nad klawiaturą</string>
     <string name="settings_wrap_code_lines">Zawijaj długie wiersze w blokach kodu</string>
