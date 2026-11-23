@@ -114,10 +114,10 @@
     <string name="welcome_loading_last_document">Otwieranie ostatniego dokumentu…</string>
     <string name="welcome_last_file_not_reopened">Ostatniego pliku nie otwarto ponownie, ponieważ poprzednio nie udało się go poprawnie otworzyć.</string>
     <string name="welcome_tagline">Markdown, który dobrze się czyta</string>
-    <string name="welcome_open_file">Otwórz plik</string>
-    <string name="welcome_create_file">Nowy plik</string>
-    <string name="welcome_browse_all_files">Nie widzisz pliku? Przeglądaj wszystkie pliki</string>
-    <string name="welcome_supports_md">Obsługuje pliki .md</string>
+    <string name="welcome_open">Otwórz</string>
+    <string name="welcome_new">Nowy</string>
+    <string name="welcome_browse">Przeglądaj</string>
+    <string name="welcome_browse_description">Przeglądaj wszystkie pliki</string>
     <string name="welcome_settings_description">Ustawienia</string>
     <string name="welcome_clear_recents_title">Wyczyścić listę ostatnich plików?</string>
     <string name="welcome_clear_recents_message">Wszystkie pozycje znikną z listy „Ostatnie”. Same pliki nie zostaną usunięte.</string>
@@ -326,7 +326,6 @@
         <item quantity="many">%d oznaczonych notatek</item>
         <item quantity="other">%d oznaczonej notatki</item>
     </plurals>
-    <string name="welcome_browse_folders">Moje foldery</string>
     <string name="note_link_cannot_open">Nie można otworzyć tego pliku</string>
     <string name="note_link_not_found">Nie znaleziono notatki: %1$s</string>
 </resources>
