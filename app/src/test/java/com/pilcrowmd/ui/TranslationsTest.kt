@@ -193,6 +193,7 @@ class TranslationsTest {
             "values-fr" to ("Coffres" to "coffre"),
             "values-hi" to ("तिजोरियाँ" to "तिजोरी"),
             "values-it" to ("Vault" to "vault"),
+            "values-pl" to ("Sejfy" to "sejf"),
             "values-uk" to ("Сховища" to "сховищ"),
             "values-zh-rCN" to ("仓库" to "仓库"),
         )

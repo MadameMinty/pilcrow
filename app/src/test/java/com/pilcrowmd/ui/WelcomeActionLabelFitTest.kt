@@ -46,6 +46,10 @@ class WelcomeActionLabelFitTest {
     fun frenchLabelsStayOnOneLineAtTheLargestFontOnANarrowPhone() = assertOneLineEach()
 
     @Test
+    @Config(qualifiers = "pl-w360dp-h800dp-night-xxhdpi", fontScale = 2.0f)
+    fun polishLabelsStayOnOneLineAtTheLargestFontOnANarrowPhone() = assertOneLineEach()
+
+    @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi")
     fun englishLabelsStayOnOneLine() = assertOneLineEach()
 
