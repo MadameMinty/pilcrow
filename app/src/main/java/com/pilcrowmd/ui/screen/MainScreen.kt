@@ -107,6 +107,7 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
 import com.pilcrowmd.ui.components.openStoreListing
+import com.pilcrowmd.ui.components.openUpstreamListing
 import com.pilcrowmd.ui.components.rememberUndoRedoState
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -199,7 +200,7 @@ fun MainScreen(
     val editorCursor = viewModel.editorCursor.collectAsStateWithLifecycle()
     val imageFolder = imageFolderViewModel?.state?.collectAsStateWithLifecycle()
     val recentFiles = viewModel.recentFiles.collectAsStateWithLifecycle()
-    val isPlayInstall = prompts.isPlayInstall.collectAsStateWithLifecycle()
+    val rateCardVisible = prompts.rateCardVisible.collectAsStateWithLifecycle()
     val ratingCardVisible = prompts.ratingCardVisible.collectAsStateWithLifecycle()
     val updateNoteVisible = prompts.updateNoteVisible.collectAsStateWithLifecycle()
     // M-174: About shows the version with its release month. Both inputs are fixed for the process.
@@ -300,7 +301,7 @@ fun MainScreen(
 
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
-    // S8-A38: a note opened from My folders closes back to it.
+    // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { showFiles = true }
     NoteSeenEffect(notesFoldersViewModel, currentDocument.value?.uri, currentDocument.value?.id)
     val canGoBackLink = noteLinksViewModel?.canGoBack?.collectAsStateWithLifecycle()
@@ -564,7 +565,7 @@ fun MainScreen(
                 )
                 statusToastError = true
                 statusToastVisible = true
-                filesReturn.forget() // a note picked in My folders that failed to open is not awaited
+                filesReturn.forget() // a note picked in Vaults that failed to open is not awaited
                 viewModel.resetLoadErrorState()
             }
             else -> {}
@@ -640,7 +641,7 @@ fun MainScreen(
         }
     }
 
-    // "Browse all files" fallback picker. Uses OpenAnyDocument (no EXTRA_MIME_TYPES) so EVERY openable
+    // Browse fallback picker. Uses OpenAnyDocument (no EXTRA_MIME_TYPES) so EVERY openable
     // file is selectable — OpenDocument's `arrayOf("*/*")` left non-Markdown files greyed on Samsung's
     // picker (it doesn't treat a literal "*/*" mime entry as "all"; S24+ UAT). Same read-only load.
     val openAnyFileLauncher = rememberLauncherForActivityResult(
@@ -765,9 +766,10 @@ fun MainScreen(
 
     // S8-A41: full-screen reading. Bars are hidden only while reading a document with the switch
     // on and no overlay or dialog up; anything else shows them as always.
+    val shownMode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value
     val readingBarsOn = readingBarsWanted(
         fullScreen = fullScreenReading.value,
-        mode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value,
+        mode = shownMode,
         hasDocument = currentDocument.value != null,
         overlayOpen = showSettings ||
             showLicenses ||
@@ -779,7 +781,7 @@ fun MainScreen(
             (strandedDialogVisible.value && (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty())) ||
             recoveryOffer.value != null,
     )
-    val readingBars = rememberReadingBars(readingBarsOn)
+    val readingBars = rememberReadingBars(readingBarsOn, ReadingPlace(shownMode, currentDocument.value?.id))
 
     // UI hierarchy.
     // background() fills the whole window (incl. behind the status bar) with the dark
@@ -1039,10 +1041,11 @@ fun MainScreen(
                         appLanguage = AppLanguage.fromTag(appLanguageTag.value),
                         onAppLanguageSelected = { viewModel.setAppLanguage(it.tag) },
                         appVersion = aboutVersion,
-                        showRateCard = isPlayInstall.value,
+                        showRateCard = rateCardVisible.value,
                         onRate = { openStoreListing(context) },
                         onEmailUs = { openEmailUs(context) },
                         onReportIssue = { openIssueReport(context) },
+                        onOpenUpstream = { openUpstreamListing(context) },
                         onClose = { showSettings = false },
                         // Close Settings as we open Licenses — the modal blocks are checked
                         // showSettings-first, so leaving it true would keep Settings on top.
@@ -1108,7 +1111,7 @@ fun MainScreen(
                                     // Default: soft-filter the picker to text/Markdown so document
                                     // files surface and binaries (PNG/PDF) don't. Providers that
                                     // mislabel .md as application/octet-stream are served by the
-                                    // "Browse all files" fallback below (onOpenAnyFile).
+                                    // Browse fallback below (onOpenAnyFile).
                                     filePickerLauncher.launch(
                                         arrayOf("text/markdown", "text/plain", "text/*"),
                                     )

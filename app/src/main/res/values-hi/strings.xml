@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Hindi translation (S8-A74). Volunteer review pending. -->
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <string name="footnote_back_link">फ़ुटनोट संदर्भ पर वापस जाएं</string>
     <string name="editor_accessibility_name">Markdown टेक्स्ट</string>
     <string name="main_press_back_again_to_exit">बाहर निकलने के लिए फिर से बैक दबाएं</string>
@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">निर्यात नहीं हो सका</string>
     <string name="main_banner_not_utf8">यह फ़ाइल UTF-8 नहीं है, इसलिए सेव करने से यह बदल जाएगी.\nकॉपी सेव करने के लिए टैप करें…</string>
     <string name="main_banner_transient">केवल पढ़ने के लिए: दूसरे ऐप से खोली गई.\nबदलाव की अनुमति देने या कॉपी सेव करने के लिए टैप करें…</string>
-    <string name="main_banner_changed">यह फ़ाइल अभी-अभी PilcrowMD के बाहर बदली गई है. फिर से लोड करने के लिए टैप करें.</string>
-    <string name="main_banner_changed_edits">यह फ़ाइल अभी-अभी PilcrowMD के बाहर बदली गई है.</string>
+    <string name="main_banner_changed">यह फ़ाइल अभी-अभी Hedera के बाहर बदली गई है. फिर से लोड करने के लिए टैप करें.</string>
+    <string name="main_banner_changed_edits">यह फ़ाइल अभी-अभी Hedera के बाहर बदली गई है.</string>
     <string name="main_action_reload">फिर से लोड करें</string>
     <string name="main_action_keep_mine">मेरा रखें</string>
     <string name="main_notice_updated">किसी दूसरे ऐप ने अपडेट किया.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">किसी दूसरे ऐप ने यह फ़ाइल बदली है. ओवरराइट करने पर वह संस्करण आपके संस्करण से बदल जाएगा.</string>
     <string name="main_action_overwrite">ओवरराइट करें</string>
     <string name="main_dialog_edit_title">इस फ़ाइल में बदलाव करें?</string>
-    <string name="main_dialog_edit_text">जिस ऐप ने यह फ़ाइल भेजी है, वह PilcrowMD को केवल इसे पढ़ने देता है.</string>
+    <string name="main_dialog_edit_text">जिस ऐप ने यह फ़ाइल भेजी है, वह Hedera को केवल इसे पढ़ने देता है.</string>
     <string name="main_action_allow_editing">बदलाव की अनुमति दें</string>
     <string name="main_dialog_allow_editing_title">बदलाव की अनुमति दें</string>
-    <string name="main_dialog_allow_editing_text">Android आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर PilcrowMD आगे से इसमें सेव कर सकेगा.</string>
+    <string name="main_dialog_allow_editing_text">Android आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर Hedera आगे से इसमें सेव कर सकेगा.</string>
     <string name="main_action_continue">जारी रखें</string>
     <string name="main_dialog_not_same_file_title">यह वही फ़ाइल नहीं है</string>
     <string name="main_dialog_not_same_file_text">आपकी चुनी हुई फ़ाइल यहां खुली फ़ाइल से अलग है, इसलिए कुछ नहीं बदला गया.</string>
@@ -62,7 +62,7 @@
     <string name="main_view_as_markdown">Markdown के रूप में देखें</string>
     <string name="main_view_as_plain_text">सादे टेक्स्ट के रूप में देखें</string>
     <string name="main_draft_title">%1$s में सेव न किए गए बदलाव</string>
-    <string name="main_draft_text">PilcrowMD ने %1$s पर आपके टाइप किए टेक्स्ट की एक कॉपी रखी थी. पुनर्स्थापित करें दबाने पर वह एडिटर में वापस आ जाएगा. जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी.</string>
+    <string name="main_draft_text">Hedera ने %1$s पर आपके टाइप किए टेक्स्ट की एक कॉपी रखी थी. पुनर्स्थापित करें दबाने पर वह एडिटर में वापस आ जाएगा. जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी.</string>
     <string name="main_draft_text_file_changed">ये बदलाव %1$s पर किए गए थे, उसके बाद यह फ़ाइल बदल गई. पुनर्स्थापित करें दबाने पर रखा हुआ टेक्स्ट एडिटर में आ जाएगा; जब तक आप सेव नहीं करते, आपकी फ़ाइल जैसी है वैसी ही रहेगी. या रखे हुए टेक्स्ट को कॉपी के रूप में सेव करें.</string>
     <string name="main_draft_restore">पुनर्स्थापित करें</string>
     <string name="main_recover_title">सेव न की गई फ़ाइलें रिकवर करें</string>
@@ -110,16 +110,16 @@
     <string name="welcome_loading_last_document">आपका पिछला दस्तावेज़ खोला जा रहा है…</string>
     <string name="welcome_last_file_not_reopened">आपकी पिछली फ़ाइल दोबारा नहीं खोली गई क्योंकि वह ठीक से नहीं खुली थी.</string>
     <string name="welcome_tagline">सुंदर Markdown पठन</string>
-    <string name="welcome_open_file">फ़ाइल खोलें</string>
-    <string name="welcome_create_file">नई फ़ाइल</string>
-    <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
-    <string name="welcome_supports_md">.md फ़ाइलें समर्थित हैं</string>
+    <string name="welcome_open">खोलें</string>
+    <string name="welcome_new">नया</string>
+    <string name="welcome_browse">ब्राउज़ करें</string>
+    <string name="welcome_browse_description">सभी फ़ाइलें ब्राउज़ करें</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
     <string name="welcome_clear_recents_confirm">सभी साफ करें</string>
     <string name="welcome_clear_recents_cancel">रद्द करें</string>
-    <string name="welcome_rating_title">PilcrowMD पसंद आ रहा है?</string>
+    <string name="welcome_rating_title">Hedera पसंद आ रहा है?</string>
     <string name="welcome_rating_not_now">अभी नहीं</string>
     <string name="welcome_rating_rate">Play पर रेट करें</string>
     <string name="welcome_recent_header">हाल के</string>
@@ -132,7 +132,7 @@
         <item quantity="one">इस नोट के फ़ोल्डर में %1$d तस्वीर है.</item>
         <item quantity="other">इस नोट के फ़ोल्डर में %1$d तस्वीरें हैं.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">उन्हें दिखाने के लिए PilcrowMD को फ़ोल्डर खोलने की अनुमति दें.</string>
+    <string name="banner_ask_folder_detail">उन्हें दिखाने के लिए Hedera को फ़ोल्डर खोलने की अनुमति दें.</string>
     <string name="banner_cannot_show_title">इस फ़ोल्डर से तस्वीरें नहीं दिखाई जा सकतीं.</string>
     <string name="banner_cannot_show_detail">नोट और उसकी तस्वीरों को किसी सबफ़ोल्डर में ले जाएं.</string>
     <string name="banner_pick_folder_detail">Android ने नहीं बताया कि वह कौन-सा फ़ोल्डर है. उन्हें दिखाने के लिए वह फ़ोल्डर चुनें जिसमें %1$s है.</string>
@@ -173,7 +173,7 @@
     <string name="settings_theme">थीम</string>
     <string name="settings_reading_font">पढ़ने और कोड का फ़ॉन्ट</string>
     <string name="settings_reading_text_size">रीडिंग टेक्स्ट का आकार</string>
-    <string name="settings_edit_text_size">एडिट टेक्स्ट का आकार</string>
+    <string name="settings_edit_text_size">कोड टेक्स्ट का आकार</string>
     <string name="settings_line_numbers">लाइन नंबर</string>
     <string name="settings_line_numbers_summary">एडिटर में लाइन नंबर दिखाएं</string>
     <string name="settings_open_in_edit_mode">एडिट मोड में खोलें</string>
@@ -195,15 +195,16 @@
     <string name="settings_email_us_summary">बताएं कि हमें क्या बनाना चाहिए</string>
     <string name="settings_report_issue">GitHub पर समस्या बताएं</string>
     <string name="settings_report_issue_summary">आपके ब्राउज़र में खुलता है</string>
-    <string name="settings_rate">PilcrowMD को रेट करें</string>
+    <string name="settings_rate">Hedera को रेट करें</string>
     <string name="settings_theme_dark">गहरा</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">लाइट</string>
     <string name="settings_smaller_text">छोटा टेक्स्ट</string>
     <string name="settings_larger_text">बड़ा टेक्स्ट</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">PilcrowMD के बारे में</string>
+    <string name="settings_about_title">Hedera के बारे में</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">%2$s के %1$s पर आधारित</string>
     <string name="settings_about_description">Android के लिए एक नेटिव Markdown रीडर और एडिटर.</string>
     <string name="settings_built_with">इनसे बना है</string>
     <string name="settings_credit_markwon">Markwon: Markdown रेंडरिंग (Apache-2.0)</string>
@@ -217,6 +218,7 @@
     <string name="licenses_close">बंद करें</string>
     <string name="licenses_back">वापस जाएं</string>
     <string name="licenses_app_notice">© 2026 pleree: GNU General Public License v3.0 or later (GPL-3.0-or-later) के तहत मुफ़्त सॉफ़्टवेयर. आप GPL की शर्तों के तहत इसे दोबारा वितरित और/या संशोधित कर सकते हैं; इसके साथ कोई वारंटी नहीं मिलती.</string>
+    <string name="licenses_based_on">pleree के PilcrowMD पर आधारित, उसी लाइसेंस के तहत.</string>
     <string name="licenses_third_party_notice">नीचे दिए गए थर्ड-पार्टी कॉम्पोनेंट के अपने लाइसेंस हैं.</string>
     <string name="licenses_version_and_license">%1$s • %2$s</string>
     <string name="licenses_gpl_note">नोट: यह लाइब्रेरी Classpath Exception के साथ GPLv2 के तहत लाइसेंस प्राप्त है, जो गैर-GPL ऐप्लिकेशन में लिंक करने की अनुमति देती है. विवरण के लिए पूरा लाइसेंस टेक्स्ट देखें.</string>
@@ -246,25 +248,25 @@
     <string name="render_font_set_modern">आधुनिक</string>
     <string name="folder_source_internal">इंटरनल स्टोरेज</string>
     <string name="folder_source_sd">SD कार्ड</string>
-    <string name="files_title">मेरे फ़ोल्डर</string>
+    <string name="files_title">तिजोरियाँ</string>
     <string name="files_back">वापस जाएं</string>
-    <string name="files_add_folder">फ़ोल्डर जोड़ें</string>
+    <string name="files_add_folder">तिजोरी जोड़ें</string>
     <string name="files_more">अधिक कार्यवाहियां</string>
     <string name="files_mark_all_seen">सभी को देखा हुआ चिह्नित करें</string>
-    <string name="files_remove_folder">फ़ोल्डर हटाएं</string>
-    <string name="files_section_folders">फ़ोल्डर</string>
+    <string name="files_remove_folder">तिजोरी हटाएं</string>
+    <string name="files_section_folders">तिजोरियाँ</string>
     <string name="files_section_markdown">Markdown फ़ाइलें</string>
     <string name="files_selected">चयनित</string>
     <string name="files_folder_unavailable">अनुपलब्ध</string>
-    <string name="files_no_folders_title">कोई फ़ोल्डर नहीं जोड़ा गया</string>
-    <string name="files_no_folders_body">Markdown फ़ाइलें ब्राउज़ करने के लिए फ़ोल्डर जोड़ें.</string>
-    <string name="files_unavailable">फ़ोल्डर उपलब्ध नहीं है. वह हटा दिया गया है या उसकी अनुमति हटा दी गई है.</string>
+    <string name="files_no_folders_title">कोई तिजोरी नहीं जोड़ी गई</string>
+    <string name="files_no_folders_body">Markdown फ़ाइलें ब्राउज़ करने के लिए तिजोरी जोड़ें.</string>
+    <string name="files_unavailable">तिजोरी उपलब्ध नहीं है. उसे दूसरी जगह ले जाया गया है या उसकी अनुमति हटा दी गई है.</string>
     <string name="files_find_again">फिर से ढूंढें</string>
     <string name="files_remove">हटाएं</string>
-    <string name="files_no_notes">इस फ़ोल्डर में कोई Markdown फ़ाइल नहीं है.</string>
+    <string name="files_no_notes">इस तिजोरी में कोई Markdown फ़ाइल नहीं है.</string>
     <string name="files_loading">लोड हो रहा है</string>
-    <string name="files_message_already_listed">वह फ़ोल्डर पहले से सूची में है.</string>
-    <string name="files_message_not_a_folder">केवल फ़ोल्डर जोड़े जा सकते हैं.</string>
+    <string name="files_message_already_listed">वह फ़ोल्डर पहले से एक तिजोरी है.</string>
+    <string name="files_message_not_a_folder">केवल फ़ोल्डर ही तिजोरी के रूप में जोड़े जा सकते हैं.</string>
     <string name="files_message_permission_refused">Android ने इस फ़ोल्डर तक पहुंच की अनुमति नहीं दी.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
@@ -306,7 +308,6 @@
         <item quantity="one">%d चिह्नित नोट</item>
         <item quantity="other">%d चिह्नित नोट</item>
     </plurals>
-    <string name="welcome_browse_folders">मेरे फ़ोल्डर</string>
     <string name="note_link_cannot_open">यह फ़ाइल नहीं खोली जा सकती</string>
     <string name="note_link_not_found">नोट नहीं मिला: %1$s</string>
     <string name="footnote_marker">फ़ुटनोट %1$s</string>

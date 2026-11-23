@@ -77,6 +77,6 @@ class SplashResourcesTest {
 
         // …and the fixed values are the brand-dark palette (warm near-black bg + accent ¶).
         assertEquals("splash background is brand near-black", 0xFF1A1714.toInt(), nightBg)
-        assertEquals("splash glyph is the Dark accent", 0xFF8E7CD6.toInt(), nightGlyph)
+        assertEquals("splash glyph is the Dark accent", 0xFF88BC67.toInt(), nightGlyph)
     }
 }

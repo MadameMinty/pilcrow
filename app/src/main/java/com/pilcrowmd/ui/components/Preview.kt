@@ -20,7 +20,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -191,7 +190,7 @@ fun MarkdownPreview(
     // top when it is empty or names no heading (K3). [onLanded] is called once it has been applied.
     landOn: String? = null,
     onLanded: () -> Unit = {},
-    // The line that names the open file, above the first block; scrolls away with the text. Null shows none.
+    // The line that names the open file, pinned above the reader; null shows none.
     openFile: OpenFileLine? = null,
 ) {
     val currentOnImageTap = rememberUpdatedState(onImageTap)
@@ -317,7 +316,8 @@ fun MarkdownPreview(
 
     // M-220: one traversal group, so the jump controls' negative traversalIndex orders them ahead of
     // the list only within the reader, never ahead of the toolbar above it.
-    Box(modifier = modifier.fillMaxSize().background(c.primaryBackground).semantics { isTraversalGroup = true }) {
+    val pane = modifier.fillMaxSize().background(c.primaryBackground).semantics { isTraversalGroup = true }
+    OpenFileCaptionPane(openFile, pane) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
@@ -478,10 +478,9 @@ fun MarkdownPreview(
                         val hidden = node == null || detailsState.isHidden(block)
                         if (hidden) null else readerBlockText(renderer.markwonFor(c), node)
                     }.onActiveChanged = { selectionActive.value = it }
-                }.let { list -> ReaderFrame(context, list) } // the list, with the open-file line over its top
+                }
             },
-            update = { frame ->
-                val rv = frame.list
+            update = { rv ->
                 // M-93: set before any render below, so a relative image binds against this note.
                 renderer.imageBase.noteUri = documentUri
                 // Sync the persisted scale INTO the live render scale ONLY when the param itself
@@ -552,12 +551,6 @@ fun MarkdownPreview(
                     // Re-evaluate scrollability after the new content lays out (short-doc guard).
                     rv.post { canScroll.value = documentOverflowsViewport(rv) }
                 }
-
-                // After the rebuild above has read the anchor: the line's room above block 0 follows the text
-                // size, and the anchor counts from the top of that room (see currentScrollAnchor), so it must
-                // be read while the room still has the size the list was laid out with. The place the rebuild
-                // asked for is the top of the room, so it lands right once the room has its new size.
-                frame.showOpenFile(openFile, c, liveFontScale.value)
 
                 val adapter = rv.adapter as MarkwonAdapter
 

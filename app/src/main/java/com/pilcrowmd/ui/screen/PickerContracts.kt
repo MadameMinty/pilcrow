@@ -34,7 +34,7 @@ internal class CreateDocumentFrom(mimeType: String, private val start: () -> Uri
  * `OpenDocument` always sets `EXTRA_MIME_TYPES`, and some providers (notably Samsung's picker) do not
  * treat a literal all-types wildcard entry there as "all"; they keep non-matching files greyed out.
  * Omitting the extra entirely (only the wildcard `type`) is the reliable "show all files" path that
- * backs the "Browse all files" fallback for a mislabeled `.md` (S24+ UAT). Read-only, never writes.
+ * backs the Browse fallback for a mislabeled `.md` (S24+ UAT). Read-only, never writes.
  * Opens in the folder of [start]'s document (M-162a).
  */
 internal class OpenAnyDocument(private val start: () -> Uri?) : ActivityResultContract<Unit, Uri?>() {

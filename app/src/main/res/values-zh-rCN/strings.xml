@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chinese (Simplified) translation (S8-A74). Volunteer review pending. -->
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <string name="footnote_back_link">返回脚注引用处</string>
     <string name="editor_accessibility_name">Markdown 文本</string>
     <string name="main_press_back_again_to_exit">再按一次返回键退出</string>
@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">导出失败</string>
     <string name="main_banner_not_utf8">此文件不是 UTF-8 编码，保存会更改其内容。\n点按以另存副本…</string>
     <string name="main_banner_transient">只读：已从其他应用打开。\n点按以允许编辑或另存副本…</string>
-    <string name="main_banner_changed">此文件刚刚在 PilcrowMD 之外被更改。点按以重新加载。</string>
-    <string name="main_banner_changed_edits">此文件刚刚在 PilcrowMD 之外被更改。</string>
+    <string name="main_banner_changed">此文件刚刚在 Hedera 之外被更改。点按以重新加载。</string>
+    <string name="main_banner_changed_edits">此文件刚刚在 Hedera 之外被更改。</string>
     <string name="main_action_reload">重新加载</string>
     <string name="main_action_keep_mine">保留我的</string>
     <string name="main_notice_updated">已被其他应用更新。</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">其他应用已更改此文件。覆盖会用你的版本替换那个版本。</string>
     <string name="main_action_overwrite">覆盖</string>
     <string name="main_dialog_edit_title">要编辑此文件吗？</string>
-    <string name="main_dialog_edit_text">发送此文件的应用只允许 PilcrowMD 读取它。</string>
+    <string name="main_dialog_edit_text">发送此文件的应用只允许 Hedera 读取它。</string>
     <string name="main_action_allow_editing">允许编辑</string>
     <string name="main_dialog_allow_editing_title">允许编辑</string>
-    <string name="main_dialog_allow_editing_text">Android 将显示您的文件。请选择同一个文件一次，之后 PilcrowMD 就可以保存到该文件。</string>
+    <string name="main_dialog_allow_editing_text">Android 将显示您的文件。请选择同一个文件一次，之后 Hedera 就可以保存到该文件。</string>
     <string name="main_action_continue">继续</string>
     <string name="main_dialog_not_same_file_title">这不是同一个文件</string>
     <string name="main_dialog_not_same_file_text">您选择的文件与此处打开的文件不同，因此未做任何更改。</string>
@@ -61,7 +61,7 @@
     <string name="main_view_as_markdown">以 Markdown 查看</string>
     <string name="main_view_as_plain_text">以纯文本查看</string>
     <string name="main_draft_title">%1$s 中未保存的更改</string>
-    <string name="main_draft_text">PilcrowMD 保留了您在 %1$s 键入内容的副本。“恢复”会将其放回编辑器。在您保存之前，您的文件保持原样。</string>
+    <string name="main_draft_text">Hedera 保留了您在 %1$s 键入内容的副本。“恢复”会将其放回编辑器。在您保存之前，您的文件保持原样。</string>
     <string name="main_draft_text_file_changed">在 %1$s 做出这些编辑之后，此文件发生了更改。“恢复”会将保留的文本放回编辑器；在您保存之前，您的文件保持原样。您也可以将保留的文本另存为副本。</string>
     <string name="main_draft_restore">恢复</string>
     <string name="main_recover_title">恢复未保存的文件</string>
@@ -109,16 +109,16 @@
     <string name="welcome_loading_last_document">正在打开您上次的文档…</string>
     <string name="welcome_last_file_not_reopened">您上次的文件未重新打开，因为它没有正常打开。</string>
     <string name="welcome_tagline">优美的 Markdown 阅读体验</string>
-    <string name="welcome_open_file">打开文件</string>
-    <string name="welcome_create_file">新建文件</string>
-    <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
-    <string name="welcome_supports_md">支持 .md 文件</string>
+    <string name="welcome_open">打开</string>
+    <string name="welcome_new">新建</string>
+    <string name="welcome_browse">浏览</string>
+    <string name="welcome_browse_description">浏览所有文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>
     <string name="welcome_clear_recents_confirm">全部清除</string>
     <string name="welcome_clear_recents_cancel">取消</string>
-    <string name="welcome_rating_title">喜欢 PilcrowMD 吗？</string>
+    <string name="welcome_rating_title">喜欢 Hedera 吗？</string>
     <string name="welcome_rating_not_now">以后再说</string>
     <string name="welcome_rating_rate">在 Play 上评分</string>
     <string name="welcome_recent_header">最近</string>
@@ -130,7 +130,7 @@
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="other">此笔记的文件夹中有 %1$d 张图片。</item>
     </plurals>
-    <string name="banner_ask_folder_detail">允许 PilcrowMD 打开该文件夹以显示这些图片。</string>
+    <string name="banner_ask_folder_detail">允许 Hedera 打开该文件夹以显示这些图片。</string>
     <string name="banner_cannot_show_title">无法显示此文件夹中的图片。</string>
     <string name="banner_cannot_show_detail">请将笔记及其图片移到子文件夹中。</string>
     <string name="banner_pick_folder_detail">Android 没有说明那是哪个文件夹。请选择包含 %1$s 的文件夹以显示这些图片。</string>
@@ -171,7 +171,7 @@
     <string name="settings_theme">主题</string>
     <string name="settings_reading_font">阅读和代码字体</string>
     <string name="settings_reading_text_size">阅读文字大小</string>
-    <string name="settings_edit_text_size">编辑文字大小</string>
+    <string name="settings_edit_text_size">代码文字大小</string>
     <string name="settings_line_numbers">行号</string>
     <string name="settings_line_numbers_summary">在编辑器中显示行号</string>
     <string name="settings_open_in_edit_mode">以编辑模式打开</string>
@@ -193,15 +193,16 @@
     <string name="settings_email_us_summary">告诉我们该开发什么</string>
     <string name="settings_report_issue">在 GitHub 上报告问题</string>
     <string name="settings_report_issue_summary">在浏览器中打开</string>
-    <string name="settings_rate">为 PilcrowMD 评分</string>
+    <string name="settings_rate">为 Hedera 评分</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_smaller_text">较小文字</string>
     <string name="settings_larger_text">较大文字</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">关于 PilcrowMD</string>
+    <string name="settings_about_title">关于 Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">基于 %2$s 的 %1$s</string>
     <string name="settings_about_description">适用于 Android 的原生 Markdown 阅读器和编辑器。</string>
     <string name="settings_built_with">构建所用组件</string>
     <string name="settings_credit_markwon">Markwon：Markdown 渲染（Apache-2.0）</string>
@@ -215,6 +216,7 @@
     <string name="licenses_close">关闭</string>
     <string name="licenses_back">返回</string>
     <string name="licenses_app_notice">© 2026 pleree：自由软件，遵循 GNU General Public License v3.0 or later（GPL-3.0-or-later）。您可以根据 GPL 的条款重新分发和/或修改本软件；本软件不提供任何担保。</string>
+    <string name="licenses_based_on">基于 pleree 的 PilcrowMD，采用相同的许可。</string>
     <string name="licenses_third_party_notice">下列第三方组件有各自的许可。</string>
     <string name="licenses_version_and_license">%1$s • %2$s</string>
     <string name="licenses_gpl_note">注意：此库依据带有 Classpath Exception 的 GPLv2 授权，允许链接到非 GPL 应用中。详情请参阅完整的许可文本。</string>
@@ -244,25 +246,25 @@
     <string name="render_font_set_modern">现代</string>
     <string name="folder_source_internal">内部存储</string>
     <string name="folder_source_sd">SD卡</string>
-    <string name="files_title">我的文件夹</string>
+    <string name="files_title">仓库</string>
     <string name="files_back">返回</string>
-    <string name="files_add_folder">添加文件夹</string>
+    <string name="files_add_folder">添加仓库</string>
     <string name="files_more">更多操作</string>
     <string name="files_mark_all_seen">全部标记为已查看</string>
-    <string name="files_remove_folder">移除文件夹</string>
-    <string name="files_section_folders">文件夹</string>
+    <string name="files_remove_folder">移除仓库</string>
+    <string name="files_section_folders">仓库</string>
     <string name="files_section_markdown">Markdown 文件</string>
     <string name="files_selected">已选定</string>
     <string name="files_folder_unavailable">不可用</string>
-    <string name="files_no_folders_title">尚未添加文件夹</string>
-    <string name="files_no_folders_body">添加文件夹以浏览 Markdown 文件。</string>
-    <string name="files_unavailable">文件夹不可用。它已被移动，或其权限已被移除。</string>
+    <string name="files_no_folders_title">尚未添加仓库</string>
+    <string name="files_no_folders_body">添加仓库以浏览 Markdown 文件。</string>
+    <string name="files_unavailable">仓库不可用。它已被移动，或其权限已被移除。</string>
     <string name="files_find_again">重新查找</string>
     <string name="files_remove">移除</string>
-    <string name="files_no_notes">此文件夹中没有 Markdown 文件。</string>
+    <string name="files_no_notes">此仓库中没有 Markdown 文件。</string>
     <string name="files_loading">正在加载</string>
-    <string name="files_message_already_listed">该文件夹已在列表中。</string>
-    <string name="files_message_not_a_folder">只能添加文件夹。</string>
+    <string name="files_message_already_listed">该文件夹已是仓库。</string>
+    <string name="files_message_not_a_folder">只能将文件夹添加为仓库。</string>
     <string name="files_message_permission_refused">Android 不允许访问此文件夹。</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
@@ -297,7 +299,6 @@
     <plurals name="files_marked_notes">
         <item quantity="other">%d 条已标记的笔记</item>
     </plurals>
-    <string name="welcome_browse_folders">我的文件夹</string>
     <string name="note_link_cannot_open">无法打开此文件</string>
     <string name="note_link_not_found">未找到笔记：%1$s</string>
     <string name="footnote_marker">脚注 %1$s</string>

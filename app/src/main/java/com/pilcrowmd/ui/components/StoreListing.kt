@@ -9,6 +9,12 @@ import android.content.Intent
 import android.net.Uri
 import com.pilcrowmd.di.PLAY_STORE_INSTALLER
 
+/** A Play listing's web address, less the package name. */
+internal const val PLAY_LISTING_URL = "https://play.google.com/store/apps/details?id="
+
+/** Upstream PilcrowMD's release package name, whose listing is on Play. */
+internal const val UPSTREAM_PACKAGE_NAME = "com.pilcrowmd"
+
 /**
  * Open this app's Play listing so the user can rate it (M-176, M-177). No Play Core, no network.
  *
@@ -26,7 +32,7 @@ fun openStoreListing(context: Context) {
         context.startActivity(storeIntent("market://details?id=$id").setPackage(PLAY_STORE_INSTALLER))
     } catch (_: ActivityNotFoundException) {
         try {
-            context.startActivity(storeIntent("https://play.google.com/store/apps/details?id=$id"))
+            context.startActivity(storeIntent(PLAY_LISTING_URL + id))
         } catch (_: ActivityNotFoundException) {
             // No browser either. Nothing to open, and nothing worth crashing over.
         }

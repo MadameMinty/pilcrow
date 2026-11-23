@@ -65,7 +65,7 @@ data class HeadingJump(val position: Int, val seq: Int)
 data class Document(
     /**
      * The document's backing file, or **null for a document that has never been saved** — the
-     * "New file" path (M-91), which opens a blank document straight in the editor.
+     * Welcome's New path (M-91), which opens a blank document straight in the editor.
      *
      * Nullable rather than a sentinel URI ON PURPOSE. Every consumer of this field is a place
      * where "there is no file yet" needs a decision, and several of them are persistence keys —
@@ -1822,7 +1822,7 @@ constructor(
                 val baseline = slot.baseline
                 val lineEnding = slot.lineEnding.value
                 // Any grant held before this pick (read or write, e.g. the file is in Recents from
-                // "Open file") is not ours to release on a refusal.
+                // Open) is not ours to release on a refusal.
                 val grantedBefore = withContext(Dispatchers.IO) {
                     repository.hasPersistedPermission(pickedUri) || repository.hasPersistedWritePermission(pickedUri)
                 }

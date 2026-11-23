@@ -27,6 +27,6 @@ class DebugBuildIdentityTest {
 
     @Test
     fun `the debug build has its own launcher name`() {
-        assertEquals("PilcrowMD debug", context.getString(R.string.app_name))
+        assertEquals("Hedera debug", context.getString(R.string.app_name))
     }
 }

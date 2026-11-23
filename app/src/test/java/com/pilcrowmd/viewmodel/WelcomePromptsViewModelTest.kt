@@ -11,6 +11,7 @@ import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
 import com.pilcrowmd.domain.model.DAY_MILLIS
+import com.pilcrowmd.domain.model.RATING_PROMPTS_ENABLED
 import com.pilcrowmd.storage.LocalStorageManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,7 @@ class WelcomePromptsViewModelTest {
         releaseMillis: Long? = null,
         install: InstallSource = FakeInstall(play, installed),
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        ratingPromptsEnabled: Boolean = true,
     ) = WelcomePromptsViewModel(
         storage,
         install,
@@ -81,7 +83,30 @@ class WelcomePromptsViewModelTest {
         },
         clock,
         ioDispatcher,
+        ratingPromptsEnabled,
     )
+
+    @Test
+    fun `this build shows no rating prompt, even on a Play install with both cards due`() {
+        assertEquals("rating prompts are off in this build", false, RATING_PROMPTS_ENABLED)
+        opened(5)
+        val install = FakeInstall(play = true, first = installed)
+        // Reads on the main looper, so one idle() runs the read and every flow it feeds.
+        val vm = WelcomePromptsViewModel(
+            storage,
+            install,
+            object : AppInfo {
+                override val versionName = "1.0.11"
+                override val releasePrepMillis: Long? = null
+            },
+            clock,
+            Dispatchers.Main,
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("install facts read", 0L, install.read.count)
+        assertEquals("no Settings rate card", false, vm.rateCardVisible.value)
+        assertEquals("no welcome rating card", false, vm.ratingCardVisible.value)
+    }
 
     /** A release 70 days before [clock]'s now, so the M-174 note is due. */
     private val oldRelease = installed + 30 * DAY_MILLIS - 70 * DAY_MILLIS
@@ -101,7 +126,7 @@ class WelcomePromptsViewModelTest {
     @Test
     fun `the Settings card follows the install source`() {
         val vm = vm(play = true)
-        awaitValue(true, "Play install reaches the Settings flag") { vm.isPlayInstall.value }
+        awaitValue(true, "Play install reaches the Settings flag") { vm.rateCardVisible.value }
     }
 
     @Test
@@ -112,14 +137,14 @@ class WelcomePromptsViewModelTest {
         val vm = vm(install = install, ioDispatcher = Dispatchers.Main)
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("install facts read", 0L, install.read.count)
-        assertEquals("a non-Play install never shows the Settings card", false, vm.isPlayInstall.value)
+        assertEquals("a non-Play install never shows the Settings card", false, vm.rateCardVisible.value)
     }
 
     @Test
     fun `the fifth open brings the card up while the app is running`() {
         opened(4)
         val vm = vm()
-        awaitValue(true, "install facts read") { vm.isPlayInstall.value }
+        awaitValue(true, "install facts read") { vm.rateCardVisible.value }
         // The Play flag comes from the same combine as the count, so the four opens are in by now:
         // without this, a card that showed at four opens would pass the wait below at once.
         shadowOf(Looper.getMainLooper()).idle()
@@ -139,7 +164,7 @@ class WelcomePromptsViewModelTest {
         // hidden. Its barrier is the Play flag arriving, which comes from the same combine inputs.
         opened(10)
         val next = vm()
-        awaitValue(true, "next launch has read its install facts") { next.isPlayInstall.value }
+        awaitValue(true, "next launch has read its install facts") { next.rateCardVisible.value }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, next.ratingCardVisible.value)
     }
@@ -149,7 +174,7 @@ class WelcomePromptsViewModelTest {
         opened(5)
         val vm = vm(releaseMillis = oldRelease)
         awaitValue(true, "the note is due") { vm.updateNoteVisible.value }
-        awaitValue(true, "install facts read") { vm.isPlayInstall.value }
+        awaitValue(true, "install facts read") { vm.rateCardVisible.value }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("the rating card showed alongside the update note", false, vm.ratingCardVisible.value)
 

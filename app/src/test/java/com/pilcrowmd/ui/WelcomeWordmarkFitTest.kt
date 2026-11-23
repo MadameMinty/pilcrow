@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The "PilcrowMD" lockup must never break mid-word, and must not sit at the edge of the width it
+ * The "HederaMD" lockup must never break mid-word, and must not sit at the edge of the width it
  * has. This is the release's headline element, so "it happens to fit" is not good enough.
  *
  * WHY A HEADROOM ASSERT AND NOT "does it fit". Measured on the S24+'s real portrait viewport
@@ -84,9 +84,11 @@ class WelcomeWordmarkFitTest {
         }
         composeRule.waitForIdle()
 
+        // The placed one: the Welcome layout also measures an unplaced, unread copy of the brand.
         val node = composeRule
-            .onNodeWithText(WORDMARK, useUnmergedTree = true)
-            .fetchSemanticsNode()
+            .onAllNodesWithText(WORDMARK, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .single { it.layoutInfo.isPlaced }
         val rootWidth = composeRule.onRoot().fetchSemanticsNode().size.width
         // The Column the wordmark sits in is padded 32dp a side; at 450dpi that is 90px each.
         val available = rootWidth - 2 * HORIZONTAL_PADDING_PX
@@ -109,7 +111,7 @@ class WelcomeWordmarkFitTest {
     }
 
     private companion object {
-        const val WORDMARK = "PilcrowMD"
+        const val WORDMARK = "HederaMD"
 
         /**
          * 32dp of `padding(horizontal = ...)` at 450dpi (density 2.8125) = 90px a side.

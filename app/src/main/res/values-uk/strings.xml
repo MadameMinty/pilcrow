@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Ukrainian translation (S8-A74). Volunteer review pending. -->
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <string name="footnote_back_link">Назад до посилання на виноску</string>
     <string name="editor_accessibility_name">Текст Markdown</string>
     <string name="main_press_back_again_to_exit">Натисніть «Назад» ще раз, щоб вийти</string>
@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">Не вдалося експортувати</string>
     <string name="main_banner_not_utf8">Цей файл не в UTF-8, тож збереження змінить його.\nТоркніться, щоб зберегти копію…</string>
     <string name="main_banner_transient">Лише для читання: відкрито з іншого застосунку.\nТоркніться, щоб дозволити редагування або зберегти копію…</string>
-    <string name="main_banner_changed">Цей файл щойно змінено поза PilcrowMD. Торкніться, щоб перезавантажити.</string>
-    <string name="main_banner_changed_edits">Цей файл щойно змінено поза PilcrowMD.</string>
+    <string name="main_banner_changed">Цей файл щойно змінено поза Hedera. Торкніться, щоб перезавантажити.</string>
+    <string name="main_banner_changed_edits">Цей файл щойно змінено поза Hedera.</string>
     <string name="main_action_reload">Перезавантажити</string>
     <string name="main_action_keep_mine">Залишити мої</string>
     <string name="main_notice_updated">Оновлено іншим застосунком.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">Інший застосунок змінив цей файл. «Перезаписати» замінить ту версію вашою.</string>
     <string name="main_action_overwrite">Перезаписати</string>
     <string name="main_dialog_edit_title">Редагувати цей файл?</string>
-    <string name="main_dialog_edit_text">Застосунок, що надіслав цей файл, дозволяє PilcrowMD лише читати його.</string>
+    <string name="main_dialog_edit_text">Застосунок, що надіслав цей файл, дозволяє Hedera лише читати його.</string>
     <string name="main_action_allow_editing">Дозволити редагування</string>
     <string name="main_dialog_allow_editing_title">Дозволити редагування</string>
-    <string name="main_dialog_allow_editing_text">Android покаже ваші файли. Виберіть цей самий файл один раз, і відтоді PilcrowMD зможе зберігати в нього.</string>
+    <string name="main_dialog_allow_editing_text">Android покаже ваші файли. Виберіть цей самий файл один раз, і відтоді Hedera зможе зберігати в нього.</string>
     <string name="main_action_continue">Продовжити</string>
     <string name="main_dialog_not_same_file_title">Це не той самий файл</string>
     <string name="main_dialog_not_same_file_text">Вибраний файл відрізняється від відкритого тут, тож нічого не змінено.</string>
@@ -64,7 +64,7 @@
     <string name="main_view_as_markdown">Переглянути як Markdown</string>
     <string name="main_view_as_plain_text">Переглянути як звичайний текст</string>
     <string name="main_draft_title">Незбережені зміни в %1$s</string>
-    <string name="main_draft_text">PilcrowMD зберіг копію того, що ви ввели о %1$s. «Відновити» поверне її в редактор. Ваш файл залишиться без змін, доки ви не збережете.</string>
+    <string name="main_draft_text">Hedera зберіг копію того, що ви ввели о %1$s. «Відновити» поверне її в редактор. Ваш файл залишиться без змін, доки ви не збережете.</string>
     <string name="main_draft_text_file_changed">Цей файл змінився після внесення цих змін о %1$s. «Відновити» поверне збережений текст у редактор; ваш файл залишиться без змін, доки ви не збережете. Або збережіть цей текст як копію.</string>
     <string name="main_draft_restore">Відновити</string>
     <string name="main_recover_title">Відновлення незбережених файлів</string>
@@ -112,16 +112,16 @@
     <string name="welcome_loading_last_document">Відкриваємо ваш останній документ…</string>
     <string name="welcome_last_file_not_reopened">Ваш останній файл не відкрито повторно, бо він не відкрився належним чином.</string>
     <string name="welcome_tagline">Гарне читання Markdown</string>
-    <string name="welcome_open_file">Відкрити файл</string>
-    <string name="welcome_create_file">Новий файл</string>
-    <string name="welcome_browse_all_files">Не бачите свій файл? Переглянути всі файли</string>
-    <string name="welcome_supports_md">Підтримує файли .md</string>
+    <string name="welcome_open">Відкрити</string>
+    <string name="welcome_new">Створити</string>
+    <string name="welcome_browse">Огляд</string>
+    <string name="welcome_browse_description">Огляд усіх файлів</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>
     <string name="welcome_clear_recents_confirm">Очистити все</string>
     <string name="welcome_clear_recents_cancel">Скасувати</string>
-    <string name="welcome_rating_title">Подобається PilcrowMD?</string>
+    <string name="welcome_rating_title">Подобається Hedera?</string>
     <string name="welcome_rating_not_now">Не зараз</string>
     <string name="welcome_rating_rate">Оцінити в Play</string>
     <string name="welcome_recent_header">Останні</string>
@@ -136,7 +136,7 @@
         <item quantity="many">У теці цієї нотатки є %1$d зображень.</item>
         <item quantity="other">У теці цієї нотатки є %1$d зображення.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Дозвольте PilcrowMD відкрити теку, щоб показати їх.</string>
+    <string name="banner_ask_folder_detail">Дозвольте Hedera відкрити теку, щоб показати їх.</string>
     <string name="banner_cannot_show_title">Зображення з цієї теки не можна показати.</string>
     <string name="banner_cannot_show_detail">Перемістіть нотатку та її зображення в підтеку.</string>
     <string name="banner_pick_folder_detail">Android не повідомив, що це за тека. Виберіть теку, у якій лежить %1$s, щоб показати їх.</string>
@@ -177,7 +177,7 @@
     <string name="settings_theme">Тема</string>
     <string name="settings_reading_font">Шрифт читання й коду</string>
     <string name="settings_reading_text_size">Розмір тексту читання</string>
-    <string name="settings_edit_text_size">Розмір тексту редактора</string>
+    <string name="settings_edit_text_size">Розмір тексту коду</string>
     <string name="settings_line_numbers">Номери рядків</string>
     <string name="settings_line_numbers_summary">Показувати номери рядків у редакторі</string>
     <string name="settings_open_in_edit_mode">Відкривати в режимі редагування</string>
@@ -199,15 +199,16 @@
     <string name="settings_email_us_summary">Розкажіть, що створити</string>
     <string name="settings_report_issue">Повідомити про помилку на GitHub</string>
     <string name="settings_report_issue_summary">Відкриється у вашому браузері</string>
-    <string name="settings_rate">Оцінити PilcrowMD</string>
+    <string name="settings_rate">Оцінити Hedera</string>
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Світла</string>
     <string name="settings_smaller_text">Менший текст</string>
     <string name="settings_larger_text">Більший текст</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">Про PilcrowMD</string>
+    <string name="settings_about_title">Про Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">На основі %1$s від %2$s</string>
     <string name="settings_about_description">Нативний засіб читання та редагування Markdown для Android.</string>
     <string name="settings_built_with">Створено з</string>
     <string name="settings_credit_markwon">Markwon: відображення Markdown (Apache-2.0)</string>
@@ -221,6 +222,7 @@
     <string name="licenses_close">Закрити</string>
     <string name="licenses_back">Назад</string>
     <string name="licenses_app_notice">© 2026 pleree: вільне програмне забезпечення за умовами GNU General Public License v3.0 або новішої (GPL-3.0-or-later). Ви можете поширювати та/або змінювати його на умовах GPL; воно постачається без жодних гарантій.</string>
+    <string name="licenses_based_on">Створено на основі PilcrowMD від pleree, за тією самою ліцензією.</string>
     <string name="licenses_third_party_notice">Наведені нижче сторонні компоненти мають власні ліцензії.</string>
     <string name="licenses_version_and_license">%1$s • %2$s</string>
     <string name="licenses_gpl_note">Примітка: ця бібліотека має ліцензію GPLv2 з Classpath Exception, яка дозволяє компонувати її із застосунками не під GPL. Докладніше дивіться в повному тексті ліцензії.</string>
@@ -250,25 +252,25 @@
     <string name="render_font_set_modern">Сучасний</string>
     <string name="folder_source_internal">Внутрішня пам\'ять</string>
     <string name="folder_source_sd">Карта SD</string>
-    <string name="files_title">Мої теки</string>
+    <string name="files_title">Сховища</string>
     <string name="files_back">Назад</string>
-    <string name="files_add_folder">Додати теку</string>
+    <string name="files_add_folder">Додати сховище</string>
     <string name="files_more">Більше дій</string>
     <string name="files_mark_all_seen">Позначити все як переглянуте</string>
-    <string name="files_remove_folder">Вилучити теку</string>
-    <string name="files_section_folders">Теки</string>
+    <string name="files_remove_folder">Вилучити сховище</string>
+    <string name="files_section_folders">Сховища</string>
     <string name="files_section_markdown">Файли Markdown</string>
     <string name="files_selected">Вибрано</string>
-    <string name="files_folder_unavailable">недоступна</string>
-    <string name="files_no_folders_title">Теки не додано</string>
-    <string name="files_no_folders_body">Додайте теку, щоб переглядати файли Markdown.</string>
-    <string name="files_unavailable">Тека недоступна. Її переміщено, або дозвіл на неї скасовано.</string>
+    <string name="files_folder_unavailable">недоступне</string>
+    <string name="files_no_folders_title">Жодного сховища не додано</string>
+    <string name="files_no_folders_body">Додайте сховище, щоб переглядати файли Markdown.</string>
+    <string name="files_unavailable">Сховище недоступне. Його переміщено, або дозвіл на нього скасовано.</string>
     <string name="files_find_again">Знайти знову</string>
     <string name="files_remove">Вилучити</string>
-    <string name="files_no_notes">У цій теці немає файлів Markdown.</string>
+    <string name="files_no_notes">У цьому сховищі немає файлів Markdown.</string>
     <string name="files_loading">Завантаження</string>
-    <string name="files_message_already_listed">Ця тека вже є в списку.</string>
-    <string name="files_message_not_a_folder">Можна додавати лише теки.</string>
+    <string name="files_message_already_listed">Ця тека вже є сховищем.</string>
+    <string name="files_message_not_a_folder">Як сховища можна додавати лише теки.</string>
     <string name="files_message_permission_refused">Android не дозволив доступ до цієї теки.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
@@ -324,7 +326,6 @@
         <item quantity="many">%d позначених нотаток</item>
         <item quantity="other">%d позначеної нотатки</item>
     </plurals>
-    <string name="welcome_browse_folders">Мої теки</string>
     <string name="note_link_cannot_open">Не вдається відкрити цей файл</string>
     <string name="note_link_not_found">Нотатку не знайдено: %1$s</string>
     <string name="footnote_marker">Виноска %1$s</string>

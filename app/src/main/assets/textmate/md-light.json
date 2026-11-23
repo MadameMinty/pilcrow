@@ -6,7 +6,7 @@
     "editor.foreground": "#3A352C",
     "editorLineNumber.foreground": "#A99F88",
     "editor.lineHighlightBackground": "#EFE7D5",
-    "editorCursor.foreground": "#6B5CA8",
+    "editorCursor.foreground": "#67944C",
     "editor.selectionBackground": "#E3B94E"
   },
   "tokenColors": [
@@ -27,7 +27,7 @@
     {
       "scope": ["markup.italic", "markup.italic.markdown"],
       "settings": {
-        "foreground": "#6B5CA8",
+        "foreground": "#67944C",
         "fontStyle": "italic"
       }
     },

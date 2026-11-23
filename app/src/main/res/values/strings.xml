@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <!-- Talkback label for the arrow on a footnote definition that returns to its first reference. -->
     <string name="footnote_back_link">Back to the footnote reference</string>
     <!-- M-76: TalkBack label for a footnote marker in the text, and the title of the sheet showing its note. -->
@@ -24,7 +24,7 @@
     <string name="main_toast_not_saved_pick_new_file">Not saved: pick a new file for the copy</string>
     <!-- S8-A55: status toast (also read by TalkBack) after "Allow editing" worked; the read-only banner goes away. Short status phrase. -->
     <string name="main_toast_edit_allowed">Editing allowed</string>
-    <!-- S8-A55: status toast when Android would not let PilcrowMD keep write access to the picked file. Full sentences. -->
+    <!-- S8-A55: status toast when Android would not let Hedera keep write access to the picked file. Full sentences. -->
     <string name="main_toast_edit_read_only">Couldn\'t get permission to edit this file. Use Save a copy instead.</string>
     <!-- Toast and welcome-screen message when a file fails to open. Full sentence. -->
     <string name="main_load_failed">Couldn\'t open that file</string>
@@ -41,9 +41,9 @@
     <string name="main_banner_transient">Read-only: opened from another app.\nTap to allow editing or save a copy…</string>
 
     <!-- Banner under the toolbar: the open file changed on another device just after it was opened, and there are no unsaved edits. One line (S8-A52); the whole banner is tappable. -->
-    <string name="main_banner_changed">This file was just changed outside PilcrowMD. Tap to reload.</string>
+    <string name="main_banner_changed">This file was just changed outside Hedera. Tap to reload.</string>
     <!-- Banner under the toolbar: the open file changed on another device just after it was opened, while there are unsaved edits. Followed by the Reload and Keep mine buttons. Full sentence. -->
-    <string name="main_banner_changed_edits">This file was just changed outside PilcrowMD.</string>
+    <string name="main_banner_changed_edits">This file was just changed outside Hedera.</string>
     <!-- Button on the "file changed" banner: read the file again. Short imperative. -->
     <string name="main_action_reload">Reload</string>
     <!-- Button on the "file changed" banner: keep the unsaved edits; saving will write them over the other version. Short phrase. -->
@@ -61,16 +61,16 @@
     <!-- S8-A55: title of the dialog Save (or the banner) opens for a file another app opened read-only. Question. -->
     <string name="main_dialog_edit_title">Edit this file?</string>
     <!-- S8-A55: text of that dialog. Full sentence. -->
-    <string name="main_dialog_edit_text">The app that sent this file only lets PilcrowMD read it.</string>
+    <string name="main_dialog_edit_text">The app that sent this file only lets Hedera read it.</string>
     <!-- S8-A55: button that starts "Allow editing"; also the title of the next dialog. Short imperative. -->
     <string name="main_action_allow_editing">Allow editing</string>
     <!-- S8-A55: title of the dialog shown before the system file picker opens. Short imperative (same words as the button). -->
     <string name="main_dialog_allow_editing_title">Allow editing</string>
     <!-- S8-A55: text of that dialog. Full sentences. -->
-    <string name="main_dialog_allow_editing_text">Android will show your files. Pick this same file once, and PilcrowMD can save to it from then on.</string>
+    <string name="main_dialog_allow_editing_text">Android will show your files. Pick this same file once, and Hedera can save to it from then on.</string>
     <!-- S8-A55: button of that dialog that opens the system file picker. Short imperative. -->
     <string name="main_action_continue">Continue</string>
-    <!-- S8-A55: title of the dialog when the picked file is not the one open in PilcrowMD. Full sentence. -->
+    <!-- S8-A55: title of the dialog when the picked file is not the one open in Hedera. Full sentence. -->
     <string name="main_dialog_not_same_file_title">That isn\'t the same file</string>
     <!-- S8-A55: text of that dialog. Full sentence. -->
     <string name="main_dialog_not_same_file_text">The file you picked is different from the one open here, so nothing was changed.</string>
@@ -123,7 +123,7 @@
     <string name="main_pane_title">%1$s, %2$s</string>
     <!-- The line above the text that names the open file, spoken by TalkBack. %1$s is the folder names ("Notes, projects"), %2$s the file name. -->
     <string name="main_open_file_description">File: %1$s, %2$s</string>
-    <!-- Same, for a file that was not opened from My folders. %1$s is the file name. -->
+    <!-- Same, for a file that was not opened from Vaults. %1$s is the file name. -->
     <string name="main_open_file_description_plain">File: %1$s</string>
     <!-- Spoken after the open-file line while the open file has edits that are not saved yet (GitHub #19; the line then ends in "*"). %1$s is the line's spoken text above ("File: notes.md"). -->
     <string name="main_open_file_unsaved">%1$s, unsaved changes</string>
@@ -136,7 +136,7 @@
     <!-- Title of the dialog offering text the app kept from before it was ended. %1$s is the file name, e.g. "notes.md". -->
     <string name="main_draft_title">Unsaved changes in %1$s</string>
     <!-- Body of that dialog. %1$s is the time the text was kept, e.g. "14:32". Then what Restore does, and that the file itself is untouched. -->
-    <string name="main_draft_text">PilcrowMD kept a copy of what you typed at %1$s. Restore puts it back in the editor. Your file stays as it is until you save.</string>
+    <string name="main_draft_text">Hedera kept a copy of what you typed at %1$s. Restore puts it back in the editor. Your file stays as it is until you save.</string>
     <!-- Body of that dialog when the file was changed after the kept text was typed (for example by another app). %1$s is the time the text was kept, e.g. "14:32". -->
     <string name="main_draft_text_file_changed">This file changed after these edits were made at %1$s. Restore puts the kept text in the editor; your file stays as it is until you save. Or save the kept text as a copy.</string>
     <!-- Button on that dialog: put the kept text back in the editor. -->
@@ -242,14 +242,14 @@
     <string name="welcome_last_file_not_reopened">Your last file was not reopened because it did not open cleanly.</string>
     <!-- Subtitle under the wordmark. -->
     <string name="welcome_tagline">Beautiful Markdown Reading</string>
-    <!-- Primary button (verb phrase, imperative): opens the file picker for a Markdown file. -->
-    <string name="welcome_open_file">Open file</string>
-    <!-- Secondary button (verb phrase, imperative): creates a new, empty Markdown file. -->
-    <string name="welcome_create_file">New file</string>
-    <!-- Low-emphasis link below the buttons: opens the file picker unfiltered. Imperative verb phrase at the end. -->
-    <string name="welcome_browse_all_files">Can\'t see your file? Browse all files</string>
-    <!-- Footer line under the divider; ".md" is a file extension and stays as written. -->
-    <string name="welcome_supports_md">Supports .md files</string>
+    <!-- Label of the primary square button on the start screen: opens the file picker for a Markdown file. One short imperative verb; the square is small. -->
+    <string name="welcome_open">Open</string>
+    <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->
+    <string name="welcome_new">New</string>
+    <!-- Label of a square button on the start screen: opens the file picker showing every file, for a Markdown file that the Open button's picker hides. One short imperative verb; the square is small. -->
+    <string name="welcome_browse">Browse</string>
+    <!-- What TalkBack reads for the Browse square button: a clearer, longer name. Imperative verb phrase that contains the welcome_browse label word for word, so a user who says the visible label to Voice Access still finds the button. -->
+    <string name="welcome_browse_description">Browse all files</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 
@@ -262,7 +262,7 @@
     <string name="welcome_clear_recents_cancel">Cancel</string>
 
     <!-- One-time rating card, shown in the prompt slot on the welcome screen. -->
-    <string name="welcome_rating_title">Enjoying PilcrowMD?</string>
+    <string name="welcome_rating_title">Enjoying Hedera?</string>
     <!-- Card button (adverb phrase): dismisses the rating card for good. -->
     <string name="welcome_rating_not_now">Not now</string>
     <!-- Card button (verb phrase, imperative): opens the Play Store rating page. -->
@@ -289,7 +289,7 @@
         <item quantity="one">This note has %1$d picture in its folder.</item>
         <item quantity="other">This note has %1$d pictures in its folder.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Allow PilcrowMD to open the folder to show them.</string>
+    <string name="banner_ask_folder_detail">Allow Hedera to open the folder to show them.</string>
     <string name="banner_cannot_show_title">Pictures can\'t be shown from this folder.</string>
     <string name="banner_cannot_show_detail">Move the note and its pictures into a subfolder.</string>
     <!-- %1$s is the note's file name. -->
@@ -380,8 +380,8 @@
     <string name="settings_reading_font">Reading &amp; code font</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
-    <!-- SettingsScreen: card title for the editor text size slider (noun phrase). -->
-    <string name="settings_edit_text_size">Edit text size</string>
+    <!-- SettingsScreen: card title for the slider that sets the size of the Edit mode's code font (noun phrase). -->
+    <string name="settings_edit_text_size">Code text size</string>
 
     <!-- SettingsScreen: switch title (noun phrase). -->
     <string name="settings_line_numbers">Line numbers</string>
@@ -430,7 +430,7 @@
     <!-- SettingsScreen: subtitle of the report-issue card; it opens a browser (sentence). -->
     <string name="settings_report_issue_summary">Opens in your browser</string>
     <!-- SettingsScreen: card title, opens the Play Store listing; the brand name stays as written (verb phrase). -->
-    <string name="settings_rate">Rate PilcrowMD</string>
+    <string name="settings_rate">Rate Hedera</string>
 
     <!-- SettingsScreen: theme option label (adjective used as a noun: dark colour scheme). -->
     <string name="settings_theme_dark">Dark</string>
@@ -447,9 +447,11 @@
     <string name="settings_percent">%1$d%%</string>
 
     <!-- SettingsScreen: title of the About card, the app name is a brand and stays as written (noun phrase). -->
-    <string name="settings_about_title">About PilcrowMD</string>
+    <string name="settings_about_title">About Hedera</string>
     <!-- SettingsScreen: app version line under the About title. %1$s is the version name, e.g. 1.0.16. -->
     <string name="settings_about_version">v%1$s</string>
+    <!-- SettingsScreen: first line of the About card, crediting the app this one is based on; tapping it opens that app's Play listing. %1$s is the app name (PilcrowMD), %2$s its author (pleree); both are proper names, keep them untranslated. -->
+    <string name="settings_about_based_on">Based on %1$s by %2$s</string>
     <!-- SettingsScreen: one-line description of the app (sentence). &amp; is a literal ampersand. -->
     <string name="settings_about_description">A native Markdown reader &amp; editor for Android.</string>
     <!-- SettingsScreen: heading over the list of third-party components (verb phrase: built with the following). -->
@@ -473,8 +475,10 @@
     <string name="licenses_close">Close</string>
     <!-- LicensesScreen: content description of the back arrow on the licence detail view (verb command, returns to the list). -->
     <string name="licenses_back">Back</string>
-    <!-- LicensesScreen: notice about PilcrowMD's own licence, shown above the third-party list (sentence). The licence identifier GPL-3.0-or-later and the copyright line stay as written. -->
+    <!-- LicensesScreen: notice about Hedera's own licence, shown above the third-party list (sentence). The licence identifier GPL-3.0-or-later and the copyright line stay as written. -->
     <string name="licenses_app_notice">© 2026 pleree — free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later). You may redistribute and/or modify it under the terms of the GPL; it comes with NO WARRANTY.</string>
+    <!-- LicensesScreen: names the upstream app this one is a fork of (sentence). The names PilcrowMD and pleree stay as written. -->
+    <string name="licenses_based_on">Based on PilcrowMD by pleree, under the same license.</string>
     <!-- LicensesScreen: sentence under the app notice, introduces the list below (sentence). -->
     <string name="licenses_third_party_notice">The third-party components below have their own licenses.</string>
     <!-- LicensesScreen: subtitle of a licence row, version then licence identifier. %1$s is the version, %2$s the licence identifier (e.g. MIT). The bullet is a separator symbol. -->
@@ -533,30 +537,40 @@
     <string name="render_font_set_book">Book</string>
     <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
     <string name="render_font_set_modern">Modern</string>
-    <!-- Grey text after a notes folder's name when two added folders share a name and the
-         folder sits at the top of a storage volume. -->
+    <!-- Grey text after a vault's name when two vaults share a name and the vault sits at the top
+         of a storage volume. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="folder_source_internal">Internal storage</string>
     <string name="folder_source_sd">SD card</string>
-    <!-- M-162b: the Files screen (notes folders, spec sections 2, 3 and 3b). -->
-    <string name="files_title">My folders</string>
+    <!-- M-162b: the Files screen (spec sections 2, 3 and 3b). vault = a folder of notes added to the app (Obsidian's term): use Obsidian's own word for vault in your language. A subfolder inside a vault stays a "folder". -->
+    <!-- Plural noun, vault = a folder of notes added to the app (Obsidian's term): the Files screen's title, its Welcome button and its ⋮ menu item. -->
+    <string name="files_title">Vaults</string>
     <string name="files_back">Back</string>
-    <string name="files_add_folder">Add folder</string>
+    <!-- Button and TalkBack label (verb phrase, imperative): adds a vault. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_add_folder">Add vault</string>
     <string name="files_more">More actions</string>
     <string name="files_mark_all_seen">Mark all as seen</string>
-    <string name="files_remove_folder">Remove folder</string>
-    <string name="files_section_folders">Folders</string>
+    <!-- Menu item (verb phrase, imperative): takes the ticked vault off the list; its files stay. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_remove_folder">Remove vault</string>
+    <!-- Section header over the list of vaults, shown in capitals. Plural noun; vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_section_folders">Vaults</string>
     <string name="files_section_markdown">Markdown files</string>
+    <!-- TalkBack for the tick on the chosen vault. Adjective; agrees with vault. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="files_selected">Selected</string>
+    <!-- Grey word after a vault's name when it cannot be read. Adjective; agrees with vault. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="files_folder_unavailable">unavailable</string>
-    <string name="files_no_folders_title">No folders added</string>
-    <string name="files_no_folders_body">Add a folder to browse Markdown files.</string>
-    <string name="files_unavailable">Folder unavailable. It moved or its permission was removed.</string>
+    <!-- Empty state when no vault was added yet. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_no_folders_title">No vaults added</string>
+    <string name="files_no_folders_body">Add a vault to browse Markdown files.</string>
+    <!-- The ticked vault cannot be read. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_unavailable">Vault unavailable. It moved or its permission was removed.</string>
     <string name="files_find_again">Find again</string>
     <string name="files_remove">Remove</string>
-    <string name="files_no_notes">No Markdown files in this folder.</string>
+    <!-- The ticked vault holds no Markdown file in any of its subfolders. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_no_notes">No Markdown files in this vault.</string>
     <string name="files_loading">Loading</string>
-    <string name="files_message_already_listed">That folder is already in the list.</string>
-    <string name="files_message_not_a_folder">Only folders can be added.</string>
+    <!-- Messages after the user picks a folder to add. "folder" is the folder picked; vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="files_message_already_listed">That folder is already a vault.</string>
+    <string name="files_message_not_a_folder">Only folders can be added as vaults.</string>
     <string name="files_message_permission_refused">Android did not allow access to this folder.</string>
     <!-- The letter inside a note's mark: New, Updated (M1, M2). -->
     <string name="files_mark_new_letter">N</string>
@@ -596,15 +610,13 @@
     <string name="files_note_updated_ago">%1$s, updated, %2$s ago</string>
     <string name="files_note_new_just_now">%1$s, new, added just now</string>
     <string name="files_note_updated_just_now">%1$s, updated, just now</string>
-    <!-- TalkBack for a subfolder row. %1$s: the folder's name. -->
+    <!-- TalkBack for a subfolder row, a folder inside a vault: stays "folder". %1$s: the folder's name. -->
     <string name="files_folder_expanded">%1$s, folder, expanded</string>
     <string name="files_folder_collapsed">%1$s, folder, collapsed</string>
     <plurals name="files_marked_notes">
         <item quantity="one">%d marked note</item>
         <item quantity="other">%d marked notes</item>
     </plurals>
-    <!-- The Welcome screen's way into the Files screen, and the reader menu's. -->
-    <string name="welcome_browse_folders">My folders</string>
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>

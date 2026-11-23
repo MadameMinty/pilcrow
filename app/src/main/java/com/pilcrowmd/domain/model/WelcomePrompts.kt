@@ -6,6 +6,12 @@ package com.pilcrowmd.domain.model
 /** One day in milliseconds. */
 const val DAY_MILLIS: Long = 24L * 60 * 60 * 1000
 
+/**
+ * Hedera: off, since the fork has no store listing to rate. When off, neither the Settings rate card
+ * (M-176) nor the welcome-screen rating card (M-177) shows, whatever the install source.
+ */
+const val RATING_PROMPTS_ENABLED = false
+
 /** M-177: documents opened before the rating card may show. */
 const val RATING_CARD_MIN_OPENS = 5
 

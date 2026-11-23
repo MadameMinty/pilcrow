@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- German translation (S8-A74). Volunteer review pending. -->
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <string name="footnote_back_link">Zurück zum Verweis auf die Fußnote</string>
     <string name="editor_accessibility_name">Markdown-Text</string>
     <string name="main_press_back_again_to_exit">Zum Beenden erneut „Zurück“ drücken</string>
@@ -17,8 +17,8 @@
     <string name="main_toast_export_failed">Export fehlgeschlagen</string>
     <string name="main_banner_not_utf8">Diese Datei ist nicht UTF-8, daher würde Speichern sie verändern.\nTippen Sie, um eine Kopie zu speichern…</string>
     <string name="main_banner_transient">Schreibgeschützt: in einer anderen App geöffnet.\nTippen Sie, um das Bearbeiten zu erlauben oder eine Kopie zu speichern…</string>
-    <string name="main_banner_changed">Diese Datei wurde gerade außerhalb von PilcrowMD geändert. Tippen Sie zum Neuladen.</string>
-    <string name="main_banner_changed_edits">Diese Datei wurde gerade außerhalb von PilcrowMD geändert.</string>
+    <string name="main_banner_changed">Diese Datei wurde gerade außerhalb von Hedera geändert. Tippen Sie zum Neuladen.</string>
+    <string name="main_banner_changed_edits">Diese Datei wurde gerade außerhalb von Hedera geändert.</string>
     <string name="main_action_reload">Neu laden</string>
     <string name="main_action_keep_mine">Meine behalten</string>
     <string name="main_notice_updated">Von einer anderen App aktualisiert.</string>
@@ -27,10 +27,10 @@
     <string name="main_dialog_overwrite_text">Eine andere App hat diese Datei geändert. Überschreiben ersetzt jene Version durch Ihre.</string>
     <string name="main_action_overwrite">Überschreiben</string>
     <string name="main_dialog_edit_title">Diese Datei bearbeiten?</string>
-    <string name="main_dialog_edit_text">Die App, die diese Datei gesendet hat, erlaubt PilcrowMD nur das Lesen.</string>
+    <string name="main_dialog_edit_text">Die App, die diese Datei gesendet hat, erlaubt Hedera nur das Lesen.</string>
     <string name="main_action_allow_editing">Bearbeiten erlauben</string>
     <string name="main_dialog_allow_editing_title">Bearbeiten erlauben</string>
-    <string name="main_dialog_allow_editing_text">Android zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann PilcrowMD darin speichern.</string>
+    <string name="main_dialog_allow_editing_text">Android zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann Hedera darin speichern.</string>
     <string name="main_action_continue">Weiter</string>
     <string name="main_dialog_not_same_file_title">Das ist nicht dieselbe Datei</string>
     <string name="main_dialog_not_same_file_text">Die ausgewählte Datei unterscheidet sich von der hier geöffneten, daher wurde nichts geändert.</string>
@@ -62,7 +62,7 @@
     <string name="main_view_as_markdown">Als Markdown anzeigen</string>
     <string name="main_view_as_plain_text">Als reinen Text anzeigen</string>
     <string name="main_draft_title">Nicht gespeicherte Änderungen in %1$s</string>
-    <string name="main_draft_text">PilcrowMD hat um %1$s eine Kopie Ihrer Eingabe aufbewahrt. „Wiederherstellen“ legt sie zurück in den Editor. Ihre Datei bleibt unverändert, bis Sie speichern.</string>
+    <string name="main_draft_text">Hedera hat um %1$s eine Kopie Ihrer Eingabe aufbewahrt. „Wiederherstellen“ legt sie zurück in den Editor. Ihre Datei bleibt unverändert, bis Sie speichern.</string>
     <string name="main_draft_text_file_changed">Diese Datei hat sich geändert, nachdem diese Änderungen um %1$s vorgenommen wurden. „Wiederherstellen“ legt den aufbewahrten Text in den Editor; Ihre Datei bleibt unverändert, bis Sie speichern. Oder speichern Sie den aufbewahrten Text als Kopie.</string>
     <string name="main_draft_restore">Wiederherstellen</string>
     <string name="main_recover_title">Nicht gespeicherte Dateien wiederherstellen</string>
@@ -110,16 +110,16 @@
     <string name="welcome_loading_last_document">Ihr letztes Dokument wird geöffnet…</string>
     <string name="welcome_last_file_not_reopened">Ihre letzte Datei wurde nicht erneut geöffnet, weil sie sich nicht sauber öffnen ließ.</string>
     <string name="welcome_tagline">Markdown schön lesen</string>
-    <string name="welcome_open_file">Datei öffnen</string>
-    <string name="welcome_create_file">Neue Datei</string>
-    <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
-    <string name="welcome_supports_md">Unterstützt .md-Dateien</string>
+    <string name="welcome_open">Öffnen</string>
+    <string name="welcome_new">Neu</string>
+    <string name="welcome_browse">Durchsuchen</string>
+    <string name="welcome_browse_description">Alle Dateien durchsuchen</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>
     <string name="welcome_clear_recents_confirm">Alle löschen</string>
     <string name="welcome_clear_recents_cancel">Abbrechen</string>
-    <string name="welcome_rating_title">Gefällt Ihnen PilcrowMD?</string>
+    <string name="welcome_rating_title">Gefällt Ihnen Hedera?</string>
     <string name="welcome_rating_not_now">Nicht jetzt</string>
     <string name="welcome_rating_rate">Bei Play bewerten</string>
     <string name="welcome_recent_header">Kürzlich geöffnet</string>
@@ -132,7 +132,7 @@
         <item quantity="one">Diese Notiz hat %1$d Bild in ihrem Ordner.</item>
         <item quantity="other">Diese Notiz hat %1$d Bilder in ihrem Ordner.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Erlauben Sie PilcrowMD, den Ordner zu öffnen, um sie anzuzeigen.</string>
+    <string name="banner_ask_folder_detail">Erlauben Sie Hedera, den Ordner zu öffnen, um sie anzuzeigen.</string>
     <string name="banner_cannot_show_title">Bilder aus diesem Ordner können nicht angezeigt werden.</string>
     <string name="banner_cannot_show_detail">Verschieben Sie die Notiz und ihre Bilder in einen Unterordner.</string>
     <string name="banner_pick_folder_detail">Android hat nicht mitgeteilt, um welchen Ordner es sich handelt. Wählen Sie den Ordner mit %1$s aus, um sie anzuzeigen.</string>
@@ -173,7 +173,7 @@
     <string name="settings_theme">Design</string>
     <string name="settings_reading_font">Lese- und Codeschrift</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
-    <string name="settings_edit_text_size">Textgröße beim Bearbeiten</string>
+    <string name="settings_edit_text_size">Textgröße für Code</string>
     <string name="settings_line_numbers">Zeilennummern</string>
     <string name="settings_line_numbers_summary">Zeilennummern im Editor anzeigen</string>
     <string name="settings_open_in_edit_mode">Im Bearbeitungsmodus öffnen</string>
@@ -195,15 +195,16 @@
     <string name="settings_email_us_summary">Sagen Sie uns, was wir bauen sollen</string>
     <string name="settings_report_issue">Problem auf GitHub melden</string>
     <string name="settings_report_issue_summary">Wird in Ihrem Browser geöffnet</string>
-    <string name="settings_rate">PilcrowMD bewerten</string>
+    <string name="settings_rate">Hedera bewerten</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Hell</string>
     <string name="settings_smaller_text">Kleinerer Text</string>
     <string name="settings_larger_text">Größerer Text</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">Über PilcrowMD</string>
+    <string name="settings_about_title">Über Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">Basiert auf %1$s von %2$s</string>
     <string name="settings_about_description">Ein nativer Markdown-Leser und -Editor für Android.</string>
     <string name="settings_built_with">Erstellt mit</string>
     <string name="settings_credit_markwon">Markwon: Markdown-Darstellung (Apache-2.0)</string>
@@ -217,6 +218,7 @@
     <string name="licenses_close">Schließen</string>
     <string name="licenses_back">Zurück</string>
     <string name="licenses_app_notice">© 2026 pleree: freie Software unter der GNU General Public License v3.0 oder später (GPL-3.0-or-later). Sie dürfen sie unter den Bedingungen der GPL weitergeben und/oder verändern; es gibt KEINE GARANTIE.</string>
+    <string name="licenses_based_on">Basiert auf PilcrowMD von pleree, unter derselben Lizenz.</string>
     <string name="licenses_third_party_notice">Die folgenden Komponenten von Drittanbietern haben eigene Lizenzen.</string>
     <string name="licenses_version_and_license">%1$s • %2$s</string>
     <string name="licenses_gpl_note">Hinweis: Diese Bibliothek steht unter GPLv2 mit der Classpath Exception, die das Linken in Anwendungen ohne GPL erlaubt. Details finden Sie im vollständigen Lizenztext.</string>
@@ -246,25 +248,25 @@
     <string name="render_font_set_modern">Modern</string>
     <string name="folder_source_internal">Interner Speicher</string>
     <string name="folder_source_sd">SD-Karte</string>
-    <string name="files_title">Meine Ordner</string>
+    <string name="files_title">Vaults</string>
     <string name="files_back">Zurück</string>
-    <string name="files_add_folder">Ordner hinzufügen</string>
+    <string name="files_add_folder">Vault hinzufügen</string>
     <string name="files_more">Weitere Aktionen</string>
     <string name="files_mark_all_seen">Alle als gesehen markieren</string>
-    <string name="files_remove_folder">Ordner entfernen</string>
-    <string name="files_section_folders">Ordner</string>
+    <string name="files_remove_folder">Vault entfernen</string>
+    <string name="files_section_folders">Vaults</string>
     <string name="files_section_markdown">Markdown-Dateien</string>
     <string name="files_selected">Ausgewählt</string>
     <string name="files_folder_unavailable">nicht verfügbar</string>
-    <string name="files_no_folders_title">Keine Ordner hinzugefügt</string>
-    <string name="files_no_folders_body">Fügen Sie einen Ordner hinzu, um Markdown-Dateien zu durchsuchen.</string>
-    <string name="files_unavailable">Ordner nicht verfügbar. Er wurde verschoben oder seine Berechtigung wurde entfernt.</string>
+    <string name="files_no_folders_title">Keine Vaults hinzugefügt</string>
+    <string name="files_no_folders_body">Fügen Sie einen Vault hinzu, um Markdown-Dateien zu durchsuchen.</string>
+    <string name="files_unavailable">Vault nicht verfügbar. Er wurde verschoben oder seine Berechtigung wurde entfernt.</string>
     <string name="files_find_again">Erneut suchen</string>
     <string name="files_remove">Entfernen</string>
-    <string name="files_no_notes">Keine Markdown-Dateien in diesem Ordner.</string>
+    <string name="files_no_notes">Keine Markdown-Dateien in diesem Vault.</string>
     <string name="files_loading">Wird geladen</string>
-    <string name="files_message_already_listed">Dieser Ordner ist bereits in der Liste.</string>
-    <string name="files_message_not_a_folder">Nur Ordner können hinzugefügt werden.</string>
+    <string name="files_message_already_listed">Dieser Ordner ist bereits ein Vault.</string>
+    <string name="files_message_not_a_folder">Nur Ordner können als Vaults hinzugefügt werden.</string>
     <string name="files_message_permission_refused">Android hat den Zugriff auf diesen Ordner nicht erlaubt.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
@@ -306,7 +308,6 @@
         <item quantity="one">%d markierte Notiz</item>
         <item quantity="other">%d markierte Notizen</item>
     </plurals>
-    <string name="welcome_browse_folders">Meine Ordner</string>
     <string name="note_link_cannot_open">Diese Datei kann nicht geöffnet werden</string>
     <string name="note_link_not_found">Notiz nicht gefunden: %1$s</string>
     <string name="footnote_marker">Fußnote %1$s</string>
