@@ -125,8 +125,8 @@
     <string name="statistics_hours_and_minutes">%1$s %2$s</string>
     <string name="statistics_counting">Liczenie…</string>
     <string name="statistics_out_of_memory">Za mało pamięci, aby policzyć statystyki tego dokumentu.</string>
-    <string name="statistics_footnote">Policzono tekst widoczny w trybie czytania: kod się wlicza, frontmatter i wzory nie. Wiersze są liczone jak w pliku. Czas czytania przy %1$d słowach na minutę, a każde %2$d znaków wzoru to jedno słowo.</string>
-    <string name="statistics_footnote_plain">Policzono tekst tak, jak jest zapisany. Wiersze są liczone jak w pliku. Czas czytania przy %1$d słowach na minutę.</string>
+    <string name="statistics_footnote">Policzono tekst widoczny w trybie czytania: kod się wlicza, frontmatter i wzory nie. Wiersze są liczone jak w pliku. Czas czytania obliczono dla tempa %1$d słów na minutę, licząc każde %2$d znaków wzoru jako jedno słowo.</string>
+    <string name="statistics_footnote_plain">Policzono tekst tak, jak jest zapisany. Wiersze są liczone jak w pliku. Czas czytania obliczono dla tempa %1$d słów na minutę.</string>
     <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Pogrubienie</string>
     <string name="format_italic">Kursywa</string>
