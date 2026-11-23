@@ -210,6 +210,7 @@
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">O aplikacji Hedera</string>
     <string name="settings_about_version">v%1$s</string>
+    <string name="settings_about_based_on">Na podstawie %1$s autorstwa %2$s</string>
     <string name="settings_about_description">Natywny czytnik i edytor Markdown na Androida.</string>
     <string name="settings_built_with">Zbudowano przy użyciu</string>
     <string name="settings_credit_markwon">Markwon: renderowanie Markdown (Apache-2.0)</string>
@@ -223,6 +224,7 @@
     <string name="licenses_close">Zamknij</string>
     <string name="licenses_back">Wstecz</string>
     <string name="licenses_app_notice">© 2026 pleree: wolne oprogramowanie na licencji GNU General Public License v3.0 lub nowszej (GPL-3.0-or-later). Możesz je rozpowszechniać i/lub modyfikować na warunkach licencji GPL; jest dostarczane BEZ JAKIEJKOLWIEK GWARANCJI.</string>
+    <string name="licenses_based_on">Na podstawie PilcrowMD autorstwa pleree, na tej samej licencji.</string>
     <string name="licenses_third_party_notice">Wymienione niżej komponenty zewnętrzne mają własne licencje.</string>
     <string name="licenses_version_and_license">%1$s • %2$s</string>
     <string name="licenses_gpl_note">Uwaga: ta biblioteka jest na licencji GPLv2 z Classpath Exception. Ten wyjątek pozwala łączyć ją z aplikacjami spoza GPL. Szczegóły znajdziesz w pełnym tekście licencji.</string>
