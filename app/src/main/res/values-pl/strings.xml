@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Polish translation. Native-speaker review pending. -->
-    <string name="app_name">PilcrowMD</string>
+    <string name="app_name">Hedera</string>
     <string name="footnote_back_link">Wróć do odsyłacza przypisu</string>
     <string name="footnote_marker">Przypis %1$s</string>
     <string name="footnote_sheet_close">Zamknij</string>
@@ -19,8 +19,8 @@
     <string name="main_toast_export_failed">Nie udało się wyeksportować</string>
     <string name="main_banner_not_utf8">Ten plik nie jest w kodowaniu UTF-8, więc zapisanie go zmieni.\nDotknij, aby zapisać kopię…</string>
     <string name="main_banner_transient">Tylko do odczytu: otwarto z innej aplikacji.\nDotknij, aby zezwolić na edycję lub zapisać kopię…</string>
-    <string name="main_banner_changed">Plik zmieniono poza PilcrowMD. Dotknij, aby wczytać ponownie.</string>
-    <string name="main_banner_changed_edits">Ten plik został właśnie zmieniony poza PilcrowMD.</string>
+    <string name="main_banner_changed">Plik zmieniono poza aplikacją Hedera. Dotknij, aby wczytać ponownie.</string>
+    <string name="main_banner_changed_edits">Ten plik został właśnie zmieniony poza aplikacją Hedera.</string>
     <string name="main_action_reload">Wczytaj ponownie</string>
     <string name="main_action_keep_mine">Zachowaj moje</string>
     <string name="main_notice_updated">Wczytano zmiany z innej aplikacji.</string>
@@ -29,10 +29,10 @@
     <string name="main_dialog_overwrite_text">Inna aplikacja zmieniła ten plik. „Nadpisz” zastąpi jej wersję twoją.</string>
     <string name="main_action_overwrite">Nadpisz</string>
     <string name="main_dialog_edit_title">Edytować ten plik?</string>
-    <string name="main_dialog_edit_text">Aplikacja, która przekazała ten plik, pozwala PilcrowMD tylko na jego odczyt.</string>
+    <string name="main_dialog_edit_text">Aplikacja, która przekazała ten plik, pozwala tylko na jego odczyt.</string>
     <string name="main_action_allow_editing">Zezwól na edycję</string>
     <string name="main_dialog_allow_editing_title">Zezwól na edycję</string>
-    <string name="main_dialog_allow_editing_text">Android pokaże twoje pliki. Wystarczy raz wybrać ten sam plik, a PilcrowMD będzie mógł odtąd zapisywać w nim zmiany.</string>
+    <string name="main_dialog_allow_editing_text">Android pokaże twoje pliki. Wystarczy raz wybrać ten sam plik, a Hedera będzie mogła odtąd zapisywać w nim zmiany.</string>
     <string name="main_action_continue">Kontynuuj</string>
     <string name="main_dialog_not_same_file_title">To nie jest ten sam plik</string>
     <string name="main_dialog_not_same_file_text">Wybrany plik różni się od otwartego tutaj, więc niczego nie zmieniono.</string>
@@ -66,7 +66,7 @@
     <string name="main_view_as_markdown">Wyświetl jako Markdown</string>
     <string name="main_view_as_plain_text">Wyświetl jako zwykły tekst</string>
     <string name="main_draft_title">Niezapisane zmiany w pliku %1$s</string>
-    <string name="main_draft_text">PilcrowMD ma kopię tekstu wpisanego o %1$s. „Przywróć” wstawi go z powrotem do edytora. Plik pozostanie bez zmian, dopóki go nie zapiszesz.</string>
+    <string name="main_draft_text">Hedera ma kopię tekstu wpisanego o %1$s. „Przywróć” wstawi go z powrotem do edytora. Plik pozostanie bez zmian, dopóki go nie zapiszesz.</string>
     <string name="main_draft_text_file_changed">Ten plik zmieniono po tym, jak o %1$s wpisano ten tekst. „Przywróć” wstawi zachowany tekst do edytora; plik pozostanie bez zmian, dopóki go nie zapiszesz. Możesz też zapisać zachowany tekst jako kopię.</string>
     <string name="main_draft_restore">Przywróć</string>
     <string name="main_recover_title">Odzyskiwanie niezapisanych plików</string>
@@ -123,7 +123,7 @@
     <string name="welcome_clear_recents_message">Wszystkie pozycje znikną z listy „Ostatnie”. Same pliki nie zostaną usunięte.</string>
     <string name="welcome_clear_recents_confirm">Wyczyść wszystko</string>
     <string name="welcome_clear_recents_cancel">Anuluj</string>
-    <string name="welcome_rating_title">Podoba ci się PilcrowMD?</string>
+    <string name="welcome_rating_title">Podoba ci się Hedera?</string>
     <string name="welcome_rating_not_now">Nie teraz</string>
     <string name="welcome_rating_rate">Oceń w Google Play</string>
     <string name="welcome_recent_header">Ostatnie</string>
@@ -138,7 +138,7 @@
         <item quantity="many">W folderze tej notatki jest %1$d obrazów.</item>
         <item quantity="other">W folderze tej notatki jest %1$d obrazu.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Zezwól PilcrowMD na otwarcie folderu, aby je pokazać.</string>
+    <string name="banner_ask_folder_detail">Zezwól aplikacji Hedera na otwarcie folderu, aby je pokazać.</string>
     <string name="banner_cannot_show_title">Nie można pokazać obrazów z tego folderu.</string>
     <string name="banner_cannot_show_detail">Przenieś notatkę i jej obrazy do podfolderu.</string>
     <string name="banner_pick_folder_detail">Android nie podał, który to folder. Wybierz folder z plikiem %1$s, aby je pokazać.</string>
@@ -201,14 +201,14 @@
     <string name="settings_email_us_summary">Daj znać, czego brakuje</string>
     <string name="settings_report_issue">Zgłoś problem na GitHubie</string>
     <string name="settings_report_issue_summary">Otworzy się w przeglądarce</string>
-    <string name="settings_rate">Oceń PilcrowMD</string>
+    <string name="settings_rate">Oceń aplikację Hedera</string>
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>
     <string name="settings_larger_text">Większy tekst</string>
     <string name="settings_percent">%1$d%%</string>
-    <string name="settings_about_title">O aplikacji PilcrowMD</string>
+    <string name="settings_about_title">O aplikacji Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_description">Natywny czytnik i edytor Markdown na Androida.</string>
     <string name="settings_built_with">Zbudowano przy użyciu</string>
