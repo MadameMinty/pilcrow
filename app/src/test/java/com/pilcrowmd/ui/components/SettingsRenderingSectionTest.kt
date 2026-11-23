@@ -43,8 +43,6 @@ class SettingsRenderingSectionTest {
                     SettingsScreen(
                         lineNumbersEnabled = true,
                         onLineNumbersChanged = {},
-                        openInEditMode = false,
-                        onOpenInEditModeChanged = {},
                         wrapCodeLines = false,
                         onWrapCodeLinesChanged = {},
                         formattingBarEnabled = true,

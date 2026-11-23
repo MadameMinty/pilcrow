@@ -39,10 +39,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Nightlight
@@ -64,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -88,12 +92,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
-import com.pilcrowmd.ui.theme.FontSet
+import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
+import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
 import kotlin.math.roundToInt
 
@@ -109,20 +116,26 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     fontSetId: String = "source",
     onFontSetSelected: (String) -> Unit = {},
+    codeFontId: String = CodeFonts.DEFAULT.id,
+    onCodeFontSelected: (String) -> Unit = {},
+    codeLigatures: Boolean = true,
+    onCodeLigaturesChanged: (Boolean) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
     onEditorFontScaleChanged: (Float) -> Unit = {},
     lineNumbersEnabled: Boolean = true,
     onLineNumbersChanged: (Boolean) -> Unit = {},
-    openInEditMode: Boolean = false,
-    onOpenInEditModeChanged: (Boolean) -> Unit = {},
+    openingMode: ViewMode = ViewMode.DEFAULT_OPENING,
+    onOpeningModeSelected: (ViewMode) -> Unit = {},
     wrapCodeLines: Boolean = false,
     onWrapCodeLinesChanged: (Boolean) -> Unit = {},
     formattingBarEnabled: Boolean = true,
     onFormattingBarChanged: (Boolean) -> Unit = {},
     fullScreenReading: Boolean = false,
     onFullScreenReadingChanged: (Boolean) -> Unit = {},
+    fullScreenHybrid: Boolean = false,
+    onFullScreenHybridChanged: (Boolean) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DARK,
     onThemeSelected: (ThemeMode) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
@@ -171,21 +184,24 @@ fun SettingsScreen(
                     fontSize = 12.sp,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(c.secondarySurface)
-                    // M-307: without a role TalkBack reads "Close Settings" and nothing to say it acts.
-                    .clickable(role = Role.Button) { onClose() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.settings_close),
-                    tint = c.primaryText,
-                    modifier = Modifier.size(16.dp),
-                )
+            val closeLabel = stringResource(R.string.settings_close)
+            Tooltip(closeLabel) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(c.secondarySurface)
+                        // M-307: without a role TalkBack reads "Close Settings" and nothing to say it acts.
+                        .clickable(role = Role.Button) { onClose() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = closeLabel,
+                        tint = c.primaryText,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
 
@@ -216,9 +232,22 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FontSets.ALL.forEach { set ->
-                    FontPill(set = set, selected = set.id == fontSetId, onClick = { onFontSetSelected(set.id) })
+                    FontPill(
+                        label = stringResource(set.displayNameRes),
+                        family = set.readingFamily,
+                        selected = set.id == fontSetId,
+                        fontName = stringResource(set.readingNameRes),
+                        onClick = { onFontSetSelected(set.id) },
+                    )
                 }
             }
+        }
+
+        CardGap()
+        SettingsCard {
+            CodeFontPicker(codeFontId = codeFontId, onCodeFontSelected = onCodeFontSelected)
+            Spacer(Modifier.height(4.dp))
+            CodeLigaturesRow(codeLigatures = codeLigatures, onCodeLigaturesChanged = onCodeLigaturesChanged)
         }
 
         CardGap()
@@ -246,8 +275,9 @@ fun SettingsScreen(
             // distinct ; : / = read at that size.
             FontSizeSample(
                 text = "var x = 42; // question: answer",
-                family = FontSets.byId(fontSetId).monoFamily,
+                family = CodeFonts.byId(codeFontId).family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
+                fontFeatureSettings = codeFontFeatures(codeLigatures),
             )
         }
 
@@ -285,37 +315,22 @@ fun SettingsScreen(
 
         // M-90: a setting, not a per-session toggle. That distinction was made in public when the
         // request was accepted, and it is what makes this worth building at all: a toggle would
-        // still be a tap on every file, which is the thing being complained about.
+        // still be a tap on every file, which is the thing being complained about. Widened from an
+        // Edit switch to the three modes once Hybrid existed.
         CardGap()
         SettingsCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(value = openInEditMode, role = Role.Switch, onValueChange = onOpenInEditModeChanged),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_open_in_edit_mode))
-                    Text(
-                        text = stringResource(R.string.settings_open_in_edit_mode_summary),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                }
-                Switch(
-                    checked = openInEditMode,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
-            }
+            CardTitle(stringResource(R.string.settings_opening_mode))
+            Text(
+                text = stringResource(R.string.settings_opening_mode_summary),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            OptionGroup(
+                choices = OPENING_MODE_CHOICES,
+                selected = openingMode,
+                onSelected = onOpeningModeSelected,
+            )
         }
 
         // M-217: the editor's formatting bar, on by default.
@@ -390,45 +405,29 @@ fun SettingsScreen(
         }
 
         CardGap()
-        // S8-A41: off by default, so reading looks exactly as before until the reader asks.
+        // S8-A41: off by default, so reading looks exactly as before until the reader asks. Hybrid mode
+        // has a switch of its own, off by default too.
         SettingsCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = fullScreenReading,
-                        role = Role.Switch,
-                        onValueChange = onFullScreenReadingChanged,
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_full_screen_reading))
-                    Text(
-                        text = stringResource(R.string.settings_full_screen_reading_summary),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_full_screen_reading_hint),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                }
-                Switch(
-                    checked = fullScreenReading,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
-            }
+            FullScreenSwitchRow(
+                title = stringResource(R.string.settings_full_screen_reading),
+                summary = stringResource(R.string.settings_full_screen_reading_summary),
+                checked = fullScreenReading,
+                onCheckedChange = onFullScreenReadingChanged,
+            )
+            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
+            FullScreenSwitchRow(
+                title = stringResource(R.string.settings_full_screen_hybrid),
+                summary = stringResource(R.string.settings_full_screen_hybrid_summary),
+                checked = fullScreenHybrid,
+                onCheckedChange = onFullScreenHybridChanged,
+            )
+            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
+            // Holds for both switches, so it belongs to neither: TalkBack reads it once, after them.
+            Text(
+                text = stringResource(R.string.settings_full_screen_reading_hint),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
         }
 
         Spacer(Modifier.height(18.dp))
@@ -528,6 +527,39 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun CardGap() = Spacer(Modifier.height(8.dp))
 
+/** Between the two full-screen switches, and between them and their hint. */
+private val FULL_SCREEN_ROW_GAP = 8.dp
+
+/** One of the two full-screen switches: the whole row is the switch, named by [title] and [summary]. */
+@Composable
+private fun FullScreenSwitchRow(title: String, summary: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = mdColors()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            CardTitle(title)
+            Text(text = summary, color = c.secondaryText, fontSize = 12.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.scale(0.8f),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.primaryText,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.secondaryText,
+                uncheckedTrackColor = c.secondarySurface,
+            ),
+        )
+    }
+}
+
 @Composable
 private fun CardTitle(text: String) {
     val c = mdColors()
@@ -587,46 +619,59 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
     }
 }
 
-private class ThemeChoice(val icon: ImageVector, @StringRes val labelRes: Int, val mode: ThemeMode)
+/** One option of a radio-style card row: an icon, a label and the value it stands for. */
+private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
 private val THEME_CHOICES = listOf(
-    ThemeChoice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
-    ThemeChoice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
-    ThemeChoice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
+    Choice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
+    Choice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
+    Choice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
 )
 
+// The same words and icons as the toolbar's mode button, so the setting and the button match.
+private val OPENING_MODE_CHOICES = listOf(
+    Choice(Icons.AutoMirrored.Outlined.MenuBook, R.string.toolbar_read, ViewMode.READER),
+    Choice(Icons.Outlined.EditNote, R.string.toolbar_edit, ViewMode.EDITOR),
+    Choice(Icons.Outlined.HistoryEdu, R.string.toolbar_hybrid, ViewMode.HYBRID),
+)
+
+@Composable
+private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) =
+    OptionGroup(choices = THEME_CHOICES, selected = themeMode, onSelected = onThemeSelected)
+
 /**
- * M-92: the theme options sit in one row, as the font choices do. When a label would not fit beside its
- * icon in a third of the row (large system font, narrow screen), the icons go and the labels stay.
+ * M-92: the options sit in one row, as the font choices do. When a label would not fit beside its
+ * icon in its share of the row (large system font, narrow screen), the icons go and the labels stay;
+ * a label still too wide shrinks to fit rather than break mid-word.
  */
 @Composable
-private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
+private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (T) -> Unit) {
     val measurer = rememberTextMeasurer()
     val labelStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium))
     val density = LocalDensity.current
     BoxWithConstraints {
-        val labels = THEME_CHOICES.map { stringResource(it.labelRes) }
+        val labels = choices.map { stringResource(it.labelRes) }
         val widestLabelPx = labels.maxOf { measurer.measure(it, labelStyle).size.width }
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
         val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
-        val gapsPx = with(density) { (2 * 8).dp.toPx() }
-        val thirdPx = (constraints.maxWidth - gapsPx) / THEME_CHOICES.size
-        val iconsFit = widestLabelPx + chromePx <= thirdPx
+        val gapsPx = with(density) { ((choices.size - 1) * 8).dp.toPx() }
+        val sharePx = (constraints.maxWidth - gapsPx) / choices.size
+        val iconsFit = widestLabelPx + chromePx <= sharePx
         // Without icons, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
         val bareChromePx = with(density) { (2 * 12 + 2 * 1).dp.toPx() }
-        val labelScale = if (iconsFit) 1f else ((thirdPx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
+        val labelScale = if (iconsFit) 1f else ((sharePx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
         // The options share the tallest one's height, so a label that wraps does not leave one taller.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            THEME_CHOICES.forEach { choice ->
+            choices.forEach { choice ->
                 ThemeOption(
                     icon = choice.icon.takeIf { iconsFit },
                     labelScale = labelScale,
                     label = stringResource(choice.labelRes),
-                    selected = themeMode == choice.mode,
-                    onClick = { onThemeSelected(choice.mode) },
+                    selected = selected == choice.value,
+                    onClick = { onSelected(choice.value) },
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -634,10 +679,10 @@ private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) 
     }
 }
 
-/** The height of a theme or font choice: short of the 48 dp touch target, for a compact card. */
+/** The height of a theme, opening mode or font choice: short of the 48 dp touch target, for a compact card. */
 private val CHOICE_MIN_HEIGHT = 42.dp
 
-/** A theme choice card (icon + label, optional "coming soon" subtitle). */
+/** A theme or opening mode choice card (icon + label, optional "coming soon" subtitle). */
 @Suppress("LongParameterList")
 @Composable
 private fun ThemeOption(
@@ -691,45 +736,59 @@ private fun ThemeOption(
     }
 }
 
-/** A selectable font pill; its label is shown in that set's own reading font. */
+/**
+ * A selectable font pill; its [label] is shown in that font's own [family]. With [fontName], a long
+ * press shows the font's own name; TalkBack reads only the label.
+ */
 @Composable
-private fun RowScope.FontPill(set: FontSet, selected: Boolean, onClick: () -> Unit) {
+private fun RowScope.FontPill(
+    label: String,
+    family: FontFamily,
+    selected: Boolean,
+    fontName: String? = null,
+    onClick: () -> Unit,
+) {
     val c = mdColors()
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            // A floor, not a fixed height: at large system font scales the label outgrows it and a
-            // fixed box cut it off at the bottom.
-            .heightIn(min = CHOICE_MIN_HEIGHT)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) c.accent else c.primaryBackground)
-            .border(
-                1.dp,
-                if (selected) c.accent else c.border,
-                RoundedCornerShape(9.dp),
+    val pill: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                // A floor, not a fixed height: at large system font scales the label outgrows it and a
+                // fixed box cut it off at the bottom.
+                .heightIn(min = CHOICE_MIN_HEIGHT)
+                .clip(RoundedCornerShape(9.dp))
+                .background(if (selected) c.accent else c.primaryBackground)
+                .border(
+                    1.dp,
+                    if (selected) c.accent else c.border,
+                    RoundedCornerShape(9.dp),
+                )
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                color = if (selected) c.primaryBackground else c.primaryText,
+                fontFamily = family,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                // A long name wraps centered at large font scales.
+                textAlign = TextAlign.Center,
             )
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
-            .padding(vertical = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(set.displayNameRes),
-            color = if (selected) c.primaryBackground else c.primaryText,
-            fontFamily = set.readingFamily,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-        )
+        }
     }
+    if (fontName == null) Box(Modifier.weight(1f)) { pill() } else Tooltip(fontName, Modifier.weight(1f), pill)
 }
 
-private const val SCALE_MIN_PCT = 85
-private const val SCALE_MAX_PCT = 160
 private const val PERCENT = 100
+private const val SCALE_MIN_PCT = (FontScaleRange.MIN * PERCENT).toInt()
+private const val SCALE_MAX_PCT = (FontScaleRange.MAX * PERCENT).toInt()
 private const val STEP_PCT = 5
 
 /**
- * Scale (0.85–1.6) as a clean integer percent. `roundToInt` (not `toInt`) — 1.05f is really
+ * Scale as a clean integer percent. `roundToInt` (not `toInt`) — 1.05f is really
  * ~1.0499999, so truncation produced "104"; rounding gives 105.
  */
 internal fun scaleToPercent(scale: Float): Int = (scale * PERCENT).roundToInt()
@@ -754,45 +813,51 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "A",
-            color = c.secondaryText,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { onChange(steppedScale(scale, -5)) }
-                .clearAndSetSemantics { contentDescription = smallerText }
-                .padding(4.dp),
-        )
+        Tooltip(smallerText) {
+            Text(
+                text = "A",
+                color = c.secondaryText,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { onChange(steppedScale(scale, -5)) }
+                    .clearAndSetSemantics { contentDescription = smallerText }
+                    .padding(4.dp),
+            )
+        }
         Slider(
             value = scale,
             onValueChange = { onChange((it * 100f).roundToInt() / 100f) }, // snap to whole-% steps
-            valueRange = 0.85f..1.6f,
-            // 75 stops = 1% increments across 85%–160%; 100% lands exactly on the grid.
-            steps = 74,
+            valueRange = FontScaleRange.MIN..FontScaleRange.MAX,
+            // One stop per whole percent of the range; 100% lands exactly on the grid.
+            steps = SCALE_MAX_PCT - SCALE_MIN_PCT - 1,
             modifier = Modifier
                 .weight(1f)
                 .height(28.dp)
                 .padding(horizontal = 4.dp)
-                // Speak the percent the readout shows, not the fraction of the 85–160 range.
+                // Speak the percent the readout shows, not the fraction of the range.
                 .semantics { stateDescription = percentText },
             colors = SliderDefaults.colors(
                 thumbColor = c.accent,
                 activeTrackColor = c.accent,
                 inactiveTrackColor = c.border,
-                inactiveTickColor = c.accent,
+                // 151 stops are too close to read as marks; they merge into a line.
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
             ),
         )
-        Text(
-            text = "A",
-            color = c.secondaryText,
-            fontSize = 19.sp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button) { onChange(steppedScale(scale, +5)) }
-                .clearAndSetSemantics { contentDescription = largerText }
-                .padding(4.dp),
-        )
+        Tooltip(largerText) {
+            Text(
+                text = "A",
+                color = c.secondaryText,
+                fontSize = 19.sp,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { onChange(steppedScale(scale, +5)) }
+                    .clearAndSetSemantics { contentDescription = largerText }
+                    .padding(4.dp),
+            )
+        }
         Box(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -822,8 +887,14 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
  * font's own line height times it, the extra space below each line but the last.
  */
 @Composable
-private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, lineSpacingMultiplier: Float? = null) {
-    val style = TextStyle(fontFamily = family, fontSize = sizeSp.sp)
+private fun FontSizeSample(
+    text: String,
+    family: FontFamily,
+    sizeSp: Float,
+    lineSpacingMultiplier: Float? = null,
+    fontFeatureSettings: String? = null,
+) {
+    val style = TextStyle(fontFamily = family, fontSize = sizeSp.sp, fontFeatureSettings = fontFeatureSettings)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val lineHeight = if (lineSpacingMultiplier == null) {
@@ -845,6 +916,57 @@ private fun FontSizeSample(text: String, family: FontFamily, sizeSp: Float, line
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.LastLineBottom),
         ),
     )
+}
+
+/** The code font options: one radio button per font, each name drawn in its font. */
+@Composable
+private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> Unit) {
+    CardTitle(stringResource(R.string.settings_code_font))
+    Spacer(Modifier.height(8.dp))
+    Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CodeFonts.ALL.forEach { font ->
+            FontPill(
+                label = stringResource(font.displayNameRes),
+                family = font.family,
+                selected = font.id == codeFontId,
+                onClick = { onCodeFontSelected(font.id) },
+            )
+        }
+    }
+}
+
+/** The code ligatures switch: one toggleable row, named by its title, as every switch setting. */
+@Composable
+private fun CodeLigaturesRow(codeLigatures: Boolean, onCodeLigaturesChanged: (Boolean) -> Unit) {
+    val c = mdColors()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = codeLigatures, role = Role.Switch, onValueChange = onCodeLigaturesChanged),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            CardTitle(stringResource(R.string.settings_code_ligatures))
+            Text(
+                text = stringResource(R.string.settings_code_ligatures_summary),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
+        }
+        Switch(
+            checked = codeLigatures,
+            onCheckedChange = null,
+            modifier = Modifier.scale(0.8f),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.primaryText,
+                checkedTrackColor = c.accent,
+                uncheckedThumbColor = c.secondaryText,
+                uncheckedTrackColor = c.secondarySurface,
+            ),
+        )
+    }
 }
 
 /** A generic icon + title + subtitle row card with an optional trailing slot. */

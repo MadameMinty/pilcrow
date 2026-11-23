@@ -138,8 +138,7 @@ object PilcrowTypography {
     const val CAPTION_FONT_SIZE_SP: Float = 9.6f
 
     /**
-     * Footnote definition font size — one step down from body prose, so a note reads as an aside
-     * without becoming unreadable at the 0.85 minimum font scale.
+     * Footnote definition font size — one step down from body prose, so a note reads as an aside.
      * Base value: 15sp.
      * Consumed: FootnoteBlockEntry.kt (marker and body), with fontScale multiplier.
      */

@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.PrepareReaderModelUseCase
 import com.pilcrowmd.domain.usecase.ReadEditLanding
@@ -25,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,6 +71,8 @@ class MarkdownViewModelReadEditLandingTest {
             tempFolder.newFile("read_edit_landing_test.preferences_pb")
         }
         storage = LocalStorageManager(context, dataStore)
+        // These cases start in the reader; the default opening mode is Hybrid.
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
     }
 
     @After

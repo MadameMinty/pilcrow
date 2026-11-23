@@ -22,7 +22,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The default is OFF: switch OFF must be exactly today's behaviour (S8-A41). */
+/** The default is OFF: switch OFF must be exactly today's behavior (S8-A41). Hybrid's own switch likewise. */
 @RunWith(RobolectricTestRunner::class)
 class FullScreenReadingPreferenceTest {
 
@@ -58,5 +58,28 @@ class FullScreenReadingPreferenceTest {
         assertTrue(storage.fullScreenReading.first())
         storage.setFullScreenReading(false)
         assertFalse(storage.fullScreenReading.first())
+    }
+
+    @Test
+    fun `full-screen Hybrid is OFF by default`() = runBlocking {
+        assertFalse(storage.fullScreenHybrid.first())
+    }
+
+    @Test
+    fun `the Hybrid setting persists both ways`() = runBlocking {
+        storage.setFullScreenHybrid(true)
+        assertTrue(storage.fullScreenHybrid.first())
+        storage.setFullScreenHybrid(false)
+        assertFalse(storage.fullScreenHybrid.first())
+    }
+
+    @Test
+    fun `the two switches are stored apart`() = runBlocking {
+        storage.setFullScreenHybrid(true)
+        assertFalse(storage.fullScreenReading.first())
+        storage.setFullScreenReading(true)
+        storage.setFullScreenHybrid(false)
+        assertTrue(storage.fullScreenReading.first())
+        assertFalse(storage.fullScreenHybrid.first())
     }
 }

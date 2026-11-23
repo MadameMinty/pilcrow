@@ -6,7 +6,7 @@ package com.pilcrowmd.ui.screen
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.model.EditorSupport
-import com.pilcrowmd.viewmodel.ViewMode
+import com.pilcrowmd.domain.model.ViewMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +14,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * M-309: the pane title of an open document. A document too large to edit (M-154) stays in the
- * reader when the mode is Editor, and its title must say so: it names what is on screen.
+ * reader when the mode is Editor or Hybrid; the title must say so: it names what is on screen. No
+ * length keeps a document out of Hybrid, which only says a long one may be slow to open.
  */
 @RunWith(RobolectricTestRunner::class)
 class DocumentPaneTitleTest {
@@ -34,5 +35,40 @@ class DocumentPaneTitleTest {
     @Test
     fun aReadOnlyDocumentInEditorModeShowsTheReader() {
         assertEquals("Reader, big.md", documentPaneTitle(context, ViewMode.EDITOR, EditorSupport.READ_ONLY, "big.md"))
+    }
+
+    @Test
+    fun hybridModeIsTheHybridEditor() {
+        assertEquals(
+            "Hybrid editor, a.md",
+            documentPaneTitle(context, ViewMode.HYBRID, EditorSupport.HIGHLIGHTED, "a.md"),
+        )
+    }
+
+    @Test
+    fun aLongDocumentSaysHybridMayBeSlowFromTheSlowLengthOn() {
+        val long = EditorSupport.HYBRID_SLOW_CHARS + 1
+        assertEquals(com.pilcrowmd.R.string.main_hybrid_slow, hybridLengthNoticeText(long))
+        assertEquals(null, hybridLengthNoticeText(long - 1))
+    }
+
+    @Test
+    fun noLengthKeepsADocumentOutOfHybrid() {
+        // Long enough for the slow notice, short enough for the editor's PLAIN support.
+        val support = EditorSupport.of(VERY_LONG)
+        assertEquals(EditorSupport.PLAIN, support)
+        assertEquals(ViewMode.HYBRID, shownViewMode(ViewMode.HYBRID, support))
+        assertEquals("Hybrid editor, long.md", documentPaneTitle(context, ViewMode.HYBRID, support, "long.md"))
+        assertEquals(com.pilcrowmd.R.string.main_hybrid_slow, hybridLengthNoticeText(VERY_LONG))
+        assertEquals(com.pilcrowmd.R.string.main_hybrid_slow, hybridLengthNoticeText(EditorSupport.EDIT_CEILING_CHARS))
+    }
+
+    @Test
+    fun aReadOnlyDocumentInHybridModeShowsTheReader() {
+        assertEquals("Reader, big.md", documentPaneTitle(context, ViewMode.HYBRID, EditorSupport.READ_ONLY, "big.md"))
+    }
+
+    private companion object {
+        const val VERY_LONG = 3_000_000
     }
 }

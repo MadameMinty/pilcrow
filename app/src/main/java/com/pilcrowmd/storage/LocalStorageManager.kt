@@ -11,9 +11,12 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CodeFonts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -109,7 +112,10 @@ class LocalStorageManager(
     private val lastFileUriKey = stringPreferencesKey("last_file_uri")
     private val restoreInProgressKey = booleanPreferencesKey("restore_in_progress")
     private val lineNumbersEnabledKey = booleanPreferencesKey("line_numbers_enabled")
-    private val openInEditModeKey = booleanPreferencesKey("open_in_edit_mode")
+
+    // M-90's switch, read only to seed openingModeKey for a user who set it before Hybrid existed.
+    private val legacyOpenInEditModeKey = booleanPreferencesKey("open_in_edit_mode")
+    private val openingModeKey = stringPreferencesKey("opening_mode")
     private val recentFilesKey = stringPreferencesKey("recent_files")
     private val scrollPositionsKey = stringPreferencesKey("scroll_positions")
     private val renderModeOverridesKey = stringPreferencesKey("render_mode_overrides")
@@ -117,8 +123,11 @@ class LocalStorageManager(
     private val previewFontScaleKey = floatPreferencesKey("preview_font_scale")
     private val editorFontScaleKey = floatPreferencesKey("editor_font_scale")
     private val fontSetIdKey = stringPreferencesKey("font_set_id")
+    private val codeFontIdKey = stringPreferencesKey("code_font_id")
+    private val codeLigaturesKey = booleanPreferencesKey("code_ligatures")
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
+    private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
@@ -141,8 +150,12 @@ class LocalStorageManager(
         prefs[lastFileUriKey]?.let { Uri.parse(it) }
     }.distinctUntilChanged()
 
-    override val openInEditMode: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[openInEditModeKey] ?: false // Default: OFF - documents open in the reader
+    override val openingMode: Flow<ViewMode> = dataStore.data.map { prefs ->
+        ViewMode.fromName(prefs[openingModeKey]) ?: when (prefs[legacyOpenInEditModeKey]) {
+            true -> ViewMode.EDITOR
+            false -> ViewMode.READER
+            null -> ViewMode.DEFAULT_OPENING
+        }
     }
 
     override val lineNumbersEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -158,21 +171,30 @@ class LocalStorageManager(
     }
 
     override val fontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[fontScaleKey] ?: 1.0f // Default: no scaling
+        FontScaleRange.clamp(prefs[fontScaleKey] ?: 1.0f) // Default: no scaling
     }.distinctUntilChanged()
 
     // Preview/Edit scales fall back to the legacy single scale when unset, so an
     // upgrading user's current size carries over to both until they change one explicitly.
     override val previewFontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[previewFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f
+        FontScaleRange.clamp(prefs[previewFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f)
     }.distinctUntilChanged()
 
     override val editorFontScale: Flow<Float> = dataStore.data.map { prefs ->
-        prefs[editorFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f
+        FontScaleRange.clamp(prefs[editorFontScaleKey] ?: prefs[fontScaleKey] ?: 1.0f)
     }.distinctUntilChanged()
 
     override val fontSetId: Flow<String> = dataStore.data.map { prefs ->
-        prefs[fontSetIdKey] ?: "source" // Default: Source Serif 4 + JetBrains Mono
+        prefs[fontSetIdKey] ?: "source" // Default: Source Serif 4
+    }.distinctUntilChanged()
+
+    // Unset: the code font the stored reading font came with (Book: IBM Plex Mono, else JetBrains Mono).
+    override val codeFontId: Flow<String> = dataStore.data.map { prefs ->
+        prefs[codeFontIdKey] ?: CodeFonts.pairedWith(prefs[fontSetIdKey]).id
+    }.distinctUntilChanged()
+
+    override val codeLigatures: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[codeLigaturesKey] ?: true // Default: ON, as code always drew
     }.distinctUntilChanged()
 
     override val wrapCodeLines: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -182,6 +204,10 @@ class LocalStorageManager(
     override val fullScreenReading: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[fullScreenReadingKey] ?: false // Default: OFF (S8-A41)
     }
+
+    override val fullScreenHybrid: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[fullScreenHybridKey] ?: false // Default: OFF, as full-screen reading
+    }.distinctUntilChanged()
 
     override val formattingBarEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[formattingBarEnabledKey] ?: true // Default: ON (M-217)
@@ -230,8 +256,8 @@ class LocalStorageManager(
         dataStore.edit { prefs -> prefs[lineNumbersEnabledKey] = enabled }
     }
 
-    override suspend fun setOpenInEditMode(enabled: Boolean) {
-        dataStore.edit { prefs -> prefs[openInEditModeKey] = enabled }
+    override suspend fun setOpeningMode(mode: ViewMode) {
+        dataStore.edit { prefs -> prefs[openingModeKey] = mode.name }
     }
 
     override suspend fun addRecent(file: RecentFile) {
@@ -300,22 +326,31 @@ class LocalStorageManager(
     }
 
     override suspend fun saveFontScale(scale: Float) {
-        dataStore.edit { prefs ->
-            val clamped = scale.coerceIn(0.85f, 1.6f)
-            prefs[fontScaleKey] = clamped
-        }
+        dataStore.edit { prefs -> prefs[fontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun savePreviewFontScale(scale: Float) {
-        dataStore.edit { prefs -> prefs[previewFontScaleKey] = scale.coerceIn(0.85f, 1.6f) }
+        dataStore.edit { prefs -> prefs[previewFontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun saveEditorFontScale(scale: Float) {
-        dataStore.edit { prefs -> prefs[editorFontScaleKey] = scale.coerceIn(0.85f, 1.6f) }
+        dataStore.edit { prefs -> prefs[editorFontScaleKey] = FontScaleRange.clamp(scale) }
     }
 
     override suspend fun saveFontSetId(id: String) {
-        dataStore.edit { prefs -> prefs[fontSetIdKey] = id }
+        dataStore.edit { prefs ->
+            // An unset code font is derived from the reading font: store it first so it does not change too.
+            if (prefs[codeFontIdKey] == null) prefs[codeFontIdKey] = CodeFonts.pairedWith(prefs[fontSetIdKey]).id
+            prefs[fontSetIdKey] = id
+        }
+    }
+
+    override suspend fun saveCodeFontId(id: String) {
+        dataStore.edit { prefs -> prefs[codeFontIdKey] = id }
+    }
+
+    override suspend fun setCodeLigatures(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[codeLigaturesKey] = enabled }
     }
 
     override suspend fun setWrapCodeLines(enabled: Boolean) {
@@ -324,6 +359,10 @@ class LocalStorageManager(
 
     override suspend fun setFullScreenReading(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[fullScreenReadingKey] = enabled }
+    }
+
+    override suspend fun setFullScreenHybrid(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[fullScreenHybridKey] = enabled }
     }
 
     override suspend fun setFormattingBarEnabled(enabled: Boolean) {

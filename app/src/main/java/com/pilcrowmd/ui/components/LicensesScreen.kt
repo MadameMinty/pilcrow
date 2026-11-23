@@ -146,14 +146,17 @@ fun LicensesListView(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Icon(
-                        imageVector = Icons.Outlined.ArrowBack,
-                        contentDescription = stringResource(R.string.licenses_close),
-                        tint = c.secondaryText,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable { onClose() },
-                    )
+                    val closeLabel = stringResource(R.string.licenses_close)
+                    Tooltip(closeLabel) {
+                        Icon(
+                            imageVector = Icons.Outlined.ArrowBack,
+                            contentDescription = closeLabel,
+                            tint = c.secondaryText,
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clickable { onClose() },
+                        )
+                    }
                 }
             }
 
@@ -310,14 +313,17 @@ fun LicenseDetailView(license: License, onBack: () -> Unit) {
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.Outlined.ArrowBack,
-                contentDescription = stringResource(R.string.licenses_back),
-                tint = c.secondaryText,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onBack() },
-            )
+            val backLabel = stringResource(R.string.licenses_back)
+            Tooltip(backLabel) {
+                Icon(
+                    imageVector = Icons.Outlined.ArrowBack,
+                    contentDescription = backLabel,
+                    tint = c.secondaryText,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { onBack() },
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))

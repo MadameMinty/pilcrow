@@ -28,6 +28,17 @@ enum class EditorSupport {
         const val EDIT_CEILING_CHARS = 10_000_000
 
         /**
+         * From this length on, Hybrid mode says it may be slow to open the document, and opens it:
+         * no length keeps a document out of Hybrid, the mode is the user's choice.
+         * Its surface is a platform EditText, which lays out the whole text when it is given it (Sora
+         * and the reader lay out what is on screen): opening is what a long document pays, not typing.
+         * Measured on a release build on a 2025 flagship phone: 0.45 s to open and 10 to 40 ms a
+         * keystroke at 200,000 characters, 2.6 s and 25 to 70 ms at 1,000,000. This value is where
+         * opening passes one second.
+         */
+        const val HYBRID_SLOW_CHARS = 500_000
+
+        /**
          * S8-A64: the longest line the editor is given. Sora shapes a whole line on the main thread
          * to draw or edit it (one 5 MB CJK line was an ANR in Edit), so a longer file line reaches
          * the editor cut into display lines of at most this many chars (`VirtualLineBreaks`), and

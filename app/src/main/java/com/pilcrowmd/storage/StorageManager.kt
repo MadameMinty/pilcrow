@@ -4,9 +4,11 @@
 package com.pilcrowmd.storage
 
 import android.net.Uri
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
 import kotlinx.coroutines.flow.Flow
 
 /** A recently-opened file entry. */
@@ -39,13 +41,11 @@ interface StorageManager {
     val lineNumbersEnabled: Flow<Boolean>
 
     /**
-     * Flow of the "open documents in edit mode" preference. Default: false (open in the reader).
-     *
-     * When true, opening a document starts it in [com.pilcrowmd.viewmodel.ViewMode.EDITOR]
-     * instead of the reader. When false the view mode is left exactly as it was, which preserves
-     * the pre-existing behaviour of the mode being sticky within a session.
+     * Flow of the mode a document opens in: Read, Edit or Hybrid. Default [ViewMode.DEFAULT_OPENING].
+     * The M-90 "open in edit mode" switch this replaces is read as EDITOR when it was on and READER
+     * when it was turned off, so an existing choice survives the upgrade.
      */
-    val openInEditMode: Flow<Boolean>
+    val openingMode: Flow<ViewMode>
 
     /**
      * Flow of recently-opened files, most-recent first, capped at 8.
@@ -81,8 +81,8 @@ interface StorageManager {
      */
     suspend fun setLineNumbersEnabled(enabled: Boolean)
 
-    /** Persist the "open documents in edit mode" preference. */
-    suspend fun setOpenInEditMode(enabled: Boolean)
+    /** Persist the mode documents open in. */
+    suspend fun setOpeningMode(mode: ViewMode)
 
     /** Add (or move to top, updating timestamp) a recent file. Caps the list at 8. */
     suspend fun addRecent(file: RecentFile)
@@ -130,7 +130,7 @@ interface StorageManager {
 
     /**
      * Save the font scale multiplier to storage.
-     * Clamped to [0.85, 1.6]; out-of-bounds values are rejected.
+     * Clamped to [FontScaleRange].
      */
     suspend fun saveFontScale(scale: Float)
 
@@ -140,7 +140,7 @@ interface StorageManager {
      */
     val previewFontScale: Flow<Float>
 
-    /** Save the Preview font scale. Clamped to [0.85, 1.6]. */
+    /** Save the Preview font scale. Clamped to [FontScaleRange]. */
     suspend fun savePreviewFontScale(scale: Float)
 
     /**
@@ -149,16 +149,31 @@ interface StorageManager {
      */
     val editorFontScale: Flow<Float>
 
-    /** Save the Edit font scale. Clamped to [0.85, 1.6]. */
+    /** Save the Edit font scale. Clamped to [FontScaleRange]. */
     suspend fun saveEditorFontScale(scale: Float)
 
     /**
-     * Flow of the selected font-set id. Default: "source".
+     * Flow of the selected reading font id. Default: "source".
      */
     val fontSetId: Flow<String>
 
-    /** Persist the selected font-set id. */
+    /** Persist the selected reading font id. */
     suspend fun saveFontSetId(id: String)
+
+    /**
+     * Flow of the selected code font id. Never chosen: the code font that came with the stored
+     * reading font, so an upgrading user keeps the code font they had.
+     */
+    val codeFontId: Flow<String>
+
+    /** Persist the selected code font id. */
+    suspend fun saveCodeFontId(id: String)
+
+    /** Flow of the code font's ligatures (`->` drawn as an arrow) on or off. Default: true. */
+    val codeLigatures: Flow<Boolean>
+
+    /** Persist the code ligatures setting. */
+    suspend fun setCodeLigatures(enabled: Boolean)
 
     /**
      * Flow of the reader's "Wrap long lines in code blocks" setting. Default: false — long lines
@@ -186,6 +201,12 @@ interface StorageManager {
 
     /** Persist the full-screen reading setting. */
     suspend fun setFullScreenReading(enabled: Boolean)
+
+    /** Flow of the "Full-screen Hybrid" setting: full screen in Hybrid mode. Default: false. */
+    val fullScreenHybrid: Flow<Boolean>
+
+    /** Persist the full-screen Hybrid setting. */
+    suspend fun setFullScreenHybrid(enabled: Boolean)
 
     /**
      * Flow of the selected theme mode. Default: ThemeMode.DARK (ensures Dark remains default).

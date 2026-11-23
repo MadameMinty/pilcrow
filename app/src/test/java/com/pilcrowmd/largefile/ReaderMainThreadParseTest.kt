@@ -8,8 +8,8 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.pilcrowmd.domain.markdown.ReaderDocument
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.testing.LargeDocumentSuite
-import com.pilcrowmd.viewmodel.ViewMode
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject

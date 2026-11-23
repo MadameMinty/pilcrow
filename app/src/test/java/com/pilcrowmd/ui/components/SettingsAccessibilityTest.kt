@@ -38,8 +38,7 @@ import org.robolectric.annotation.Config
  *   named "Smaller text" / "Larger text", with the glyph's own "A" cleared from what is read.
  * - Theme and font choices were bare `clickable`s, so TalkBack could not say which one was chosen.
  *   They are now radio buttons whose Selected state follows the current setting.
- * - The size slider spoke the fraction of its 85–160 % range ("20 percent" at 100 %), not the
- *   percent the readout beside it shows.
+ * - The size slider spoke the fraction of its range, not the percent the readout beside it shows.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -53,6 +52,7 @@ class SettingsAccessibilityTest {
     private fun show(
         themeMode: ThemeMode = ThemeMode.DARK,
         fontSetId: String = "source",
+        codeFontId: String = "jetbrains_mono",
         previewFontScale: Float = 1.0f,
         editorFontScale: Float = 1.0f,
     ) {
@@ -62,6 +62,7 @@ class SettingsAccessibilityTest {
                     SettingsScreen(
                         themeMode = themeMode,
                         fontSetId = fontSetId,
+                        codeFontId = codeFontId,
                         previewFontScale = previewFontScale,
                         onPreviewFontScaleChanged = { previewScale = it },
                         editorFontScale = editorFontScale,
@@ -112,6 +113,15 @@ class SettingsAccessibilityTest {
         composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
         composeRule.onNode(hasText("Classic") and isRadio).assertIsNotSelected()
         composeRule.onNode(hasText("Modern") and isRadio).assertIsNotSelected()
+    }
+
+    @Test
+    fun codeFontPillsAreRadioButtonsSelectedByTheCurrentCodeFont() {
+        show(fontSetId = "book", codeFontId = "jetbrains_mono")
+        composeRule.onNode(hasText("JetBrains Mono") and isRadio).assertIsSelected()
+        composeRule.onNode(hasText("IBM Plex Mono") and isRadio).assertIsNotSelected()
+        // Chosen apart: Book no longer means IBM Plex Mono.
+        composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
     }
 
     @Test

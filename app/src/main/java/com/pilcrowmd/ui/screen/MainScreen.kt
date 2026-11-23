@@ -82,20 +82,25 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.markdown.PlainReason
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.model.EditorSupport
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.model.versionLabel
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.ui.components.AccessibleCodeEditor
 import com.pilcrowmd.ui.components.AppLanguage
+import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
+import com.pilcrowmd.ui.components.HybridEditText
+import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
 import com.pilcrowmd.ui.components.LicensesScreen
 import com.pilcrowmd.ui.components.MarkdownEditor
@@ -103,6 +108,7 @@ import com.pilcrowmd.ui.components.MarkdownPreview
 import com.pilcrowmd.ui.components.PilcrowToolbar
 import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
+import com.pilcrowmd.ui.components.Tooltip
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
@@ -124,7 +130,6 @@ import com.pilcrowmd.viewmodel.NotesFoldersViewModel
 import com.pilcrowmd.viewmodel.OrphanDraft
 import com.pilcrowmd.viewmodel.OverwriteFor
 import com.pilcrowmd.viewmodel.RecoveryOffer
-import com.pilcrowmd.viewmodel.ViewMode
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import com.pilcrowmd.viewmodel.openFileLine
 import kotlinx.coroutines.launch
@@ -177,8 +182,9 @@ fun MainScreen(
     // Unsaved edits found for the file just opened (crash recovery): a dialog until the user decides.
     val recoveryOffer = viewModel.recoveryOffer.collectAsStateWithLifecycle()
     val lineNumbersEnabled = viewModel.lineNumbersEnabled.collectAsStateWithLifecycle()
-    val openInEditMode = viewModel.openInEditMode.collectAsStateWithLifecycle()
+    val openingMode = viewModel.openingMode.collectAsStateWithLifecycle()
     val fullScreenReading = viewModel.fullScreenReading.collectAsStateWithLifecycle()
+    val fullScreenHybrid = viewModel.fullScreenHybrid.collectAsStateWithLifecycle()
     val appLanguageTag = viewModel.appLanguageTag.collectAsStateWithLifecycle()
     // Separate preview/editor scales and selected font set.
     val previewFontScale = viewModel.previewFontScale.collectAsStateWithLifecycle()
@@ -187,7 +193,11 @@ fun MainScreen(
     val plainToggleAvailable = viewModel.plainToggleAvailable.collectAsStateWithLifecycle()
     val editorFontScale = viewModel.editorFontScale.collectAsStateWithLifecycle()
     val fontSetId = viewModel.fontSetId.collectAsStateWithLifecycle()
-    val fontSet = FontSets.byId(fontSetId.value)
+    val codeFontId = viewModel.codeFontId.collectAsStateWithLifecycle()
+    val codeLigatures = viewModel.codeLigatures.collectAsStateWithLifecycle()
+    val fontSet = remember(fontSetId.value, codeFontId.value, codeLigatures.value) {
+        FontSets.of(fontSetId.value, codeFontId.value, codeLigatures.value)
+    }
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
     // Theme mode (Dark/Light)
@@ -257,6 +267,10 @@ fun MainScreen(
     var showEditChoice by rememberSaveable { mutableStateOf(false) }
     var showAllowEditing by rememberSaveable { mutableStateOf(false) }
     var showNotSameFile by rememberSaveable { mutableStateOf(false) }
+    var showStatistics by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(currentDocument.value == null) {
+        if (currentDocument.value == null) showStatistics = false
+    }
     val changedOutside = viewModel.changedOutside.collectAsStateWithLifecycle()
     val updatedOutside = viewModel.updatedOutside.collectAsStateWithLifecycle()
     val goneOutside = viewModel.goneOutside.collectAsStateWithLifecycle()
@@ -318,14 +332,19 @@ fun MainScreen(
         statusToastVisible = true
     }
 
-    // Hoist the CodeEditor instance to MainScreen level so the native undo stack
-    // survives a Reader⇄Editor mode toggle (if the CodeEditor were in Editor's remember, it would be
+    // Hoist the CodeEditor instance to MainScreen level so its text, caret and scroll
+    // survive a Reader⇄Editor mode toggle (if the CodeEditor were in Editor's remember, it would be
     // destroyed when Editor leaves composition in Reader mode).
     val soraCodeEditor = remember {
         AccessibleCodeEditor(context)
     }
-    // GitHub #19: Undo and Redo are greyed out while the editor's history has no step for them.
-    val undoRedo = rememberUndoRedoState(soraCodeEditor)
+    // The Hybrid surface, hoisted for the same reason.
+    val hybridEditor = remember { HybridEditText(context) }
+    // The document's one undo history: Edit and Hybrid both record in it, so a switch of mode keeps
+    // every step. It starts over only for another document.
+    val editHistory = remember { DocumentHistory() }
+    // GitHub #19: Undo and Redo are greyed out while the history has no step for them.
+    val undoRedo = rememberUndoRedoState(editHistory.steps)
     // Release the hoisted CodeEditor when MainScreen leaves composition (app exit / Activity
     // destroy) so its native resources + Context reference are freed (guards the leak surface
     // that LeakCanary watches). DisposableEffect(Unit) only fires on true teardown, not mode toggles.
@@ -390,7 +409,8 @@ fun MainScreen(
     // RecyclerView bind kills the process before this resumes, which is the case the ViewModel's
     // restore flag exists to catch; only then is the flag cleared.
     val shownDocumentId = currentDocument.value?.takeIf { doc ->
-        shownViewMode(mode.value, doc.editorSupport) == ViewMode.EDITOR || readerModel.value?.content === doc.content
+        shownViewMode(mode.value, doc.editorSupport).isEditing ||
+            readerModel.value?.content === doc.content
     }?.id
     androidx.compose.runtime.LaunchedEffect(shownDocumentId) {
         if (shownDocumentId != null) {
@@ -462,13 +482,16 @@ fun MainScreen(
     // Drive editor to the current search match when in Editor mode and match changes.
     // Delegate offset math + editor internals to EditorController.
     androidx.compose.runtime.LaunchedEffect(currentMatchIndex.value, mode.value) {
-        if (mode.value == ViewMode.EDITOR) {
+        if (mode.value.isEditing) {
             val matchOffset = viewModel.getCurrentMatchOffset()
             val match = searchMatches.value.getOrNull(currentMatchIndex.value)
             val content = currentDocument.value?.content ?: ""
             if (matchOffset >= 0 && match != null) {
                 val endOffset = matchOffset + match.content.length
-                editorController.selectAndRevealMatch(matchOffset, endOffset, content.length)
+                when (mode.value) {
+                    ViewMode.HYBRID -> hybridEditor.selectAndReveal(matchOffset, endOffset)
+                    else -> editorController.selectAndRevealMatch(matchOffset, endOffset, content.length)
+                }
             }
         }
     }
@@ -477,11 +500,20 @@ fun MainScreen(
     // Delegate heading-marker search + offset math + editor internals to EditorController.
     androidx.compose.runtime.LaunchedEffect(headingJump.value?.seq, mode.value) {
         val jump = headingJump.value
-        if (mode.value == ViewMode.EDITOR && jump != null) {
+        if (mode.value.isEditing && jump != null) {
             val selectedHeading = headings.value.find { it.adapterPosition == jump.position }
             val content = currentDocument.value?.content ?: ""
             if (selectedHeading != null) {
-                editorController.scrollToHeading(selectedHeading.level, selectedHeading.text, content, content.length)
+                when (mode.value) {
+                    ViewMode.HYBRID ->
+                        hybridEditor.scrollToHeading(selectedHeading.level, selectedHeading.text, content)
+                    else -> editorController.scrollToHeading(
+                        selectedHeading.level,
+                        selectedHeading.text,
+                        content,
+                        content.length,
+                    )
+                }
             }
             // M-184: consumed here, so switching to the reader does not run it a second time.
             viewModel.onHeadingJumpHandled(jump.seq)
@@ -764,11 +796,12 @@ fun MainScreen(
         saveAsLauncher.launch("Recovered ${baseName ?: "document"}.md")
     }
 
-    // S8-A41: full-screen reading. Bars are hidden only while reading a document with the switch
-    // on and no overlay or dialog up; anything else shows them as always.
+    // S8-A41: full screen. Bars are hidden only while a document is shown in Read or Hybrid with that
+    // mode's switch on and no overlay or dialog up; anything else shows them as always.
     val shownMode = currentDocument.value?.let { shownViewMode(mode.value, it.editorSupport) } ?: mode.value
     val readingBarsOn = readingBarsWanted(
-        fullScreen = fullScreenReading.value,
+        fullScreenReading = fullScreenReading.value,
+        fullScreenHybrid = fullScreenHybrid.value,
         mode = shownMode,
         hasDocument = currentDocument.value != null,
         overlayOpen = showSettings ||
@@ -843,6 +876,7 @@ fun MainScreen(
                     null
                 },
                 onTogglePlainView = { viewModel.toggleRenderMode() },
+                onShowStatistics = { showStatistics = true },
                 onShowFolderPictures = if (imageFolder?.value?.canAskForFolder == true &&
                     mode.value == ViewMode.READER
                 ) {
@@ -878,8 +912,16 @@ fun MainScreen(
                 saveEnabled = currentDocument.value?.hasSomethingToSave == true,
                 onOpenFiles = notesFoldersViewModel?.let { { showFiles = true } },
                 onOpenSettings = { showSettings = true },
-                onUndo = if (mode.value == ViewMode.EDITOR) ({ soraCodeEditor.undo() }) else null,
-                onRedo = if (mode.value == ViewMode.EDITOR) ({ soraCodeEditor.redo() }) else null,
+                onUndo = when (mode.value) {
+                    ViewMode.READER -> null
+                    ViewMode.EDITOR -> ({ soraCodeEditor.undo() })
+                    ViewMode.HYBRID -> ({ hybridEditor.undo() })
+                },
+                onRedo = when (mode.value) {
+                    ViewMode.READER -> null
+                    ViewMode.EDITOR -> ({ soraCodeEditor.redo() })
+                    ViewMode.HYBRID -> ({ hybridEditor.redo() })
+                },
                 undoRedo = undoRedo.value,
                 onMenuOpenChanged = { readingBars.onMenuOpenChanged(it) },
             )
@@ -989,7 +1031,18 @@ fun MainScreen(
                     }
                     // M-154: editor mode on a document too large to edit keeps the reader — say why.
                     val tooLargeToEdit = currentDocument.value?.editorSupport == EditorSupport.READ_ONLY
-                    if (mode.value == ViewMode.EDITOR && tooLargeToEdit) EditorReadOnlyNotice()
+                    if (mode.value.isEditing &&
+                        tooLargeToEdit
+                    ) {
+                        EditorNotice(stringResource(R.string.main_editor_too_large))
+                    }
+                    // Hybrid mode says when a long document may be slow to open; it opens it all the same.
+                    val hybridNotice = if (mode.value == ViewMode.HYBRID && !tooLargeToEdit) {
+                        hybridLengthNoticeText(currentDocument.value?.content?.length ?: 0)
+                    } else {
+                        null
+                    }
+                    if (hybridNotice != null) EditorNotice(stringResource(hybridNotice))
 
                     // Conditionally render search bar when visible (works in both Reader and Editor modes)
                     if (searchVisible.value) {
@@ -1020,20 +1073,26 @@ fun MainScreen(
                             .fillMaxWidth(),
                         fontSetId = fontSetId.value,
                         onFontSetSelected = { viewModel.setFontSet(it) },
+                        codeFontId = codeFontId.value,
+                        onCodeFontSelected = { viewModel.setCodeFont(it) },
+                        codeLigatures = codeLigatures.value,
+                        onCodeLigaturesChanged = { viewModel.setCodeLigatures(it) },
                         previewFontScale = previewFontScale.value,
                         onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
                         editorFontScale = editorFontScale.value,
                         onEditorFontScaleChanged = { viewModel.setEditorFontScale(it) },
                         lineNumbersEnabled = lineNumbersEnabled.value,
                         onLineNumbersChanged = { viewModel.setLineNumbersEnabled(it) },
-                        openInEditMode = openInEditMode.value,
-                        onOpenInEditModeChanged = { viewModel.setOpenInEditMode(it) },
+                        openingMode = openingMode.value,
+                        onOpeningModeSelected = { viewModel.setOpeningMode(it) },
                         wrapCodeLines = wrapCodeLines.value,
                         onWrapCodeLinesChanged = { viewModel.setWrapCodeLines(it) },
                         formattingBarEnabled = formattingBarEnabled.value,
                         onFormattingBarChanged = { viewModel.setFormattingBarEnabled(it) },
                         fullScreenReading = fullScreenReading.value,
                         onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
+                        fullScreenHybrid = fullScreenHybrid.value,
+                        onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
                         themeMode = themeMode.value,
                         onThemeSelected = { viewModel.setThemeMode(it) },
                         pdfColors = pdfColors.value,
@@ -1088,7 +1147,12 @@ fun MainScreen(
                     // M-309: with a document open the box is the Reader or Editor pane; with none, Welcome
                     // names itself.
                     val paneModifier = currentDocument.value?.let { doc ->
-                        val paneName = documentPaneTitle(context, mode.value, doc.editorSupport, doc.displayName)
+                        val paneName = documentPaneTitle(
+                            context,
+                            mode.value,
+                            doc.editorSupport,
+                            doc.displayName,
+                        )
                         Modifier.semantics { paneTitle = paneName }
                     } ?: Modifier
                     Box(modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds().then(paneModifier)) {
@@ -1249,6 +1313,7 @@ fun MainScreen(
                                                 viewModel.updateEditorCursor(offset)
                                             },
                                             codeEditorInstance = soraCodeEditor,
+                                            history = editHistory,
                                             onUndo = { soraCodeEditor.undo() },
                                             onRedo = { soraCodeEditor.redo() },
                                             undoRedo = undoRedo.value,
@@ -1256,6 +1321,39 @@ fun MainScreen(
                                             syntaxHighlighting = editorSupport == EditorSupport.HIGHLIGHTED,
                                             openFile = openFileLine(
                                                 editorFileName,
+                                                currentDocument.value?.uri,
+                                                noteFolderPath?.value,
+                                                unsaved = currentDocument.value?.dirty == true,
+                                            ),
+                                        )
+                                    }
+                                }
+                                ViewMode.HYBRID -> {
+                                    // Hybrid: the text styled as its Markdown says, every symbol kept, editable.
+                                    // Keyed and guarded exactly as the editor above (M-23, M-112).
+                                    key(currentDocument.value!!.id) {
+                                        val editedDocument = currentDocument.value!!.id
+                                        HybridEditor(
+                                            modifier = Modifier.fillMaxSize(),
+                                            content = currentDocument.value!!.content,
+                                            onContentChange = { newContent ->
+                                                viewModel.updateContent(editedDocument, newContent)
+                                            },
+                                            editor = hybridEditor,
+                                            fontScale = previewFontScale.value,
+                                            fontSet = fontSet,
+                                            themeMode = themeMode.value,
+                                            initialCursor = editorCursor.value,
+                                            documentId = editedDocument,
+                                            history = editHistory,
+                                            onCursorChange = { offset -> viewModel.updateEditorCursor(offset) },
+                                            onUndo = { hybridEditor.undo() },
+                                            onRedo = { hybridEditor.redo() },
+                                            undoRedo = undoRedo.value,
+                                            formattingBarEnabled = formattingBarEnabled.value,
+                                            onFontScaleChange = { viewModel.setPreviewFontScale(it) },
+                                            openFile = openFileLine(
+                                                currentDocument.value?.displayName.orEmpty(),
                                                 currentDocument.value?.uri,
                                                 noteFolderPath?.value,
                                                 unsaved = currentDocument.value?.dirty == true,
@@ -1359,6 +1457,15 @@ fun MainScreen(
                             }
                         },
                         onDismiss = { viewModel.dismissOverwriteQuestion() },
+                    )
+                }
+
+                if (showStatistics && currentDocument.value != null) {
+                    CountedStatisticsDialog(
+                        text = currentDocument.value?.content,
+                        renderMode = renderMode.value,
+                        count = viewModel::countStatistics,
+                        onDismiss = { showStatistics = false },
                     )
                 }
 
@@ -1550,12 +1657,15 @@ internal fun TransientBanner(
                 Text(text = text, color = c.primaryText.copy(alpha = dim), fontSize = 13.sp)
             }
             if (onClose != null) {
-                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.main_banner_close),
-                        tint = c.secondaryText,
-                    )
+                val closeLabel = stringResource(R.string.main_banner_close)
+                Tooltip(closeLabel) {
+                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = closeLabel,
+                            tint = c.secondaryText,
+                        )
+                    }
                 }
             }
         }
@@ -1568,7 +1678,7 @@ private const val TRANSIENT_BANNER_DISABLED_ALPHA = 0.5f
 
 /**
  * The mode the open document is SHOWN in: a document too large to edit (M-154) stays in the reader
- * when the mode is Editor.
+ * when the mode is Editor or Hybrid. No length keeps a document out of Hybrid.
  */
 internal fun shownViewMode(mode: ViewMode, editorSupport: EditorSupport): ViewMode =
     if (editorSupport == EditorSupport.READ_ONLY) ViewMode.READER else mode
@@ -1581,10 +1691,10 @@ internal fun documentPaneTitle(
     displayName: String,
 ): String {
     val shown = context.getString(
-        if (shownViewMode(mode, editorSupport) == ViewMode.READER) {
-            R.string.main_pane_reader
-        } else {
-            R.string.main_pane_editor
+        when (shownViewMode(mode, editorSupport)) {
+            ViewMode.READER -> R.string.main_pane_reader
+            ViewMode.EDITOR -> R.string.main_pane_editor
+            ViewMode.HYBRID -> R.string.main_pane_hybrid
         },
     )
     return context.getString(R.string.main_pane_title, shown, displayName)
@@ -1616,12 +1726,15 @@ private fun PlainFallbackNotice(text: String) {
     )
 }
 
-/** Why editor mode shows the reader: the document is too large to edit (M-154). Token colours only. */
+/**
+ * What an editing mode has to say above the document: that it is too large to edit and the reader is
+ * shown (M-154), or that Hybrid may be slow to open it. Token colors only.
+ */
 @Composable
-private fun EditorReadOnlyNotice() {
+private fun EditorNotice(text: String) {
     val c = mdColors()
     Text(
-        text = stringResource(R.string.main_editor_too_large),
+        text = text,
         color = c.secondaryText,
         fontSize = 13.sp,
         modifier = Modifier

@@ -643,29 +643,31 @@ fun WelcomeScreen(
 
         // Settings entry: app-wide settings, also in the document toolbar's ⋮ menu.
         // Drawn last so it sits above the scrollable content and stays tappable.
-        IconButton(
-            onClick = onOpenSettings,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(4.dp)
-                .focusRequester(gearFocus),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.welcome_settings_description),
-                tint = c.secondaryText,
-                // The hedera mark's anchor: the gear GLYPH's bottom edge, not the 48dp touch target's.
+        val settingsLabel = stringResource(R.string.welcome_settings_description)
+        Tooltip(settingsLabel, Modifier.align(Alignment.TopEnd)) {
+            IconButton(
+                onClick = onOpenSettings,
                 modifier = Modifier
-                    .size(22.dp)
-                    .onGloballyPositioned {
-                        gearBottomInRoot = it.positionInRoot().y + it.size.height
-                        // The icon's parent layout is the IconButton's circle, so this is the
-                        // button's visible bottom edge, read rather than derived from its sizes.
-                        it.parentLayoutCoordinates?.let { button ->
-                            gearButtonBottomInRoot = button.positionInRoot().y + button.size.height
-                        }
-                    },
-            )
+                    .padding(4.dp)
+                    .focusRequester(gearFocus),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = settingsLabel,
+                    tint = c.secondaryText,
+                    // The hedera mark's anchor: the gear GLYPH's bottom edge, not the 48dp touch target's.
+                    modifier = Modifier
+                        .size(22.dp)
+                        .onGloballyPositioned {
+                            gearBottomInRoot = it.positionInRoot().y + it.size.height
+                            // The icon's parent layout is the IconButton's circle, so this is the
+                            // button's visible bottom edge, read rather than derived from its sizes.
+                            it.parentLayoutCoordinates?.let { button ->
+                                gearButtonBottomInRoot = button.positionInRoot().y + button.size.height
+                            }
+                        },
+                )
+            }
         }
 
         // Confirm before clearing the Recents list (QA #5). The list is a convenience index, not
@@ -824,13 +826,16 @@ private fun UpdateNote(onDismiss: () -> Unit) {
             fontSize = 13.sp,
             modifier = Modifier.weight(1f).padding(vertical = 10.dp),
         )
-        IconButton(onClick = onDismiss) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.update_note_dismiss_description),
-                tint = c.secondaryText,
-                modifier = Modifier.size(18.dp),
-            )
+        val dismissLabel = stringResource(R.string.update_note_dismiss_description)
+        Tooltip(dismissLabel) {
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = dismissLabel,
+                    tint = c.secondaryText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
@@ -1100,16 +1105,19 @@ internal fun RecentRow(
                 fontSize = 12.sp,
             )
         }
-        Icon(
-            imageVector = Icons.Outlined.Close,
-            contentDescription = stringResource(R.string.welcome_recent_remove_description),
-            tint = c.secondaryText.copy(alpha = 0.5f),
-            modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .clickable(role = Role.Button) { onRemoveRecent(r.uri) }
-                .padding(4.dp)
-                .size(16.dp),
-        )
+        val removeLabel = stringResource(R.string.welcome_recent_remove_description)
+        Tooltip(removeLabel) {
+            Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = removeLabel,
+                tint = c.secondaryText.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable(role = Role.Button) { onRemoveRecent(r.uri) }
+                    .padding(4.dp)
+                    .size(16.dp),
+            )
+        }
     }
 }
 

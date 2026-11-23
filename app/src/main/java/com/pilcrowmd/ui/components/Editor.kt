@@ -5,6 +5,7 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.util.Log
+import android.util.TypedValue
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
@@ -99,6 +102,8 @@ fun MarkdownEditor(
     // this document's unchanged text and keep it, with its undo history, caret and scroll.
     documentId: DocumentId? = null,
     onCursorChange: (Int) -> Unit = {},
+    // The document's undo history, shared with Hybrid mode. Null (tests, previews): Sora's own.
+    history: DocumentHistory? = null,
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
     // GitHub #19: the formatting bar greys Undo and Redo out while there is no step.
@@ -115,7 +120,7 @@ fun MarkdownEditor(
     // Sora's setTextSize(float) takes SP (it applies display density internally), so pass sp directly.
     // (Passing px here double-applied density and made the text far too large.)
     // Base 13sp (intentionally smaller than the 14sp design baseline); fontScale
-    // scales it live in the 0.85-1.6 range.
+    // scales it live within FontScaleRange.
     val editorFontSizeSp = PilcrowTypography.EDITOR_BASE_FONT_SIZE_SP * fontScale
 
     // Reference to the native Sora CodeEditor for updates
@@ -139,7 +144,9 @@ fun MarkdownEditor(
             receipts += editor.subscribeAlways<ContentChangeEvent> {
                 if (!suppressContentChange) {
                     // S8-A64: the file's text, without the editor's display breaks.
-                    currentOnContentChange(editor.currentFileText())
+                    val fileText = editor.currentFileText()
+                    history?.edited(fileText)
+                    currentOnContentChange(fileText)
                 }
             }
             receipts += editor.subscribeAlways<SelectionChangeEvent> { event ->
@@ -214,6 +221,10 @@ fun MarkdownEditor(
                     // still holds this document's text unchanged (a switch back from Read), keep it.
                     // The id matters, not only the text: two documents with the same text must not
                     // share one undo history (Safeguard 2).
+                    if (history != null) {
+                        (editor as? PilcrowCodeEditor)?.history = history.steps
+                        history.show(documentId, content)
+                    }
                     val keepsText = documentId != null &&
                         editor.getTag(R.id.editor_document) == documentId &&
                         editor.holdsFile(content)
@@ -224,6 +235,7 @@ fun MarkdownEditor(
 
                     // Configure editor appearance and behavior
                     editor.setTextSize(editorFontSizeSp)
+                    applyPinchZoomBounds(editor)
                     // Soft wrap, no horizontal scroll, with right-aligned RTL rows.
                     // The three arguments are (wordwrap, antiWordBreaking, rtlDisplaySupport).
                     // The one-argument overload is exactly (true, true, false), so this changes
@@ -248,6 +260,7 @@ fun MarkdownEditor(
                         if (typeface != null) {
                             editor.setTypefaceText(typeface)
                         }
+                        editor.isLigatureEnabled = fontSet.codeLigatures
                     } catch (e: Exception) {
                         Log.w("MarkdownEditor", "Failed to load JetBrains Mono font", e)
                     }
@@ -304,6 +317,7 @@ fun MarkdownEditor(
                     // Update editor content only if it changed upstream (not on every recomposition)
                     if (!editor.holdsFile(content)) {
                         suppressContentChange = true
+                        history?.show(documentId, content)
                         editor.showFileText(content)
                         suppressContentChange = false
 
@@ -444,6 +458,20 @@ internal fun applyEditorLanguage(editor: CodeEditor, plainText: Boolean) {
     } else if (!plainText && current !is TextMateLanguage && editor.colorScheme is TextMateColorScheme) {
         editor.setEditorLanguage(TextMateLanguage.create("text.html.markdown", false))
     }
+}
+
+/**
+ * Sora's own pinch zoom, held to the sizes the "Edit text size" setting can reach. Sora's defaults
+ * (8sp to 26sp) leave a text below 8sp unable to be pinched at all.
+ */
+internal fun applyPinchZoomBounds(editor: CodeEditor) {
+    val metrics = editor.resources.displayMetrics
+    fun px(scale: Float) = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP,
+        PilcrowTypography.EDITOR_BASE_FONT_SIZE_SP * scale,
+        metrics,
+    )
+    editor.setScaleTextSizes(px(FontScaleRange.MIN), px(FontScaleRange.MAX))
 }
 
 /**

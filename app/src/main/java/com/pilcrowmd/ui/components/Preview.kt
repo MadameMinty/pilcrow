@@ -353,7 +353,7 @@ fun MarkdownPreview(
                     addItemDecoration(DetailsDecoration(context, detailsState, c))
                     adapter = RecyclerAdapterEntries.buildMarkdownAdapter(
                         context,
-                        renderer.markwonFor(c, fontScale),
+                        renderer.markwonFor(c, fontScale, fontSet),
                         fontScale,
                         fontSet,
                         searchHighlight,
@@ -407,7 +407,7 @@ fun MarkdownPreview(
                     // (anchor the block under the fingers by its fractional offset, re-scroll after the
                     // reflow lays out) so the text grows/shrinks around the fingers instead of jumping.
                     // The gesture is DAMPED (ReaderZoom.dampedScale) so the zoom is gradual across the
-                    // narrow 0.85–1.6 range; the value is continuous (un-quantised) for a smooth resize.
+                    // font-scale range; the value is continuous (un-quantised) for a smooth resize.
                     // On gesture END the real font scale (quantised) is applied ONCE — a single crisp
                     // adapter rebuild (`liveFontScale`, see `update`) re-renders every block perfectly and
                     // is PERSISTED via onFontScaleChange → the same setting the Settings slider writes
@@ -499,8 +499,8 @@ fun MarkdownPreview(
                 // already-populated (swapAdapter keeps the recycled-view pool), then restore the anchor
                 // synchronously so the first layout of the new adapter lands in place — no blank frame,
                 // no reposition flash. A render-mode toggle arrives as a new model instead (path 1).
-                val configKey = "${liveFontScale.value}|${fontSet.id}|$wrapCodeLines|" +
-                    "${c.primaryBackground}|$imageAccessKey"
+                val configKey = "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
+                    "${fontSet.codeLigatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the
@@ -516,7 +516,7 @@ fun MarkdownPreview(
                     val newAdapter = RecyclerAdapterEntries.buildMarkdownAdapter(
                         rv.context,
                         // M-121: the instance matches the scale, so the maths is sized with the text.
-                        renderer.markwonFor(c, liveFontScale.value),
+                        renderer.markwonFor(c, liveFontScale.value, fontSet),
                         liveFontScale.value,
                         fontSet,
                         searchHighlight,
@@ -529,7 +529,7 @@ fun MarkdownPreview(
                         words = renderer.words,
                     )
                     // Populate before attaching → no empty frame.
-                    val markwon = renderer.markwonFor(c, liveFontScale.value)
+                    val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet)
                     newAdapter.show(markwon, shown, detailsState, anchorTargets, seamState)
                     rv.detailsDecoration()?.scheme = c
                     // The tail is two body lines, so it follows the scale and the font the blocks were built at.
@@ -576,7 +576,7 @@ fun MarkdownPreview(
                     lastModelUri.value = documentUri
                     // A tint is an index into the blocks being replaced (M-06).
                     clearReaderHighlight(rv)
-                    val markwon = renderer.markwonFor(c, liveFontScale.value)
+                    val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet)
                     adapter.show(markwon, shown, detailsState, anchorTargets, seamState)
                     adapter.notifyDataSetChanged()
                     pendingRestore.post(rv, restore)
@@ -700,7 +700,7 @@ fun MarkdownPreview(
         (openNoteBlock?.let { model?.blocks?.getOrNull(it) } as? FootnoteDefinitionBlock)?.let { note ->
             FootnoteSheet(
                 note = note,
-                markwon = renderer.markwonFor(c, liveFontScale.value),
+                markwon = renderer.markwonFor(c, liveFontScale.value, fontSet),
                 fontScale = liveFontScale.value,
                 fontSet = fontSet,
                 onDismiss = { openNoteBlock = null },
@@ -1171,22 +1171,24 @@ private fun rememberTouchExplorationEnabled(): Boolean {
 @Composable
 private fun JumpButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     val c = mdColors()
-    Surface(
-        shape = CircleShape,
-        color = c.secondarySurface.copy(alpha = 0.85f),
-        // M-220: the label and the role sit on the clickable node itself, so TalkBack reads one node,
-        // "Scroll to top, button", rather than merging a label up from the icon.
-        modifier = Modifier
-            .size(40.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = c.secondaryText,
-            modifier = Modifier.padding(8.dp),
-        )
+    Tooltip(description) {
+        Surface(
+            shape = CircleShape,
+            color = c.secondarySurface.copy(alpha = 0.85f),
+            // M-220: the label and the role sit on the clickable node itself, so TalkBack reads one node,
+            // "Scroll to top, button", rather than merging a label up from the icon.
+            modifier = Modifier
+                .size(40.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description },
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = c.secondaryText,
+                modifier = Modifier.padding(8.dp),
+            )
+        }
     }
 }
 

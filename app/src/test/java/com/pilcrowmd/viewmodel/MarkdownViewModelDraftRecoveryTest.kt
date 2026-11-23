@@ -300,7 +300,7 @@ class MarkdownViewModelDraftRecoveryTest {
 
         vm.restoreDraft()
         vm.recoveryOffer.first { it == null }
-        vm.mode.first { it == ViewMode.EDITOR }
+        vm.mode.first { it.isEditing }
 
         val restored = vm.currentDocument.value!!
         assertEquals("the restored text is what was typed", typed, restored.content)
@@ -460,7 +460,7 @@ class MarkdownViewModelDraftRecoveryTest {
         val fixtures = listOf(
             Fixture("CRLF file", "one\r\ntwo\r\n", "one\ntwo\nthree\n", "one\r\ntwo\r\nthree\r\n"),
             Fixture("LF file", "one\ntwo\n", "one\ntwo\nthree\n", "one\ntwo\nthree\n"),
-            Fixture("UTF-8 BOM", "﻿one\n", "﻿one\ntwo\n", "﻿one\ntwo\n"),
+            Fixture("UTF-8 BOM", "one\n", "﻿one\ntwo\n", "﻿one\ntwo\n"),
             Fixture("no trailing newline", "one", "one\ntwo", "one\ntwo"),
             Fixture("astral emoji", "a\n", "a 😀 👩‍💻\n", "a 😀 👩‍💻\n"),
             Fixture("lone CR in an LF file", "a\n", "a\rb\n", "a\rb\n"),

@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.FileRepository
@@ -105,16 +106,16 @@ class MarkdownViewModelNewDocumentTest {
     }
 
     /**
-     * The open-in-edit-mode setting is ON, but the ViewModel's own `openInEditMode` StateFlow never
-     * hears it: the first collector — the ViewModel's `stateIn`, started at construction — waits for
-     * ever, and every later collector gets `true`. That is a cold "Open with" in which the load
-     * outruns DataStore, made deterministic.
+     * The opening mode is Edit, but the ViewModel's own `openingMode` StateFlow never hears it: the
+     * first collector — the ViewModel's `stateIn`, started at construction — waits for ever, and
+     * every later collector gets EDITOR. That is a cold "Open with" in which the load outruns
+     * DataStore, made deterministic.
      */
     private class UnheardSettingStorage(delegate: StorageManager) : StorageManager by delegate {
         private val collections = AtomicInteger()
-        override val openInEditMode: Flow<Boolean> = flow {
+        override val openingMode: Flow<ViewMode> = flow {
             if (collections.getAndIncrement() == 0) awaitCancellation()
-            emit(true)
+            emit(ViewMode.EDITOR)
         }
     }
 
@@ -193,14 +194,11 @@ class MarkdownViewModelNewDocumentTest {
         awaitValue(uri, "document loaded") { currentDocument.value?.uri }
     }
 
-    // ── M-90: open in edit mode, by setting ──────────────────────────────────────────
+    // ── M-90: the opening mode, by setting ───────────────────────────────────────────
 
-    /**
-     * The setting is OFF by default, so this is also the guard that M-90 changes nothing for
-     * anyone who does not ask for it.
-     */
+    /** With nothing stored, a document opens in Hybrid: the default of the Opening mode setting. */
     @Test
-    fun defaultOffMeansADocumentStillOpensInTheReader() {
+    fun defaultOpensADocumentInHybrid() {
         val vm = vmWith()
         vm.loadFile(mdUri)
         // Barrier on the TERMINAL state, not on the document identity. `loadFile` emits the
@@ -208,48 +206,49 @@ class MarkdownViewModelNewDocumentTest {
         // `mode` mid-load — measured: an earlier version of this test PASSED against a `loadFile`
         // that opened every document in the editor unconditionally (mutation M8).
         vm.awaitSettled("load")
-        assertEquals("default must remain the reader", ViewMode.READER, vm.mode.value)
+        assertEquals("the default opening mode is Hybrid", ViewMode.HYBRID, vm.mode.value)
+    }
+
+    @Test
+    fun readSettingOpensTheReader() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        assertEquals(ViewMode.READER, runBlocking { storage.openingMode.first() })
+        vm.loadAndAwait(mdUri)
+        awaitValue(ViewMode.READER, "document opens in the reader when the setting says Read") { vm.mode.value }
     }
 
     @Test
     fun settingOnOpensTheDocumentInTheEditor() {
         val vm = vmWith()
-        runBlocking { storage.setOpenInEditMode(true) }
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
         // M-259: wait on what the write publishes, the stored setting, read fresh; the load reads it
-        // the same way. Not `vm.openInEditMode`: that StateFlow subscribed at construction, and a
+        // the same way. Not `vm.openingMode`: that StateFlow subscribed at construction, and a
         // DataStore subscriber that starts while a write is in flight can keep the old value (M-211).
-        // Under load it was still `false` after 5 s in 8 of 200 runs while this read was `true`.
-        assertTrue("the setting is stored", runBlocking { storage.openInEditMode.first() })
+        // Under load it was still the default after 5 s in 8 of 200 runs while this read was EDITOR.
+        assertEquals("the setting is stored", ViewMode.EDITOR, runBlocking { storage.openingMode.first() })
 
         vm.loadAndAwait(mdUri)
         awaitValue(ViewMode.EDITOR, "document opens in the editor when the setting is on") { vm.mode.value }
     }
 
     /**
-     * The one-directional rule, stated as a test because it is the part a reader would most
-     * plausibly "simplify" into a symmetric `_mode.emit(if (on) EDITOR else READER)`.
-     *
-     * With the setting OFF, opening a file must leave the mode **exactly as it was** — the
-     * pre-existing behaviour of the mode being sticky within a session. Forcing READER would be a
-     * second behaviour change nobody asked for, and it would silently kick a user out of the
-     * editor every time they opened a file.
+     * The setting names a mode, and every open goes to it: the old M-90 switch left the mode alone
+     * when it was off, but a chosen "Read" is a choice, so a file opened from the editor opens in
+     * the reader.
      */
     @Test
-    fun settingOffLeavesTheCurrentModeAlone() {
+    fun theChosenModeAppliesWhateverModeTheSessionIsIn() {
         val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        assertEquals(ViewMode.READER, runBlocking { storage.openingMode.first() })
         vm.setMode(ViewMode.EDITOR)
         awaitValue(ViewMode.EDITOR, "precondition: sitting in the editor") { vm.mode.value }
 
         vm.loadFile(mdUri)
-        // Same terminal barrier, same reason as [defaultOffMeansADocumentStillOpensInTheReader]:
-        // the property is "the load never touches the mode", and a sample taken before the load
-        // reaches its mode decision cannot say that.
+        // Same terminal barrier, same reason as [defaultOpensADocumentInHybrid].
         vm.awaitSettled("load")
-        assertEquals(
-            "with the setting off the mode is left alone, not forced back to the reader",
-            ViewMode.EDITOR,
-            vm.mode.value,
-        )
+        assertEquals("Read is chosen, so the document opens in the reader", ViewMode.READER, vm.mode.value)
     }
 
     /**
@@ -266,9 +265,9 @@ class MarkdownViewModelNewDocumentTest {
     @Test
     fun settingOnFlipsToTheEditorBeforeTheDocumentIsPublished() {
         val vm = vmWith()
-        runBlocking { storage.setOpenInEditMode(true) }
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
         // M-259: the stored setting, read fresh, as in [settingOnOpensTheDocumentInTheEditor].
-        assertTrue("the setting is stored", runBlocking { storage.openInEditMode.first() })
+        assertEquals("the setting is stored", ViewMode.EDITOR, runBlocking { storage.openingMode.first() })
         assertEquals("precondition: the session starts in the reader", ViewMode.READER, vm.mode.value)
 
         val modeWhenPublished = mutableListOf<ViewMode>()
@@ -291,7 +290,7 @@ class MarkdownViewModelNewDocumentTest {
     }
 
     /**
-     * **M-111's other half.** The fast path reads `openInEditMode.value`, which is `false` until
+     * **M-111's other half.** The fast path reads `openingMode.value`, which is the default until
      * DataStore delivers. The storage read after the publish is what still honours the setting
      * when the load gets there first, so it must not be removed as redundant. Delete that read and
      * this test fails; the fast path alone leaves the document in the reader.
@@ -299,12 +298,16 @@ class MarkdownViewModelNewDocumentTest {
     @Test
     fun settingOnStillOpensTheEditorWhenTheViewModelHasNotHeardItYet() {
         val vm = vmWith(storage = UnheardSettingStorage(storage))
-        assertFalse("precondition: the ViewModel has not heard the setting", vm.openInEditMode.value)
+        assertEquals(
+            "precondition: the ViewModel has not heard the setting",
+            ViewMode.DEFAULT_OPENING,
+            vm.openingMode.value,
+        )
 
         vm.loadFile(mdUri)
         vm.awaitSettled("load")
 
-        assertFalse("precondition: it still has not", vm.openInEditMode.value)
+        assertEquals("precondition: it still has not", ViewMode.DEFAULT_OPENING, vm.openingMode.value)
         assertEquals("the storage read still opens it in the editor", ViewMode.EDITOR, vm.mode.value)
     }
 
@@ -314,7 +317,7 @@ class MarkdownViewModelNewDocumentTest {
     fun newDocumentHasNoUriAndOpensInTheEditor() {
         val vm = vmWith()
         vm.newDocument()
-        awaitValue(ViewMode.EDITOR, "a new document opens in the editor") { vm.mode.value }
+        awaitValue(ViewMode.HYBRID, "a new document opens in Hybrid, the default opening mode") { vm.mode.value }
 
         val doc = vm.currentDocument.value
         assertNotNull("a document is open", doc)
@@ -326,20 +329,30 @@ class MarkdownViewModelNewDocumentTest {
     }
 
     /**
-     * A new document opens in the editor **even with M-90 off**, and this is not redundant with
+     * A new document opens in the editor **even with Read chosen**, and this is not redundant with
      * [newDocumentHasNoUriAndOpensInTheEditor]: that test would pass for an implementation that
-     * merely read the setting, because the setting happens to be off there too. Here the setting
-     * is explicitly off and the expectation is still EDITOR, so only an unconditional choice
-     * satisfies it. A blank document in the reader is an empty screen.
+     * merely read the setting. Here the setting says Read and the expectation is still EDITOR, so
+     * only a choice of its own satisfies it. A blank document in the reader is an empty screen.
      */
     @Test
-    fun newDocumentOpensInTheEditorEvenWhenTheSettingIsOff() {
+    fun newDocumentOpensInTheEditorEvenWhenTheSettingSaysRead() {
         val vm = vmWith()
-        runBlocking { storage.setOpenInEditMode(false) }
-        awaitValue(false, "setting is off") { vm.openInEditMode.value }
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        awaitValue(ViewMode.READER, "setting is Read") { vm.openingMode.value }
 
         vm.newDocument()
-        awaitValue(ViewMode.EDITOR, "still the editor - a blank reader shows nothing") { vm.mode.value }
+        awaitValue(ViewMode.EDITOR, "the editor - a blank reader shows nothing") { vm.mode.value }
+    }
+
+    /** With Edit chosen, a new document opens in the editor, not in Hybrid. */
+    @Test
+    fun newDocumentFollowsAnEditSetting() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
+        awaitValue(ViewMode.EDITOR, "setting is Edit") { vm.openingMode.value }
+
+        vm.newDocument()
+        awaitValue(ViewMode.EDITOR, "the editor, as chosen") { vm.mode.value }
     }
 
     /**
@@ -352,7 +365,7 @@ class MarkdownViewModelNewDocumentTest {
         val repo = FakeRepo()
         val vm = vmWith(repo)
         vm.newDocument()
-        awaitValue(ViewMode.EDITOR, "new document open") { vm.mode.value }
+        awaitValue(true, "new document open") { vm.mode.value.isEditing }
         vm.updateContent(vm.currentDocument.value!!.id, "some writing the user would hate to lose\n")
         awaitValue(true, "content registered as dirty") { vm.currentDocument.value?.dirty }
 
@@ -376,7 +389,7 @@ class MarkdownViewModelNewDocumentTest {
         val repo = FakeRepo()
         val vm = vmWith(repo)
         vm.newDocument()
-        awaitValue(ViewMode.EDITOR, "new document open") { vm.mode.value }
+        awaitValue(true, "new document open") { vm.mode.value.isEditing }
         vm.updateContent(vm.currentDocument.value!!.id, "# first note\n")
         awaitValue(true, "dirty") { vm.currentDocument.value?.dirty }
 

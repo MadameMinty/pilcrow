@@ -92,6 +92,8 @@
     <string name="main_plain_notice_unrenderable">This document could not be formatted, so it is shown as plain text.</string>
     <!-- Notice in the editor slot: the file is too large to edit, so it stays in read mode. Full sentence. -->
     <string name="main_editor_too_large">This file is too large to edit here. You can still read and search it.</string>
+    <!-- Notice above the Hybrid editor: the file is long, and Hybrid mode may take a few seconds to open it. Full sentence. -->
+    <string name="main_hybrid_slow">This file is long, so Hybrid mode may be slow to open it.</string>
 
     <!-- Bar under the toolbar, shown while recovered saves wait for the user. Tappable; opens the recovery dialog. %1$d is the count. -->
     <plurals name="main_recovered_files_to_save">
@@ -119,6 +121,8 @@
     <string name="main_pane_reader">Reader</string>
     <!-- Pane name spoken by TalkBack when a document is shown in editing mode. Noun, a screen name. -->
     <string name="main_pane_editor">Editor</string>
+    <!-- TalkBack pane name for the Hybrid editor (styled, editable text). Noun phrase. -->
+    <string name="main_pane_hybrid">Hybrid editor</string>
     <!-- Pane title spoken by TalkBack: the mode, then the open file name. %1$s is Reader or Editor, %2$s is the file name. -->
     <string name="main_pane_title">%1$s, %2$s</string>
     <!-- The line above the text that names the open file, spoken by TalkBack. %1$s is the folder names ("Notes, projects"), %2$s the file name. -->
@@ -165,16 +169,70 @@
     <string name="toolbar_close_file">Close file</string>
     <!-- Toolbar button (top bar, reading mode), exports the document as a PDF. Verb phrase, icon button TalkBack label. -->
     <string name="toolbar_export_pdf">Export as PDF</string>
-    <!-- Toolbar mode button, shown in editing mode: switches to reading mode. Verb, button label and long-press tooltip. -->
+    <!-- Toolbar mode button, shown in editing mode: switches to reading mode. Verb, button label. -->
     <string name="toolbar_read">Read</string>
-    <!-- Toolbar mode button, shown in reading mode: switches to editing mode. Verb, button label and long-press tooltip. -->
+    <!-- Toolbar mode button, shown in reading mode: switches to editing mode. Verb, button label, and the name of its long-press action (TalkBack: &quot;double-tap and hold to Edit&quot;). -->
     <string name="toolbar_edit">Edit</string>
+    <!-- Hybrid mode (styled, editable text with the Markdown symbols kept), as the toolbar mode button's long-press action (TalkBack: &quot;double-tap and hold to Hybrid&quot;) and as a Settings option. Noun. -->
+    <string name="toolbar_hybrid">Hybrid</string>
     <!-- Toolbar overflow button and its menu title. Noun phrase: the menu of extra actions. -->
     <string name="toolbar_more_actions">More actions</string>
     <!-- Toolbar overflow menu item: saves a copy of the open file to a new location. Verb phrase, menu item label. -->
     <string name="toolbar_save_a_copy">Save a copy</string>
     <!-- Toolbar overflow menu item, shown for a note with pictures in a folder not yet allowed. Menu item label. -->
     <string name="toolbar_show_folder_pictures">Show pictures from this folder</string>
+    <!-- Toolbar overflow menu item, and the title of the dialog it opens: counts of the open document's words, characters and so on. Noun, menu item label and dialog title. -->
+    <string name="toolbar_statistics">Statistics</string>
+    <!-- Statistics dialog row: the number of words. Noun, row label; the number is shown on its right. -->
+    <string name="statistics_words">Words</string>
+    <!-- Statistics dialog row: the number of characters, spaces included. Noun, row label. -->
+    <string name="statistics_characters">Characters</string>
+    <!-- Statistics dialog row: the number of characters that are not spaces. Noun phrase, row label. -->
+    <string name="statistics_characters_without_spaces">Characters without spaces</string>
+    <!-- Statistics dialog row: the number of paragraphs. Noun, row label. -->
+    <string name="statistics_paragraphs">Paragraphs</string>
+    <!-- Statistics dialog row: the number of lines in the file. Noun, row label. -->
+    <string name="statistics_lines">Lines</string>
+    <!-- Statistics dialog row: the number of headings. Noun, row label. -->
+    <string name="statistics_headings">Headings</string>
+    <!-- Statistics dialog row: how long the document takes to read. Noun phrase, row label. -->
+    <string name="statistics_reading_time">Reading time</string>
+    <!-- Statistics dialog: the reading time of a document read in under a minute. Short, like the "5 min" below. -->
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
+    <!-- TalkBack: the same in full words. -->
+    <string name="statistics_reading_time_under_a_minute_long">Less than a minute</string>
+    <!-- Reading time. %1$s: a number already written the language's way, e.g. "1,250". Short forms; the hours and minutes are joined by statistics_hours_and_minutes. -->
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <!-- Reading time in hours, short form. %1$s: a number already written the language's way. -->
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <!-- TalkBack: the reading time in minutes, in full words. -->
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <!-- TalkBack: the reading time in hours, in full words. -->
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s hour</item>
+        <item quantity="other">%1$s hours</item>
+    </plurals>
+    <!-- Hours and minutes together, e.g. "2 h 5 min". %1$s: the hours, %2$s: the minutes, both from the plurals above. -->
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <!-- Statistics dialog while a large document is counted. Gerund with an ellipsis. -->
+    <string name="statistics_counting">Counting…</string>
+    <!-- Statistics dialog when the phone had too little memory to count the document. Full sentence. -->
+    <string name="statistics_out_of_memory">Not enough memory to count this document.</string>
+    <!-- Statistics dialog footnote: what is counted. %1$d is the reading speed the reading time assumes, in words a minute (230). %2$d is how many characters of a formula's source the reading time counts as one word (5). Full sentences. -->
+    <string name="statistics_footnote">Counted on the text reading mode shows: code counts, front matter and formulas do not. Lines are the file\'s lines. Reading time at %1$d words a minute, with every %2$d characters of a formula as a word.</string>
+    <!-- Statistics dialog footnote for a document counted as plain text (a .txt file, a file shown as plain text, or one too large to render): every character counts as written, Markdown syntax and formulas included. %1$d is the reading speed in words a minute (230). Full sentences. -->
+    <string name="statistics_footnote_plain">Counted on the text as written. Lines are the file\'s lines. Reading time at %1$d words a minute.</string>
+    <!-- TalkBack: one Statistics dialog row, read as one item. %1$s: the row label, %2$s: its value, e.g. "Words, 1,234". -->
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
 
     <!-- Formatting bar button: bold text. Adjective used as a button label. -->
     <string name="format_bold">Bold</string>
@@ -376,8 +434,15 @@
 
     <!-- SettingsScreen: card title for the light/dark/AMOLED choice (noun). -->
     <string name="settings_theme">Theme</string>
-    <!-- SettingsScreen: card title for the font-set picker (noun phrase). &amp; is a literal ampersand. -->
-    <string name="settings_reading_font">Reading &amp; code font</string>
+    <!-- SettingsScreen: card title for the reading font picker: the font of text in Read mode (noun phrase). -->
+    <string name="settings_reading_font">Reading font</string>
+    <!-- SettingsScreen: card title for the code font picker: the monospace font of code in Read mode and of all text in Edit mode (noun phrase). -->
+    <string name="settings_code_font">Code font</string>
+    <!-- SettingsScreen: switch title under the code font picker: whether the code font joins character
+         pairs such as -> into one symbol (noun phrase). -->
+    <string name="settings_code_ligatures">Code ligatures</string>
+    <!-- SettingsScreen: summary under the code ligatures switch. Keep -&gt; (shown as ->) and != as typed. -->
+    <string name="settings_code_ligatures_summary">Draw -&gt; and != as single symbols</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
     <!-- SettingsScreen: card title for the slider that sets the size of the Edit mode's code font (noun phrase). -->
@@ -387,10 +452,10 @@
     <string name="settings_line_numbers">Line numbers</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
     <string name="settings_line_numbers_summary">Show line numbers in the editor</string>
-    <!-- SettingsScreen: switch title (verb phrase, the setting is a switch). -->
-    <string name="settings_open_in_edit_mode">Open in edit mode</string>
-    <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
-    <string name="settings_open_in_edit_mode_summary">Open documents ready to write, not to read</string>
+    <!-- Settings card title: which mode a document opens in. Noun phrase. -->
+    <string name="settings_opening_mode">Opening mode</string>
+    <!-- Settings card summary under "Opening mode"; the three words are the toolbar_read, toolbar_edit and toolbar_hybrid labels. Sentence fragment. -->
+    <string name="settings_opening_mode_summary">How a document opens: Read, Edit or Hybrid</string>
     <!-- SettingsScreen: switch title (verb phrase, the setting is a switch). -->
     <string name="settings_formatting_bar">Show formatting bar</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
@@ -404,7 +469,11 @@
     <string name="settings_full_screen_reading">Full-screen reading</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
     <string name="settings_full_screen_reading_summary">Hide the top bar and navigation bar while reading</string>
-    <!-- SettingsScreen: second switch subtitle, how the hidden bars come back (sentence). -->
+    <!-- SettingsScreen: switch title (noun phrase), under "Full-screen reading": the same for Hybrid mode (toolbar_hybrid). -->
+    <string name="settings_full_screen_hybrid">Full-screen Hybrid</string>
+    <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
+    <string name="settings_full_screen_hybrid_summary">Hide the top bar and navigation bar in Hybrid mode</string>
+    <!-- SettingsScreen: one line under both full-screen switches, how the hidden bars come back (sentence). -->
     <string name="settings_full_screen_reading_hint">Swipe in from the top or bottom edge to bring them back for a few seconds.</string>
 
     <!-- Language (languages spec D1) -->
@@ -537,6 +606,16 @@
     <string name="render_font_set_book">Book</string>
     <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
     <string name="render_font_set_modern">Modern</string>
+    <!-- Name of the JetBrains Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
+    <!-- Name of the IBM Plex Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
+    <!-- Name of the Source Serif 4 reading font, shown by a long press on the Classic option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_source_serif_4">Source Serif 4</string>
+    <!-- Name of the Merriweather reading font, shown by a long press on the Book option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_merriweather">Merriweather</string>
+    <!-- Name of the Atkinson Hyperlegible Next reading font, shown by a long press on the Modern option in Settings. Proper name, keep as is. -->
+    <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <!-- Grey text after a vault's name when two vaults share a name and the vault sits at the top
          of a storage volume. vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="folder_source_internal">Internal storage</string>

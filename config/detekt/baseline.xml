@@ -17,11 +17,7 @@
     <ID>MagicNumber:FencedCodeBlockEntry.kt$FencedCodeBlockEntry$4f</ID>
     <ID>MagicNumber:FencedCodeBlockEntry.kt$FencedCodeBlockEntry$6f</ID>
     <ID>MagicNumber:LatexBlockEntry.kt$LatexBlockEntry$6f</ID>
-    <ID>MagicNumber:LocalStorageManager.kt$LocalStorageManager$0.85f</ID>
-    <ID>MagicNumber:LocalStorageManager.kt$LocalStorageManager$1.6f</ID>
     <ID>MagicNumber:LocalStorageManager.kt$LocalStorageManager$3</ID>
-    <ID>MagicNumber:MarkdownViewModel.kt$MarkdownViewModel$0.85f</ID>
-    <ID>MagicNumber:MarkdownViewModel.kt$MarkdownViewModel$1.6f</ID>
     <ID>MagicNumber:Prism4jTheme.kt$255</ID>
     <ID>MagicNumber:TableBlockEntry.kt$TableBlockEntry$10f</ID>
     <ID>MagicNumber:TableBlockEntry.kt$TableBlockEntry$240f</ID>
@@ -53,7 +49,6 @@
     <ID>UnusedParameter:FencedCodeBlockEntry.kt$FencedCodeBlockEntry$markwon: Markwon</ID>
     <ID>UnusedParameter:RecyclerAdapterEntries.kt$RecyclerAdapterEntries$markwon: Markwon</ID>
     <ID>UnusedPrivateProperty:LatexBlockEntry.kt$LatexBlockEntry$private val nodeClass: Class&lt;out Node&gt;</ID>
-    <ID>UnusedPrivateProperty:MarkdownViewModel.kt$MarkdownViewModel$// Per-file scroll-position memory (keyed by document URI) private val _fileScrollPositions = mutableMapOf&lt;String, Int&gt;()</ID>
     <ID>WildcardImport:LocalStorageManager.kt$import androidx.datastore.preferences.core.*</ID>
     <ID>WildcardImport:SearchBar.kt$import androidx.compose.foundation.layout.*</ID>
   </CurrentIssues>

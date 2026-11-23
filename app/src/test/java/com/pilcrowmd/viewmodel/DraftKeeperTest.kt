@@ -6,6 +6,7 @@ package com.pilcrowmd.viewmodel
 import android.net.Uri
 import com.pilcrowmd.domain.model.EditorSupport
 import com.pilcrowmd.domain.model.RenderMode
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.repository.ByteFingerprint
 import com.pilcrowmd.repository.Draft
 import com.pilcrowmd.repository.DraftInfo
@@ -126,7 +127,7 @@ class DraftKeeperTest {
                 document = document,
                 lineEnding = lineEnding,
                 transient = false,
-                switchToEditor = true,
+                openIn = ViewMode.EDITOR,
                 renderMode = RenderMode.MARKDOWN,
                 plainToggleAvailable = false,
                 headings = emptyList(),

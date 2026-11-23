@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.pilcrowmd.domain.editor.TextHistory
 import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.subscribeAlways
@@ -38,6 +39,17 @@ fun rememberUndoRedoState(editor: CodeEditor): State<UndoRedoState> {
             receipt.unsubscribe()
             editor.removeCallbacks(read)
         }
+    }
+    return state
+}
+
+/** Follows the document's shared [history] (Edit and Hybrid), so Undo and Redo are greyed out with no step. */
+@Composable
+fun rememberUndoRedoState(history: TextHistory): State<UndoRedoState> {
+    val state = remember(history) { mutableStateOf(UndoRedoState(history.canUndo, history.canRedo)) }
+    DisposableEffect(history) {
+        history.onChanged = { state.value = UndoRedoState(history.canUndo, history.canRedo) }
+        onDispose { history.onChanged = null }
     }
     return state
 }

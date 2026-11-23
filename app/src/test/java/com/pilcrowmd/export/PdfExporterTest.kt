@@ -8,6 +8,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
@@ -24,6 +25,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
@@ -514,6 +516,30 @@ class PdfExporterTest {
         )
         assertTrue("far fewer blocks than the 220-paragraph Markdown parse", plainBounds.size < 10)
         assertTrue("blocks have height", plainBounds.last().second > plainBounds.first().first)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text metrics, so the heights mean something
+    fun testEveryBlockMeasuresAtBothEndsOfTheReadingTextSize() {
+        // The export takes the "Reading text size" setting as its font scale.
+        val content = listOf(
+            "# Heading",
+            "A paragraph with a note[^1] and `code`.",
+            "- item\n- [x] task",
+            "| A | B |\n|---|---|\n| 1 | 2 |",
+            "```kotlin\nval x = 42\n```",
+            "> A blockquote",
+            "[^1]: The note.",
+        ).joinToString("\n\n")
+
+        val heights = listOf(FontScaleRange.MIN, 1.0f, FontScaleRange.MAX).map { scale ->
+            val bounds = exporter.measureBlockBounds(content, fontScale = scale)
+            assertEquals("every block is measured at $scale", 7, bounds.size)
+            bounds.forEach { (top, bottom) -> assertTrue("a block has height at $scale", bottom > top) }
+            bounds.last().second
+        }
+        assertTrue("smaller text makes a shorter document", heights[0] < heights[1])
+        assertTrue("larger text makes a taller document", heights[1] < heights[2])
     }
 
     /** Walk the off-screen view tree and collect every LaTeX async span (block + inline). */

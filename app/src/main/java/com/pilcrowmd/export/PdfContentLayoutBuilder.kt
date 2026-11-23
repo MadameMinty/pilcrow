@@ -31,6 +31,7 @@ import com.pilcrowmd.rendering.CodeHighlighting
 import com.pilcrowmd.rendering.FencedCodeBlockEntry
 import com.pilcrowmd.rendering.FrontmatterBlockEntry
 import com.pilcrowmd.rendering.SearchHighlight
+import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
@@ -133,6 +134,13 @@ internal class PdfContentLayoutBuilder(
 
     /** The colours of this export. A pooled holder keeps the colours it was made with: a change empties the pool. */
     internal var palette: PdfPalette = PdfPalette.PRINT
+        set(value) {
+            if (value != field) holderPool.clear()
+            field = value
+        }
+
+    /** The fonts of this export: the reading and code fonts chosen in Settings. A change empties the pool too. */
+    internal var fontSet: FontSet = FontSets.DEFAULT
         set(value) {
             if (value != field) holderPool.clear()
             field = value
@@ -249,25 +257,25 @@ internal class PdfContentLayoutBuilder(
             is org.commonmark.ext.gfm.tables.TableBlock -> com.pilcrowmd.rendering.TableBlockEntry(
                 context,
                 fontScale,
-                FontSets.DEFAULT,
+                fontSet,
                 palette.page,
             )
             is org.commonmark.node.FencedCodeBlock ->
-                fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette)
+                fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette, fontSet)
             is com.pilcrowmd.rendering.PlainTextChunk ->
                 // Plain-text chunk: literal verbatim, prose typography, print colors.
-                plainTextEntry(context, fontScale, palette.page)
+                plainTextEntry(context, fontScale, palette.page, fontSet)
             is com.pilcrowmd.domain.markdown.FootnoteDefinitionBlock ->
                 // Footnote definition. The PDF has its own dispatch, so a node type added
                 // to the reader and not to this `when` silently prints as something else.
-                footnoteEntry(context, fontScale, palette.page)
+                footnoteEntry(context, fontScale, palette.page, fontSet)
             else -> {
                 // Default prose entry for headings, paragraphs, lists, blockquotes, etc.
                 com.pilcrowmd.rendering.ProseBlockEntry(
                     context,
                     words,
                     fontScale,
-                    FontSets.DEFAULT,
+                    fontSet,
                     SearchHighlight(),
                     palette.page,
                 )
@@ -286,26 +294,16 @@ internal class PdfContentLayoutBuilder(
         pageContentWidthPx: Int,
     ) {
         when (node) {
-            is org.commonmark.ext.gfm.tables.TableBlock -> {
-                val entry = com.pilcrowmd.rendering.TableBlockEntry(
-                    context,
-                    fontScale,
-                    FontSets.DEFAULT,
-                    palette.page,
-                )
-                entry.bindHolder(
-                    markwon,
-                    holder as com.pilcrowmd.rendering.TableBlockEntry.Holder,
-                    node,
-                )
-            }
+            is org.commonmark.ext.gfm.tables.TableBlock ->
+                com.pilcrowmd.rendering.TableBlockEntry(context, fontScale, fontSet, palette.page)
+                    .bindHolder(markwon, holder as com.pilcrowmd.rendering.TableBlockEntry.Holder, node)
             is org.commonmark.node.FencedCodeBlock -> {
                 val fenced = holder as FencedCodeBlockEntry.Holder
                 // The pooled holder may have printed a diagram or its caption last, and the front-matter
                 // card hides neither itself: reset first, as the reader's router does (M-120).
                 fenced.resetMermaid()
                 val entry =
-                    fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette)
+                    fencedCodeEntry(context, node, fontScale, codeHighlighter, prism4jHighlighter, palette, fontSet)
                 if (entry is FencedCodeBlockEntry && fenceLanguage(node.info) == MERMAID_LANGUAGE) {
                     // The block is measured at the full content width (its layout margins only space it
                     // from its neighbours), but the panel is only DIAGRAM_MAX_WIDTH_FRACTION of that, so the
@@ -321,13 +319,11 @@ internal class PdfContentLayoutBuilder(
                     entry.bindHolder(markwon, fenced, node)
                 }
             }
-            is com.pilcrowmd.rendering.PlainTextChunk -> plainTextEntry(context, fontScale, palette.page).bindHolder(
-                markwon,
-                holder as com.pilcrowmd.rendering.PlainTextBlockEntry.Holder,
-                node,
-            )
+            is com.pilcrowmd.rendering.PlainTextChunk ->
+                plainTextEntry(context, fontScale, palette.page, fontSet)
+                    .bindHolder(markwon, holder as com.pilcrowmd.rendering.PlainTextBlockEntry.Holder, node)
             is com.pilcrowmd.domain.markdown.FootnoteDefinitionBlock ->
-                footnoteEntry(context, fontScale, palette.page).bindHolder(
+                footnoteEntry(context, fontScale, palette.page, fontSet).bindHolder(
                     markwon,
                     holder as com.pilcrowmd.rendering.FootnoteBlockEntry.Holder,
                     node,
@@ -337,7 +333,7 @@ internal class PdfContentLayoutBuilder(
                     context,
                     words,
                     fontScale,
-                    FontSets.DEFAULT,
+                    fontSet,
                     SearchHighlight(),
                     palette.page,
                 )
@@ -529,7 +525,7 @@ internal class PdfContentLayoutBuilder(
  * Top-level and shared by the create + bind dispatch: the selection used to be spelled out twice,
  * so the two could drift into creating one holder and binding another.
  */
-@Suppress("LongParameterList") // The block's inputs, the two highlighters and the export's colours.
+@Suppress("LongParameterList") // The block's inputs, the two highlighters and the export's colours and fonts.
 private fun fencedCodeEntry(
     context: Context,
     node: FencedCodeBlock,
@@ -537,14 +533,15 @@ private fun fencedCodeEntry(
     codeHighlighter: CodeHighlighter?,
     prism4jHighlighter: CodeHighlighter?,
     palette: PdfPalette,
+    fontSet: FontSet,
 ): MarkwonAdapter.Entry<FencedCodeBlock, FencedCodeBlockEntry.Holder> {
     return if (node.isFrontmatter()) {
-        FrontmatterBlockEntry(context, fontScale, FontSets.DEFAULT, palette.page)
+        FrontmatterBlockEntry(context, fontScale, fontSet, palette.page)
     } else {
         FencedCodeBlockEntry(
             context,
             fontScale,
-            FontSets.DEFAULT,
+            fontSet,
             palette.code,
             highlighting = codeHighlighter?.let { CodeHighlighting(it, scope = null, prism4jHighlighter) },
         )
@@ -613,21 +610,21 @@ private fun ImageView.fitImage(maxWidthPx: Int, maxHeightPx: Int) {
  * The back-link arrow is drawn but inert on paper — there is no list to scroll — which is the same
  * thing that happens to every other tappable span in an exported PDF.
  */
-private fun footnoteEntry(context: android.content.Context, fontScale: Float, scheme: PilcrowColorScheme) =
+private fun footnoteEntry(context: Context, fontScale: Float, scheme: PilcrowColorScheme, fontSet: FontSet) =
     com.pilcrowmd.rendering.FootnoteBlockEntry(
         context,
         fontScale,
-        FontSets.DEFAULT,
+        fontSet,
         scheme,
         SearchHighlight(),
     )
 
 /** Print-styled plain-text entry — shared by the builder's create + bind dispatch. */
-private fun plainTextEntry(context: android.content.Context, fontScale: Float, scheme: PilcrowColorScheme) =
+private fun plainTextEntry(context: Context, fontScale: Float, scheme: PilcrowColorScheme, fontSet: FontSet) =
     com.pilcrowmd.rendering.PlainTextBlockEntry(
         context,
         fontScale,
-        FontSets.DEFAULT,
+        fontSet,
         SearchHighlight(),
         scheme,
     )

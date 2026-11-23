@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.pilcrowmd.viewmodel.ViewMode
+import com.pilcrowmd.domain.model.ViewMode
 import kotlinx.coroutines.delay
 
 /** The swipe that brings the bars in also drags the text a little; that must not hide them again. */
@@ -39,30 +39,38 @@ private const val SCROLL_GRACE_MILLIS = 600L
 private const val REVEAL_MILLIS = 3_000L
 
 /**
- * S8-A41: full-screen reading hides the top bar and the system bars only while a document is being
- * READ with the setting on. Edit mode, the welcome screen and every overlay (Settings, search, the
- * contents panel, dialogs) show the bars as always.
+ * S8-A41: full screen hides the top bar and the system bars only while a document is shown in a
+ * mode whose own switch is on: [fullScreenReading] for Read, [fullScreenHybrid] for Hybrid. Edit
+ * mode, the welcome screen and every overlay (Settings, search, the contents panel, dialogs) show
+ * the bars as always.
  */
 internal fun readingBarsWanted(
-    fullScreen: Boolean,
+    fullScreenReading: Boolean,
+    fullScreenHybrid: Boolean,
     mode: ViewMode,
     hasDocument: Boolean,
     overlayOpen: Boolean,
-): Boolean = fullScreen && mode == ViewMode.READER && hasDocument && !overlayOpen
+): Boolean {
+    val modeWantsIt = when (mode) {
+        ViewMode.READER -> fullScreenReading
+        ViewMode.HYBRID -> fullScreenHybrid
+        ViewMode.EDITOR -> false
+    }
+    return modeWantsIt && hasDocument && !overlayOpen
+}
 
 /** Where the screen is: the mode shown and the open document's identity, null for none. */
 internal data class ReadingPlace(val mode: ViewMode, val document: Any?)
 
 /**
- * True when [now] was reached by switching from Edit to Read in the same document. Full-screen
- * reading then shows the bars for a moment before it hides them, so the switch is seen and can be
- * undone. A document that opens straight into Read is not a switch.
+ * True when [now] was reached by switching modes in the same document. Entering a full-screen mode
+ * that way shows the bars for a moment before they hide, so the switch is seen and can be undone. A
+ * document that opens straight into its mode is not a switch.
  */
 internal fun switchedToRead(before: ReadingPlace?, now: ReadingPlace): Boolean = before != null &&
     now.document != null &&
     before.document == now.document &&
-    before.mode == ViewMode.EDITOR &&
-    now.mode == ViewMode.READER
+    before.mode != now.mode
 
 /**
  * The bars' state while [wanted] is true: hidden, or [revealed] for a moment after the reader
@@ -112,7 +120,7 @@ internal class ReadingBars(private val controller: WindowInsetsControllerCompat?
         revealedAt = SystemClock.uptimeMillis()
     }
 
-    /** The bars are shown for another reason now (Edit, an overlay): nothing is left to hide. */
+    /** The bars are shown for another reason now (a mode with its switch off, an overlay): nothing is left to hide. */
     fun forget() {
         revealed = false
         menuOpen = false

@@ -5,8 +5,11 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.view.WindowManager
+import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
@@ -23,19 +27,15 @@ import androidx.compose.material.icons.automirrored.outlined.Toc
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,27 +46,31 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.PilcrowSpacing
 import com.pilcrowmd.ui.theme.mdColors
-import com.pilcrowmd.viewmodel.ViewMode
 
 /**
  * Top toolbar (49dp: a 48dp row plus a 1px bottom border, toolbarBorder token). The row is 48dp so the
  * Read/Edit switch's 48dp touch area lies inside the bar; Compose does not route a tap outside a parent.
  *
- * Left: one mode button showing the action (Edit in Read mode, Read in Edit mode).
- * Right: Search, Contents, then explicit Save (Edit mode only; no auto-save) or PDF export (Read mode
- * only), Undo/Redo (Edit mode), overflow and Close. Opening/switching a file is done from the
+ * Left: one mode button showing the action (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode).
+ * Right: Search, Contents, then explicit Save (Edit and Hybrid; no auto-save) or PDF export (Read mode
+ * only), Undo/Redo (Edit and Hybrid), overflow and Close. Opening/switching a file is done from the
  * Home screen: the folder icon was removed so the remaining actions can hit a 42dp touch target
  * within phone width; Close returns to Home, where Open lives.
  */
@@ -91,6 +95,8 @@ fun PilcrowToolbar(
     // Non-null only for .txt documents; the label reflects the mode to switch TO.
     plainToggleLabel: String? = null,
     onTogglePlainView: () -> Unit = {},
+    // Opens the open document's statistics; no menu item when null.
+    onShowStatistics: (() -> Unit)? = null,
     // M-93: present only when a folder grant would show the note's pictures.
     onShowFolderPictures: (() -> Unit)? = null,
     // M-162b: opens the Files screen; no menu item when null.
@@ -115,8 +121,8 @@ fun PilcrowToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            // One mode button (left): shows the action, not the state. Read mode offers Edit, Edit mode
-            // offers Read; long-press shows the same word.
+            // One mode button (left): shows the action, not the state. Read offers Edit, Edit offers
+            // Hybrid, Hybrid offers Read; long-press shows the same word.
             ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
 
             // Actions (right): Search + Contents, then Save (Edit only) or PDF export (Read only), Undo + Redo,
@@ -139,8 +145,8 @@ fun PilcrowToolbar(
                     onClick = onTOC,
                     enabled = !isSaving,
                 )
-                // Save (editor mode only). "Save a copy" stays in the overflow menu in both modes.
-                if (currentMode == ViewMode.EDITOR) {
+                // Save (Edit and Hybrid). "Save a copy" stays in the overflow menu in every mode.
+                if (currentMode.isEditing) {
                     ActionIcon(
                         icon = Icons.Outlined.Save,
                         contentDescription = if (isSaving) {
@@ -188,6 +194,7 @@ fun PilcrowToolbar(
                     enabled = !isSaving,
                     plainToggleLabel = plainToggleLabel,
                     onTogglePlainView = onTogglePlainView,
+                    onShowStatistics = onShowStatistics,
                     onShowFolderPictures = onShowFolderPictures,
                     onOpenFiles = onOpenFiles,
                     onOpenSettings = onOpenSettings,
@@ -215,38 +222,65 @@ fun PilcrowToolbar(
 }
 
 /**
- * The single Reader/Editor switch. It shows the action it performs: [Icons.Outlined.EditNote] "Edit"
- * in Read mode, [Icons.AutoMirrored.Outlined.MenuBook] "Read" in Edit mode. A [MODE_BUTTON_WIDTH] by
- * [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside the bar, with a
- * [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row); a long-press tooltip
- * carries the same word for sighted users (TalkBack reads the label).
+ * The single mode switch: from any mode, a tap goes to one of the other two and a long press to the
+ * third ([tapViewMode], [holdViewMode]). A tap goes between Read and Edit, and from Hybrid to Read; a
+ * long press goes to Hybrid, and from Hybrid to Edit. The button shows the mode the tap goes to,
+ * [Icons.Outlined.EditNote] "Edit" in Read mode and [Icons.AutoMirrored.Outlined.MenuBook] "Read" in
+ * the other two; TalkBack names the long press by the mode it goes to.
+ *
+ * A [MODE_BUTTON_WIDTH] by [MODE_BUTTON_HEIGHT] button, so its whole 48 by 48dp touch area lies inside
+ * the bar, with a [MODE_ICON_SIZE] accent glyph (10dp clear above and below inside the 48dp row).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit) {
     val c = mdColors()
-    val editing = currentMode == ViewMode.EDITOR
-    val label = stringResource(if (editing) R.string.toolbar_read else R.string.toolbar_edit)
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = {
-            PlainTooltip(containerColor = c.secondarySurface, contentColor = c.primaryText) { Text(label) }
-        },
-        state = rememberTooltipState(),
+    val next = tapViewMode(currentMode)
+    val label = stringResource(next.labelRes())
+    val hold = holdViewMode(currentMode)
+    val haptics = LocalHapticFeedback.current
+    Box(
+        modifier = Modifier
+            .size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = stringResource(hold.labelRes()),
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onModeSelected(hold)
+                },
+                onClick = { onModeSelected(next) },
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        IconButton(
-            onClick = { onModeSelected(if (editing) ViewMode.READER else ViewMode.EDITOR) },
-            modifier = Modifier.size(width = MODE_BUTTON_WIDTH, height = MODE_BUTTON_HEIGHT),
-        ) {
-            Icon(
-                imageVector = if (editing) Icons.AutoMirrored.Outlined.MenuBook else Icons.Outlined.EditNote,
-                contentDescription = label,
-                tint = c.accent,
-                modifier = Modifier.size(MODE_ICON_SIZE),
-            )
-        }
+        Icon(
+            imageVector = next.icon(),
+            contentDescription = label,
+            tint = c.accent,
+            modifier = Modifier.size(MODE_ICON_SIZE),
+        )
     }
 }
+
+@StringRes
+private fun ViewMode.labelRes(): Int = when (this) {
+    ViewMode.READER -> R.string.toolbar_read
+    ViewMode.EDITOR -> R.string.toolbar_edit
+    ViewMode.HYBRID -> R.string.toolbar_hybrid
+}
+
+private fun ViewMode.icon(): ImageVector = when (this) {
+    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
+    ViewMode.EDITOR -> Icons.Outlined.EditNote
+    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
+}
+
+/** The mode a tap on the toolbar's button goes to from [mode]: Edit from Read, Read from the other two. */
+internal fun tapViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER
+
+/** The mode a long press on the toolbar's button goes to from [mode]: the one a tap does not reach. */
+internal fun holdViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.HYBRID) ViewMode.EDITOR else ViewMode.HYBRID
 
 /**
  * A toolbar action button: a 42dp touch target (up from 36dp for reliable finger taps) with a 22dp
@@ -262,17 +296,19 @@ private fun ActionIcon(
     enabled: Boolean = true,
     tint: Color = mdColors().primaryText,
 ) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(42.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
-            modifier = Modifier.size(22.dp),
-        )
+    Tooltip(contentDescription) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(42.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 
@@ -287,23 +323,26 @@ private fun ActionIcon(
  */
 @Composable
 private fun PdfExportActionIcon(onClick: () -> Unit, enabled: Boolean = true) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(42.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(R.drawable.ic_pdf_export),
-                contentDescription = stringResource(R.string.toolbar_export_pdf),
-                tint = mdColors().primaryText,
-                modifier = Modifier.size(24.dp),
-            )
-            Image(
-                painter = painterResource(R.drawable.ic_pdf_export_badge),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-            )
+    val label = stringResource(R.string.toolbar_export_pdf)
+    Tooltip(label) {
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(42.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_pdf_export),
+                    contentDescription = label,
+                    tint = mdColors().primaryText,
+                    modifier = Modifier.size(24.dp),
+                )
+                Image(
+                    painter = painterResource(R.drawable.ic_pdf_export_badge),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
     }
 }
@@ -336,6 +375,7 @@ private fun OverflowMenu(
     enabled: Boolean = true,
     plainToggleLabel: String? = null,
     onTogglePlainView: () -> Unit = {},
+    onShowStatistics: (() -> Unit)? = null,
     onShowFolderPictures: (() -> Unit)? = null,
     onOpenFiles: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
@@ -351,13 +391,15 @@ private fun OverflowMenu(
     }
     val moreActions = stringResource(R.string.toolbar_more_actions)
     Box {
-        IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(42.dp)) {
-            Icon(
-                imageVector = Icons.Outlined.MoreVert,
-                contentDescription = moreActions,
-                tint = mdColors().primaryText,
-                modifier = Modifier.size(22.dp),
-            )
+        Tooltip(moreActions) {
+            IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(42.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = moreActions,
+                    tint = mdColors().primaryText,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         // M-308: the popup is a window of its own; TalkBack announced it as "Pop-Up Window".
         DropdownMenu(
@@ -397,6 +439,15 @@ private fun OverflowMenu(
                     onClick = {
                         expanded = false
                         onOpenFiles()
+                    },
+                )
+            }
+            if (onShowStatistics != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.toolbar_statistics)) },
+                    onClick = {
+                        expanded = false
+                        onShowStatistics()
                     },
                 )
             }

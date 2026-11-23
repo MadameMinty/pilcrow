@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
+import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LocalMDColors
@@ -101,6 +102,14 @@ class SettingsLargeFontLayoutTest {
                 layout.didOverflowHeight,
             )
             assertEquals("\"$displayName\" pill wraps its label", 1, layout.lineCount)
+        }
+        // A code font's name is longer and may wrap at this scale, but never loses a line.
+        CodeFonts.ALL.forEach { font ->
+            val displayName = composeRule.activity.getString(font.displayNameRes)
+            val node = composeRule.onNodeWithText(displayName, useUnmergedTree = true).fetchSemanticsNode()
+            val layout = node.textLayout()
+            assertFalse("\"$displayName\" pill cuts its label off at font scale 2.0", layout.didOverflowHeight)
+            assertFalse("\"$displayName\" pill cuts its label off at the side", layout.didOverflowWidth)
         }
     }
 

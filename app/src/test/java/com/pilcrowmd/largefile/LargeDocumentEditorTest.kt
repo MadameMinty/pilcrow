@@ -7,10 +7,10 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.testing.LargeDocumentSuite
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.MarkdownViewModel
-import com.pilcrowmd.viewmodel.ViewMode
 import io.github.rosemoe.sora.langs.textmate.TextMateLanguage
 import org.junit.After
 import org.junit.Assert.assertEquals
