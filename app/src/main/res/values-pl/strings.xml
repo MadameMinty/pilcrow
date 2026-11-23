@@ -182,8 +182,6 @@
     <string name="settings_edit_text_size">Rozmiar tekstu kodu</string>
     <string name="settings_line_numbers">Numery wierszy</string>
     <string name="settings_line_numbers_summary">Pokazuj numery wierszy w edytorze</string>
-    <string name="settings_open_in_edit_mode">Otwieraj w trybie edycji</string>
-    <string name="settings_open_in_edit_mode_summary">Otwieraj dokumenty do pisania, a nie do czytania</string>
     <string name="settings_formatting_bar">Pokazuj pasek formatowania</string>
     <string name="settings_formatting_bar_summary">Przyciski pogrubienia, list i łączy nad klawiaturą</string>
     <string name="settings_wrap_code_lines">Zawijaj długie wiersze w blokach kodu</string>
