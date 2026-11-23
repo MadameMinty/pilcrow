@@ -179,7 +179,7 @@
     <string name="settings_theme">Motyw</string>
     <string name="settings_reading_font">Czcionka tekstu i kodu</string>
     <string name="settings_reading_text_size">Rozmiar tekstu przy czytaniu</string>
-    <string name="settings_edit_text_size">Rozmiar tekstu przy edycji</string>
+    <string name="settings_edit_text_size">Rozmiar tekstu kodu</string>
     <string name="settings_line_numbers">Numery wierszy</string>
     <string name="settings_line_numbers_summary">Pokazuj numery wierszy w edytorze</string>
     <string name="settings_open_in_edit_mode">Otwieraj w trybie edycji</string>
