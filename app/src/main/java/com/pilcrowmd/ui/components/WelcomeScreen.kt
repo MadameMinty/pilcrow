@@ -160,8 +160,8 @@ private val RESERVED_RECENTS =
 /**
  * Welcome / start screen (shown when no file is open). Visual design per the
  * reference mockup: faint hedera watermark (upper third), green-accent
- * serif wordmark, sparkle divider, subtitle, four action squares (cream Open; New, Browse,
- * Vaults outlined), recent files list, footer. All colors from the token layer.
+ * serif wordmark, sparkle divider, subtitle, four action squares (cream Open, outlined New and Browse,
+ * Vaults in the accent), recent files list, footer. All colors from the token layer.
  */
 /**
  * Places [content] under a leading gap of at most [gapRange]'s end where the viewport has room for it, and shrinks
@@ -574,7 +574,7 @@ fun WelcomeScreen(
                                     icon = Icons.Outlined.FileOpen,
                                     label = stringResource(R.string.welcome_open),
                                     enabled = !isLoading,
-                                    primary = true,
+                                    fill = ActionFill.CREAM,
                                     onClick = onOpenFile,
                                 )
                                 // M-91: start from nothing, a blank document in the editor.
@@ -598,6 +598,7 @@ fun WelcomeScreen(
                                     icon = Icons.Outlined.Folder,
                                     label = stringResource(R.string.files_title),
                                     enabled = !isLoading,
+                                    fill = ActionFill.ACCENT,
                                     onClick = onOpenFiles,
                                 )
                             }
@@ -934,13 +935,15 @@ private fun BrandAndActions(
 /** The largest square side with two squares per row across [width] and two rows within [height]. */
 private fun squareSide(width: Int, height: Int, gap: Int): Int = minOf(width - gap, height - gap) / 2
 
+/** How a welcome action is drawn: an outline, or filled in cream (Open) or in the accent (Vaults). */
+private enum class ActionFill { OUTLINE, CREAM, ACCENT }
+
 /**
- * One welcome action: an icon over a short label, one button. [primary] is the cream fill, the
- * others an outline. Disabled while a restore runs (M-115), and then dimmed (M-117): the outlined
- * ones with alpha, the cream one with OPAQUE colours, the dimmed colour pre-mixed with the screen
- * background. It is the one action with a FILL and it can sit over the hedera watermark, where a
- * translucent fill let the watermark show through as a dark band. Flat while disabled, as a
- * disabled button is.
+ * One welcome action: an icon over a short label, one button, drawn as [fill] says. Disabled while
+ * a restore runs (M-115), and then dimmed (M-117): the outlined ones with alpha, the filled ones with
+ * OPAQUE colours, the dimmed colour pre-mixed with the screen background. A filled one can sit over
+ * the hedera watermark, where a translucent fill let the watermark show through as a dark band. Flat
+ * while disabled, as a disabled button is.
  *
  * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
  */
@@ -951,17 +954,22 @@ private fun ActionSquare(
     label: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    primary: Boolean = false,
+    fill: ActionFill = ActionFill.OUTLINE,
     spokenName: String? = null,
 ) {
     val c = mdColors()
     val shape = RoundedCornerShape(16.dp)
-    val content = if (primary) c.onCreamButton.dimmedOverWhen(!enabled, c.primaryBackground) else c.primaryText
-    val look = if (primary) {
+    val colors = when (fill) {
+        ActionFill.OUTLINE -> null
+        ActionFill.CREAM -> c.creamButton to c.onCreamButton
+        ActionFill.ACCENT -> c.accent to c.onAccent
+    }
+    val content = colors?.second?.dimmedOverWhen(!enabled, c.primaryBackground) ?: c.primaryText
+    val look = if (colors != null) {
         Modifier
             .shadow(if (enabled) 12.dp else 0.dp, shape, clip = false)
             .clip(shape)
-            .background(c.creamButton.dimmedOverWhen(!enabled, c.primaryBackground))
+            .background(colors.first.dimmedOverWhen(!enabled, c.primaryBackground))
     } else {
         Modifier.dimmedWhen(!enabled).clip(shape).border(1.dp, c.border, shape)
     }
@@ -978,7 +986,7 @@ private fun ActionSquare(
         val style = LocalTextStyle.current.merge(
             TextStyle(
                 color = content,
-                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (colors != null) FontWeight.SemiBold else FontWeight.Medium,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
             ),
