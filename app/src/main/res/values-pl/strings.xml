@@ -104,11 +104,11 @@
     <string name="format_state_expanded">Rozwinięte</string>
     <string name="format_state_collapsed">Zwinięte</string>
     <string name="editor_accessibility_name_with_file">%1$s, %2$s</string>
-    <string name="callout_title_note">Uwaga</string>
+    <string name="callout_title_note">Informacja</string>
     <string name="callout_title_tip">Wskazówka</string>
     <string name="callout_title_important">Ważne</string>
     <string name="callout_title_warning">Ostrzeżenie</string>
-    <string name="callout_title_caution">Przestroga</string>
+    <string name="callout_title_caution">Uwaga</string>
     <string name="details_default_summary">Szczegóły</string>
     <string name="format_table_column">Kolumna</string>
     <string name="welcome_loading_last_document">Otwieranie ostatniego dokumentu…</string>
