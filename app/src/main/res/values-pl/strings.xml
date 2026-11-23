@@ -88,6 +88,46 @@
     <string name="toolbar_more_actions">Więcej opcji</string>
     <string name="toolbar_save_a_copy">Zapisz kopię</string>
     <string name="toolbar_show_folder_pictures">Pokaż obrazy z tego folderu</string>
+    <string name="toolbar_statistics">Statystyki</string>
+    <string name="statistics_words">Słowa</string>
+    <string name="statistics_characters">Znaki</string>
+    <string name="statistics_characters_without_spaces">Znaki bez spacji</string>
+    <string name="statistics_paragraphs">Akapity</string>
+    <string name="statistics_lines">Wiersze</string>
+    <string name="statistics_headings">Nagłówki</string>
+    <string name="statistics_reading_time">Czas czytania</string>
+    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
+    <string name="statistics_reading_time_under_a_minute_long">Mniej niż minuta</string>
+    <plurals name="statistics_minutes_short">
+        <item quantity="one">%1$s min</item>
+        <item quantity="few">%1$s min</item>
+        <item quantity="many">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="statistics_hours_short">
+        <item quantity="one">%1$s godz.</item>
+        <item quantity="few">%1$s godz.</item>
+        <item quantity="many">%1$s godz.</item>
+        <item quantity="other">%1$s godz.</item>
+    </plurals>
+    <plurals name="statistics_minutes_long">
+        <item quantity="one">%1$s minuta</item>
+        <item quantity="few">%1$s minuty</item>
+        <item quantity="many">%1$s minut</item>
+        <item quantity="other">%1$s minuty</item>
+    </plurals>
+    <plurals name="statistics_hours_long">
+        <item quantity="one">%1$s godzina</item>
+        <item quantity="few">%1$s godziny</item>
+        <item quantity="many">%1$s godzin</item>
+        <item quantity="other">%1$s godziny</item>
+    </plurals>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <string name="statistics_counting">Liczenie…</string>
+    <string name="statistics_out_of_memory">Za mało pamięci, aby policzyć statystyki tego dokumentu.</string>
+    <string name="statistics_footnote">Policzono tekst widoczny w trybie czytania: kod się wlicza, frontmatter i wzory nie. Wiersze są liczone jak w pliku. Czas czytania przy %1$d słowach na minutę, a każde %2$d znaków wzoru to jedno słowo.</string>
+    <string name="statistics_footnote_plain">Policzono tekst tak, jak jest zapisany. Wiersze są liczone jak w pliku. Czas czytania przy %1$d słowach na minutę.</string>
+    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Pogrubienie</string>
     <string name="format_italic">Kursywa</string>
     <string name="format_heading">Nagłówek</string>
