@@ -216,7 +216,7 @@
     <string name="settings_credit_prism4j">Prism4j: podświetlanie składni (Apache-2.0)</string>
     <string name="settings_credit_sora">Sora Editor: edytor kodu (LGPL-2.1)</string>
     <string name="settings_credit_jlatexmath">JLatexMath: renderowanie wzorów (GPL z wyjątkiem Classpath)</string>
-    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible, JetBrains Mono, IBM Plex Mono (OFL)</string>
+    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono (OFL)</string>
     <string name="settings_open_source_licenses">Licencje open source</string>
     <string name="licenses_title">Licencje open source</string>
     <string name="licenses_pane_title">Licencje open source</string>
