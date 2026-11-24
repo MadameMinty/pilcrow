@@ -358,4 +358,6 @@
     <string name="settings_annotations_share_of">Поділитися анотаціями: %1$s</string>
     <string name="settings_annotations_discard_of">Відхилити анотації: %1$s</string>
     <string name="annotations_export_failed">Не вдалося експортувати анотації</string>
+    <string name="annotation_row_number">%1$d.</string>
+    <string name="annotation_row_quote">%1$d. %2$s</string>
 </resources>

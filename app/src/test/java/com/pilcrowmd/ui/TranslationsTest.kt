@@ -143,6 +143,7 @@ class TranslationsTest {
             "annotation_dialog_edit_title" to setOf("values-fr"), "annotation_note_label" to setOf("values-fr"),
             "toolbar_annotations" to setOf("values-fr"), "annotations_title" to setOf("values-fr"),
             "settings_section_annotations" to setOf("values-fr"),
+            "annotation_row_number" to setOf(ALL), "annotation_row_quote" to setOf(ALL),
         )
     }
 }

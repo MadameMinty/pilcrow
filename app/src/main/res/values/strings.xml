@@ -622,6 +622,10 @@
     <string name="annotation_delete">Delete</string>
     <!-- Item in the menu a long press on an annotation opens: opens it for editing. Verb. -->
     <string name="annotation_edit">Edit</string>
+    <!-- A row of the annotations list with no quoted text: its number alone. %1$d is the number. Keep as is unless the language writes list numbers differently. -->
+    <string name="annotation_row_number">%1$d.</string>
+    <!-- A row of the annotations list: its number, then the annotated text. %1$d is the number, %2$s the text. -->
+    <string name="annotation_row_quote">%1$d. %2$s</string>
     <!-- TalkBack: what a long press on an annotation in the list does. -->
     <string name="annotation_row_actions">Edit or delete</string>
     <!-- Small label on an annotation whose annotated text is no longer in the document. -->

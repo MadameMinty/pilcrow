@@ -349,4 +349,6 @@
     <string name="settings_annotations_share_of">Condividi le annotazioni: %1$s</string>
     <string name="settings_annotations_discard_of">Ignora le annotazioni: %1$s</string>
     <string name="annotations_export_failed">Impossibile esportare le annotazioni</string>
+    <string name="annotation_row_number">%1$d.</string>
+    <string name="annotation_row_quote">%1$d. %2$s</string>
 </resources>

@@ -170,7 +170,11 @@ private fun AnnotationRow(
         ) {
             val quote = annotation.quote.replace('\n', ' ').trim()
             Text(
-                text = if (quote.isEmpty()) "$number." else "$number. $quote",
+                text = if (quote.isEmpty()) {
+                    stringResource(R.string.annotation_row_number, number)
+                } else {
+                    stringResource(R.string.annotation_row_quote, number, quote)
+                },
                 color = c.secondaryText,
                 fontSize = 13.sp,
                 fontStyle = FontStyle.Italic,
