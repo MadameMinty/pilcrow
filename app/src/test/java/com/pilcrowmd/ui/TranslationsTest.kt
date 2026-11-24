@@ -140,6 +140,9 @@ class TranslationsTest {
             "main_open_file_description" to setOf("values-it"),
             "main_open_file_description_plain" to setOf("values-it"),
             "details_default_summary" to setOf("values-de"), "render_font_set_modern" to setOf("values-de"),
+            "annotation_dialog_edit_title" to setOf("values-fr"), "annotation_note_label" to setOf("values-fr"),
+            "toolbar_annotations" to setOf("values-fr"), "annotations_title" to setOf("values-fr"),
+            "settings_section_annotations" to setOf("values-fr"),
         )
     }
 }
