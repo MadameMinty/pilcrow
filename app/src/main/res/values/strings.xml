@@ -608,4 +608,16 @@
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>
+
+    <!-- Annotations: notes a reader attaches to a stretch of text in Read mode, without changing the file. -->
+    <!-- Item in the floating menu over selected text, next to Copy. Verb, short. -->
+    <string name="annotation_annotate">Annotate</string>
+    <!-- Title of the dialog where the note of a new annotation is typed. -->
+    <string name="annotation_dialog_new_title">New annotation</string>
+    <!-- Title of the dialog that shows an existing annotation for editing. Noun. -->
+    <string name="annotation_dialog_edit_title">Annotation</string>
+    <!-- Label of the text field holding an annotation's note. Noun. -->
+    <string name="annotation_note_label">Note</string>
+    <!-- Button in the annotation dialog and item in an annotation's menu: deletes that annotation. Verb. -->
+    <string name="annotation_delete">Delete</string>
 </resources>

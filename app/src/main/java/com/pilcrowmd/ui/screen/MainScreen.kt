@@ -113,6 +113,7 @@ import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ExportState
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
@@ -158,6 +159,8 @@ fun MainScreen(
     notesFoldersViewModel: NotesFoldersViewModel? = null,
     // M-160: links between notes in an added folder. Null: links behave as before (tests).
     noteLinksViewModel: NoteLinksViewModel? = null,
+    // Annotations on the open document. Null: none can be made or shown (tests).
+    annotationsViewModel: AnnotationsViewModel? = null,
 ) {
     // Collect state from ViewModel (collectAsStateWithLifecycle returns State<T>)
     val currentDocument = viewModel.currentDocument.collectAsStateWithLifecycle()
@@ -303,6 +306,13 @@ fun MainScreen(
     // S8-A38: a note opened from My folders closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { showFiles = true }
     NoteSeenEffect(notesFoldersViewModel, currentDocument.value?.uri, currentDocument.value?.id)
+    val annotationsUi = rememberAnnotationsUi(
+        annotationsViewModel,
+        viewModel,
+        currentDocument.value?.uri,
+        currentDocument.value?.displayName.orEmpty(),
+    )
+    val annotationList = annotationsOf(annotationsViewModel)
     val canGoBackLink = noteLinksViewModel?.canGoBack?.collectAsStateWithLifecycle()
     val linkLanding = noteLinksViewModel?.landing?.collectAsStateWithLifecycle()
     val noteFolderPath = noteLinksViewModel?.folderPath?.collectAsStateWithLifecycle()
@@ -1191,6 +1201,14 @@ fun MainScreen(
                                             uri != null && noteLinksViewModel?.follow(uri, destination) == true
                                         },
                                         onLineLink = { viewModel.jumpToLine(it) },
+                                        annotations = annotationList,
+                                        // A document not saved yet has no file for a link to name.
+                                        onAnnotate = annotationsUi?.takeIf { currentDocument.value?.uri != null }
+                                            ?.let { ui -> { range, quote -> ui.onAnnotate(range, quote) } },
+                                        onAnnotationTap = { annotationsUi?.onEdit(it) },
+                                        onAnnotationsPlaced = { places ->
+                                            annotationsUi?.onPlaced(currentDocument.value?.uri, places)
+                                        },
                                         onTaskToggle = { block, ordinal, count ->
                                             viewModel.toggleTask(block, ordinal, count)
                                         },
@@ -1265,6 +1283,8 @@ fun MainScreen(
                         }
                     }
                 }
+
+                annotationsUi?.Dialogs(annotationList)
 
                 // Unsaved-changes guard. Closing a dirty file asks to Save or Discard
                 // rather than silently dropping edits. Save-then-close happens in one VM

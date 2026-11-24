@@ -71,4 +71,6 @@
       link span reaches the screen without a global callback.
     -->
     <item name="line_link_handler" type="id" />
+    <!-- Annotate, in the reader's selection menu. -->
+    <item name="reader_annotate" type="id" />
 </resources>

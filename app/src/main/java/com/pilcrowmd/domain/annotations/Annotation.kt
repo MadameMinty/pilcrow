@@ -38,3 +38,6 @@ data class DocumentAnnotations(val uri: String, val name: String, val annotation
         val ORDER: Comparator<Annotation> = compareBy<Annotation> { it.start }.thenBy { it.end }
     }
 }
+
+/** Where an annotation is in the source: see [Annotation.line], [Annotation.heading], [Annotation.onHeading]. */
+data class AnnotationPlace(val line: Int, val heading: AnnotationHeading?, val onHeading: Boolean)

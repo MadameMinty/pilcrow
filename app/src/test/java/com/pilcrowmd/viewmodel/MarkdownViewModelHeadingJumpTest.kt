@@ -9,6 +9,8 @@ import android.os.Looper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.annotations.AnnotationHeading
+import com.pilcrowmd.domain.markdown.TextPoint
 import com.pilcrowmd.domain.model.HeadingNode
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
@@ -136,6 +138,29 @@ class MarkdownViewModelHeadingJumpTest {
         awaitValue(1, "line 3 is in block 1") { vm.headingJump.value?.position }
         vm.jumpToLine(999)
         awaitValue(3, "a line past the end is the last block") { vm.headingJump.value?.position }
+    }
+
+    /** An annotation's place: the line its block starts on and the heading above it. */
+    @Test
+    fun anAnnotationPlaceNamesTheLineAndTheHeadingAbove() = kotlinx.coroutines.runBlocking {
+        val vm = vm()
+        vm.loadAndAwait(uriA)
+        awaitValue(true, "reader model prepared") { vm.readerModel.value != null }
+        awaitValue(2, "headings ready") { vm.headings.value.size }
+
+        val inText = vm.annotationPlace(TextPoint(3, 0), endBlock = 3)!!
+        assertEquals(7, inText.line)
+        assertEquals(AnnotationHeading("Two", "two"), inText.heading)
+        assertEquals(false, inText.onHeading)
+
+        val onHeading = vm.annotationPlace(TextPoint(2, 1), endBlock = 2)!!
+        assertEquals(5, onHeading.line)
+        assertEquals(true, onHeading.onHeading)
+
+        val fromHeadingOn = vm.annotationPlace(TextPoint(0, 0), endBlock = 1)!!
+        assertEquals(1, fromHeadingOn.line)
+        assertEquals(AnnotationHeading("One", "one"), fromHeadingOn.heading)
+        assertEquals("a selection that runs on past the heading links to its line", false, fromHeadingOn.onHeading)
     }
 
     @Test
