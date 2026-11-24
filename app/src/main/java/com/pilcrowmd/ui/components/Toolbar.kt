@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Toc
@@ -81,6 +82,9 @@ fun PilcrowToolbar(
     onClose: () -> Unit = {},
     onSearch: () -> Unit = {},
     onTOC: () -> Unit = {},
+    // Opens the list of annotations (Read mode only); greyed out while there are none. No button when null.
+    onAnnotations: (() -> Unit)? = null,
+    annotationsEnabled: Boolean = false,
     onExportPdf: () -> Unit = {},
     isSaving: Boolean = false,
     // GitHub #19: Save is greyed out while there is nothing to save, Undo and Redo while there is no step.
@@ -139,6 +143,14 @@ fun PilcrowToolbar(
                     onClick = onTOC,
                     enabled = !isSaving,
                 )
+                if (onAnnotations != null && currentMode == ViewMode.READER) {
+                    ActionIcon(
+                        icon = Icons.AutoMirrored.Outlined.Comment,
+                        contentDescription = stringResource(R.string.toolbar_annotations),
+                        onClick = onAnnotations,
+                        enabled = !isSaving && annotationsEnabled,
+                    )
+                }
                 // Save (editor mode only). "Save a copy" stays in the overflow menu in both modes.
                 if (currentMode == ViewMode.EDITOR) {
                     ActionIcon(

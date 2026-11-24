@@ -4,6 +4,7 @@
 package com.pilcrowmd.storage
 
 import com.pilcrowmd.domain.annotations.Annotation
+import com.pilcrowmd.domain.annotations.AnnotationExport
 import com.pilcrowmd.domain.annotations.AnnotationHeading
 import com.pilcrowmd.domain.annotations.DocumentAnnotations
 import com.pilcrowmd.domain.markdown.TextPoint
@@ -39,6 +40,12 @@ interface AnnotationStore {
 
     /** Every document that has annotations, by file name. */
     suspend fun all(): List<DocumentAnnotations>
+
+    /** The file name pattern for exports (`AnnotationExport.DEFAULT_PATTERN` until one is set). */
+    suspend fun filePattern(): String
+
+    /** Sets that pattern; a blank one goes back to the default. */
+    suspend fun setFilePattern(pattern: String)
 }
 
 /**
@@ -83,6 +90,23 @@ class LocalAnnotationStore(private val dir: File, private val io: CoroutineDispa
         }
     }
 
+    override suspend fun filePattern(): String = withContext(io) {
+        try {
+            patternFile.takeIf { it.isFile }?.readText()?.trim()?.ifEmpty { null }
+        } catch (ignored: IOException) {
+            null
+        } ?: AnnotationExport.DEFAULT_PATTERN
+    }
+
+    override suspend fun setFilePattern(pattern: String) {
+        withContext(io) {
+            dir.mkdirs()
+            if (pattern.isBlank()) patternFile.delete() else patternFile.writeText(pattern.trim())
+        }
+    }
+
+    private val patternFile get() = File(dir, PATTERN_FILE)
+
     private fun read(file: File): DocumentAnnotations? = try {
         if (file.isFile) AnnotationJson.decode(file.readText())?.takeIf { it.annotations.isNotEmpty() } else null
     } catch (ignored: IOException) {
@@ -97,6 +121,7 @@ class LocalAnnotationStore(private val dir: File, private val io: CoroutineDispa
     private companion object {
         const val SUFFIX = ".json"
         const val TEMP_SUFFIX = ".tmp"
+        const val PATTERN_FILE = "file-name-pattern.txt"
     }
 }
 

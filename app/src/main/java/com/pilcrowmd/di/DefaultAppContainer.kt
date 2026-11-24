@@ -16,10 +16,12 @@ import com.pilcrowmd.rendering.isReaderFormula
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.rendering.mermaid.WebViewMermaidRenderer
 import com.pilcrowmd.rendering.readerWords
+import com.pilcrowmd.repository.AnnotationExporter
 import com.pilcrowmd.repository.AssetEmojiTable
 import com.pilcrowmd.repository.DraftRepository
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FolderAccessRepository
+import com.pilcrowmd.repository.LocalAnnotationExporter
 import com.pilcrowmd.repository.LocalDraftRepository
 import com.pilcrowmd.repository.LocalFileRepository
 import com.pilcrowmd.repository.LocalFolderAccessRepository
@@ -132,6 +134,8 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     override val annotationStore: AnnotationStore by lazy {
         LocalAnnotationStore(File(appContext.filesDir, "annotations"))
     }
+
+    override val annotationExporter: AnnotationExporter by lazy { LocalAnnotationExporter(appContext) }
 
     private val documentTree by lazy {
         ProviderDocumentTree(appContext.contentResolver, appContext.packageManager)

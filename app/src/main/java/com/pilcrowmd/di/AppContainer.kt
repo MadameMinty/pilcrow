@@ -10,6 +10,7 @@ import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.export.PdfExporter
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
+import com.pilcrowmd.repository.AnnotationExporter
 import com.pilcrowmd.repository.DraftRepository
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FolderAccessRepository
@@ -64,6 +65,9 @@ interface AppContainer {
 
     /** The reader's annotations, per document, until exported or discarded. */
     val annotationStore: AnnotationStore
+
+    /** Writes annotation files, to save or to share. */
+    val annotationExporter: AnnotationExporter
 
     /** The app's own language choice (languages spec D1). */
     val appLanguageStore: AppLanguageStore

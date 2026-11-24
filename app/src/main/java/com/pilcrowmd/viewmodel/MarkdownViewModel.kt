@@ -1597,10 +1597,12 @@ constructor(
         viewModelScope.launch { _tocVisible.emit(visible) }
     }
 
-    fun jumpToHeading(heading: HeadingNode) {
-        // Signal Preview to smooth-scroll to this block; seq makes repeat taps distinct.
+    fun jumpToHeading(heading: HeadingNode) = jumpToBlock(heading.adapterPosition)
+
+    /** Signals the reader to smooth-scroll to [block]; the seq makes repeat taps distinct. */
+    fun jumpToBlock(block: Int) {
         headingJumpSeq++
-        _headingJump.value = HeadingJump(heading.adapterPosition, headingJumpSeq)
+        _headingJump.value = HeadingJump(block, headingJumpSeq)
     }
 
     /**
