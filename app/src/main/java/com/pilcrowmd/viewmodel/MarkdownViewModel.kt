@@ -7,6 +7,7 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pilcrowmd.domain.markdown.LineAnchors
 import com.pilcrowmd.domain.markdown.PlainTextChunks
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.markdown.TaskListToggle
@@ -1596,6 +1597,24 @@ constructor(
         // Signal Preview to smooth-scroll to this block; seq makes repeat taps distinct.
         headingJumpSeq++
         _headingJump.value = HeadingJump(heading.adapterPosition, headingJumpSeq)
+    }
+
+    /**
+     * A `#L226` link: jump to the reader block holding the 1-based source [line]. The block is found
+     * off Main (one parse of the text above the line); a document replaced meanwhile drops the jump.
+     */
+    fun jumpToLine(line: Int) {
+        val doc = slot.document.value ?: return
+        val model = currentReaderModel(doc) ?: return
+        viewModelScope.launch {
+            val block = withContext(cpuDispatcher) {
+                val offset = LineAnchors.offsetOfLine(doc.content, line)
+                readEditLanding.blockForOffset(doc.content, model is ReaderModel.Plain, offset, model.blocks)
+            } ?: return@launch
+            if (slot.document.value?.id != doc.id) return@launch
+            headingJumpSeq++
+            _headingJump.value = HeadingJump(block, headingJumpSeq)
+        }
     }
 
     /**

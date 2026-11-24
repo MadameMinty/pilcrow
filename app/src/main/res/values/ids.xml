@@ -66,4 +66,9 @@
     <item name="task_toggle_handler" type="id" />
     <!-- M-163: the reader's ReaderSelection, on its RecyclerView, so a pinch can end it. -->
     <item name="reader_selection" type="id" />
+    <!--
+      What a tap on a `#L226` link does (a LineLinkHandler), on the reader's RecyclerView, so the
+      link span reaches the screen without a global callback.
+    -->
+    <item name="line_link_handler" type="id" />
 </resources>

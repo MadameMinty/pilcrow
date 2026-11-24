@@ -123,6 +123,21 @@ class MarkdownViewModelHeadingJumpTest {
         return vm
     }
 
+    /** `#L5`: line 5 of A is "# Two", block 2; line 3 is "Text.", block 1. */
+    @Test
+    fun aLineJumpLandsOnTheBlockHoldingThatLine() {
+        val vm = vm()
+        vm.loadAndAwait(uriA)
+        awaitValue(true, "reader model prepared") { vm.readerModel.value != null }
+
+        vm.jumpToLine(5)
+        awaitValue(2, "line 5 is in block 2") { vm.headingJump.value?.position }
+        vm.jumpToLine(3)
+        awaitValue(1, "line 3 is in block 1") { vm.headingJump.value?.position }
+        vm.jumpToLine(999)
+        awaitValue(3, "a line past the end is the last block") { vm.headingJump.value?.position }
+    }
+
     @Test
     fun openingAnotherDocumentDropsThePendingJump() {
         val vm = vmJumpedInA()

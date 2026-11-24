@@ -73,6 +73,7 @@ import com.pilcrowmd.R
 import com.pilcrowmd.domain.folders.OpenFileLine
 import com.pilcrowmd.domain.markdown.FootnoteDefinitionBlock
 import com.pilcrowmd.domain.markdown.HeadingAnchors
+import com.pilcrowmd.domain.markdown.LineAnchors
 import com.pilcrowmd.domain.markdown.ParagraphSeams
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.markdown.ScrollPercent
@@ -81,6 +82,7 @@ import com.pilcrowmd.rendering.AnchorTargets
 import com.pilcrowmd.rendering.CodeHighlighting
 import com.pilcrowmd.rendering.DetailsDecoration
 import com.pilcrowmd.rendering.DetailsState
+import com.pilcrowmd.rendering.LineLinkHandler
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.MermaidDiagrams
 import com.pilcrowmd.rendering.NoteLinkHandler
@@ -185,6 +187,8 @@ fun MarkdownPreview(
     onImageTap: () -> Unit = {},
     // M-160: a tap on a scheme-less link; true when the screen handles it (a note in an added folder).
     onNoteLink: (String) -> Boolean = { false },
+    // A `#L226` link, tapped or landed on: jump to the block holding that 1-based source line.
+    onLineLink: (Int) -> Unit = {},
     // A tap on a task-list box: block index, the box's position among the block's boxes, how many it has.
     onTaskToggle: (block: Int, ordinal: Int, count: Int) -> Unit = { _, _, _ -> },
     // M-160: this note was opened by a followed link: land on this heading (raw fragment), or at the
@@ -196,6 +200,7 @@ fun MarkdownPreview(
 ) {
     val currentOnImageTap = rememberUpdatedState(onImageTap)
     val currentOnNoteLink = rememberUpdatedState(onNoteLink)
+    val currentOnLineLink = rememberUpdatedState(onLineLink)
     val currentOnTaskToggle = rememberUpdatedState(onTaskToggle)
     val currentOnJumpHandled = rememberUpdatedState(onJumpHandled)
     val currentOnCaretRevealHandled = rememberUpdatedState(onCaretRevealHandled)
@@ -344,6 +349,7 @@ fun MarkdownPreview(
                     setTag(R.id.anchor_targets, anchorTargets)
                     setImageTapHandler { currentOnImageTap.value() }
                     setTag(R.id.note_link_handler, NoteLinkHandler { currentOnNoteLink.value(it) })
+                    setTag(R.id.line_link_handler, LineLinkHandler { currentOnLineLink.value(it) })
                     // M-76: a marker tap opens its note in the sheet below.
                     setFootnoteTapHandler { openNoteAt.value(it) }
                     setTag(
@@ -600,8 +606,10 @@ fun MarkdownPreview(
                 } else if (shown != null && !pendingRestore.landed) {
                     pendingRestore.landed = true
                     val anchors = (shown as? ReaderModel.Markdown)?.anchors.orEmpty()
-                    val index = HeadingAnchors.blockIndexOf(anchors, "#$landOn") ?: 0
-                    pendingRestore.post(rv, ScrollAnchor(index, 0))
+                    val index = HeadingAnchors.blockIndexOf(anchors, "#$landOn")
+                    pendingRestore.post(rv, ScrollAnchor(index ?: 0, 0))
+                    // No such heading: a line (`L226`) is found off the main thread, then jumped to.
+                    if (index == null) LineAnchors.lineOf(landOn)?.let { currentOnLineLink.value(it) }
                     onLanded()
                 }
 
