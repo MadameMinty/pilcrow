@@ -15,6 +15,7 @@ import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FolderAccessRepository
 import com.pilcrowmd.repository.NoteLinkRepository
 import com.pilcrowmd.repository.NotesFolderRepository
+import com.pilcrowmd.storage.AnnotationStore
 import com.pilcrowmd.storage.AppLanguageStore
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
@@ -60,6 +61,9 @@ interface AppContainer {
 
     /** M-162b: the New and Updated marks of each notes folder. */
     val noteMarksStore: NoteMarksStore
+
+    /** The reader's annotations, per document, until exported or discarded. */
+    val annotationStore: AnnotationStore
 
     /** The app's own language choice (languages spec D1). */
     val appLanguageStore: AppLanguageStore

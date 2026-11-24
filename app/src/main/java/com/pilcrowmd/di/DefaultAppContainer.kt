@@ -29,8 +29,10 @@ import com.pilcrowmd.repository.NoteLinkRepository
 import com.pilcrowmd.repository.NotesFolderRepository
 import com.pilcrowmd.repository.ProviderDocumentTree
 import com.pilcrowmd.repository.SaveReportingFileRepository
+import com.pilcrowmd.storage.AnnotationStore
 import com.pilcrowmd.storage.AppCompatLanguageStore
 import com.pilcrowmd.storage.AppLanguageStore
+import com.pilcrowmd.storage.LocalAnnotationStore
 import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalStorageManager
@@ -38,6 +40,7 @@ import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 /**
  * Default AppContainer implementation. All dependencies are built lazily from
@@ -124,6 +127,10 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
 
     override val noteMarksStore: NoteMarksStore by lazy {
         LocalNoteMarksStore(appContext)
+    }
+
+    override val annotationStore: AnnotationStore by lazy {
+        LocalAnnotationStore(File(appContext.filesDir, "annotations"))
     }
 
     private val documentTree by lazy {
