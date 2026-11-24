@@ -20,12 +20,16 @@ class AnnotationMarks(private val list: RecyclerView, private val selection: Rea
     /** Annotation id to the range it is at; an annotation with no place is not in it. */
     var ranges: Map<String, ReaderSelectionRange> = emptyMap()
         set(value) {
+            if (field == value) return
             field = value
             list.invalidate()
         }
 
+    // Set on every recomposition of the reader: redrawing for an unchanged colour would make each
+    // frame ask for the next.
     var color: Int = 0
         set(value) {
+            if (field == value) return
             field = value
             list.invalidate()
         }
