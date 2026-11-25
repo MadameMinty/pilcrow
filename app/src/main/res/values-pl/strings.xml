@@ -247,9 +247,9 @@
     <string name="render_image_tap_to_show">Dotknij, aby pokazać</string>
     <string name="render_details_expanded">Rozwinięte</string>
     <string name="render_details_collapsed">Zwinięte</string>
-    <string name="render_font_set_classic">Klasyczny</string>
-    <string name="render_font_set_book">Książkowy</string>
-    <string name="render_font_set_modern">Nowoczesny</string>
+    <string name="render_font_set_classic">Klasyczna</string>
+    <string name="render_font_set_book">Książkowa</string>
+    <string name="render_font_set_modern">Nowoczesna</string>
     <string name="folder_source_internal">Pamięć wewnętrzna</string>
     <string name="folder_source_sd">Karta SD</string>
     <string name="files_title">Moje foldery</string>
