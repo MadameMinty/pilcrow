@@ -13,8 +13,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,12 +27,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -143,61 +138,6 @@ class TooltipsTest {
             composeRule.onAllNodesWithContentDescription(label)[0].performTouchInput { longClick() }
             composeRule.onNodeWithText(label).assertIsDisplayed()
         }
-    }
-
-    @Test
-    fun fontSetButtonsShowTheirFontNames() {
-        show { SettingsScreen(appVersion = "1.0.0") }
-        FONT_NAMES.forEach { (label, font) ->
-            composeRule.onNodeWithText(label).performTouchInput { longClick() }
-            composeRule.onNodeWithText(font).assertIsDisplayed()
-        }
-    }
-
-    /** Each font set button stays one radio button that TalkBack reads by its own label, shown or not. */
-    @Test
-    fun fontSetButtonsKeepTheirTalkBackLabels() {
-        show { SettingsScreen(appVersion = "1.0.0") }
-        val unmerged = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode().descendants()
-        assertTrue(unmerged.none { it.config.contains(SemanticsActions.OnLongClick) })
-        FONT_NAMES.forEach { (label, font) ->
-            composeRule.onNodeWithText(font).assertDoesNotExist()
-            assertSpokenAs(label)
-            composeRule.onNodeWithText(label).performTouchInput { longClick() }
-            assertSpokenAs(label)
-        }
-    }
-
-    @Test
-    fun aLongPressOnAFontSetKeepsTheSelection() {
-        val chosen = mutableListOf<String>()
-        show {
-            var fontSetId by remember { mutableStateOf("source") }
-            SettingsScreen(
-                appVersion = "1.0.0",
-                fontSetId = fontSetId,
-                onFontSetSelected = {
-                    chosen += it
-                    fontSetId = it
-                },
-            )
-        }
-        FONT_NAMES.forEach { (label, font) ->
-            composeRule.onNodeWithText(label).performTouchInput { longClick() }
-            composeRule.onNodeWithText(font).assertIsDisplayed()
-        }
-        assertEquals(emptyList<String>(), chosen)
-        composeRule.onNodeWithText("Classic").assertIsSelected()
-        composeRule.onNodeWithText("Book").assertIsNotSelected()
-        composeRule.onNodeWithText("Modern").assertIsNotSelected()
-    }
-
-    private fun assertSpokenAs(label: String) {
-        composeRule.onAllNodesWithText(label).assertCountEquals(1)
-        val node = composeRule.onNodeWithText(label).fetchSemanticsNode()
-        assertEquals(Role.RadioButton, node.config.getOrNull(SemanticsProperties.Role))
-        assertEquals(listOf(label), node.config[SemanticsProperties.Text].map { it.text })
-        assertEquals(null, node.config.getOrNull(SemanticsProperties.ContentDescription))
     }
 
     @Test
@@ -347,7 +287,5 @@ class TooltipsTest {
         val FIRST_ROW =
             listOf("Bold", "Italic", "Heading", "Bulleted list", "Checkbox", "Link", "Undo", "Redo", "More formatting")
         val SECOND_ROW = listOf("Inline code", "Quote", "Table", "Strikethrough", "Divider", "Outdent", "Indent")
-        val FONT_NAMES =
-            listOf("Classic" to "Source Serif 4", "Book" to "Merriweather", "Modern" to "Atkinson Hyperlegible Next")
     }
 }

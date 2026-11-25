@@ -57,10 +57,9 @@ class SettingsChoiceRowTest {
     private fun assertOneRowOfTallChoices() {
         show()
         val density = composeRule.activity.resources.displayMetrics.density
-        val themes = listOf("Dark", "AMOLED", "Light").map { choice(it).boundsInRoot }
+        val themes = listOf("System", "Dark", "AMOLED", "Light").map { choice(it).boundsInRoot }
         assertEquals("one row", 1, themes.map { it.top }.distinct().size)
-        val fonts = listOf("Classic", "Book", "Modern").map { choice(it).boundsInRoot }
-        (themes + fonts).forEach { assertTrue("$it at least 42 dp tall", it.height >= 42 * density - 1) }
+        themes.forEach { assertTrue("$it at least 42 dp tall", it.height >= 42 * density - 1) }
     }
 
     @Test
@@ -75,7 +74,7 @@ class SettingsChoiceRowTest {
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = 2.0f)
     fun atTheLargestSystemFontNoThemeLabelBreaks() {
         assertOneRowOfTallChoices()
-        listOf("Dark", "AMOLED", "Light").forEach { label ->
+        listOf("System", "Dark", "AMOLED", "Light").forEach { label ->
             val node = composeRule.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().first()
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)

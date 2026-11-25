@@ -90,26 +90,17 @@ class SettingsLargeFontLayoutTest {
     }
 
     @Test
-    fun fontPillLabelsAreNotClipped() {
+    fun chosenFontNamesAreNotClipped() {
         show()
-        FontSets.ALL.forEach { set ->
-            val displayName = composeRule.activity.getString(set.displayNameRes)
-            val node = composeRule.onNodeWithText(displayName, useUnmergedTree = true).fetchSemanticsNode()
+        listOf(FontSets.DEFAULT.readingNameRes, CodeFonts.DEFAULT.displayNameRes).forEach { res ->
+            val name = composeRule.activity.getString(res)
+            val node = composeRule.onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode()
             val layout = node.textLayout()
             assertFalse(
-                "\"$displayName\" pill cuts its label off at font scale 2.0 " +
+                "\"$name\" is cut off at font scale 2.0 " +
                     "(text ${layout.multiParagraph.height}px, box ${layout.size.height}px)",
                 layout.didOverflowHeight,
             )
-            assertEquals("\"$displayName\" pill wraps its label", 1, layout.lineCount)
-        }
-        // A code font's name is longer and may wrap at this scale, but never loses a line.
-        CodeFonts.ALL.forEach { font ->
-            val displayName = composeRule.activity.getString(font.displayNameRes)
-            val node = composeRule.onNodeWithText(displayName, useUnmergedTree = true).fetchSemanticsNode()
-            val layout = node.textLayout()
-            assertFalse("\"$displayName\" pill cuts its label off at font scale 2.0", layout.didOverflowHeight)
-            assertFalse("\"$displayName\" pill cuts its label off at the side", layout.didOverflowWidth)
         }
     }
 

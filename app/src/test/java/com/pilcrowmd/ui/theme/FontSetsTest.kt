@@ -60,4 +60,18 @@ class FontSetsTest {
         assertEquals("$CODE_LIGATURES_OFF,'zero' 1", codeFontFeatures(ligatures = false, slashedZero = true))
         assertEquals("'zero' 1", FontSets.of("book", "ibm_plex_mono", codeSlashedZero = true).codeFeatures)
     }
+
+    @Test
+    fun `Iosevka is a code font with ligatures and a zero that is always slashed`() {
+        val iosevka = CodeFonts.byId("iosevka")
+        assertEquals(CodeFonts.IOSEVKA, iosevka)
+        assertTrue(iosevka.hasLigatures)
+        assertTrue(iosevka.alwaysSlashedZero)
+        assertEquals(
+            listOf(false, false),
+            listOf(CodeFonts.JETBRAINS_MONO, CodeFonts.IBM_PLEX_MONO).map {
+                it.alwaysSlashedZero
+            },
+        )
+    }
 }

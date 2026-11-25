@@ -182,6 +182,7 @@ class TranslationsTest {
             "statistics_row_spoken" to setOf(ALL),
             "statistics_minutes_long" to setOf("values-fr"),
             "render_code_font_jetbrains_mono" to setOf(ALL), "render_code_font_ibm_plex_mono" to setOf(ALL),
+            "render_code_font_iosevka" to setOf(ALL),
             "callout_title_note" to setOf("values-fr"), "callout_title_important" to setOf("values-fr"),
             "render_image_label_no_alt" to setOf("values-fr"), "files_minutes_long" to setOf("values-fr"),
             "files_days_short" to setOf("values-es"),

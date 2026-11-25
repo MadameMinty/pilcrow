@@ -208,6 +208,7 @@
     <string name="settings_code_ligatures_summary">将 -&gt; 和 != 这类字符对合并为一个符号</string>
     <string name="settings_code_slashed_zero">带斜线的零</string>
     <string name="settings_code_slashed_zero_summary">给 0 加上斜线，以便与 O 区分</string>
+    <string name="settings_code_slashed_zero_always">%1$s 的零始终带斜线</string>
     <string name="settings_reading_text_size">阅读文字大小</string>
     <string name="settings_edit_text_size">代码文字大小</string>
     <string name="settings_line_numbers">行号</string>
@@ -250,7 +251,7 @@
     <string name="settings_credit_prism4j">Prism4j：语法高亮（Apache-2.0）</string>
     <string name="settings_credit_sora">Sora Editor：代码编辑器（LGPL-2.1）</string>
     <string name="settings_credit_jlatexmath">JLatexMath：数学公式渲染（GPL w/ classpath）</string>
-    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono (OFL)</string>
+    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono, Iosevka (OFL)</string>
     <string name="settings_open_source_licenses">开源许可</string>
     <string name="licenses_title">开源许可</string>
     <string name="licenses_pane_title">开源许可</string>
@@ -282,11 +283,9 @@
     <string name="render_image_tap_to_show">点按以显示</string>
     <string name="render_details_expanded">已展开</string>
     <string name="render_details_collapsed">已收起</string>
-    <string name="render_font_set_classic">经典</string>
-    <string name="render_font_set_book">书本</string>
-    <string name="render_font_set_modern">现代</string>
     <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
     <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
+    <string name="render_code_font_iosevka">Iosevka</string>
     <string name="render_reading_font_source_serif_4">Source Serif 4</string>
     <string name="render_reading_font_merriweather">Merriweather</string>
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
