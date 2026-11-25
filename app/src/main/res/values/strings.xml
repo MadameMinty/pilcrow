@@ -657,7 +657,7 @@
     <!-- Settings card title: the pattern for the name of a file annotations are saved or shared as. -->
     <string name="settings_annotations_file_name">Annotation file name</string>
     <!-- Under that title. %1$s and %2$s are placeholders the user may type, shown literally ({name}, {datetime}); %3$s is the file extension (.md). -->
-    <string name="settings_annotations_file_name_summary">%1$s is the annotated file\'s name, %2$s the date and time. %3$s is added.</string>
+    <string name="settings_annotations_file_name_summary">%1$s is the annotated file\'s name, %2$s the date and time. The %3$s extension is added automatically.</string>
     <!-- Settings card title: the list of files whose annotations are still stored in the app. -->
     <string name="settings_annotations_kept">Kept annotations</string>
     <!-- Shown in that card when no file has stored annotations. -->
