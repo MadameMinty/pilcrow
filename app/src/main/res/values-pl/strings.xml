@@ -69,7 +69,7 @@
     <string name="main_view_as_plain_text">Wyświetl jako zwykły tekst</string>
     <string name="main_draft_title">Niezapisane zmiany w pliku %1$s</string>
     <string name="main_draft_text">Hedera ma kopię tekstu wpisanego o %1$s. „Przywróć” otworzy go ponownie. Plik pozostanie bez zmian, dopóki go nie zapiszesz.</string>
-    <string name="main_draft_text_file_changed">Ten plik zmienił się po edycjach dokonanych o %1$s. „Przywróć” otworzy go ponownie; plik pozostanie bez zmian, dopóki go nie zapiszesz. Możesz też zapisać zachowany tekst jako kopię.</string>
+    <string name="main_draft_text_file_changed">Ten plik zmienił się po edycjach dokonanych o %1$s. „Przywróć” otworzy zachowany tekst; plik pozostanie bez zmian, dopóki go nie zapiszesz. Możesz też zapisać zachowany tekst jako kopię.</string>
     <string name="main_draft_restore">Przywróć</string>
     <string name="main_recover_title">Odzyskiwanie niezapisanych plików</string>
     <string name="main_recover_text">Tych zmian nie udało się zapisać w pierwotnym miejscu. Zapisz ich kopie lub je odrzuć.</string>
@@ -156,7 +156,7 @@
     <string name="format_table_column">Kolumna</string>
     <string name="welcome_loading_last_document">Otwieranie ostatniego dokumentu…</string>
     <string name="welcome_last_file_not_reopened">Ostatniego pliku nie otwarto ponownie, ponieważ poprzednio nie udało się go poprawnie otworzyć.</string>
-    <string name="welcome_tagline">Markdown, który dobrze się czyta</string>
+    <string name="welcome_tagline">Tu pomysły zapuszczają korzenie.</string>
     <string name="welcome_open">Otwórz</string>
     <string name="welcome_new">Nowy</string>
     <string name="welcome_browse">Przeglądaj</string>
@@ -221,7 +221,7 @@
     <string name="settings_reading_font">Czcionka do czytania</string>
     <string name="settings_code_font">Czcionka kodu</string>
     <string name="settings_code_ligatures">Ligatury w kodzie</string>
-    <string name="settings_code_ligatures_summary">Pokazuj -&gt; i != jako pojedyncze symbole</string>
+    <string name="settings_code_ligatures_summary">Łącz pary znaków, np. -&gt; i !=, w jeden symbol</string>
     <string name="settings_reading_text_size">Rozmiar tekstu przy czytaniu</string>
     <string name="settings_edit_text_size">Rozmiar tekstu kodu</string>
     <string name="settings_line_numbers">Numery wierszy</string>
@@ -257,7 +257,7 @@
     <string name="settings_about_title">O aplikacji Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_based_on">Na podstawie %1$s autorstwa %2$s</string>
-    <string name="settings_about_description">Natywny czytnik i edytor Markdown na Androida.</string>
+    <string name="settings_about_description">Czytnik i edytor Markdown na Androida.</string>
     <string name="settings_built_with">Zbudowano przy użyciu</string>
     <string name="settings_credit_markwon">Markwon: renderowanie Markdown (Apache-2.0)</string>
     <string name="settings_credit_prism4j">Prism4j: podświetlanie składni (Apache-2.0)</string>
@@ -326,7 +326,7 @@
     <string name="files_message_not_a_folder">Jako sejfy można dodawać tylko foldery.</string>
     <string name="files_message_permission_refused">System nie zezwolił na dostęp do tego folderu.</string>
     <string name="files_mark_new_letter">N</string>
-    <string name="files_mark_updated_letter">U</string>
+    <string name="files_mark_updated_letter">Z</string>
     <string name="files_added_ago">dodano %1$s temu</string>
     <string name="files_updated_ago">zaktualizowano %1$s temu</string>
     <string name="files_added_just_now">dodano przed chwilą</string>
@@ -409,7 +409,7 @@
     <string name="annotations_links_by_name">Linki zawierają tylko nazwę pliku</string>
     <string name="settings_section_annotations">Adnotacje</string>
     <string name="settings_annotations_file_name">Nazwa pliku adnotacji</string>
-    <string name="settings_annotations_file_name_summary">%1$s to nazwa pliku z adnotacjami, %2$s to data i godzina. %3$s jest dodawane.</string>
+    <string name="settings_annotations_file_name_summary">%1$s to nazwa pliku z adnotacjami, %2$s to data i godzina. Rozszerzenie %3$s jest dodawane automatycznie.</string>
     <string name="settings_annotations_kept">Zachowane adnotacje</string>
     <string name="settings_annotations_none">Brak</string>
     <string name="settings_annotations_all">Wszystkie pliki</string>
