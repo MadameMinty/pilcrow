@@ -390,4 +390,5 @@
     <string name="hint_hybrid_long_press">长按视图按钮可切换到混合模式</string>
     <string name="hint_annotations_export">保存或分享批注后，它们会从应用中清除</string>
     <string name="hint_how_to_annotate">选中文字，然后点按“%1$s”</string>
+    <string name="hint_vaults">将存放 Markdown 文件的文件夹添加为仓库，一点即可打开</string>
 </resources>

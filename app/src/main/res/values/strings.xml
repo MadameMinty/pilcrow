@@ -790,4 +790,6 @@
     <string name="hint_annotations_export">Saving or sharing your annotations clears them from the app</string>
     <!-- Hint under the greyed-out annotations button in Read mode, when it is tapped. %1$s is the Annotate action of the text selection menu, as named there. -->
     <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
+    <!-- Hint under the Vaults square on the start screen, the first time it shows. Use the same word for vault as files_add_folder. -->
+    <string name="hint_vaults">Add a folder of Markdown files as a vault to keep it one tap away</string>
 </resources>

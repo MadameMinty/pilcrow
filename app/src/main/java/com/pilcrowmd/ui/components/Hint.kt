@@ -42,6 +42,9 @@ enum class Hint(val id: String) {
     /** Under the toolbar's mode button, the first time a document shows in Read or Edit. */
     HYBRID_LONG_PRESS("hybrid_long_press"),
 
+    /** Under the Vaults square, the first time the start screen shows. */
+    VAULTS("vaults"),
+
     /** Under the Save and Share buttons, the first time the annotations panel opens. */
     ANNOTATIONS_EXPORT("annotations_export"),
 
@@ -130,20 +133,22 @@ fun HintPopup(text: String, onDismiss: () -> Unit) {
 }
 
 /**
- * The one-time hint to show now, if any: the annotations one while their panel is open, else the
- * Hybrid one while a document that can be edited shows in Read or Edit with the mode button on screen.
- * None while [seen] is not read yet (null).
+ * The one-time hint to show now, if any: the Vaults one on the start screen; the annotations one
+ * while their panel is open; else the Hybrid one while a document that can be edited shows in Read or
+ * Edit with the mode button on screen. None while [seen] is not read yet (null).
  */
 @Suppress("LongParameterList") // Each input is one condition of a hint.
 fun hintToShow(
     enabled: Boolean,
     seen: Set<String>?,
+    startScreenShown: Boolean,
     annotationsPanelOpen: Boolean,
     modeButtonShown: Boolean,
     mode: ViewMode,
     canEdit: Boolean,
 ): Hint? = when {
     !enabled || seen == null -> null
+    startScreenShown -> Hint.VAULTS.takeIf { it.id !in seen }
     annotationsPanelOpen -> Hint.ANNOTATIONS_EXPORT.takeIf { it.id !in seen }
     modeButtonShown && canEdit && mode != ViewMode.HYBRID -> Hint.HYBRID_LONG_PRESS.takeIf { it.id !in seen }
     else -> null

@@ -6,6 +6,9 @@ package com.pilcrowmd.ui.components
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,11 +51,12 @@ class HintTest {
     private fun due(
         enabled: Boolean = true,
         seen: Set<String>? = emptySet(),
+        startScreenShown: Boolean = false,
         annotationsPanelOpen: Boolean = false,
         modeButtonShown: Boolean = true,
         mode: ViewMode = ViewMode.READER,
         canEdit: Boolean = true,
-    ) = hintToShow(enabled, seen, annotationsPanelOpen, modeButtonShown, mode, canEdit)
+    ) = hintToShow(enabled, seen, startScreenShown, annotationsPanelOpen, modeButtonShown, mode, canEdit)
 
     @Test
     fun `Read and Edit show the Hybrid hint, Hybrid does not`() {
@@ -65,6 +69,12 @@ class HintTest {
     fun `the Hybrid hint needs its button on screen and a document that can be edited`() {
         assertNull("no toolbar, or something covers it", due(modeButtonShown = false))
         assertNull("too large to edit: Hybrid is not on offer", due(canEdit = false))
+    }
+
+    @Test
+    fun `the start screen shows the Vaults hint once, and no document hint under it`() {
+        assertEquals(Hint.VAULTS, due(startScreenShown = true, modeButtonShown = false))
+        assertNull(due(startScreenShown = true, modeButtonShown = false, seen = setOf(Hint.VAULTS.id)))
     }
 
     @Test
@@ -116,5 +126,18 @@ class HintTest {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { AnnotationsDrawer() }
         }
         composeRule.onNodeWithText("Saving or sharing", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the start screen shows the hint it is handed under Vaults, and none otherwise`() {
+        var shown by mutableStateOf(true)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+            }
+        }
+        composeRule.onNodeWithText("About vaults").assertExists().performClick()
+        composeRule.onNodeWithText("About vaults").assertDoesNotExist()
+        composeRule.onNodeWithText("Vaults").assertExists()
     }
 }

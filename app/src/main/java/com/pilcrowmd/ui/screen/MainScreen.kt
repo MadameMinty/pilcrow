@@ -902,6 +902,9 @@ fun MainScreen(
         hintToShow(
             enabled = showHints,
             seen = seenHints.value,
+            startScreenShown = currentDocument.value == null &&
+                !documentCoveredForHint &&
+                fileLoadState.value !is FileLoadState.Loading,
             annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
             modeButtonShown =
             currentDocument.value != null && !readingBarsOn && !documentCoveredForHint && !drawerState.isOpen,
@@ -973,6 +976,11 @@ fun MainScreen(
     ) {
         val modeHint: (@Composable () -> Unit)? = if (shownHint == Hint.HYBRID_LONG_PRESS) {
             { HintPopup(stringResource(R.string.hint_hybrid_long_press), dismissHint) }
+        } else {
+            null
+        }
+        val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
+            { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
         } else {
             null
         }
@@ -1352,6 +1360,7 @@ fun MainScreen(
                                 onClearRecents = { viewModel.clearRecents() },
                                 onOpenSettings = { showSettings = true },
                                 tagline = launchTagline,
+                                vaultsHint = vaultsHint,
                                 showRatingCard = ratingCardVisible.value,
                                 onRatingNotNow = { prompts.dismissRatingCard() },
                                 onRatingRate = {

@@ -429,4 +429,5 @@
     <string name="hint_hybrid_long_press">Утримуйте кнопку перегляду, щоб перейти в гібридний режим</string>
     <string name="hint_annotations_export">Збереження або надсилання анотацій очищає їх у застосунку</string>
     <string name="hint_how_to_annotate">Виділіть текст, потім торкніться «%1$s»</string>
+    <string name="hint_vaults">Додайте теку з файлами Markdown як сховище, щоб відкривати її одним дотиком</string>
 </resources>

@@ -416,4 +416,5 @@
     <string name="hint_hybrid_long_press">Tieni premuto il pulsante di visualizzazione per passare alla modalità ibrida</string>
     <string name="hint_annotations_export">Salvando o condividendo le annotazioni, queste vengono rimosse dall\'app</string>
     <string name="hint_how_to_annotate">Seleziona del testo, poi tocca «%1$s»</string>
+    <string name="hint_vaults">Aggiungi una cartella di file Markdown come vault per averla a portata di tocco</string>
 </resources>
