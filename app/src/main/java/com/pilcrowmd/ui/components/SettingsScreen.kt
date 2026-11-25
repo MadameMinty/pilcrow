@@ -179,6 +179,8 @@ fun SettingsScreen(
     onOpenUpstream: () -> Unit = {},
     /** The Annotations section ([AnnotationsSettings]), above Feedback. Null shows none, as every golden has it. */
     annotations: (@Composable () -> Unit)? = null,
+    /** "Reset hints", the last row above Feedback. Null shows none, as every golden has it. */
+    onResetHints: (() -> Unit)? = null,
     /** Opens the tip page; the About card shows its tip box only when this is given (no golden has it). */
     onLeaveTip: (() -> Unit)? = null,
 ) {
@@ -462,6 +464,11 @@ fun SettingsScreen(
         if (annotations != null) {
             Spacer(Modifier.height(18.dp))
             annotations()
+        }
+
+        if (onResetHints != null) {
+            Spacer(Modifier.height(18.dp))
+            SettingsCard { ResetHintsRow(onResetHints) }
         }
 
         Spacer(Modifier.height(18.dp))
@@ -800,6 +807,22 @@ private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.DARK -> R.string.settings_theme_dark
     ThemeMode.AMOLED -> R.string.settings_theme_amoled
     ThemeMode.LIGHT -> R.string.settings_theme_light
+}
+
+/** Brings the one-time hints back: each shows once more, where it did the first time. */
+@Composable
+private fun ResetHintsRow(onResetHints: () -> Unit) {
+    val c = mdColors()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onResetHints),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        SettingsCardTitle(stringResource(R.string.settings_reset_hints))
+        Text(text = stringResource(R.string.settings_reset_hints_summary), color = c.secondaryText, fontSize = 12.sp)
+    }
 }
 
 /** The mark at the end of a row that opens a list of choices: a small triangle in the accent color. */

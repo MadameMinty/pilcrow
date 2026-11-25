@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.model.ViewMode
@@ -105,6 +106,8 @@ class HintTest {
         storage.markHintSeen(Hint.HYBRID_LONG_PRESS.id)
         storage.markHintSeen(Hint.ANNOTATIONS_EXPORT.id)
         assertEquals(setOf("hybrid_long_press", "annotations_export"), storage.seenHints.first())
+        storage.resetHints()
+        assertEquals("reset: every hint is due again", emptySet<String>(), storage.seenHints.first())
         scope.cancel()
     }
 
@@ -133,10 +136,38 @@ class HintTest {
         var shown by mutableStateOf(true)
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+                HintHost {
+                    WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+                }
             }
         }
         composeRule.onNodeWithText("About vaults").assertExists().performClick()
+        composeRule.onNodeWithText("About vaults").assertDoesNotExist()
+        composeRule.onNodeWithText("Vaults").assertExists()
+    }
+
+    @Test
+    fun `Settings has a Reset hints row only when handed its action, and a tap runs it`() {
+        var resets = 0
+        var offered by mutableStateOf(true)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                SettingsScreen(onResetHints = if (offered) ({ resets++ }) else null, appVersion = "1.0.0")
+            }
+        }
+        composeRule.onNodeWithText("Reset hints").performScrollTo().performClick()
+        assertEquals(1, resets)
+        offered = false
+        composeRule.onNodeWithText("Reset hints").assertDoesNotExist()
+    }
+
+    @Test
+    fun `without a host a hint shows nothing and breaks nothing`() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                WelcomeScreen(vaultsHint = { HintPopup("About vaults") {} })
+            }
+        }
         composeRule.onNodeWithText("About vaults").assertDoesNotExist()
         composeRule.onNodeWithText("Vaults").assertExists()
     }

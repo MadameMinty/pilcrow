@@ -429,6 +429,9 @@
     <string name="settings_leave_tip">Zostaw napiwek (Ko-fi)</string>
     <string name="hint_hybrid_long_press">Przytrzymaj przycisk widoku, aby przejść do trybu hybrydowego</string>
     <string name="hint_annotations_export">Zapisanie lub udostępnienie adnotacji usuwa je z aplikacji</string>
+    <string name="settings_reset_hints">Zresetuj podpowiedzi</string>
+    <string name="settings_reset_hints_summary">Pokaż ponownie jednorazowe dymki z podpowiedziami</string>
+    <string name="settings_reset_hints_done">Podpowiedzi pojawią się ponownie</string>
     <string name="hint_how_to_annotate">Zaznacz tekst, a potem dotknij „%1$s”</string>
     <string name="hint_vaults">Dodaj folder z plikami Markdown jako sejf, aby mieć go zawsze pod ręką</string>
 </resources>

@@ -464,6 +464,10 @@ class LocalStorageManager(
         dataStore.edit { prefs -> prefs[seenHintsKey] = prefs[seenHintsKey].orEmpty() + id }
     }
 
+    override suspend fun resetHints() {
+        dataStore.edit { prefs -> prefs.remove(seenHintsKey) }
+    }
+
     override val dismissedImageFolders: Flow<Set<String>> = dataStore.data.map { prefs ->
         prefs[dismissedImageFoldersKey].orEmpty()
     }.distinctUntilChanged()

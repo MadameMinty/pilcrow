@@ -416,6 +416,9 @@
     <string name="settings_leave_tip">Lascia una mancia (Ko-fi)</string>
     <string name="hint_hybrid_long_press">Tieni premuto il pulsante di visualizzazione per passare alla modalità ibrida</string>
     <string name="hint_annotations_export">Salvando o condividendo le annotazioni, queste vengono rimosse dall\'app</string>
+    <string name="settings_reset_hints">Ripristina suggerimenti</string>
+    <string name="settings_reset_hints_summary">Mostra di nuovo i fumetti di aiuto</string>
+    <string name="settings_reset_hints_done">I suggerimenti verranno mostrati di nuovo</string>
     <string name="hint_how_to_annotate">Seleziona del testo, poi tocca «%1$s»</string>
     <string name="hint_vaults">Aggiungi una cartella di file Markdown come vault per averla a portata di tocco</string>
 </resources>

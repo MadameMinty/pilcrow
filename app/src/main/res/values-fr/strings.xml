@@ -416,6 +416,9 @@
     <string name="settings_leave_tip">Laisser un pourboire (Ko-fi)</string>
     <string name="hint_hybrid_long_press">Appuyez longuement sur le bouton de vue pour passer en mode hybride</string>
     <string name="hint_annotations_export">Enregistrer ou partager vos annotations les efface de l\'application</string>
+    <string name="settings_reset_hints">Réinitialiser les astuces</string>
+    <string name="settings_reset_hints_summary">Afficher de nouveau les bulles d\'aide</string>
+    <string name="settings_reset_hints_done">Les astuces s\'afficheront de nouveau</string>
     <string name="hint_how_to_annotate">Sélectionnez du texte, puis touchez « %1$s »</string>
     <string name="hint_vaults">Ajoutez un dossier de fichiers Markdown comme coffre pour l\'ouvrir d\'un seul geste</string>
 </resources>

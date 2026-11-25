@@ -568,6 +568,10 @@ constructor(
         viewModelScope.launch { storage.markHintSeen(id) }
     }
 
+    fun resetHints() {
+        viewModelScope.launch { storage.resetHints() }
+    }
+
     /** The system's dark setting, as the screen last reported it. */
     private val systemDark = MutableStateFlow(false)
 
