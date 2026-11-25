@@ -109,7 +109,7 @@
     <string name="format_table_column">Spalte</string>
     <string name="welcome_loading_last_document">Ihr letztes Dokument wird geöffnet…</string>
     <string name="welcome_last_file_not_reopened">Ihre letzte Datei wurde nicht erneut geöffnet, weil sie sich nicht sauber öffnen ließ.</string>
-    <string name="welcome_tagline">Markdown schön lesen</string>
+    <string name="welcome_tagline">Wo Ideen Wurzeln schlagen.</string>
     <string name="welcome_open">Öffnen</string>
     <string name="welcome_new">Neu</string>
     <string name="welcome_browse">Durchsuchen</string>
@@ -205,7 +205,7 @@
     <string name="settings_about_title">Über Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_based_on">Basiert auf %1$s von %2$s</string>
-    <string name="settings_about_description">Ein nativer Markdown-Leser und -Editor für Android.</string>
+    <string name="settings_about_description">Ein Markdown-Leser und -Editor für Android.</string>
     <string name="settings_built_with">Erstellt mit</string>
     <string name="settings_credit_markwon">Markwon: Markdown-Darstellung (Apache-2.0)</string>
     <string name="settings_credit_prism4j">Prism4j: Syntaxhervorhebung (Apache-2.0)</string>

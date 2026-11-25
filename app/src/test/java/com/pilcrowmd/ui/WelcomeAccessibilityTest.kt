@@ -109,7 +109,7 @@ class WelcomeAccessibilityTest {
     @Test
     fun decorativeSparkleIsNotRead() {
         show()
-        composeRule.onNodeWithText("Beautiful Markdown Reading").assertExists()
+        composeRule.onNodeWithText("Where ideas take root.").assertExists()
         composeRule.onNodeWithText("✦", useUnmergedTree = true).assertDoesNotExist()
     }
 }

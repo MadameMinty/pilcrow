@@ -241,7 +241,7 @@
     <!-- Line on the start screen when the last file was not reopened because the previous reopen never finished. Full sentence. -->
     <string name="welcome_last_file_not_reopened">Your last file was not reopened because it did not open cleanly.</string>
     <!-- Subtitle under the wordmark. -->
-    <string name="welcome_tagline">Beautiful Markdown Reading</string>
+    <string name="welcome_tagline">Where ideas take root.</string>
     <!-- Label of the primary square button on the start screen: opens the file picker for a Markdown file. One short imperative verb; the square is small. -->
     <string name="welcome_open">Open</string>
     <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->
@@ -453,7 +453,7 @@
     <!-- SettingsScreen: first line of the About card, crediting the app this one is based on; tapping it opens that app's Play listing. %1$s is the app name (PilcrowMD), %2$s its author (pleree); both are proper names, keep them untranslated. -->
     <string name="settings_about_based_on">Based on %1$s by %2$s</string>
     <!-- SettingsScreen: one-line description of the app (sentence). &amp; is a literal ampersand. -->
-    <string name="settings_about_description">A native Markdown reader &amp; editor for Android.</string>
+    <string name="settings_about_description">A Markdown reader &amp; editor for Android.</string>
     <!-- SettingsScreen: heading over the list of third-party components (verb phrase: built with the following). -->
     <string name="settings_built_with">Built with</string>
     <!-- Settings > About > Built with: one open-source component per line, "Name — what it does (licence)". Names and licence identifiers stay as written. -->
