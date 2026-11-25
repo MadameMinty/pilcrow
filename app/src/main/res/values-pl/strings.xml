@@ -29,7 +29,7 @@
     <string name="main_dialog_overwrite_text">Inna aplikacja zmieniła ten plik. „Nadpisz” zastąpi jej wersję twoją.</string>
     <string name="main_action_overwrite">Nadpisz</string>
     <string name="main_dialog_edit_title">Edytować ten plik?</string>
-    <string name="main_dialog_edit_text">Aplikacja, która przekazała ten plik, pozwala aplikacji Hedera tylko na jego odczyt.</string>
+    <string name="main_dialog_edit_text">Aplikacja, która przekazała ten plik, pozwala tylko na jego odczyt.</string>
     <string name="main_action_allow_editing">Zezwól na edycję</string>
     <string name="main_dialog_allow_editing_title">Zezwól na edycję</string>
     <string name="main_dialog_allow_editing_text">Android pokaże twoje pliki. Wystarczy raz wybrać ten sam plik, a Hedera będzie mogła odtąd zapisywać w nim zmiany.</string>

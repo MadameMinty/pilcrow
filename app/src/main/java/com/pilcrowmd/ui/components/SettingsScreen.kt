@@ -1140,6 +1140,12 @@ private fun AboutCard(
             )
         }
         if (expanded) {
+            // Hedera: the tip box opens the card's body, right above the credit to upstream.
+            if (onLeaveTip != null) {
+                Spacer(Modifier.height(8.dp))
+                TipBox(onLeaveTip, Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(4.dp))
+            }
             Spacer(Modifier.height(4.dp))
             BasedOnUpstreamLine(onOpenUpstream)
             Spacer(Modifier.height(4.dp))
@@ -1191,10 +1197,6 @@ private fun AboutCard(
                     tint = c.secondaryText,
                     modifier = Modifier.size(16.dp),
                 )
-            }
-            if (onLeaveTip != null) {
-                Spacer(Modifier.height(8.dp))
-                TipBox(onLeaveTip, Modifier.align(Alignment.CenterHorizontally))
             }
         }
     }
