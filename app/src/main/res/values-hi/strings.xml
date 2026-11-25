@@ -144,7 +144,11 @@
     <string name="format_table_column">कॉलम</string>
     <string name="welcome_loading_last_document">आपका पिछला दस्तावेज़ खोला जा रहा है…</string>
     <string name="welcome_last_file_not_reopened">आपकी पिछली फ़ाइल दोबारा नहीं खोली गई क्योंकि वह ठीक से नहीं खुली थी.</string>
-    <string name="welcome_tagline">जहाँ विचार जड़ पकड़ते हैं.</string>
+    <string name="welcome_tagline">जहाँ विचार पनपते हैं।</string>
+    <string name="welcome_tagline_2">पढ़ें। सोचें। खिलें।</string>
+    <string name="welcome_tagline_3">जहाँ विचार आपस में जुड़ते हैं।</string>
+    <string name="welcome_tagline_4">निरंतर विकसित हों।</string>
+    <string name="welcome_tagline_5">नीले लिंक का अनुसरण करें।</string>
     <string name="welcome_open">खोलें</string>
     <string name="welcome_new">नया</string>
     <string name="welcome_browse">ब्राउज़ करें</string>

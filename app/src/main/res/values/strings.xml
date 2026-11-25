@@ -300,6 +300,11 @@
     <string name="welcome_last_file_not_reopened">Your last file was not reopened because it did not open cleanly.</string>
     <!-- Subtitle under the wordmark. -->
     <string name="welcome_tagline">Where ideas take root.</string>
+    <!-- Four more subtitles: one of the five is picked at random each time the app starts. Translate each freely, keeping its image. The blue link is a hyperlink. -->
+    <string name="welcome_tagline_2">Read. Reflect. Flourish.</string>
+    <string name="welcome_tagline_3">Where thoughts intertwine.</string>
+    <string name="welcome_tagline_4">Grow endlessly.</string>
+    <string name="welcome_tagline_5">Follow the blue link.</string>
     <!-- Label of the primary square button on the start screen: opens the file picker for a Markdown file. One short imperative verb; the square is small. -->
     <string name="welcome_open">Open</string>
     <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->

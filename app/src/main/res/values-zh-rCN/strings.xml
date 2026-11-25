@@ -139,7 +139,11 @@
     <string name="format_table_column">列</string>
     <string name="welcome_loading_last_document">正在打开您上次的文档…</string>
     <string name="welcome_last_file_not_reopened">您上次的文件未重新打开，因为它没有正常打开。</string>
-    <string name="welcome_tagline">让想法生根发芽。</string>
+    <string name="welcome_tagline">创意在此萌芽。</string>
+    <string name="welcome_tagline_2">阅读。思考。绽放。</string>
+    <string name="welcome_tagline_3">思想在此交织。</string>
+    <string name="welcome_tagline_4">生长不息。</string>
+    <string name="welcome_tagline_5">跟随蓝色链接。</string>
     <string name="welcome_open">打开</string>
     <string name="welcome_new">新建</string>
     <string name="welcome_browse">浏览</string>

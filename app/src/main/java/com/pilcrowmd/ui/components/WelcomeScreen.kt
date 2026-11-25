@@ -97,6 +97,7 @@ import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 import com.pilcrowmd.viewmodel.RecentFileUi
+import kotlin.random.Random
 
 /**
  * Test handle for the hedera mark. It is decorative — no text, no content description — and a golden
@@ -285,6 +286,8 @@ fun WelcomeScreen(
     onRemoveRecent: (Uri) -> Unit = {},
     onClearRecents: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    /** Which of [TAGLINES] sits under the wordmark. The app passes [launchTagline]. */
+    tagline: Int = 0,
     /**
      * M-177: the one-time rating card. Decided in the ViewModel; false by default, so every
      * existing call site and golden renders exactly as before.
@@ -552,7 +555,7 @@ fun WelcomeScreen(
                                         Spacer(Modifier.height(16.dp))
 
                                         Text(
-                                            text = stringResource(R.string.welcome_tagline),
+                                            text = stringResource(TAGLINES[tagline.mod(TAGLINES.size)]),
                                             fontFamily = sourceSerif4Family,
                                             fontSize = 16.sp,
                                             color = c.secondaryText,
@@ -775,6 +778,18 @@ private fun PromptSlot(showRatingCard: Boolean, onRatingNotNow: () -> Unit, onRa
     Spacer(Modifier.height(20.dp))
     RatingCard(onNotNow = onRatingNotNow, onRate = onRatingRate)
 }
+
+/** The subtitles under the wordmark. One shows per app start. */
+private val TAGLINES = listOf(
+    R.string.welcome_tagline,
+    R.string.welcome_tagline_2,
+    R.string.welcome_tagline_3,
+    R.string.welcome_tagline_4,
+    R.string.welcome_tagline_5,
+)
+
+/** This app start's subtitle: drawn once per process, so it stays put while the app is open. */
+val launchTagline: Int by lazy { Random.nextInt(TAGLINES.size) }
 
 /** The welcome actions, in reading order: Open, New, Browse, Vaults, two by two. */
 private const val ACTION_COUNT = 4

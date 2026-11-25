@@ -145,6 +145,10 @@
     <string name="welcome_loading_last_document">Ihr letztes Dokument wird geöffnet…</string>
     <string name="welcome_last_file_not_reopened">Ihre letzte Datei wurde nicht erneut geöffnet, weil sie sich nicht sauber öffnen ließ.</string>
     <string name="welcome_tagline">Wo Ideen Wurzeln schlagen.</string>
+    <string name="welcome_tagline_2">Lesen. Nachdenken. Aufblühen.</string>
+    <string name="welcome_tagline_3">Wo Gedanken sich verweben.</string>
+    <string name="welcome_tagline_4">Wachse ohne Grenzen.</string>
+    <string name="welcome_tagline_5">Folge dem blauen Link.</string>
     <string name="welcome_open">Öffnen</string>
     <string name="welcome_new">Neu</string>
     <string name="welcome_browse">Durchsuchen</string>
