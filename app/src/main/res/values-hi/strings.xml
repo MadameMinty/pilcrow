@@ -357,4 +357,9 @@
     <string name="note_link_not_found">नोट नहीं मिला: %1$s</string>
     <string name="footnote_marker">फ़ुटनोट %1$s</string>
     <string name="footnote_sheet_close">बंद करें</string>
+    <string name="settings_full_screen">फ़ुल स्क्रीन</string>
+    <string name="settings_full_screen_summary">टॉप बार और नेविगेशन बार छिपाएं</string>
+    <string name="settings_full_screen_in_read">रीडिंग मोड</string>
+    <string name="settings_full_screen_in_hybrid">हाइब्रिड मोड</string>
+    <string name="settings_code_ligatures_none">%1$s में लिगेचर नहीं हैं</string>
 </resources>

@@ -383,4 +383,9 @@
     <string name="note_link_not_found">Нотатку не знайдено: %1$s</string>
     <string name="footnote_marker">Виноска %1$s</string>
     <string name="footnote_sheet_close">Закрити</string>
+    <string name="settings_full_screen">На весь екран</string>
+    <string name="settings_full_screen_summary">Ховати верхню та навігаційну панелі</string>
+    <string name="settings_full_screen_in_read">Режим читання</string>
+    <string name="settings_full_screen_in_hybrid">Гібридний режим</string>
+    <string name="settings_code_ligatures_none">%1$s не має лігатур</string>
 </resources>

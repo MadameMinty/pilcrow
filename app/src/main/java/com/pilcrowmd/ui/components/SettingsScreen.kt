@@ -271,10 +271,10 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SizeControl(scale = editorFontScale, onChange = onEditorFontScaleChanged)
             Spacer(Modifier.height(8.dp))
-            // Live sample in the selected mono font, sized to the editor scale; its punctuation shows how
-            // distinct ; : / = read at that size.
+            // Live sample in the selected mono font, sized to the editor scale; its zero and punctuation show how
+            // distinct 0 ( ) ; / & ? read at that size, and <- whether ligatures are drawn.
             FontSizeSample(
-                text = "var x = 42; // question: answer",
+                text = "let answer = (42 + 0); // <- & question?",
                 family = CodeFonts.byId(codeFontId).family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
                 fontFeatureSettings = codeFontFeatures(codeLigatures),

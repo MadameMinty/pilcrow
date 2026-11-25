@@ -66,6 +66,8 @@ data class CodeFont(
     @StringRes val displayNameRes: Int,
     @FontRes val regular: Int,
     @FontRes val bold: Int,
+    /** The font draws `->` and `!=` as single symbols (an OpenType `calt` or `liga` feature). */
+    val hasLigatures: Boolean,
 ) {
     val family: FontFamily = FontFamily(
         Font(regular, FontWeight.Normal),
@@ -80,6 +82,7 @@ object CodeFonts {
         displayNameRes = R.string.render_code_font_jetbrains_mono,
         regular = R.font.jetbrains_mono_regular,
         bold = R.font.jetbrains_mono_bold,
+        hasLigatures = true,
     )
 
     val IBM_PLEX_MONO = CodeFont(
@@ -87,6 +90,7 @@ object CodeFonts {
         displayNameRes = R.string.render_code_font_ibm_plex_mono,
         regular = R.font.ibm_plex_mono_regular,
         bold = R.font.ibm_plex_mono_bold,
+        hasLigatures = false,
     )
 
     val ALL = listOf(JETBRAINS_MONO, IBM_PLEX_MONO)

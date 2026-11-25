@@ -370,4 +370,9 @@
     <string name="note_link_not_found">Note introuvable : %1$s</string>
     <string name="footnote_marker">Note de bas de page %1$s</string>
     <string name="footnote_sheet_close">Fermer</string>
+    <string name="settings_full_screen">Plein écran</string>
+    <string name="settings_full_screen_summary">Masquer les barres du haut et de navigation</string>
+    <string name="settings_full_screen_in_read">Mode lecture</string>
+    <string name="settings_full_screen_in_hybrid">Mode hybride</string>
+    <string name="settings_code_ligatures_none">%1$s n\'a pas de ligatures</string>
 </resources>

@@ -370,4 +370,9 @@
     <string name="note_link_not_found">Nota non trovata: %1$s</string>
     <string name="footnote_marker">Nota a piè di pagina %1$s</string>
     <string name="footnote_sheet_close">Chiudi</string>
+    <string name="settings_full_screen">Schermo intero</string>
+    <string name="settings_full_screen_summary">Nascondi la barra superiore e la barra di navigazione</string>
+    <string name="settings_full_screen_in_read">Modalità lettura</string>
+    <string name="settings_full_screen_in_hybrid">Modalità ibrida</string>
+    <string name="settings_code_ligatures_none">%1$s non ha legature</string>
 </resources>

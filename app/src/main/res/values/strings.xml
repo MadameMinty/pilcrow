@@ -699,4 +699,14 @@
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>
+    <!-- Settings card title: the setting that hides the bars. Two switches follow, one per mode. -->
+    <string name="settings_full_screen">Full screen</string>
+    <!-- Under that title: what full screen does, in either mode. -->
+    <string name="settings_full_screen_summary">Hide the top bar and navigation bar</string>
+    <!-- Label of the full-screen switch for Read mode. -->
+    <string name="settings_full_screen_in_read">Reading mode</string>
+    <!-- Label of the full-screen switch for Hybrid mode. -->
+    <string name="settings_full_screen_in_hybrid">Hybrid mode</string>
+    <!-- Under the Code ligatures switch when the chosen code font has none; the switch is then off. %1$s is the font name, e.g. IBM Plex Mono. -->
+    <string name="settings_code_ligatures_none">%1$s has no ligatures</string>
 </resources>
