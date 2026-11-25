@@ -55,8 +55,8 @@ class OpeningModePreferenceTest {
     }
 
     @Test
-    fun `Hybrid by default`() = runBlocking {
-        assertEquals(ViewMode.HYBRID, storage.openingMode.first())
+    fun `Read by default`() = runBlocking {
+        assertEquals(ViewMode.READER, storage.openingMode.first())
     }
 
     @Test
@@ -86,6 +86,6 @@ class OpeningModePreferenceTest {
     @Test
     fun `an unknown stored name falls back to the default`() = runBlocking {
         dataStore.edit { it[stringPreferencesKey("opening_mode")] = "SPLIT" }
-        assertEquals(ViewMode.HYBRID, storage.openingMode.first())
+        assertEquals(ViewMode.READER, storage.openingMode.first())
     }
 }

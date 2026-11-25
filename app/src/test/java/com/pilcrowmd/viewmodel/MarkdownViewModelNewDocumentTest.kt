@@ -196,9 +196,9 @@ class MarkdownViewModelNewDocumentTest {
 
     // ── M-90: the opening mode, by setting ───────────────────────────────────────────
 
-    /** With nothing stored, a document opens in Hybrid: the default of the Opening mode setting. */
+    /** With nothing stored, a document opens in Read: the default of the Opening mode setting. */
     @Test
-    fun defaultOpensADocumentInHybrid() {
+    fun defaultOpensADocumentInTheReader() {
         val vm = vmWith()
         vm.loadFile(mdUri)
         // Barrier on the TERMINAL state, not on the document identity. `loadFile` emits the
@@ -206,7 +206,7 @@ class MarkdownViewModelNewDocumentTest {
         // `mode` mid-load — measured: an earlier version of this test PASSED against a `loadFile`
         // that opened every document in the editor unconditionally (mutation M8).
         vm.awaitSettled("load")
-        assertEquals("the default opening mode is Hybrid", ViewMode.HYBRID, vm.mode.value)
+        assertEquals("the default opening mode is Read", ViewMode.READER, vm.mode.value)
     }
 
     @Test
@@ -246,7 +246,7 @@ class MarkdownViewModelNewDocumentTest {
         awaitValue(ViewMode.EDITOR, "precondition: sitting in the editor") { vm.mode.value }
 
         vm.loadFile(mdUri)
-        // Same terminal barrier, same reason as [defaultOpensADocumentInHybrid].
+        // Same terminal barrier, same reason as [defaultOpensADocumentInTheReader].
         vm.awaitSettled("load")
         assertEquals("Read is chosen, so the document opens in the reader", ViewMode.READER, vm.mode.value)
     }
@@ -317,7 +317,7 @@ class MarkdownViewModelNewDocumentTest {
     fun newDocumentHasNoUriAndOpensInTheEditor() {
         val vm = vmWith()
         vm.newDocument()
-        awaitValue(ViewMode.HYBRID, "a new document opens in Hybrid, the default opening mode") { vm.mode.value }
+        awaitValue(ViewMode.EDITOR, "a new document opens in the editor: Read has nowhere to type") { vm.mode.value }
 
         val doc = vm.currentDocument.value
         assertNotNull("a document is open", doc)
@@ -342,6 +342,17 @@ class MarkdownViewModelNewDocumentTest {
 
         vm.newDocument()
         awaitValue(ViewMode.EDITOR, "the editor - a blank reader shows nothing") { vm.mode.value }
+    }
+
+    /** With Hybrid chosen, a new document opens in Hybrid. */
+    @Test
+    fun newDocumentFollowsAHybridSetting() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.HYBRID) }
+        awaitValue(ViewMode.HYBRID, "setting is Hybrid") { vm.openingMode.value }
+
+        vm.newDocument()
+        awaitValue(ViewMode.HYBRID, "Hybrid, as chosen") { vm.mode.value }
     }
 
     /** With Edit chosen, a new document opens in the editor, not in Hybrid. */

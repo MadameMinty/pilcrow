@@ -23,7 +23,7 @@ enum class ViewMode {
 
     companion object {
         /** The mode a document opens in when no choice is stored. */
-        val DEFAULT_OPENING: ViewMode = HYBRID
+        val DEFAULT_OPENING: ViewMode = READER
 
         /** [valueOf], or null for an unknown or missing name (a preference written by another version). */
         fun fromName(name: String?): ViewMode? = entries.firstOrNull { it.name == name }
