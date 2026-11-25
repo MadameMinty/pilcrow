@@ -40,12 +40,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
@@ -707,11 +711,13 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
 // A null value is "System": the theme follows the system's dark setting.
-private val THEME_LABELS = listOf<Pair<ThemeMode?, Int>>(
-    null to R.string.settings_theme_system,
-    ThemeMode.DARK to R.string.settings_theme_dark,
-    ThemeMode.AMOLED to R.string.settings_theme_amoled,
-    ThemeMode.LIGHT to R.string.settings_theme_light,
+// Icons with no letter in them, so they read the same in every language: a half-filled circle for
+// "follows light or dark", and a solid disc of the same diameter for the pure-black theme.
+private val THEME_CHOICES = listOf<Triple<ThemeMode?, Int, ImageVector>>(
+    Triple(null, R.string.settings_theme_system, Icons.Outlined.Contrast),
+    Triple(ThemeMode.DARK, R.string.settings_theme_dark, Icons.Outlined.DarkMode),
+    Triple(ThemeMode.AMOLED, R.string.settings_theme_amoled, Icons.Filled.Circle),
+    Triple(ThemeMode.LIGHT, R.string.settings_theme_light, Icons.Outlined.LightMode),
 )
 
 // The same words and icons as the toolbar's mode button, so the setting and the button match.
@@ -724,7 +730,7 @@ private val OPENING_MODE_CHOICES = listOf(
 /** The Theme card: the current choice, and a dialog to change it. A null [themeMode] is "System". */
 @Composable
 private fun ThemeRow(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Unit) {
-    val choices = THEME_LABELS.map { (mode, label) -> DialogChoice(mode, stringResource(label)) }
+    val choices = THEME_CHOICES.map { (mode, label, icon) -> DialogChoice(mode, stringResource(label), icon = icon) }
     ChoiceRow(
         title = stringResource(R.string.settings_theme),
         choices = choices,

@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -28,8 +31,16 @@ import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.mdColors
 
-/** One choice of a [ChoiceDialog]: its value and label, the label drawn in [family] if given. */
-internal class DialogChoice<T>(val value: T, val label: String, val family: FontFamily? = null)
+/**
+ * One choice of a [ChoiceDialog]: its value and label, the label drawn in [family] if given, after
+ * [icon] if given. The icon is decoration: the label names the choice.
+ */
+internal class DialogChoice<T>(
+    val value: T,
+    val label: String,
+    val family: FontFamily? = null,
+    val icon: ImageVector? = null,
+)
 
 /**
  * A setting's choices as radio rows, built like [LanguageDialog]: choosing a row reports it and
@@ -76,6 +87,14 @@ internal fun <T> ChoiceDialog(
                                     unselectedColor = c.secondaryText,
                                 ),
                             )
+                            choice.icon?.let {
+                                Icon(
+                                    imageVector = it,
+                                    contentDescription = null,
+                                    tint = c.primaryText,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                             Text(text = choice.label, color = c.primaryText, fontFamily = choice.family)
                         }
                     }
