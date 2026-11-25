@@ -219,7 +219,7 @@
     <string name="settings_reading_font">Шрифт читання</string>
     <string name="settings_code_font">Шрифт коду</string>
     <string name="settings_code_ligatures">Лігатури в коді</string>
-    <string name="settings_code_ligatures_summary">Показувати -&gt; і != як один символ</string>
+    <string name="settings_code_ligatures_summary">Об\'єднувати пари на зразок -&gt; і != в один символ</string>
     <string name="settings_reading_text_size">Розмір тексту читання</string>
     <string name="settings_edit_text_size">Розмір тексту коду</string>
     <string name="settings_line_numbers">Номери рядків</string>
