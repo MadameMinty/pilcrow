@@ -66,7 +66,7 @@ class NoHardcodedUiStringsTest {
         val ALLOWED: List<Pair<String, String>> = listOf(
             // Specimen text drawn in the chosen font and in the code font; a fixture, not UI copy.
             "SettingsScreen.kt" to "Sphinx of black quartz",
-            "SettingsScreen.kt" to "var x = 42; // question: answer",
+            "SettingsScreen.kt" to "let answer = (42 + 0); // <- & question?",
             // The "A" glyph on the smaller and larger text buttons; spoken text is a resource.
             "SettingsScreen.kt" to "text = \"A\"",
             // File names offered to the system file picker ("Copy of x.md", "x.pdf"); they become file

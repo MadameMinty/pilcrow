@@ -37,9 +37,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * The size samples under the text size sliders fit their line at 100%, in every font set: neither
- * ends in an ellipsis. A wrapped reading sample's lines sit as far apart as Read mode's. Each is read
- * from its Text's own [TextLayoutResult].
+ * The size samples under the text size sliders are whole at 100%, in every font set: neither ends in
+ * an ellipsis, the reading sample is one line, and the longer code sample is one on a wide phone.
+ * A wrapped reading sample has its lines as far apart as Read mode. Each is read from its Text.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -82,13 +82,26 @@ class SettingsSampleFitTest {
         assertEquals("'$sample' is cut off", emptyList<String>(), cut)
     }
 
+    /** The code sample is 40 characters: one line from about 400 dp of screen, two whole lines below. */
+    private fun assertCodeSampleWrapsWhole(maxLines: Int) {
+        show()
+        val layout = layoutOf(CODE_SAMPLE)
+        assertTrue("${layout.lineCount} lines", layout.lineCount <= maxLines)
+        assertEquals(CODE_SAMPLE.length, layout.getLineEnd(layout.lineCount - 1))
+        assertTrue("cut off", (0 until layout.lineCount).none { layout.isLineEllipsized(it) })
+    }
+
     @Test
     @Config(qualifiers = "w360dp-h800dp-night-xxhdpi", fontScale = 1.0f)
-    fun theCodeSampleFitsA360dpScreen() = assertFitsInEveryFontSet(CODE_SAMPLE)
+    fun theCodeSampleWrapsWholeOnA360dpScreen() = assertCodeSampleWrapsWhole(maxLines = 2)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi", fontScale = 1.0f)
+    fun theCodeSampleFitsOneLineOnA411dpScreen() = assertCodeSampleWrapsWhole(maxLines = 1)
 
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = LARGER_SYSTEM_FONT)
-    fun theCodeSampleFitsA384dpScreenWithLargerSystemFont() = assertFitsInEveryFontSet(CODE_SAMPLE)
+    fun theCodeSampleWrapsWholeOnA384dpScreenWithLargerSystemFont() = assertCodeSampleWrapsWhole(maxLines = 2)
 
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi", fontScale = 1.0f)
@@ -156,7 +169,7 @@ class SettingsSampleFitTest {
         const val LARGEST_SCALE = 1.6f
 
         const val READING_SAMPLE = "Sphinx of black quartz, judge my vow!"
-        const val CODE_SAMPLE = "var x = 42; // question: answer"
+        const val CODE_SAMPLE = "let answer = (42 + 0); // <- & question?"
 
         /** One step up from the default system font size. */
         const val LARGER_SYSTEM_FONT = 1.15f
