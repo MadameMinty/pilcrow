@@ -154,7 +154,7 @@
     <string name="format_table_column">Стовпець</string>
     <string name="welcome_loading_last_document">Відкриваємо ваш останній документ…</string>
     <string name="welcome_last_file_not_reopened">Ваш останній файл не відкрито повторно, бо він не відкрився належним чином.</string>
-    <string name="welcome_tagline">Гарне читання Markdown</string>
+    <string name="welcome_tagline">Де ідеї пускають коріння.</string>
     <string name="welcome_open">Відкрити</string>
     <string name="welcome_new">Створити</string>
     <string name="welcome_browse">Огляд</string>
@@ -255,7 +255,7 @@
     <string name="settings_about_title">Про Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_based_on">На основі %1$s від %2$s</string>
-    <string name="settings_about_description">Нативний засіб читання та редагування Markdown для Android.</string>
+    <string name="settings_about_description">Засіб читання та редагування Markdown для Android.</string>
     <string name="settings_built_with">Створено з</string>
     <string name="settings_credit_markwon">Markwon: відображення Markdown (Apache-2.0)</string>
     <string name="settings_credit_prism4j">Prism4j: підсвічування синтаксису (Apache-2.0)</string>

@@ -94,7 +94,7 @@ class WelcomeOpenButtonPositionTest {
     /**
      * At OS font 2.0 the six-recents rule alone leaves no gap, which would start the wordmark at the
      * top of the screen, under the settings gear. The gap has a floor at the gear button's bottom
-     * edge instead: the wordmark starts there for every count, and Open sits at 296.5 dp.
+     * edge instead: the wordmark starts there for every count, and Open sits at 258.1 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi", fontScale = 2.0f)
@@ -151,7 +151,7 @@ class WelcomeOpenButtonPositionTest {
 
     private companion object {
         const val S24_PLUS_OPEN_TOP_DP = 225.4f
-        const val LARGE_TEXT_OPEN_TOP_DP = 296.5f
+        const val LARGE_TEXT_OPEN_TOP_DP = 258.1f
 
         /** The recent rows the lead gap is sized for (`RESERVED_RECENT_ROWS`). */
         const val SIX = 6

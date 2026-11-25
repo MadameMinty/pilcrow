@@ -149,7 +149,7 @@
     <string name="format_table_column">Colonna</string>
     <string name="welcome_loading_last_document">Apertura dell\'ultimo documento…</string>
     <string name="welcome_last_file_not_reopened">L\'ultimo file non è stato riaperto perché non si era aperto correttamente.</string>
-    <string name="welcome_tagline">Markdown bello da leggere</string>
+    <string name="welcome_tagline">Dove le idee mettono radici.</string>
     <string name="welcome_open">Apri</string>
     <string name="welcome_new">Nuovo</string>
     <string name="welcome_browse">Sfoglia</string>
@@ -249,7 +249,7 @@
     <string name="settings_about_title">Informazioni su Hedera</string>
     <string name="settings_about_version">v%1$s</string>
     <string name="settings_about_based_on">Basato su %1$s di %2$s</string>
-    <string name="settings_about_description">App nativa per Android per leggere e scrivere in formato Markdown</string>
+    <string name="settings_about_description">App per Android per leggere e scrivere in formato Markdown</string>
     <string name="settings_built_with">Realizzato con</string>
     <string name="settings_credit_markwon">Markwon: visualizzazione Markdown (Apache-2.0)</string>
     <string name="settings_credit_prism4j">Prism4j: evidenziazione della sintassi (Apache-2.0)</string>

@@ -60,7 +60,7 @@ class WelcomeBrandGapsTest {
         }
         composeRule.waitForIdle()
         val wordmark = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode()
-        val tagline = composeRule.onNodeWithText("Beautiful Markdown Reading").fetchSemanticsNode()
+        val tagline = composeRule.onNodeWithText("Where ideas take root.").fetchSemanticsNode()
         val image = drawContent()
         val density = composeRule.density.density
         val half = (BAND_HALF_WIDTH_DP * density).toInt()
