@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The opening mode and theme choices are each at least 42 dp tall, the opening modes in one row. */
+/** The opening mode choices are each at least 42 dp tall, in one row. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w384dp-h832dp-night-xxxhdpi")
 class SettingsChoiceHeightTest {
@@ -55,15 +55,13 @@ class SettingsChoiceHeightTest {
     }
 
     @Test
-    fun openingModeAndThemeChoicesAreAtLeast42DpTall() {
+    fun openingModeChoicesAreAtLeast42DpTall() {
         show()
         val density = composeRule.activity.resources.displayMetrics.density
         // Below the fold on a long Settings screen; bounds are clipped to what the scroller shows.
         composeRule.onNodeWithText("Hybrid").performScrollTo()
         val modes = listOf("Read", "Edit", "Hybrid").map { choice(it).boundsInRoot }
         assertEquals("the opening modes in one row", 1, modes.map { it.top }.distinct().size)
-        composeRule.onNodeWithText("AMOLED").performScrollTo()
-        val themes = listOf("Dark", "AMOLED", "Light").map { choice(it).boundsInRoot }
-        (modes + themes).forEach { assertTrue("$it at least 42 dp tall", it.height >= 42 * density - 1) }
+        modes.forEach { assertTrue("$it at least 42 dp tall", it.height >= 42 * density - 1) }
     }
 }

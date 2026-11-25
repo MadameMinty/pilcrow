@@ -224,6 +224,8 @@
     <string name="settings_theme">Motyw</string>
     <string name="settings_reading_font">Czcionka do czytania</string>
     <string name="settings_code_font">Czcionka kodu</string>
+    <string name="settings_font_choose_file">Wybierz plik czcionki…</string>
+    <string name="settings_font_file_refused">Tego pliku nie można użyć jako czcionki</string>
     <string name="settings_code_ligatures">Ligatury w kodzie</string>
     <string name="settings_code_ligatures_summary">Łącz pary znaków, np. -&gt; i !=, w jeden symbol</string>
     <string name="settings_code_slashed_zero">Przekreślone zero</string>

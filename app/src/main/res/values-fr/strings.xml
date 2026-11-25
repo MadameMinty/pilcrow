@@ -216,6 +216,8 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_reading_font">Police de lecture</string>
     <string name="settings_code_font">Police du code</string>
+    <string name="settings_font_choose_file">Choisir un fichier de police…</string>
+    <string name="settings_font_file_refused">Ce fichier ne peut pas servir de police</string>
     <string name="settings_code_ligatures">Ligatures du code</string>
     <string name="settings_code_ligatures_summary">Fusionne des paires comme -&gt; et != en un seul symbole</string>
     <string name="settings_code_slashed_zero">Zéro barré</string>

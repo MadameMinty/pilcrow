@@ -10,7 +10,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
@@ -37,7 +36,7 @@ class PlainTextBlockEntry(
         tv.setTextColor(colorScheme.primaryText.toArgb())
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale)
         tv.setLineSpacing(0f, PreviewLineHeightMultiplier)
-        tv.typeface = ResourcesCompat.getFont(context, fontSet.readingRegular)
+        tv.typeface = fontSet.readingTypeface(context)
         return Holder(tv)
     }
 

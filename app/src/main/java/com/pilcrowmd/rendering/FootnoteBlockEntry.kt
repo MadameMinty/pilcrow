@@ -13,7 +13,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.FootnoteDefinitionBlock
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -55,7 +54,7 @@ class FootnoteBlockEntry(
     override fun createHolder(inflater: LayoutInflater, parent: ViewGroup): Holder {
         val holder = Holder(inflater.inflate(R.layout.adapter_footnote, parent, false))
         val noteSize = PilcrowTypography.FOOTNOTE_FONT_SIZE_SP * fontScale
-        val readingFont = ResourcesCompat.getFont(context, fontSet.readingRegular)
+        val readingFont = fontSet.readingTypeface(context)
 
         holder.rule.setBackgroundColor(colorScheme.lightBorder.toArgb())
 
@@ -192,7 +191,7 @@ fun TextView.showFootnoteNote(
     fontScale: Float,
     fontSet: FontSet,
 ) {
-    styleAsFootnoteBody(colorScheme, fontScale, ResourcesCompat.getFont(context, fontSet.readingRegular))
+    styleAsFootnoteBody(colorScheme, fontScale, fontSet.readingTypeface(context))
     try {
         markwon.setParsedMarkdown(this, renderFootnoteBody(markwon, note, colorScheme))
     } catch (e: Exception) {

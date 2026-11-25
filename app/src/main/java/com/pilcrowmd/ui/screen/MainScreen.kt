@@ -121,6 +121,7 @@ import com.pilcrowmd.ui.components.openUpstreamListing
 import com.pilcrowmd.ui.components.rememberUndoRedoState
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.mdColors
@@ -138,6 +139,15 @@ import com.pilcrowmd.viewmodel.RecoveryOffer
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import com.pilcrowmd.viewmodel.openFileLine
 import kotlinx.coroutines.launch
+
+/** What the font file picker offers: font files, and the generic type many file providers give them. */
+private val FONT_FILE_TYPES = arrayOf(
+    "font/*",
+    "application/x-font-ttf",
+    "application/x-font-otf",
+    "application/vnd.ms-opentype",
+    "application/octet-stream",
+)
 
 /**
  * Main screen: toolbar + conditional preview/editor + welcome screen.
@@ -203,8 +213,24 @@ fun MainScreen(
     val codeFontId = viewModel.codeFontId.collectAsStateWithLifecycle()
     val codeLigatures = viewModel.codeLigatures.collectAsStateWithLifecycle()
     val codeSlashedZero = viewModel.codeSlashedZero.collectAsStateWithLifecycle()
-    val fontSet = remember(fontSetId.value, codeFontId.value, codeLigatures.value, codeSlashedZero.value) {
-        FontSets.of(fontSetId.value, codeFontId.value, codeLigatures.value, codeSlashedZero.value)
+    val customReadingFont = viewModel.customReadingFont.collectAsStateWithLifecycle()
+    val customCodeFont = viewModel.customCodeFont.collectAsStateWithLifecycle()
+    val fontSet = remember(
+        fontSetId.value,
+        codeFontId.value,
+        codeLigatures.value,
+        codeSlashedZero.value,
+        customReadingFont.value,
+        customCodeFont.value,
+    ) {
+        FontSets.of(
+            fontSetId.value,
+            codeFontId.value,
+            codeLigatures.value,
+            codeSlashedZero.value,
+            customReadingFont.value,
+            customCodeFont.value,
+        )
     }
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
@@ -231,6 +257,20 @@ fun MainScreen(
     val searchQuery = viewModel.searchQuery.collectAsStateWithLifecycle()
     // Rule 7 (large-documents spec): a search that ran out of memory says so, rather than "0/0" alone.
     val searchMemoryContext = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(viewModel) {
+        viewModel.fontFileRefused.collect {
+            android.widget.Toast.makeText(
+                searchMemoryContext,
+                R.string.settings_font_file_refused,
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+    // The font file picker: one launcher, told which choice it picks for.
+    var fontFileKind by remember { mutableStateOf(FontKind.READING) }
+    val fontFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importCustomFont(fontFileKind, uri)
+    }
     androidx.compose.runtime.LaunchedEffect(viewModel) {
         viewModel.searchOutOfMemory.collect {
             android.widget.Toast.makeText(
@@ -1123,6 +1163,12 @@ fun MainScreen(
                         onCodeLigaturesChanged = { viewModel.setCodeLigatures(it) },
                         codeSlashedZero = codeSlashedZero.value,
                         onCodeSlashedZeroChanged = { viewModel.setCodeSlashedZero(it) },
+                        customReadingFont = customReadingFont.value,
+                        customCodeFont = customCodeFont.value,
+                        onChooseFontFile = { kind ->
+                            fontFileKind = kind
+                            fontFileLauncher.launch(FONT_FILE_TYPES)
+                        },
                         previewFontScale = previewFontScale.value,
                         onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
                         editorFontScale = editorFontScale.value,

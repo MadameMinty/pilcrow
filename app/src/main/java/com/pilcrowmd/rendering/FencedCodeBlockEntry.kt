@@ -27,7 +27,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.pilcrowmd.R
@@ -160,7 +159,7 @@ class FencedCodeBlockEntry(
             // Before the search highlight, which copies the text and so keeps these spans.
             if (piece == null) highlightCode(holder, node) else pieces.highlight(holder, piece)
             holder.codeView.typeface =
-                ResourcesCompat.getFont(context, fontSet.monoRegular)
+                fontSet.monoTypeface(context)
             holder.codeView.fontFeatureSettings = fontSet.codeFeatures
             holder.codeView.setLineSpacing(0f, PreviewLineHeightMultiplier)
             if (piece != null) pieces.join(holder, piece)

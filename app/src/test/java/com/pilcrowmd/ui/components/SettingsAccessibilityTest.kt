@@ -102,16 +102,18 @@ class SettingsAccessibilityTest {
     fun largerTextStepperIsANamedButton() = assertStepper("Larger text", 1.05f)
 
     @Test
-    fun themeOptionsAreRadioButtonsSelectedByTheCurrentTheme() {
+    fun themeRowIsAButtonThatSaysTheThemeAndOpensRadioButtons() {
         show(themeMode = ThemeMode.LIGHT)
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        composeRule.onNode(hasText("Theme") and isButton).assertTextContains("Light").performClick()
         composeRule.onNode(hasText("Light") and isRadio).assertIsSelected()
         composeRule.onNode(hasText("Dark") and isRadio).assertIsNotSelected()
     }
 
     @Test
-    fun fontRowsAreDropDownButtonsThatSayTheChosenFont() {
+    fun fontRowsAreButtonsThatSayTheChosenFont() {
         show(fontSetId = "book", codeFontId = "jetbrains_mono")
-        val isDropDown = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)
+        val isDropDown = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
         composeRule.onNode(hasText("Reading font") and isDropDown).assertTextContains("Merriweather")
         composeRule.onNode(hasText("Code font") and isDropDown).assertTextContains("JetBrains Mono")
     }
