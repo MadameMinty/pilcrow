@@ -241,6 +241,7 @@
     <string name="settings_theme_dark">गहरा</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_system">सिस्टम</string>
     <string name="settings_smaller_text">छोटा टेक्स्ट</string>
     <string name="settings_larger_text">बड़ा टेक्स्ट</string>
     <string name="settings_percent">%1$d%%</string>

@@ -247,6 +247,7 @@
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_system">Sistema</string>
     <string name="settings_smaller_text">Testo più piccolo</string>
     <string name="settings_larger_text">Testo più grande</string>
     <string name="settings_percent">%1$d%%</string>

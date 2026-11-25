@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
@@ -142,6 +143,9 @@ fun SettingsScreen(
     onFullScreenHybridChanged: (Boolean) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DARK,
     onThemeSelected: (ThemeMode) -> Unit = {},
+    /** The "System" theme choice is on: the theme follows the system's dark setting, not [themeMode]. */
+    themeFollowsSystem: Boolean = false,
+    onFollowSystemTheme: () -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
     onPdfColorsSelected: (PdfColors) -> Unit = {},
     appLanguage: AppLanguage = AppLanguage.SYSTEM,
@@ -221,7 +225,10 @@ fun SettingsScreen(
         SettingsCard {
             SettingsCardTitle(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(8.dp))
-            ThemeOptionGroup(themeMode = themeMode, onThemeSelected = onThemeSelected)
+            ThemeOptionGroup(
+                themeMode = themeMode.takeUnless { themeFollowsSystem },
+                onThemeSelected = { it?.let(onThemeSelected) ?: onFollowSystemTheme() },
+            )
         }
 
         CardGap()
@@ -677,7 +684,9 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 /** One option of a radio-style card row: an icon, a label and the value it stands for. */
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
-private val THEME_CHOICES = listOf(
+// A null value is "System": the theme follows the system's dark setting.
+private val THEME_CHOICES = listOf<Choice<ThemeMode?>>(
+    Choice(Icons.Outlined.BrightnessAuto, R.string.settings_theme_system, null),
     Choice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
     Choice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
     Choice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
@@ -691,7 +700,7 @@ private val OPENING_MODE_CHOICES = listOf(
 )
 
 @Composable
-private fun ThemeOptionGroup(themeMode: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) =
+private fun ThemeOptionGroup(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Unit) =
     OptionGroup(choices = THEME_CHOICES, selected = themeMode, onSelected = onThemeSelected)
 
 /**

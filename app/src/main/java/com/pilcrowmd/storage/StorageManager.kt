@@ -215,9 +215,15 @@ interface StorageManager {
     val themeMode: Flow<ThemeMode>
 
     /**
-     * Persist the selected theme mode.
+     * Persist the selected theme mode, and stop following the system's dark setting.
      */
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Whether the theme follows the system's dark setting instead of [themeMode]. Default: false. */
+    val themeFollowsSystem: Flow<Boolean>
+
+    /** Follow the system's dark setting. [setThemeMode] ends it. */
+    suspend fun followSystemTheme()
 
     /**
      * M-93: folders whose "show this note's pictures" banner the user answered with "Not now", by

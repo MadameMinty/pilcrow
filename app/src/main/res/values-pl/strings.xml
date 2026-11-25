@@ -255,6 +255,7 @@
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_system">Systemowy</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>
     <string name="settings_larger_text">Większy tekst</string>
     <string name="settings_percent">%1$d%%</string>
