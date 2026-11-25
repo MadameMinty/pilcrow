@@ -149,7 +149,11 @@
     <string name="format_table_column">Colonna</string>
     <string name="welcome_loading_last_document">Apertura dell\'ultimo documento…</string>
     <string name="welcome_last_file_not_reopened">L\'ultimo file non è stato riaperto perché non si era aperto correttamente.</string>
-    <string name="welcome_tagline">Dove le idee mettono radici.</string>
+    <string name="welcome_tagline">Dove germogliano le idee.</string>
+    <string name="welcome_tagline_2">Leggere. Riflettere. Fiorire.</string>
+    <string name="welcome_tagline_3">Dove i pensieri si intrecciano.</string>
+    <string name="welcome_tagline_4">Cresci senza limiti.</string>
+    <string name="welcome_tagline_5">Segui il link blu.</string>
     <string name="welcome_open">Apri</string>
     <string name="welcome_new">Nuovo</string>
     <string name="welcome_browse">Sfoglia</string>

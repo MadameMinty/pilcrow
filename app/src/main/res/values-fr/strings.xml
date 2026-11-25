@@ -150,6 +150,10 @@
     <string name="welcome_loading_last_document">Ouverture de votre dernier document…</string>
     <string name="welcome_last_file_not_reopened">Votre dernier fichier n\'a pas été rouvert car il ne s\'est pas ouvert correctement.</string>
     <string name="welcome_tagline">Là où les idées prennent racine.</string>
+    <string name="welcome_tagline_2">Lire. Réfléchir. S\'épanouir.</string>
+    <string name="welcome_tagline_3">Là où les pensées s\'entrelacent.</string>
+    <string name="welcome_tagline_4">Grandir sans limites.</string>
+    <string name="welcome_tagline_5">Suis le lien bleu.</string>
     <string name="welcome_open">Ouvrir</string>
     <string name="welcome_new">Nouveau</string>
     <string name="welcome_browse">Parcourir</string>

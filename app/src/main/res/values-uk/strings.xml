@@ -154,7 +154,11 @@
     <string name="format_table_column">Стовпець</string>
     <string name="welcome_loading_last_document">Відкриваємо ваш останній документ…</string>
     <string name="welcome_last_file_not_reopened">Ваш останній файл не відкрито повторно, бо він не відкрився належним чином.</string>
-    <string name="welcome_tagline">Де ідеї пускають коріння.</string>
+    <string name="welcome_tagline">Де проростають ідеї.</string>
+    <string name="welcome_tagline_2">Читай. Розмірковуй. Розквітай.</string>
+    <string name="welcome_tagline_3">Де переплітаються думки.</string>
+    <string name="welcome_tagline_4">Зростай без меж.</string>
+    <string name="welcome_tagline_5">Іди за синім посиланням.</string>
     <string name="welcome_open">Відкрити</string>
     <string name="welcome_new">Створити</string>
     <string name="welcome_browse">Огляд</string>

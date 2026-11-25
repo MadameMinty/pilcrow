@@ -111,6 +111,7 @@ import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
 import com.pilcrowmd.ui.components.Tooltip
 import com.pilcrowmd.ui.components.WelcomeScreen
+import com.pilcrowmd.ui.components.launchTagline
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
 import com.pilcrowmd.ui.components.openStoreListing
@@ -1233,6 +1234,7 @@ fun MainScreen(
                                 onRemoveRecent = { uri -> viewModel.removeRecent(uri) },
                                 onClearRecents = { viewModel.clearRecents() },
                                 onOpenSettings = { showSettings = true },
+                                tagline = launchTagline,
                                 showRatingCard = ratingCardVisible.value,
                                 onRatingNotNow = { prompts.dismissRatingCard() },
                                 onRatingRate = {
