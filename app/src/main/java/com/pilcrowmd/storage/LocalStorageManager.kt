@@ -141,6 +141,7 @@ class LocalStorageManager(
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val themeFollowsSystemKey = booleanPreferencesKey("theme_follows_system")
+    private val systemNightThemeKey = stringPreferencesKey("theme_system_night")
     private val seenHintsKey = stringSetPreferencesKey("seen_hints")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
@@ -443,9 +444,17 @@ class LocalStorageManager(
         }
     }
 
-    override suspend fun followSystemTheme() {
-        dataStore.edit { prefs -> prefs[themeFollowsSystemKey] = true }
+    override suspend fun followSystemTheme(night: ThemeMode) {
+        dataStore.edit { prefs ->
+            prefs[themeFollowsSystemKey] = true
+            prefs[systemNightThemeKey] = night.name
+        }
     }
+
+    // Anything but AMOLED, a missing value included, is Dark: Light is not a night theme.
+    override val systemNightTheme: Flow<ThemeMode> = dataStore.data.map { prefs ->
+        if (prefs[systemNightThemeKey] == ThemeMode.AMOLED.name) ThemeMode.AMOLED else ThemeMode.DARK
+    }.distinctUntilChanged()
 
     override val seenHints: Flow<Set<String>> = dataStore.data.map { prefs ->
         prefs[seenHintsKey].orEmpty()

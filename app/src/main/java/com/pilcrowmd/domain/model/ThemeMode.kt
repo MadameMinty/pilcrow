@@ -11,10 +11,15 @@ enum class ThemeMode {
 
 /**
  * The theme on screen: [chosen], or with [followSystem] the one that matches the system's dark
- * setting ([systemDark]): Dark or Light.
+ * setting ([systemDark]): [night] (Dark or AMOLED) when it is on, Light when it is off.
  */
-fun effectiveTheme(chosen: ThemeMode, followSystem: Boolean, systemDark: Boolean): ThemeMode = when {
+fun effectiveTheme(
+    chosen: ThemeMode,
+    followSystem: Boolean,
+    systemDark: Boolean,
+    night: ThemeMode = ThemeMode.DARK,
+): ThemeMode = when {
     !followSystem -> chosen
-    systemDark -> ThemeMode.DARK
+    systemDark -> night
     else -> ThemeMode.LIGHT
 }

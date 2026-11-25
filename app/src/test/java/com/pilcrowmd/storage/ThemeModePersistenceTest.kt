@@ -67,12 +67,18 @@ class ThemeModePersistenceTest {
         assertEquals("a new install follows the system", true, first.themeFollowsSystem.first())
         first.setThemeMode(ThemeMode.AMOLED)
         assertEquals("a picked theme ends it", false, first.themeFollowsSystem.first())
-        first.followSystemTheme()
+        assertEquals(
+            "Dark is the night theme until AMOLED is asked for",
+            ThemeMode.DARK,
+            first.systemNightTheme.first(),
+        )
+        first.followSystemTheme(ThemeMode.AMOLED)
 
         scopes.single().coroutineContext[Job]!!.cancelAndJoin()
 
         val next = open(file)
         assertEquals(true, next.themeFollowsSystem.first())
+        assertEquals(ThemeMode.AMOLED, next.systemNightTheme.first())
         assertEquals(ThemeMode.AMOLED, next.themeMode.first())
         next.setThemeMode(ThemeMode.LIGHT)
         assertEquals(false, next.themeFollowsSystem.first())

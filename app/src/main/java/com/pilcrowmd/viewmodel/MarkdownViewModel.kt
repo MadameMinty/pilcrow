@@ -556,6 +556,10 @@ constructor(
     val themeFollowsSystem: StateFlow<Boolean> = storage.themeFollowsSystem
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** The dark side of the "System" choices: Dark or AMOLED. */
+    val systemNightTheme: StateFlow<ThemeMode> = storage.systemNightTheme
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
+
     /** The ids of the one-time hints already seen. Null until read, so none flashes up. */
     val seenHints: StateFlow<Set<String>?> = storage.seenHints
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -569,7 +573,7 @@ constructor(
 
     /** The theme on screen. */
     val themeMode: StateFlow<ThemeMode> =
-        combine(storage.themeMode, storage.themeFollowsSystem, systemDark, ::effectiveTheme)
+        combine(storage.themeMode, storage.themeFollowsSystem, systemDark, storage.systemNightTheme, ::effectiveTheme)
             .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
     // Recent files, annotated with current permission availability.
@@ -2513,8 +2517,8 @@ constructor(
         viewModelScope.launch { storage.setThemeMode(mode) }
     }
 
-    fun followSystemTheme() {
-        viewModelScope.launch { storage.followSystemTheme() }
+    fun followSystemTheme(night: ThemeMode) {
+        viewModelScope.launch { storage.followSystemTheme(night) }
     }
 
     fun setSystemDark(dark: Boolean) {
@@ -2641,7 +2645,12 @@ constructor(
                     uri,
                     slot.renderMode.value,
                     storage.pdfColors.first(),
-                    effectiveTheme(storage.themeMode.first(), storage.themeFollowsSystem.first(), systemDark.value),
+                    effectiveTheme(
+                        storage.themeMode.first(),
+                        storage.themeFollowsSystem.first(),
+                        systemDark.value,
+                        storage.systemNightTheme.first(),
+                    ),
                     // The note's own address, so its relative pictures resolve whichever mode is on screen.
                     slot.document.value?.uri,
                     FontSets.of(

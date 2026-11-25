@@ -259,6 +259,7 @@
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Світла</string>
     <string name="settings_theme_system">Системна</string>
+    <string name="settings_theme_system_with">%1$s (%2$s)</string>
     <string name="settings_smaller_text">Менший текст</string>
     <string name="settings_larger_text">Більший текст</string>
     <string name="settings_percent">%1$d%%</string>
