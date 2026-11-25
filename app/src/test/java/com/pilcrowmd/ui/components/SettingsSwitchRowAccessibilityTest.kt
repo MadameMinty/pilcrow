@@ -141,8 +141,8 @@ class SettingsSwitchRowAccessibilityTest {
         const val LINE_NUMBERS = "Line numbers"
         const val WRAP = "Wrap long lines in code blocks"
         const val FORMATTING_BAR = "Show formatting bar"
-        const val FULL_SCREEN = "Full-screen reading"
-        const val FULL_SCREEN_HYBRID = "Full-screen Hybrid"
+        const val FULL_SCREEN = "Reading mode"
+        const val FULL_SCREEN_HYBRID = "Hybrid mode"
         const val SWIPE_HINT = "Swipe in from the top or bottom edge"
         const val LIGATURES = "Code ligatures"
     }

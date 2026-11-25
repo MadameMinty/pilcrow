@@ -56,8 +56,8 @@ import org.robolectric.Shadows.shadowOf
 import java.io.IOException
 
 /**
- * S8-A43: the Settings switch "Full-screen reading" reaches the ViewModel, and from there the
- * reader; "Full-screen Hybrid" likewise reaches Hybrid mode, and neither reaches the other's mode.
+ * S8-A43: the Full screen switch "Reading mode" in Settings reaches the ViewModel, and from there the
+ * reader; "Hybrid mode" likewise reaches Hybrid mode, and neither reaches the other's mode.
  * S8-A41 shipped with the screen, the policy and the stored value each tested alone and nothing
  * joining them, so a switch wired to nothing passed the whole gate.
  *
@@ -187,7 +187,7 @@ class MainScreenFullScreenSwitchTest {
         showMainScreen(vm)
         assertEquals("precondition: the switch starts off", false, vm.fullScreenReading.value)
 
-        switchOnAndOpenTheNote(vm, "Full-screen reading") { vm.fullScreenReading.value }
+        switchOnAndOpenTheNote(vm, "Reading mode") { vm.fullScreenReading.value }
         assertTrue("the reader still shows the top bar with the switch on", !moreActionsShown())
         assertEquals("the Hybrid switch is its own", false, vm.fullScreenHybrid.value)
     }
@@ -198,7 +198,7 @@ class MainScreenFullScreenSwitchTest {
         showMainScreen(vm)
         assertEquals("precondition: the switch starts off", false, vm.fullScreenHybrid.value)
 
-        switchOnAndOpenTheNote(vm, "Full-screen Hybrid") { vm.fullScreenHybrid.value }
+        switchOnAndOpenTheNote(vm, "Hybrid mode") { vm.fullScreenHybrid.value }
         assertEquals(ViewMode.HYBRID, vm.mode.value)
         assertTrue("Hybrid still shows the top bar with its switch on", !moreActionsShown())
         assertEquals("the reading switch is its own", false, vm.fullScreenReading.value)
@@ -232,7 +232,7 @@ class MainScreenFullScreenSwitchTest {
     fun fullScreenHybridPutsTheFormattingBarAtTheBottomEdgeAndOnTheKeyboard() {
         val vm = viewModel(openingMode = ViewMode.HYBRID)
         showMainScreen(vm)
-        switchOnAndOpenTheNote(vm, "Full-screen Hybrid") { vm.fullScreenHybrid.value }
+        switchOnAndOpenTheNote(vm, "Hybrid mode") { vm.fullScreenHybrid.value }
         assertEquals(ViewMode.HYBRID, vm.mode.value)
         assertEquals("the bar ends at the bottom edge", 0f, undoGapToBottom(), PX_TOLERANCE)
 
@@ -249,7 +249,7 @@ class MainScreenFullScreenSwitchTest {
         val vm = viewModel(openingMode = ViewMode.HYBRID)
         showMainScreen(vm)
 
-        switchOnAndOpenTheNote(vm, "Full-screen reading") { vm.fullScreenReading.value }
+        switchOnAndOpenTheNote(vm, "Reading mode") { vm.fullScreenReading.value }
         assertEquals(ViewMode.HYBRID, vm.mode.value)
         assertTrue("Hybrid lost its top bar to the reading switch", moreActionsShown())
     }

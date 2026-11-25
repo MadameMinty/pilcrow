@@ -65,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -97,6 +98,7 @@ import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
@@ -241,20 +243,12 @@ fun SettingsScreen(
                     )
                 }
             }
-        }
-
-        CardGap()
-        SettingsCard {
-            CodeFontPicker(codeFontId = codeFontId, onCodeFontSelected = onCodeFontSelected)
-            Spacer(Modifier.height(4.dp))
-            CodeLigaturesRow(codeLigatures = codeLigatures, onCodeLigaturesChanged = onCodeLigaturesChanged)
-        }
-
-        CardGap()
-        SettingsCard {
-            CardTitle(stringResource(R.string.settings_reading_text_size))
-            Spacer(Modifier.height(4.dp))
-            SizeControl(scale = previewFontScale, onChange = onPreviewFontScaleChanged)
+            Spacer(Modifier.height(8.dp))
+            SizeControl(
+                name = stringResource(R.string.settings_reading_text_size),
+                scale = previewFontScale,
+                onChange = onPreviewFontScaleChanged,
+            )
             Spacer(Modifier.height(8.dp))
             // Live sample in the selected reading font, sized and line-spaced as Read mode's prose.
             FontSizeSample(
@@ -265,52 +259,39 @@ fun SettingsScreen(
             )
         }
 
+        // Everything about code in one card: its font, its size with a sample, ligatures, line numbers.
         CardGap()
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_edit_text_size))
-            Spacer(Modifier.height(4.dp))
-            SizeControl(scale = editorFontScale, onChange = onEditorFontScaleChanged)
+            val codeFont = CodeFonts.byId(codeFontId)
+            CodeFontPicker(codeFontId = codeFontId, onCodeFontSelected = onCodeFontSelected)
+            Spacer(Modifier.height(8.dp))
+            SizeControl(
+                name = stringResource(R.string.settings_edit_text_size),
+                scale = editorFontScale,
+                onChange = onEditorFontScaleChanged,
+            )
             Spacer(Modifier.height(8.dp))
             // Live sample in the selected mono font, sized to the editor scale; its zero and punctuation show how
             // distinct 0 ( ) ; / & ? read at that size, and <- whether ligatures are drawn.
             FontSizeSample(
                 text = "let answer = (42 + 0); // <- & question?",
-                family = CodeFonts.byId(codeFontId).family,
+                family = codeFont.family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
                 fontFeatureSettings = codeFontFeatures(codeLigatures),
             )
-        }
-
-        CardGap()
-        SettingsCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(value = lineNumbersEnabled, role = Role.Switch, onValueChange = onLineNumbersChanged),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_line_numbers))
-                    Text(
-                        text = stringResource(R.string.settings_line_numbers_summary),
-                        color = c.secondaryText,
-                        fontSize = 12.sp,
-                    )
-                }
-                Switch(
-                    checked = lineNumbersEnabled,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            CodeLigaturesRow(
+                codeLigatures = codeLigatures,
+                onCodeLigaturesChanged = onCodeLigaturesChanged,
+                // A font with no ligatures has nothing to switch: the row is off and says so.
+                fontWithout = stringResource(codeFont.displayNameRes).takeUnless { codeFont.hasLigatures },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_line_numbers),
+                summary = stringResource(R.string.settings_line_numbers_summary),
+                checked = lineNumbersEnabled,
+                onCheckedChange = onLineNumbersChanged,
+            )
         }
 
         // M-90: a setting, not a per-session toggle. That distinction was made in public when the
@@ -405,23 +386,25 @@ fun SettingsScreen(
         }
 
         CardGap()
-        // S8-A41: off by default, so reading looks exactly as before until the reader asks. Hybrid mode
-        // has a switch of its own, off by default too.
+        // S8-A41: off by default, so reading looks exactly as before until the reader asks. One card says
+        // what full screen does; under it a switch for Read and one for Hybrid, each off by default.
         SettingsCard {
+            CardTitle(stringResource(R.string.settings_full_screen))
+            Text(
+                text = stringResource(R.string.settings_full_screen_summary),
+                color = c.secondaryText,
+                fontSize = 12.sp,
+            )
             FullScreenSwitchRow(
-                title = stringResource(R.string.settings_full_screen_reading),
-                summary = stringResource(R.string.settings_full_screen_reading_summary),
+                mode = stringResource(R.string.settings_full_screen_in_read),
                 checked = fullScreenReading,
                 onCheckedChange = onFullScreenReadingChanged,
             )
-            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
             FullScreenSwitchRow(
-                title = stringResource(R.string.settings_full_screen_hybrid),
-                summary = stringResource(R.string.settings_full_screen_hybrid_summary),
+                mode = stringResource(R.string.settings_full_screen_in_hybrid),
                 checked = fullScreenHybrid,
                 onCheckedChange = onFullScreenHybridChanged,
             )
-            Spacer(Modifier.height(FULL_SCREEN_ROW_GAP))
             // Holds for both switches, so it belongs to neither: TalkBack reads it once, after them.
             Text(
                 text = stringResource(R.string.settings_full_screen_reading_hint),
@@ -527,12 +510,9 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun CardGap() = Spacer(Modifier.height(8.dp))
 
-/** Between the two full-screen switches, and between them and their hint. */
-private val FULL_SCREEN_ROW_GAP = 8.dp
-
-/** One of the two full-screen switches: the whole row is the switch, named by [title] and [summary]. */
+/** One mode's full-screen switch: the whole row is the switch, named by its [mode]. */
 @Composable
-private fun FullScreenSwitchRow(title: String, summary: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun FullScreenSwitchRow(mode: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val c = mdColors()
     Row(
         modifier = Modifier
@@ -542,22 +522,53 @@ private fun FullScreenSwitchRow(title: String, summary: String, checked: Boolean
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(text = mode, color = c.primaryText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        SettingSwitch(checked)
+    }
+}
+
+/** A switch setting inside a card that holds more than it: the whole row is the switch. */
+@Composable
+private fun SwitchRow(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val c = mdColors()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .alpha(if (enabled) 1f else DISABLED_ACTION_ALPHA),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(modifier = Modifier.weight(1f)) {
             CardTitle(title)
             Text(text = summary, color = c.secondaryText, fontSize = 12.sp)
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            modifier = Modifier.scale(0.8f),
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = c.primaryText,
-                checkedTrackColor = c.accent,
-                uncheckedThumbColor = c.secondaryText,
-                uncheckedTrackColor = c.secondarySurface,
-            ),
-        )
+        SettingSwitch(checked)
     }
+}
+
+/** The small switch every switch row draws; the row, not the switch, takes the tap. */
+@Composable
+private fun SettingSwitch(checked: Boolean) {
+    val c = mdColors()
+    Switch(
+        checked = checked,
+        onCheckedChange = null,
+        modifier = Modifier.scale(0.8f),
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = c.primaryText,
+            checkedTrackColor = c.accent,
+            uncheckedThumbColor = c.secondaryText,
+            uncheckedTrackColor = c.secondarySurface,
+        ),
+    )
 }
 
 @Composable
@@ -802,9 +813,12 @@ internal fun steppedScale(scale: Float, deltaPct: Int): Float {
     return (nearestFivePct + deltaPct).coerceIn(SCALE_MIN_PCT, SCALE_MAX_PCT).toFloat() / PERCENT
 }
 
-/** Small-A / slider / big-A with a live % readout. The A glyphs step the value. */
+/**
+ * Small-A / slider / big-A with a live % readout. The A glyphs step the value. [name] is what the
+ * slider sets ("Reading text size"): it has no title of its own on screen, so TalkBack reads this.
+ */
 @Composable
-private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
+private fun SizeControl(name: String, scale: Float, onChange: (Float) -> Unit) {
     val c = mdColors()
     val smallerText = stringResource(R.string.settings_smaller_text)
     val largerText = stringResource(R.string.settings_larger_text)
@@ -836,7 +850,10 @@ private fun SizeControl(scale: Float, onChange: (Float) -> Unit) {
                 .height(28.dp)
                 .padding(horizontal = 4.dp)
                 // Speak the percent the readout shows, not the fraction of the range.
-                .semantics { stateDescription = percentText },
+                .semantics {
+                    contentDescription = name
+                    stateDescription = percentText
+                },
             colors = SliderDefaults.colors(
                 thumbColor = c.accent,
                 activeTrackColor = c.accent,
@@ -935,38 +952,27 @@ private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> U
     }
 }
 
-/** The code ligatures switch: one toggleable row, named by its title, as every switch setting. */
+/**
+ * The code ligatures switch. With [fontWithout], the chosen code font's name, that font has no
+ * ligatures: the row is off, shows the switch off, and says which font has none.
+ */
 @Composable
-private fun CodeLigaturesRow(codeLigatures: Boolean, onCodeLigaturesChanged: (Boolean) -> Unit) {
-    val c = mdColors()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .toggleable(value = codeLigatures, role = Role.Switch, onValueChange = onCodeLigaturesChanged),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            CardTitle(stringResource(R.string.settings_code_ligatures))
-            Text(
-                text = stringResource(R.string.settings_code_ligatures_summary),
-                color = c.secondaryText,
-                fontSize = 12.sp,
-            )
-        }
-        Switch(
-            checked = codeLigatures,
-            onCheckedChange = null,
-            modifier = Modifier.scale(0.8f),
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = c.primaryText,
-                checkedTrackColor = c.accent,
-                uncheckedThumbColor = c.secondaryText,
-                uncheckedTrackColor = c.secondarySurface,
-            ),
-        )
-    }
+private fun CodeLigaturesRow(
+    codeLigatures: Boolean,
+    onCodeLigaturesChanged: (Boolean) -> Unit,
+    fontWithout: String? = null,
+) {
+    SwitchRow(
+        title = stringResource(R.string.settings_code_ligatures),
+        summary = if (fontWithout == null) {
+            stringResource(R.string.settings_code_ligatures_summary)
+        } else {
+            stringResource(R.string.settings_code_ligatures_none, fontWithout)
+        },
+        checked = codeLigatures && fontWithout == null,
+        enabled = fontWithout == null,
+        onCheckedChange = onCodeLigaturesChanged,
+    )
 }
 
 /** A generic icon + title + subtitle row card with an optional trailing slot. */
