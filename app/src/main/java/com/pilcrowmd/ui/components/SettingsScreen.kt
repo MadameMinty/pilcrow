@@ -125,6 +125,8 @@ fun SettingsScreen(
     onCodeFontSelected: (String) -> Unit = {},
     codeLigatures: Boolean = true,
     onCodeLigaturesChanged: (Boolean) -> Unit = {},
+    codeSlashedZero: Boolean = false,
+    onCodeSlashedZeroChanged: (Boolean) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
@@ -285,12 +287,12 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(8.dp))
             // Live sample in the selected mono font, sized to the editor scale; its zero and punctuation show how
-            // distinct 0 ( ) ; / & ? read at that size, and <- whether ligatures are drawn.
+            // distinct 0 ( ) ; / & ? read at that size, <- whether ligatures are drawn, and 0 its slash.
             FontSizeSample(
                 text = "let answer = (42 + 0); // <- & question?",
                 family = codeFont.family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
-                fontFeatureSettings = codeFontFeatures(codeLigatures),
+                fontFeatureSettings = codeFontFeatures(codeLigatures, codeSlashedZero),
             )
             Spacer(Modifier.height(4.dp))
             CodeLigaturesRow(
@@ -298,6 +300,12 @@ fun SettingsScreen(
                 onCodeLigaturesChanged = onCodeLigaturesChanged,
                 // A font with no ligatures has nothing to switch: the row is off and says so.
                 fontWithout = stringResource(codeFont.displayNameRes).takeUnless { codeFont.hasLigatures },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_code_slashed_zero),
+                summary = stringResource(R.string.settings_code_slashed_zero_summary),
+                checked = codeSlashedZero,
+                onCheckedChange = onCodeSlashedZeroChanged,
             )
             SwitchRow(
                 title = stringResource(R.string.settings_line_numbers),

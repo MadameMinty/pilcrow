@@ -95,4 +95,17 @@ class SettingsFontCardsTest {
         composeRule.onNode(hasText("Line numbers", substring = true) and isSwitch).performScrollTo().performClick()
         assertEquals(1, lineNumberChanges)
     }
+
+    @Test
+    fun `the slashed zero switch sits in the code card, off until turned`() {
+        var turned: Boolean? = null
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                SettingsScreen(onCodeSlashedZeroChanged = { turned = it }, appVersion = "1.0.0")
+            }
+        }
+        composeRule.onNode(hasText("Slashed zero", substring = true) and isSwitch)
+            .performScrollTo().assertIsOff().performClick()
+        assertEquals(true, turned)
+    }
 }

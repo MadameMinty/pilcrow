@@ -202,8 +202,9 @@ fun MainScreen(
     val fontSetId = viewModel.fontSetId.collectAsStateWithLifecycle()
     val codeFontId = viewModel.codeFontId.collectAsStateWithLifecycle()
     val codeLigatures = viewModel.codeLigatures.collectAsStateWithLifecycle()
-    val fontSet = remember(fontSetId.value, codeFontId.value, codeLigatures.value) {
-        FontSets.of(fontSetId.value, codeFontId.value, codeLigatures.value)
+    val codeSlashedZero = viewModel.codeSlashedZero.collectAsStateWithLifecycle()
+    val fontSet = remember(fontSetId.value, codeFontId.value, codeLigatures.value, codeSlashedZero.value) {
+        FontSets.of(fontSetId.value, codeFontId.value, codeLigatures.value, codeSlashedZero.value)
     }
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
@@ -1120,6 +1121,8 @@ fun MainScreen(
                         onCodeFontSelected = { viewModel.setCodeFont(it) },
                         codeLigatures = codeLigatures.value,
                         onCodeLigaturesChanged = { viewModel.setCodeLigatures(it) },
+                        codeSlashedZero = codeSlashedZero.value,
+                        onCodeSlashedZeroChanged = { viewModel.setCodeSlashedZero(it) },
                         previewFontScale = previewFontScale.value,
                         onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
                         editorFontScale = editorFontScale.value,

@@ -125,6 +125,7 @@ class LocalStorageManager(
     private val fontSetIdKey = stringPreferencesKey("font_set_id")
     private val codeFontIdKey = stringPreferencesKey("code_font_id")
     private val codeLigaturesKey = booleanPreferencesKey("code_ligatures")
+    private val codeSlashedZeroKey = booleanPreferencesKey("code_slashed_zero")
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
@@ -351,6 +352,14 @@ class LocalStorageManager(
 
     override suspend fun setCodeLigatures(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[codeLigaturesKey] = enabled }
+    }
+
+    override val codeSlashedZero: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[codeSlashedZeroKey] ?: false
+    }.distinctUntilChanged()
+
+    override suspend fun setCodeSlashedZero(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[codeSlashedZeroKey] = enabled }
     }
 
     override suspend fun setWrapCodeLines(enabled: Boolean) {

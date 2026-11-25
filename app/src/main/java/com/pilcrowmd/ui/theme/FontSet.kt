@@ -34,6 +34,8 @@ data class FontSet(
     @FontRes val monoRegular: Int,
     @FontRes val monoBold: Int,
     val codeLigatures: Boolean = true,
+    /** Code draws its font's slashed zero (the OpenType `zero` feature). */
+    val codeSlashedZero: Boolean = false,
 ) {
     val readingFamily: FontFamily = FontFamily(
         Font(readingRegular, FontWeight.Normal),
@@ -48,7 +50,7 @@ data class FontSet(
     fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
 
     /** The font features code is drawn with: null keeps the font's defaults, ligatures included. */
-    val codeFeatures: String? get() = codeFontFeatures(codeLigatures)
+    val codeFeatures: String? get() = codeFontFeatures(codeLigatures, codeSlashedZero)
 }
 
 /**
@@ -57,8 +59,17 @@ data class FontSet(
  */
 const val CODE_LIGATURES_OFF = "'liga' 0,'calt' 0,'hlig' 0,'dlig' 0,'clig' 0"
 
-/** The font feature settings for code with [ligatures] on or off; null leaves the font's defaults. */
-fun codeFontFeatures(ligatures: Boolean): String? = if (ligatures) null else CODE_LIGATURES_OFF
+/** The font feature that draws a code font's zero with a slash. */
+const val CODE_SLASHED_ZERO = "'zero' 1"
+
+/**
+ * The font feature settings for code with [ligatures] on or off and its zero slashed or not; null
+ * leaves the font's defaults.
+ */
+fun codeFontFeatures(ligatures: Boolean, slashedZero: Boolean = false): String? =
+    listOfNotNull(CODE_LIGATURES_OFF.takeUnless { ligatures }, CODE_SLASHED_ZERO.takeIf { slashedZero })
+        .joinToString(",")
+        .ifEmpty { null }
 
 /** A bundled monospace font for code. Its name is a proper name, the same in every language. */
 data class CodeFont(
@@ -144,8 +155,13 @@ object FontSets {
 
     /**
      * The fonts the reader, the editor and the PDF draw with: reading font [fontSetId], code font
-     * [codeFontId], its ligatures on or off.
+     * [codeFontId], its ligatures on or off, its zero slashed or not.
      */
-    fun of(fontSetId: String?, codeFontId: String?, codeLigatures: Boolean = true): FontSet =
-        byId(fontSetId).withCode(CodeFonts.byId(codeFontId)).copy(codeLigatures = codeLigatures)
+    fun of(
+        fontSetId: String?,
+        codeFontId: String?,
+        codeLigatures: Boolean = true,
+        codeSlashedZero: Boolean = false,
+    ): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
+        .copy(codeLigatures = codeLigatures, codeSlashedZero = codeSlashedZero)
 }

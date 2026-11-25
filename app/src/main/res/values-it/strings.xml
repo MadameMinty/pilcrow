@@ -218,6 +218,8 @@
     <string name="settings_code_font">Carattere del codice</string>
     <string name="settings_code_ligatures">Legature del codice</string>
     <string name="settings_code_ligatures_summary">Unisce coppie come -&gt; e != in un unico simbolo</string>
+    <string name="settings_code_slashed_zero">Zero barrato</string>
+    <string name="settings_code_slashed_zero_summary">Disegna lo 0 con una barra per distinguerlo dalla O</string>
     <string name="settings_reading_text_size">Dimensione del testo in modalità lettura</string>
     <string name="settings_edit_text_size">Dimensione del testo del codice</string>
     <string name="settings_line_numbers">Numeri di riga</string>

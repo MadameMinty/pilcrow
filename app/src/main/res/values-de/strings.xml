@@ -212,6 +212,8 @@
     <string name="settings_code_font">Codeschrift</string>
     <string name="settings_code_ligatures">Code-Ligaturen</string>
     <string name="settings_code_ligatures_summary">Zeichenpaare wie -&gt; und != zu einem Zeichen verbinden</string>
+    <string name="settings_code_slashed_zero">Durchgestrichene Null</string>
+    <string name="settings_code_slashed_zero_summary">0 mit Schrägstrich zeichnen, zur Unterscheidung von O</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
     <string name="settings_edit_text_size">Textgröße für Code</string>
     <string name="settings_line_numbers">Zeilennummern</string>

@@ -226,6 +226,8 @@
     <string name="settings_code_font">Czcionka kodu</string>
     <string name="settings_code_ligatures">Ligatury w kodzie</string>
     <string name="settings_code_ligatures_summary">Łącz pary znaków, np. -&gt; i !=, w jeden symbol</string>
+    <string name="settings_code_slashed_zero">Przekreślone zero</string>
+    <string name="settings_code_slashed_zero_summary">Rysuj 0 z ukośną kreską, aby odróżnić je od O</string>
     <string name="settings_reading_text_size">Rozmiar tekstu przy czytaniu</string>
     <string name="settings_edit_text_size">Rozmiar tekstu kodu</string>
     <string name="settings_line_numbers">Numery wierszy</string>

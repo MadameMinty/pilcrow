@@ -175,6 +175,12 @@ interface StorageManager {
     /** Persist the code ligatures setting. */
     suspend fun setCodeLigatures(enabled: Boolean)
 
+    /** Whether code draws its zero with a slash. Default: false, the font's own zero. */
+    val codeSlashedZero: Flow<Boolean>
+
+    /** Persist the slashed zero setting. */
+    suspend fun setCodeSlashedZero(enabled: Boolean)
+
     /**
      * Flow of the reader's "Wrap long lines in code blocks" setting. Default: false — long lines
      * side-scroll, as they always have (M-134; the default is a public commitment on issue #8).

@@ -261,6 +261,8 @@ fun MarkdownEditor(
                             editor.setTypefaceText(typeface)
                         }
                         editor.isLigatureEnabled = fontSet.codeLigatures
+                        // After the ligature switch, which sets the paints' features itself.
+                        editor.setFontFeatureSettings(fontSet.codeFeatures)
                     } catch (e: Exception) {
                         Log.w("MarkdownEditor", "Failed to load JetBrains Mono font", e)
                     }

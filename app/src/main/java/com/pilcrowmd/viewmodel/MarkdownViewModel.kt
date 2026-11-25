@@ -509,6 +509,9 @@ constructor(
     val codeLigatures: StateFlow<Boolean> = storage.codeLigatures
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    val codeSlashedZero: StateFlow<Boolean> = storage.codeSlashedZero
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     // Reader code blocks: wrap long lines instead of side-scrolling (default off, M-134).
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -2444,6 +2447,10 @@ constructor(
         viewModelScope.launch { storage.setCodeLigatures(enabled) }
     }
 
+    fun setCodeSlashedZero(enabled: Boolean) {
+        viewModelScope.launch { storage.setCodeSlashedZero(enabled) }
+    }
+
     fun setWrapCodeLines(enabled: Boolean) {
         viewModelScope.launch { storage.setWrapCodeLines(enabled) }
     }
@@ -2605,7 +2612,12 @@ constructor(
                     effectiveTheme(storage.themeMode.first(), storage.themeFollowsSystem.first(), systemDark.value),
                     // The note's own address, so its relative pictures resolve whichever mode is on screen.
                     slot.document.value?.uri,
-                    FontSets.of(storage.fontSetId.first(), storage.codeFontId.first(), storage.codeLigatures.first()),
+                    FontSets.of(
+                        storage.fontSetId.first(),
+                        storage.codeFontId.first(),
+                        storage.codeLigatures.first(),
+                        storage.codeSlashedZero.first(),
+                    ),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()

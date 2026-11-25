@@ -52,4 +52,12 @@ class FontSetsTest {
         assertEquals(CodeFonts.JETBRAINS_MONO, CodeFonts.pairedWith("modern"))
         assertEquals(CodeFonts.JETBRAINS_MONO, CodeFonts.pairedWith(null))
     }
+
+    @Test
+    fun `the slashed zero is one more font feature, alone or after ligatures off`() {
+        assertEquals(null, codeFontFeatures(ligatures = true, slashedZero = false))
+        assertEquals("'zero' 1", codeFontFeatures(ligatures = true, slashedZero = true))
+        assertEquals("$CODE_LIGATURES_OFF,'zero' 1", codeFontFeatures(ligatures = false, slashedZero = true))
+        assertEquals("'zero' 1", FontSets.of("book", "ibm_plex_mono", codeSlashedZero = true).codeFeatures)
+    }
 }
