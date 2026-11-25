@@ -563,21 +563,8 @@ fun WelcomeScreen(
                                     }
                                 },
                             ) {
-                                // The primary action: the picker filtered to text/Markdown.
-                                ActionSquare(
-                                    icon = Icons.Outlined.FileOpen,
-                                    label = stringResource(R.string.welcome_open),
-                                    enabled = !isLoading,
-                                    fill = ActionFill.CREAM,
-                                    onClick = onOpenFile,
-                                )
-                                // M-91: start from nothing, a blank document in the editor.
-                                ActionSquare(
-                                    icon = Icons.Outlined.NoteAdd,
-                                    label = stringResource(R.string.welcome_new),
-                                    enabled = !isLoading,
-                                    onClick = onCreateFile,
-                                )
+                                // Two rows, the lower one nearest the thumb. The two filled squares, Open and
+                                // Vaults, sit on one diagonal; the outlined two, Browse and New, on the other.
                                 // The picker unfiltered: some providers report .md as application/octet-stream, which
                                 // Open's filter hides. Read-only, like Open. Its spoken name says what it lists.
                                 ActionSquare(
@@ -587,6 +574,14 @@ fun WelcomeScreen(
                                     enabled = !isLoading,
                                     onClick = onOpenAnyFile,
                                 )
+                                // The primary action: the picker filtered to text/Markdown.
+                                ActionSquare(
+                                    icon = Icons.Outlined.FileOpen,
+                                    label = stringResource(R.string.welcome_open),
+                                    enabled = !isLoading,
+                                    fill = ActionFill.CREAM,
+                                    onClick = onOpenFile,
+                                )
                                 // M-162b: the Files screen, the folders of notes the user added.
                                 ActionSquare(
                                     icon = Icons.Outlined.Folder,
@@ -594,6 +589,13 @@ fun WelcomeScreen(
                                     enabled = !isLoading,
                                     fill = ActionFill.ACCENT,
                                     onClick = onOpenFiles,
+                                )
+                                // M-91: start from nothing, a blank document in the editor.
+                                ActionSquare(
+                                    icon = Icons.Outlined.NoteAdd,
+                                    label = stringResource(R.string.welcome_new),
+                                    enabled = !isLoading,
+                                    onClick = onCreateFile,
                                 )
                             }
                         }
@@ -791,7 +793,7 @@ private val TAGLINES = listOf(
 /** This app start's subtitle: drawn once per process, so it stays put while the app is open. */
 val launchTagline: Int by lazy { Random.nextInt(TAGLINES.size) }
 
-/** The welcome actions, in reading order: Open, New, Browse, Vaults, two by two. */
+/** The welcome actions, in reading order: Browse, Open, Vaults, New, two by two. */
 private const val ACTION_COUNT = 4
 
 /** The space between the action squares, and the clearance kept under the block. */

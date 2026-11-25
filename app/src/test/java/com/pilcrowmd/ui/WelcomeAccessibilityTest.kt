@@ -67,11 +67,11 @@ class WelcomeAccessibilityTest {
         assertButton(composeRule.onNode(hasText("New") and hasClickAction()))
     }
 
-    /** The square shows "Browse"; TalkBack reads the clearer "Browse all files", and only that. */
+    /** The square shows "Any file"; TalkBack reads the clearer "Open any file", and only that. */
     @Test
     fun browseAllFilesIsAButtonReadAsBrowseAllFiles() {
         show()
-        val browse = composeRule.onNode(hasContentDescription("Browse all files") and hasClickAction())
+        val browse = composeRule.onNode(hasContentDescription("Open any file") and hasClickAction())
         assertButton(browse)
         browse.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
     }

@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The Welcome screen's four actions are equal squares, two by two in reading order (Open, New /
+ * The Welcome screen's four actions are equal squares, two by two in reading order (Browse, Open /
  * Browse, Vaults), and each runs its own action. In portrait the grid sits under the brand and fills
  * the content width; on a wide, short viewport (landscape) it sits beside the brand, below the gear;
  * on a tablet it stops growing and is centered. Geometry is read off the semantics tree, in px,
@@ -52,11 +52,12 @@ class WelcomeActionGridTest {
 
     private fun open() = composeRule.onNodeWithText("Open")
     private fun new() = composeRule.onNodeWithText("New")
-    private fun browse() = composeRule.onNodeWithContentDescription("Browse all files")
+    private fun browse() = composeRule.onNodeWithContentDescription("Open any file")
     private fun vaults() = composeRule.onNodeWithText("Vaults")
     private fun wordmark() = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode()
 
-    private fun squares(): List<SemanticsNode> = listOf(open(), new(), browse(), vaults()).map {
+    /** The squares in reading order: Browse, Open, then Vaults, New. */
+    private fun squares(): List<SemanticsNode> = listOf(browse(), open(), vaults(), new()).map {
         it.fetchSemanticsNode()
     }
 
@@ -69,19 +70,20 @@ class WelcomeActionGridTest {
     private fun assertEqualSquaresTwoByTwo(squares: List<SemanticsNode>): Float {
         val side = squares.first().size.width.toFloat()
         squares.forEach {
-            assertNear("every square as wide as Open", side, it.size.width.toFloat())
+            assertNear("every square as wide as the first", side, it.size.width.toFloat())
             assertNear("every square as tall as it is wide", side, it.size.height.toFloat())
         }
         val o = squares[0]
         val n = squares[1]
         val b = squares[2]
         val v = squares[3]
-        assertNear("New beside Open", o.positionInRoot.y, n.positionInRoot.y)
-        assertNear("Vaults beside Browse", b.positionInRoot.y, v.positionInRoot.y)
-        assertNear("Browse under Open", o.positionInRoot.x, b.positionInRoot.x)
-        assertNear("Vaults under New", n.positionInRoot.x, v.positionInRoot.x)
-        assertTrue("New right of Open", n.positionInRoot.x > o.positionInRoot.x)
-        assertTrue("Browse below Open", b.positionInRoot.y > o.positionInRoot.y)
+        // o, n, b, v: the first row's two squares (Browse, Open), then the second row's (Vaults, New).
+        assertNear("Open beside Browse", o.positionInRoot.y, n.positionInRoot.y)
+        assertNear("New beside Vaults", b.positionInRoot.y, v.positionInRoot.y)
+        assertNear("Vaults under Browse", o.positionInRoot.x, b.positionInRoot.x)
+        assertNear("New under Open", n.positionInRoot.x, v.positionInRoot.x)
+        assertTrue("Open right of Browse", n.positionInRoot.x > o.positionInRoot.x)
+        assertTrue("Vaults below Browse", b.positionInRoot.y > o.positionInRoot.y)
         val gap = n.positionInRoot.x - (o.positionInRoot.x + o.size.width)
         assertNear("rows as far apart as columns", gap, b.positionInRoot.y - (o.positionInRoot.y + o.size.height))
         return gap

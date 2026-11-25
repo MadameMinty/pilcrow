@@ -156,8 +156,8 @@
     <string name="welcome_tagline_5">Suis le lien bleu.</string>
     <string name="welcome_open">Ouvrir</string>
     <string name="welcome_new">Nouveau</string>
-    <string name="welcome_browse">Parcourir</string>
-    <string name="welcome_browse_description">Parcourir tous les fichiers</string>
+    <string name="welcome_browse">Tout fichier</string>
+    <string name="welcome_browse_description">Ouvrir tout fichier</string>
     <string name="welcome_settings_description">Paramètres</string>
     <string name="welcome_clear_recents_title">Effacer les fichiers récents ?</string>
     <string name="welcome_clear_recents_message">Cela supprime toutes les entrées de votre liste Récents. Vos fichiers ne sont pas supprimés.</string>

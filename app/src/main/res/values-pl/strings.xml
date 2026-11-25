@@ -163,8 +163,8 @@
     <string name="welcome_tagline_5">Podążaj za niebieskim linkiem.</string>
     <string name="welcome_open">Otwórz</string>
     <string name="welcome_new">Nowy</string>
-    <string name="welcome_browse">Przeglądaj</string>
-    <string name="welcome_browse_description">Przeglądaj wszystkie pliki</string>
+    <string name="welcome_browse">Dowolny plik</string>
+    <string name="welcome_browse_description">Otwórz dowolny plik</string>
     <string name="welcome_settings_description">Ustawienia</string>
     <string name="welcome_clear_recents_title">Wyczyścić listę ostatnich plików?</string>
     <string name="welcome_clear_recents_message">Wszystkie pozycje znikną z listy „Ostatnie”. Same pliki nie zostaną usunięte.</string>

@@ -5,7 +5,7 @@ package com.pilcrowmd.ui
 
 import android.view.ViewGroup
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 /**
  * **NEW-37b**, the `MainScreen` column's share (`DisplayCutoutPaddingTest` covers the standalone
  * screens). The column is the only padding the welcome screen has, so it is measured through the
- * welcome screen's Open button, whose left edge is a fixed 32 px with no cutout.
+ * welcome screen's Browse square (the first, at the start edge), whose left edge is a fixed 32 px with no cutout.
  *
  * Same fixture rules as `DisplayCutoutPaddingTest`: a LEFT cutout of 136 px and no system-bar
  * insets, dispatched to the Compose host view, with the BEFORE measurement as the control. The
@@ -74,7 +74,7 @@ class MainScreenDisplayCutoutPaddingTest {
     fun theMainScreenColumnKeepsTheWelcomeScreenOutOfTheCutout() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         composeRule.waitForIdle()
-        val before = leftEdgeOfOpenButton()
+        val before = leftEdgeOfFirstSquare()
         assertTrue("control: with no cutout the button starts inside the band, at ${before}px", before < CUTOUT_PX)
 
         val insets = WindowInsetsCompat.Builder()
@@ -84,14 +84,15 @@ class MainScreenDisplayCutoutPaddingTest {
         composeRule.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(host, insets) }
         composeRule.waitForIdle()
 
-        val after = leftEdgeOfOpenButton()
+        val after = leftEdgeOfFirstSquare()
         assertTrue(
             "the welcome content must start at or beyond the ${CUTOUT_PX}px cutout band, but starts at ${after}px",
             after >= CUTOUT_PX,
         )
     }
 
-    private fun leftEdgeOfOpenButton(): Float = composeRule.onNodeWithText("Open").fetchSemanticsNode().positionInRoot.x
+    private fun leftEdgeOfFirstSquare(): Float =
+        composeRule.onNodeWithContentDescription("Open any file").fetchSemanticsNode().positionInRoot.x
 
     private companion object {
         const val CUTOUT_PX = 136

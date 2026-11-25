@@ -156,8 +156,8 @@
     <string name="welcome_tagline_5">Segui il link blu.</string>
     <string name="welcome_open">Apri</string>
     <string name="welcome_new">Nuovo</string>
-    <string name="welcome_browse">Sfoglia</string>
-    <string name="welcome_browse_description">Sfoglia tutti i file</string>
+    <string name="welcome_browse">Qualsiasi file</string>
+    <string name="welcome_browse_description">Apri qualsiasi file</string>
     <string name="welcome_settings_description">Impostazioni</string>
     <string name="welcome_clear_recents_title">Cancellare i file recenti?</string>
     <string name="welcome_clear_recents_message">Rimuove tutte le voci dall\'elenco Recenti. I tuoi file non vengono eliminati.</string>
