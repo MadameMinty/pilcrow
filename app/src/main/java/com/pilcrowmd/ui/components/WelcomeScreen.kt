@@ -939,7 +939,7 @@ private fun ActionSquare(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // A window of its own under the square: it takes no room here.
+        // Drawn under the square by the screen's hint host: it takes no room here.
         hint?.invoke()
         Icon(imageVector = icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
         Spacer(Modifier.height(10.dp))

@@ -106,6 +106,7 @@ import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
 import com.pilcrowmd.ui.components.Hint
+import com.pilcrowmd.ui.components.HintHost
 import com.pilcrowmd.ui.components.HintPopup
 import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
@@ -928,44 +929,9 @@ fun MainScreen(
     // status bar and above the nav bar (API 35 enforces edge-to-edge — without this the
     // toolbar renders under the system clock/battery and its controls are unreachable).
     // The horizontal display-cutout padding keeps text out of the camera hole in landscape (NEW-37b).
-    ThemedNavigationDrawer(
-        colorScheme = activeColorScheme,
-        drawerState = drawerState,
-        // Button-to-open, swipe-to-close. Gestures enabled ONLY while the drawer is
-        // open — so edge-swipe can't accidentally OPEN the TOC during normal reading (the toolbar
-        // book button opens it via drawerState.open(), unaffected by this flag), while swipe/drag
-        // still CLOSES it. Replaces the over-sensitive always-on edge-swipe-to-open.
-        gesturesEnabled = drawerState.isOpen,
-        // Render the drawer content UNCONDITIONALLY so its measured width stays a constant 280dp
-        // across the empty→non-empty heading transition. Gating on headings.isNotEmpty() made the
-        // content jump 0→280dp as a file loads, which re-anchored ModalNavigationDrawer and sprang
-        // it OPEN (then a reactive close produced a visible flash). A stable width never re-anchors;
-        // an empty heading list simply renders the title with no rows.
-        drawerContent = {
-            if (drawerShowsAnnotations && annotationsUi != null) {
-                AnnotationsDrawer(
-                    annotations = annotationList,
-                    unanchored = unanchoredAnnotations?.value.orEmpty(),
-                    actions = annotationsUi.drawerActions { annotation ->
-                        viewModel.jumpToBlock(annotation.start.block)
-                        scope.launch { drawerState.close() }
-                    },
-                    rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
-                    onExportHintDismissed = { dismissHint() }.takeIf { shownHint == Hint.ANNOTATIONS_EXPORT },
-                )
-            } else {
-                HeadingsDrawer(
-                    headings = headings.value,
-                    onHeadingSelected = { heading ->
-                        viewModel.jumpToHeading(heading)
-                        scope.launch { drawerState.close() }
-                    },
-                    rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
-                    documentKey = currentDocument.value?.id,
-                )
-            }
-        },
-        // Sees every touch on its way down, without taking it: the touch does what it always did.
+    // The hints' bubbles are drawn over the whole screen. Any touch closes the one showing: this sees
+    // every touch on its way down, without taking it, so the touch does what it always did.
+    HintHost(
         modifier = modifier.fillMaxSize().pointerInput(shownHint) {
             if (shownHint != null) {
                 awaitEachGesture {
@@ -975,825 +941,872 @@ fun MainScreen(
             }
         },
     ) {
-        val modeHint: (@Composable () -> Unit)? = if (shownHint == Hint.HYBRID_LONG_PRESS) {
-            { HintPopup(stringResource(R.string.hint_hybrid_long_press), dismissHint) }
-        } else {
-            null
-        }
-        val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
-            { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
-        } else {
-            null
-        }
-        val annotationsHint: (@Composable () -> Unit)? = if (shownHint == Hint.HOW_TO_ANNOTATE) {
-            {
-                HintPopup(
-                    stringResource(R.string.hint_how_to_annotate, stringResource(R.string.annotation_annotate)),
-                    dismissHint,
-                )
-            }
-        } else {
-            null
-        }
-        val toolbar: @Composable () -> Unit = {
-            PilcrowToolbar(
-                currentMode = mode.value,
-                onModeSelected = { selected -> viewModel.setMode(selected) },
-                // Neither a transient doc (read-only "Open with") nor a never-saved one
-                // (M-91) can save in place → route Save to Save-As; otherwise the normal
-                // in-place save. The ViewModel refuses both cases too rather than
-                // trusting this routing — a wrong target is a data-loss bug (Safeguard 1).
-                onSave = {
-                    if (savesOnlyAsCopy()) {
-                        saveReadOnly()
-                    } else {
-                        viewModel.saveFile() // S8-A90: asks first when another app's version is on disk
-                    }
-                },
-                onSaveACopy = { launchSaveAs() },
-                // Quiet .txt render toggle: item present only for .txt documents;
-                // label names the mode to switch TO. Viewing-only — never touches bytes.
-                plainToggleLabel = if (plainToggleAvailable.value) {
-                    if (renderMode.value == RenderMode.PLAIN) {
-                        stringResource(R.string.main_view_as_markdown)
-                    } else {
-                        stringResource(R.string.main_view_as_plain_text)
-                    }
+        ThemedNavigationDrawer(
+            colorScheme = activeColorScheme,
+            drawerState = drawerState,
+            // Button-to-open, swipe-to-close. Gestures enabled ONLY while the drawer is
+            // open — so edge-swipe can't accidentally OPEN the TOC during normal reading (the toolbar
+            // book button opens it via drawerState.open(), unaffected by this flag), while swipe/drag
+            // still CLOSES it. Replaces the over-sensitive always-on edge-swipe-to-open.
+            gesturesEnabled = drawerState.isOpen,
+            // Render the drawer content UNCONDITIONALLY so its measured width stays a constant 280dp
+            // across the empty→non-empty heading transition. Gating on headings.isNotEmpty() made the
+            // content jump 0→280dp as a file loads, which re-anchored ModalNavigationDrawer and sprang
+            // it OPEN (then a reactive close produced a visible flash). A stable width never re-anchors;
+            // an empty heading list simply renders the title with no rows.
+            drawerContent = {
+                if (drawerShowsAnnotations && annotationsUi != null) {
+                    AnnotationsDrawer(
+                        annotations = annotationList,
+                        unanchored = unanchoredAnnotations?.value.orEmpty(),
+                        actions = annotationsUi.drawerActions { annotation ->
+                            viewModel.jumpToBlock(annotation.start.block)
+                            scope.launch { drawerState.close() }
+                        },
+                        rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                        onExportHintDismissed = { dismissHint() }.takeIf { shownHint == Hint.ANNOTATIONS_EXPORT },
+                    )
                 } else {
-                    null
-                },
-                onTogglePlainView = { viewModel.toggleRenderMode() },
-                onShowStatistics = { showStatistics = true },
-                onShowFolderPictures = if (imageFolder?.value?.canAskForFolder == true &&
-                    mode.value == ViewMode.READER
-                ) {
-                    { imageFolderViewModel?.requestFolderAccess() }
-                } else {
-                    null
-                },
-                // Safeguard against silent data loss: prompts if there are annotations or unsaved edits.
-                onClose = { requestClose() },
-                onSearch = {
-                    searchFocusRequest++
-                    viewModel.setSearchVisible(true)
-                },
-                onTOC = {
-                    drawerShowsAnnotations = false
-                    scope.launch { drawerState.open() }
-                },
-                onAnnotations = annotationsUi?.let {
-                    {
-                        drawerShowsAnnotations = true
-                        scope.launch { drawerState.open() }
-                    }
-                },
-                annotationsEnabled = annotationList.isNotEmpty(),
-                onAnnotationsUnavailable = { annotateHintAsked = true },
-                modeHint = modeHint,
-                annotationsHint = annotationsHint,
-                onExportPdf = {
-                    // Launch SAF CREATE_DOCUMENT dialog for PDF export. Default name = the
-                    // open doc's SAF display name with its extension swapped for .pdf (a
-                    // content-URI lastPathSegment is a doc ID like "msf:47", not a name).
-                    val baseName = currentDocument.value?.displayName
-                        ?.substringBeforeLast('.')
-                        ?.takeIf { it.isNotBlank() }
-                    exportPdfLauncher.launch("${baseName ?: "document"}.pdf")
-                },
-                isSaving = writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
-                // GitHub #19: greyed out while there is nothing to save. The temporary-file banner
-                // still offers Allow editing / Save a copy (S8-A55); only this button follows it.
-                saveEnabled = currentDocument.value?.hasSomethingToSave == true,
-                onOpenFiles = notesFoldersViewModel?.let { { showFiles = true } },
-                onOpenSettings = { showSettings = true },
-                onUndo = when (mode.value) {
-                    ViewMode.READER -> null
-                    ViewMode.EDITOR -> ({ soraCodeEditor.undo() })
-                    ViewMode.HYBRID -> ({ hybridEditor.undo() })
-                },
-                onRedo = when (mode.value) {
-                    ViewMode.READER -> null
-                    ViewMode.EDITOR -> ({ soraCodeEditor.redo() })
-                    ViewMode.HYBRID -> ({ hybridEditor.redo() })
-                },
-                undoRedo = undoRedo.value,
-                onMenuOpenChanged = { readingBars.onMenuOpenChanged(it) },
-            )
-        }
-
-        // Box wrapper so the "Saved" message can stack ON TOP of the content as a true
-        // overlay. (If the message lived in the Column below, its fillMaxSize would steal
-        // the weight(1f) content's height and make everything vanish while it showed.)
-        Box(modifier = Modifier.fillMaxSize().edgeSwipeReveal(readingBarsOn) { readingBars.onEdgeSwipe() }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(mdColors().primaryBackground)
-                    // Full-screen reading: no bar room at all, also while a swiped-in bar overlays the text.
-                    .then(if (readingBarsOn) Modifier else Modifier.systemBarsPadding())
-                    // A top camera hole is no longer covered by the status bar's room: keep text out of it.
-                    .windowInsetsPadding(
-                        WindowInsets.displayCutout.only(
-                            if (readingBarsOn) {
-                                WindowInsetsSides.Horizontal + WindowInsetsSides.Top
-                            } else {
-                                WindowInsetsSides.Horizontal
-                            },
-                        ),
-                    ),
-            ) {
-                // Persistent stranded-WAL-slot indicator (escape hatch): shows on every screen
-                // (welcome + document) whenever recovery files await action, and opens the dialog
-                // on tap. The dialog itself (auto-popped on a cold launcher start, else opened
-                // from here) lives at the Box level below.
-                if (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty()) {
-                    StrandedSlotIndicator(
-                        count = strandedSlots.value.size + orphanDrafts.value.size,
-                        onClick = { viewModel.showStrandedDialog() },
+                    HeadingsDrawer(
+                        headings = headings.value,
+                        onHeadingSelected = { heading ->
+                            viewModel.jumpToHeading(heading)
+                            scope.launch { drawerState.close() }
+                        },
+                        rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                        documentKey = currentDocument.value?.id,
                     )
                 }
-                // Toolbar only when a file is open — the welcome screen has its own Open
-                // action, so toggle/save/close would be no-ops there. Files (M-162b), Settings and Licenses cover it.
-                val documentCovered = showFiles || showSettings || showLicenses
-                if (currentDocument.value != null && !documentCovered) {
-                    if (!readingBarsOn) toolbar()
-
-                    // Transient (read-only "Open with") banner: opened from another app, no
-                    // persisted write grant → won't stay in Recents and can't save in place. Tapping
-                    // it (or Save) routes to "Save a copy". Informational, never auto-pops the picker.
-                    // NEW-12: a file that is not UTF-8 gets the same banner with its own reason, which
-                    // takes precedence — it is the one that says why saving in place would harm the file.
-                    if (currentDocument.value?.notUtf8 == true) {
-                        TransientBanner(
-                            text = stringResource(R.string.main_banner_not_utf8),
-                            enabled = !writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
-                            onClick = { launchSaveAs() },
-                        )
-                    } else if (transient.value && !transientNoticeClosed.value) {
-                        TransientBanner(
-                            enabled = !writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
-                            onClick = { saveReadOnly() },
-                            onClose = { viewModel.closeTransientNotice() },
-                        )
-                    }
-
-                    // S8-A46: the file changed on another device soon after it was opened. Reload
-                    // never drops unsaved edits without asking.
-                    if (changedOutside.value) {
-                        ChangedFileBanner(
-                            hasEdits = currentDocument.value?.dirty == true,
-                            enabled = !writeInFlight.value,
-                            onReload = {
-                                val hasEdits = currentDocument.value?.dirty == true
-                                // Asked first with edits; without, a keystroke during the read is still kept.
-                                if (hasEdits) showReloadConfirm = true else viewModel.reloadChangedFile(false)
-                            },
-                            onKeepMine = { viewModel.keepMyVersion() },
-                        )
-                    }
-                    // S8-A90: reloaded by itself, or deleted, by another app. The text stays either way.
-                    if (updatedOutside.value) {
-                        TransientBanner(
-                            text = stringResource(R.string.main_notice_updated),
-                            onClick = { viewModel.closeUpdatedNotice() },
-                            onClose = { viewModel.closeUpdatedNotice() },
-                        )
-                    }
-                    if (goneOutside.value) {
-                        TransientBanner(
-                            text = stringResource(R.string.main_notice_deleted),
-                            onClick = { viewModel.closeGoneNotice() },
-                            onClose = { viewModel.closeGoneNotice() },
-                        )
-                    }
-
-                    // M-93: why the note's pictures are missing, once per folder. Reader only.
-                    val folderBanner = imageFolder?.value?.banner
-                    if (folderBanner != null && mode.value == ViewMode.READER) {
-                        ImageFolderBannerView(
-                            banner = folderBanner,
-                            onAllow = { imageFolderViewModel?.requestFolderAccess() },
-                            onDismiss = { imageFolderViewModel?.dismissBanner() },
-                        )
-                    }
-
-                    // M-179: a document the reader cannot format is shown as plain text — say so,
-                    // rather than let it look like the Markdown was lost.
-                    val plainNotice = plainFallbackNoticeText((readerModel.value as? ReaderModel.Plain)?.reason)
-                    if (mode.value == ViewMode.READER && plainNotice != null) {
-                        PlainFallbackNotice(stringResource(plainNotice))
-                    }
-                    // M-154: editor mode on a document too large to edit keeps the reader — say why.
-                    val tooLargeToEdit = currentDocument.value?.editorSupport == EditorSupport.READ_ONLY
-                    if (mode.value.isEditing &&
-                        tooLargeToEdit
-                    ) {
-                        EditorNotice(stringResource(R.string.main_editor_too_large))
-                    }
-                    // Hybrid mode says when a long document may be slow to open; it opens it all the same.
-                    val hybridNotice = if (mode.value == ViewMode.HYBRID && !tooLargeToEdit) {
-                        hybridLengthNoticeText(currentDocument.value?.content?.length ?: 0)
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val modeHint: (@Composable () -> Unit)? = if (shownHint == Hint.HYBRID_LONG_PRESS) {
+                { HintPopup(stringResource(R.string.hint_hybrid_long_press), dismissHint) }
+            } else {
+                null
+            }
+            val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
+                { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
+            } else {
+                null
+            }
+            val annotationsHint: (@Composable () -> Unit)? = if (shownHint == Hint.HOW_TO_ANNOTATE) {
+                {
+                    HintPopup(
+                        stringResource(R.string.hint_how_to_annotate, stringResource(R.string.annotation_annotate)),
+                        dismissHint,
+                    )
+                }
+            } else {
+                null
+            }
+            val toolbar: @Composable () -> Unit = {
+                PilcrowToolbar(
+                    currentMode = mode.value,
+                    onModeSelected = { selected -> viewModel.setMode(selected) },
+                    // Neither a transient doc (read-only "Open with") nor a never-saved one
+                    // (M-91) can save in place → route Save to Save-As; otherwise the normal
+                    // in-place save. The ViewModel refuses both cases too rather than
+                    // trusting this routing — a wrong target is a data-loss bug (Safeguard 1).
+                    onSave = {
+                        if (savesOnlyAsCopy()) {
+                            saveReadOnly()
+                        } else {
+                            viewModel.saveFile() // S8-A90: asks first when another app's version is on disk
+                        }
+                    },
+                    onSaveACopy = { launchSaveAs() },
+                    // Quiet .txt render toggle: item present only for .txt documents;
+                    // label names the mode to switch TO. Viewing-only — never touches bytes.
+                    plainToggleLabel = if (plainToggleAvailable.value) {
+                        if (renderMode.value == RenderMode.PLAIN) {
+                            stringResource(R.string.main_view_as_markdown)
+                        } else {
+                            stringResource(R.string.main_view_as_plain_text)
+                        }
                     } else {
                         null
-                    }
-                    if (hybridNotice != null) EditorNotice(stringResource(hybridNotice))
+                    },
+                    onTogglePlainView = { viewModel.toggleRenderMode() },
+                    onShowStatistics = { showStatistics = true },
+                    onShowFolderPictures = if (imageFolder?.value?.canAskForFolder == true &&
+                        mode.value == ViewMode.READER
+                    ) {
+                        { imageFolderViewModel?.requestFolderAccess() }
+                    } else {
+                        null
+                    },
+                    // Safeguard against silent data loss: prompts if there are annotations or unsaved edits.
+                    onClose = { requestClose() },
+                    onSearch = {
+                        searchFocusRequest++
+                        viewModel.setSearchVisible(true)
+                    },
+                    onTOC = {
+                        drawerShowsAnnotations = false
+                        scope.launch { drawerState.open() }
+                    },
+                    onAnnotations = annotationsUi?.let {
+                        {
+                            drawerShowsAnnotations = true
+                            scope.launch { drawerState.open() }
+                        }
+                    },
+                    annotationsEnabled = annotationList.isNotEmpty(),
+                    onAnnotationsUnavailable = { annotateHintAsked = true },
+                    modeHint = modeHint,
+                    annotationsHint = annotationsHint,
+                    onExportPdf = {
+                        // Launch SAF CREATE_DOCUMENT dialog for PDF export. Default name = the
+                        // open doc's SAF display name with its extension swapped for .pdf (a
+                        // content-URI lastPathSegment is a doc ID like "msf:47", not a name).
+                        val baseName = currentDocument.value?.displayName
+                            ?.substringBeforeLast('.')
+                            ?.takeIf { it.isNotBlank() }
+                        exportPdfLauncher.launch("${baseName ?: "document"}.pdf")
+                    },
+                    isSaving = writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
+                    // GitHub #19: greyed out while there is nothing to save. The temporary-file banner
+                    // still offers Allow editing / Save a copy (S8-A55); only this button follows it.
+                    saveEnabled = currentDocument.value?.hasSomethingToSave == true,
+                    onOpenFiles = notesFoldersViewModel?.let { { showFiles = true } },
+                    onOpenSettings = { showSettings = true },
+                    onUndo = when (mode.value) {
+                        ViewMode.READER -> null
+                        ViewMode.EDITOR -> ({ soraCodeEditor.undo() })
+                        ViewMode.HYBRID -> ({ hybridEditor.undo() })
+                    },
+                    onRedo = when (mode.value) {
+                        ViewMode.READER -> null
+                        ViewMode.EDITOR -> ({ soraCodeEditor.redo() })
+                        ViewMode.HYBRID -> ({ hybridEditor.redo() })
+                    },
+                    undoRedo = undoRedo.value,
+                    onMenuOpenChanged = { readingBars.onMenuOpenChanged(it) },
+                )
+            }
 
-                    // Conditionally render search bar when visible (works in both Reader and Editor modes)
-                    if (searchVisible.value) {
-                        SearchBar(
-                            query = searchQuery.value,
-                            onQueryChange = { viewModel.updateSearchQuery(it) },
-                            matchCount = searchMatches.value.size,
-                            matchCountCapped = searchMatches.value.capped,
-                            currentIndex = currentMatchIndex.value,
-                            onPrevious = { viewModel.previousMatch() },
-                            onNext = { viewModel.nextMatch() },
-                            onClose = { viewModel.setSearchVisible(false) },
-                            focusRequestKey = searchFocusRequest,
+            // Box wrapper so the "Saved" message can stack ON TOP of the content as a true
+            // overlay. (If the message lived in the Column below, its fillMaxSize would steal
+            // the weight(1f) content's height and make everything vanish while it showed.)
+            Box(modifier = Modifier.fillMaxSize().edgeSwipeReveal(readingBarsOn) { readingBars.onEdgeSwipe() }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(mdColors().primaryBackground)
+                        // Full-screen reading: no bar room at all, also while a swiped-in bar overlays the text.
+                        .then(if (readingBarsOn) Modifier else Modifier.systemBarsPadding())
+                        // A top camera hole is no longer covered by the status bar's room: keep text out of it.
+                        .windowInsetsPadding(
+                            WindowInsets.displayCutout.only(
+                                if (readingBarsOn) {
+                                    WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+                                } else {
+                                    WindowInsetsSides.Horizontal
+                                },
+                            ),
+                        ),
+                ) {
+                    // Persistent stranded-WAL-slot indicator (escape hatch): shows on every screen
+                    // (welcome + document) whenever recovery files await action, and opens the dialog
+                    // on tap. The dialog itself (auto-popped on a cold launcher start, else opened
+                    // from here) lives at the Box level below.
+                    if (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty()) {
+                        StrandedSlotIndicator(
+                            count = strandedSlots.value.size + orphanDrafts.value.size,
+                            onClick = { viewModel.showStrandedDialog() },
                         )
                     }
-                }
+                    // Toolbar only when a file is open — the welcome screen has its own Open
+                    // action, so toggle/save/close would be no-ops there. Files (M-162b), Settings and
+                    // Licenses cover it.
+                    val documentCovered = showFiles || showSettings || showLicenses
+                    if (currentDocument.value != null && !documentCovered) {
+                        if (!readingBarsOn) toolbar()
 
-                // Settings screen (full-screen modal)
-                if (showSettings) {
-                    // The Language row follows a change made in system settings (App languages).
-                    LifecycleResumeEffect(Unit) {
-                        viewModel.refreshAppLanguage()
-                        onPauseOrDispose {}
-                    }
-                    SettingsScreen(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        fontSetId = fontSetId.value,
-                        onFontSetSelected = { viewModel.setFontSet(it) },
-                        codeFontId = codeFontId.value,
-                        onCodeFontSelected = { viewModel.setCodeFont(it) },
-                        codeLigatures = codeLigatures.value,
-                        onCodeLigaturesChanged = { viewModel.setCodeLigatures(it) },
-                        codeSlashedZero = codeSlashedZero.value,
-                        onCodeSlashedZeroChanged = { viewModel.setCodeSlashedZero(it) },
-                        customReadingFont = customReadingFont.value,
-                        customCodeFont = customCodeFont.value,
-                        onResetHints = {
-                            viewModel.resetHints()
-                            android.widget.Toast.makeText(
-                                context,
-                                R.string.settings_reset_hints_done,
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
-                        }.takeIf { showHints },
-                        onChooseFontFile = { kind ->
-                            fontFileKind = kind
-                            fontFileLauncher.launch(FONT_FILE_TYPES)
-                        },
-                        previewFontScale = previewFontScale.value,
-                        onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
-                        editorFontScale = editorFontScale.value,
-                        onEditorFontScaleChanged = { viewModel.setEditorFontScale(it) },
-                        lineNumbersEnabled = lineNumbersEnabled.value,
-                        onLineNumbersChanged = { viewModel.setLineNumbersEnabled(it) },
-                        openingMode = openingMode.value,
-                        onOpeningModeSelected = { viewModel.setOpeningMode(it) },
-                        wrapCodeLines = wrapCodeLines.value,
-                        onWrapCodeLinesChanged = { viewModel.setWrapCodeLines(it) },
-                        formattingBarEnabled = formattingBarEnabled.value,
-                        onFormattingBarChanged = { viewModel.setFormattingBarEnabled(it) },
-                        fullScreenReading = fullScreenReading.value,
-                        onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
-                        fullScreenHybrid = fullScreenHybrid.value,
-                        onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
-                        themeMode = chosenTheme.value,
-                        onThemeSelected = { viewModel.setThemeMode(it) },
-                        themeFollowsSystem = themeFollowsSystem.value,
-                        systemNightTheme = systemNightTheme.value,
-                        onFollowSystemTheme = { viewModel.followSystemTheme(it) },
-                        pdfColors = pdfColors.value,
-                        onPdfColorsSelected = { viewModel.setPdfColors(it) },
-                        appLanguage = AppLanguage.fromTag(appLanguageTag.value),
-                        onAppLanguageSelected = { viewModel.setAppLanguage(it.tag) },
-                        appVersion = aboutVersion,
-                        showRateCard = rateCardVisible.value,
-                        onRate = { openStoreListing(context) },
-                        onEmailUs = { openEmailUs(context) },
-                        onReportIssue = { openIssueReport(context) },
-                        onOpenUpstream = { openUpstreamListing(context) },
-                        annotations = annotationsUi?.let { ui -> { ui.Settings() } },
-                        onLeaveTip = { openTipPage(context) },
-                        onClose = { showSettings = false },
-                        // Close Settings as we open Licenses — the modal blocks are checked
-                        // showSettings-first, so leaving it true would keep Settings on top.
-                        onOpenLicenses = {
-                            showSettings = false
-                            showLicenses = true
-                        },
-                    )
-                } else if (showLicenses) {
-                    LicensesScreen(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        // Back from Licenses returns to Settings (where the user came from).
-                        onClose = {
-                            showLicenses = false
-                            showSettings = true
-                        },
-                    )
-                } else if (showFiles && notesFoldersViewModel != null) {
-                    FilesRoute(
-                        viewModel = notesFoldersViewModel,
-                        openDocumentUri = currentDocument.value?.uri,
-                        // The usual open: a document with unsaved edits asks first.
-                        onOpenNote = { uri ->
-                            filesReturn.picked(uri)
-                            viewModel.loadFile(uri)
-                            showFiles = false
-                        },
-                        onClose = { showFiles = false },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                    )
-                } else {
-                    // Main content area — weight(1f) gives it exactly the space BELOW the toolbar.
-                    // clipToBounds() is essential: the preview hosts a RecyclerView via AndroidView, and
-                    // interop views can paint outside their layout bounds (here, up over the toolbar).
-                    // Clipping confines that draw to this box so content never overlaps the toolbar/search bar.
-                    // M-309: with a document open the box is the Reader or Editor pane; with none, Welcome
-                    // names itself.
-                    val paneModifier = currentDocument.value?.let { doc ->
-                        val paneName = documentPaneTitle(
-                            context,
-                            mode.value,
-                            doc.editorSupport,
-                            doc.displayName,
-                        )
-                        Modifier.semantics { paneTitle = paneName }
-                    } ?: Modifier
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds().then(paneModifier)) {
-                        if (currentDocument.value == null) {
-                            // Welcome screen (no file open)
-                            WelcomeScreen(
-                                modifier = Modifier.fillMaxSize(),
-                                recentFiles = recentFiles.value,
-                                // M-115: a restore is in flight and will emit its document over
-                                // anything created or opened meanwhile.
-                                isLoading = fileLoadState.value is FileLoadState.Loading,
-                                // M-126: a failed open is otherwise invisible here. Null unless
-                                // the failure actually left the user on this screen.
-                                loadErrorMessage =
-                                stringResource(R.string.main_load_failed).takeIf { loadFailedWithNoDocument.value },
-                                notReopenedMessage =
-                                stringResource(R.string.welcome_last_file_not_reopened)
-                                    .takeIf { lastFileNotReopened.value },
-                                onOpenFile = {
-                                    // Default: soft-filter the picker to text/Markdown so document
-                                    // files surface and binaries (PNG/PDF) don't. Providers that
-                                    // mislabel .md as application/octet-stream are served by the
-                                    // Browse fallback below (onOpenAnyFile).
-                                    filePickerLauncher.launch(
-                                        arrayOf("text/markdown", "text/plain", "text/*"),
-                                    )
-                                },
-                                // M-91: a blank document straight in the editor. No picker here
-                                // on purpose — it gets a file from Save-As when the writer wants
-                                // one, which is the whole point of the request.
-                                onCreateFile = { viewModel.newDocument() },
-                                onOpenAnyFile = {
-                                    // Show-all fallback for a mislabeled .md (octet-stream/etc.).
-                                    // Uses the no-MIME-filter contract so every file is selectable;
-                                    // same read-only load path — opening never writes to the file.
-                                    openAnyFileLauncher.launch(Unit)
-                                },
-                                onOpenRecent = { uri -> viewModel.loadFile(uri) },
-                                onRemoveRecent = { uri -> viewModel.removeRecent(uri) },
-                                onClearRecents = { viewModel.clearRecents() },
-                                onOpenSettings = { showSettings = true },
-                                tagline = launchTagline,
-                                vaultsHint = vaultsHint,
-                                showRatingCard = ratingCardVisible.value,
-                                onRatingNotNow = { prompts.dismissRatingCard() },
-                                onRatingRate = {
-                                    openStoreListing(context)
-                                    prompts.dismissRatingCard()
-                                },
-                                onOpenFiles = { if (notesFoldersViewModel != null) showFiles = true },
+                        // Transient (read-only "Open with") banner: opened from another app, no
+                        // persisted write grant → won't stay in Recents and can't save in place. Tapping
+                        // it (or Save) routes to "Save a copy". Informational, never auto-pops the picker.
+                        // NEW-12: a file that is not UTF-8 gets the same banner with its own reason, which
+                        // takes precedence — it is the one that says why saving in place would harm the file.
+                        if (currentDocument.value?.notUtf8 == true) {
+                            TransientBanner(
+                                text = stringResource(R.string.main_banner_not_utf8),
+                                enabled = !writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
+                                onClick = { launchSaveAs() },
                             )
+                        } else if (transient.value && !transientNoticeClosed.value) {
+                            TransientBanner(
+                                enabled = !writeInFlight.value, // M-149: the CLAIM, never FileLoadState.Saving
+                                onClick = { saveReadOnly() },
+                                onClose = { viewModel.closeTransientNotice() },
+                            )
+                        }
+
+                        // S8-A46: the file changed on another device soon after it was opened. Reload
+                        // never drops unsaved edits without asking.
+                        if (changedOutside.value) {
+                            ChangedFileBanner(
+                                hasEdits = currentDocument.value?.dirty == true,
+                                enabled = !writeInFlight.value,
+                                onReload = {
+                                    val hasEdits = currentDocument.value?.dirty == true
+                                    // Asked first with edits; without, a keystroke during the read is still kept.
+                                    if (hasEdits) showReloadConfirm = true else viewModel.reloadChangedFile(false)
+                                },
+                                onKeepMine = { viewModel.keepMyVersion() },
+                            )
+                        }
+                        // S8-A90: reloaded by itself, or deleted, by another app. The text stays either way.
+                        if (updatedOutside.value) {
+                            TransientBanner(
+                                text = stringResource(R.string.main_notice_updated),
+                                onClick = { viewModel.closeUpdatedNotice() },
+                                onClose = { viewModel.closeUpdatedNotice() },
+                            )
+                        }
+                        if (goneOutside.value) {
+                            TransientBanner(
+                                text = stringResource(R.string.main_notice_deleted),
+                                onClick = { viewModel.closeGoneNotice() },
+                                onClose = { viewModel.closeGoneNotice() },
+                            )
+                        }
+
+                        // M-93: why the note's pictures are missing, once per folder. Reader only.
+                        val folderBanner = imageFolder?.value?.banner
+                        if (folderBanner != null && mode.value == ViewMode.READER) {
+                            ImageFolderBannerView(
+                                banner = folderBanner,
+                                onAllow = { imageFolderViewModel?.requestFolderAccess() },
+                                onDismiss = { imageFolderViewModel?.dismissBanner() },
+                            )
+                        }
+
+                        // M-179: a document the reader cannot format is shown as plain text — say so,
+                        // rather than let it look like the Markdown was lost.
+                        val plainNotice = plainFallbackNoticeText((readerModel.value as? ReaderModel.Plain)?.reason)
+                        if (mode.value == ViewMode.READER && plainNotice != null) {
+                            PlainFallbackNotice(stringResource(plainNotice))
+                        }
+                        // M-154: editor mode on a document too large to edit keeps the reader — say why.
+                        val tooLargeToEdit = currentDocument.value?.editorSupport == EditorSupport.READ_ONLY
+                        if (mode.value.isEditing &&
+                            tooLargeToEdit
+                        ) {
+                            EditorNotice(stringResource(R.string.main_editor_too_large))
+                        }
+                        // Hybrid mode says when a long document may be slow to open; it opens it all the same.
+                        val hybridNotice = if (mode.value == ViewMode.HYBRID && !tooLargeToEdit) {
+                            hybridLengthNoticeText(currentDocument.value?.content?.length ?: 0)
                         } else {
-                            // File is open: show preview or editor based on mode
-                            // Scroll position and edits preserved across mode toggles
-                            // M-154: a document too large to edit stays in the reader in editor mode.
-                            val editorSupport = currentDocument.value!!.editorSupport
-                            when (shownViewMode(mode.value, editorSupport)) {
-                                ViewMode.READER -> {
-                                    // Preview mode (block-level RecyclerView). Restores scroll
-                                    // from previewScroll and reports changes via callback.
-                                    // imePadding so the open search keyboard insets the preview
-                                    // (like the editor already does) — otherwise a scrolled-to
-                                    // search match near the document end is painted correctly but
-                                    // hidden behind the keyboard with no room to scroll above it.
-                                    MarkdownPreview(
-                                        modifier = Modifier.fillMaxSize().imePadding(),
-                                        model = readerModel.value?.takeIf {
-                                            it.content === currentDocument.value!!.content
-                                        },
-                                        renderer = renderer,
-                                        fontScale = previewFontScale.value,
-                                        fontSet = fontSet,
-                                        mermaidRenderer = mermaidRenderer,
-                                        wrapCodeLines = wrapCodeLines.value,
-                                        scrollPosition = previewScroll.value,
-                                        onScrollChanged = { position ->
-                                            viewModel.updatePreviewScroll(position)
-                                        },
-                                        // Pinch-to-zoom commits the new preview scale through the
-                                        // same setting the Settings A−/A+ slider writes (stays in sync).
-                                        onFontScaleChange = { viewModel.setPreviewFontScale(it) },
-                                        searchMatches = searchMatches.value,
-                                        currentMatchIndex = currentMatchIndex.value,
-                                        jumpPosition = headingJump.value?.position ?: -1,
-                                        jumpSeq = headingJump.value?.seq ?: 0,
-                                        onJumpHandled = { viewModel.onHeadingJumpHandled(it) },
-                                        caretRevealBlock = caretReveal.value?.blockIndex ?: -1,
-                                        caretRevealSeq = caretReveal.value?.seq ?: 0,
-                                        onCaretRevealHandled = { viewModel.onCaretRevealHandled(it) },
-                                        onReaderMoved = {
-                                            readingBars.onReaderScrolled()
-                                            viewModel.onReaderMoved()
-                                        },
-                                        onReaderMiddleChanged = viewModel::updateReaderMiddle,
-                                        imeVisible = WindowInsets.isImeVisible,
-                                        documentUri = currentDocument.value!!.uri,
-                                        documentKey = currentDocument.value!!.id,
-                                        imageAccessKey = imageFolder?.value?.accessKey.orEmpty(),
-                                        onImageTap = { imageFolderViewModel?.requestFolderAccess() },
-                                        onNoteLink = { destination ->
-                                            // Inside an added folder only; otherwise today's behaviour.
-                                            val uri = currentDocument.value?.uri
-                                            uri != null && noteLinksViewModel?.follow(uri, destination) == true
-                                        },
-                                        onLineLink = { viewModel.jumpToLine(it) },
-                                        annotations = annotationList,
-                                        // A document not saved yet has no file for a link to name.
-                                        onAnnotate = annotationsUi?.takeIf { currentDocument.value?.uri != null }
-                                            ?.let { ui -> { range, quote -> ui.onAnnotate(range, quote) } },
-                                        onAnnotationTap = { annotationsUi?.onEdit(it) },
-                                        onAnnotationsPlaced = { places ->
-                                            annotationsUi?.onPlaced(currentDocument.value?.uri, places)
-                                        },
-                                        onTaskToggle = { block, ordinal, count ->
-                                            viewModel.toggleTask(block, ordinal, count)
-                                        },
-                                        landOn = linkLanding?.value?.takeIf { it.uri == currentDocument.value!!.uri }
-                                            ?.let { it.heading.orEmpty() },
-                                        onLanded = { noteLinksViewModel?.onLanded() },
-                                        openFile = openFileLine(
-                                            currentDocument.value!!.displayName,
-                                            currentDocument.value!!.uri,
-                                            noteFolderPath?.value,
-                                            unsaved = currentDocument.value!!.dirty,
-                                        ),
-                                    )
-                                }
-                                ViewMode.EDITOR -> {
-                                    // Editor mode: editable source with line numbers + One Dark highlighting.
-                                    // Restores scroll from editorScroll.
-                                    // key(id), not key(uri): the document's id survives Save-As (the
-                                    // slot adopts the new location onto the same id), so the editor and
-                                    // its undo history survive it too (M-23), including a new document's
-                                    // first Save-As, where the uri goes null → real (M-112). Re-keying
-                                    // rebuilds the node, whose factory setText()s a new Content and drops
-                                    // the undo stack. A different document has a different id and still
-                                    // gets a freshly seeded editor.
-                                    key(currentDocument.value!!.id) {
-                                        // The document this editor was composed for. Its edits carry
-                                        // this id, so an edit still arriving after another document
-                                        // was published is dropped, not written into it.
-                                        val editedDocument = currentDocument.value!!.id
-                                        // TalkBack names the editor after the open file (M-265).
-                                        val editorFileName = currentDocument.value?.displayName.orEmpty()
-                                        androidx.compose.runtime.LaunchedEffect(editorFileName) {
-                                            soraCodeEditor.fileName = editorFileName
-                                        }
-                                        MarkdownEditor(
-                                            modifier = Modifier.fillMaxSize(),
-                                            content = currentDocument.value!!.content,
-                                            onContentChange = { newContent ->
-                                                // Update ViewModel: marks content dirty, flows to UI
-                                                viewModel.updateContent(editedDocument, newContent)
+                            null
+                        }
+                        if (hybridNotice != null) EditorNotice(stringResource(hybridNotice))
+
+                        // Conditionally render search bar when visible (works in both Reader and Editor modes)
+                        if (searchVisible.value) {
+                            SearchBar(
+                                query = searchQuery.value,
+                                onQueryChange = { viewModel.updateSearchQuery(it) },
+                                matchCount = searchMatches.value.size,
+                                matchCountCapped = searchMatches.value.capped,
+                                currentIndex = currentMatchIndex.value,
+                                onPrevious = { viewModel.previousMatch() },
+                                onNext = { viewModel.nextMatch() },
+                                onClose = { viewModel.setSearchVisible(false) },
+                                focusRequestKey = searchFocusRequest,
+                            )
+                        }
+                    }
+
+                    // Settings screen (full-screen modal)
+                    if (showSettings) {
+                        // The Language row follows a change made in system settings (App languages).
+                        LifecycleResumeEffect(Unit) {
+                            viewModel.refreshAppLanguage()
+                            onPauseOrDispose {}
+                        }
+                        SettingsScreen(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            fontSetId = fontSetId.value,
+                            onFontSetSelected = { viewModel.setFontSet(it) },
+                            codeFontId = codeFontId.value,
+                            onCodeFontSelected = { viewModel.setCodeFont(it) },
+                            codeLigatures = codeLigatures.value,
+                            onCodeLigaturesChanged = { viewModel.setCodeLigatures(it) },
+                            codeSlashedZero = codeSlashedZero.value,
+                            onCodeSlashedZeroChanged = { viewModel.setCodeSlashedZero(it) },
+                            customReadingFont = customReadingFont.value,
+                            customCodeFont = customCodeFont.value,
+                            onResetHints = {
+                                viewModel.resetHints()
+                                android.widget.Toast.makeText(
+                                    context,
+                                    R.string.settings_reset_hints_done,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }.takeIf { showHints },
+                            onChooseFontFile = { kind ->
+                                fontFileKind = kind
+                                fontFileLauncher.launch(FONT_FILE_TYPES)
+                            },
+                            previewFontScale = previewFontScale.value,
+                            onPreviewFontScaleChanged = { viewModel.setPreviewFontScale(it) },
+                            editorFontScale = editorFontScale.value,
+                            onEditorFontScaleChanged = { viewModel.setEditorFontScale(it) },
+                            lineNumbersEnabled = lineNumbersEnabled.value,
+                            onLineNumbersChanged = { viewModel.setLineNumbersEnabled(it) },
+                            openingMode = openingMode.value,
+                            onOpeningModeSelected = { viewModel.setOpeningMode(it) },
+                            wrapCodeLines = wrapCodeLines.value,
+                            onWrapCodeLinesChanged = { viewModel.setWrapCodeLines(it) },
+                            formattingBarEnabled = formattingBarEnabled.value,
+                            onFormattingBarChanged = { viewModel.setFormattingBarEnabled(it) },
+                            fullScreenReading = fullScreenReading.value,
+                            onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
+                            fullScreenHybrid = fullScreenHybrid.value,
+                            onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
+                            themeMode = chosenTheme.value,
+                            onThemeSelected = { viewModel.setThemeMode(it) },
+                            themeFollowsSystem = themeFollowsSystem.value,
+                            systemNightTheme = systemNightTheme.value,
+                            onFollowSystemTheme = { viewModel.followSystemTheme(it) },
+                            pdfColors = pdfColors.value,
+                            onPdfColorsSelected = { viewModel.setPdfColors(it) },
+                            appLanguage = AppLanguage.fromTag(appLanguageTag.value),
+                            onAppLanguageSelected = { viewModel.setAppLanguage(it.tag) },
+                            appVersion = aboutVersion,
+                            showRateCard = rateCardVisible.value,
+                            onRate = { openStoreListing(context) },
+                            onEmailUs = { openEmailUs(context) },
+                            onReportIssue = { openIssueReport(context) },
+                            onOpenUpstream = { openUpstreamListing(context) },
+                            annotations = annotationsUi?.let { ui -> { ui.Settings() } },
+                            onLeaveTip = { openTipPage(context) },
+                            onClose = { showSettings = false },
+                            // Close Settings as we open Licenses — the modal blocks are checked
+                            // showSettings-first, so leaving it true would keep Settings on top.
+                            onOpenLicenses = {
+                                showSettings = false
+                                showLicenses = true
+                            },
+                        )
+                    } else if (showLicenses) {
+                        LicensesScreen(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            // Back from Licenses returns to Settings (where the user came from).
+                            onClose = {
+                                showLicenses = false
+                                showSettings = true
+                            },
+                        )
+                    } else if (showFiles && notesFoldersViewModel != null) {
+                        FilesRoute(
+                            viewModel = notesFoldersViewModel,
+                            openDocumentUri = currentDocument.value?.uri,
+                            // The usual open: a document with unsaved edits asks first.
+                            onOpenNote = { uri ->
+                                filesReturn.picked(uri)
+                                viewModel.loadFile(uri)
+                                showFiles = false
+                            },
+                            onClose = { showFiles = false },
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        )
+                    } else {
+                        // Main content area — weight(1f) gives it exactly the space BELOW the toolbar.
+                        // clipToBounds() is essential: the preview hosts a RecyclerView via AndroidView, and
+                        // interop views can paint outside their layout bounds (here, up over the toolbar).
+                        // Clipping confines that draw to this box so content never overlaps the toolbar/search bar.
+                        // M-309: with a document open the box is the Reader or Editor pane; with none, Welcome
+                        // names itself.
+                        val paneModifier = currentDocument.value?.let { doc ->
+                            val paneName = documentPaneTitle(
+                                context,
+                                mode.value,
+                                doc.editorSupport,
+                                doc.displayName,
+                            )
+                            Modifier.semantics { paneTitle = paneName }
+                        } ?: Modifier
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds().then(paneModifier)) {
+                            if (currentDocument.value == null) {
+                                // Welcome screen (no file open)
+                                WelcomeScreen(
+                                    modifier = Modifier.fillMaxSize(),
+                                    recentFiles = recentFiles.value,
+                                    // M-115: a restore is in flight and will emit its document over
+                                    // anything created or opened meanwhile.
+                                    isLoading = fileLoadState.value is FileLoadState.Loading,
+                                    // M-126: a failed open is otherwise invisible here. Null unless
+                                    // the failure actually left the user on this screen.
+                                    loadErrorMessage =
+                                    stringResource(R.string.main_load_failed).takeIf { loadFailedWithNoDocument.value },
+                                    notReopenedMessage =
+                                    stringResource(R.string.welcome_last_file_not_reopened)
+                                        .takeIf { lastFileNotReopened.value },
+                                    onOpenFile = {
+                                        // Default: soft-filter the picker to text/Markdown so document
+                                        // files surface and binaries (PNG/PDF) don't. Providers that
+                                        // mislabel .md as application/octet-stream are served by the
+                                        // Browse fallback below (onOpenAnyFile).
+                                        filePickerLauncher.launch(
+                                            arrayOf("text/markdown", "text/plain", "text/*"),
+                                        )
+                                    },
+                                    // M-91: a blank document straight in the editor. No picker here
+                                    // on purpose — it gets a file from Save-As when the writer wants
+                                    // one, which is the whole point of the request.
+                                    onCreateFile = { viewModel.newDocument() },
+                                    onOpenAnyFile = {
+                                        // Show-all fallback for a mislabeled .md (octet-stream/etc.).
+                                        // Uses the no-MIME-filter contract so every file is selectable;
+                                        // same read-only load path — opening never writes to the file.
+                                        openAnyFileLauncher.launch(Unit)
+                                    },
+                                    onOpenRecent = { uri -> viewModel.loadFile(uri) },
+                                    onRemoveRecent = { uri -> viewModel.removeRecent(uri) },
+                                    onClearRecents = { viewModel.clearRecents() },
+                                    onOpenSettings = { showSettings = true },
+                                    tagline = launchTagline,
+                                    vaultsHint = vaultsHint,
+                                    showRatingCard = ratingCardVisible.value,
+                                    onRatingNotNow = { prompts.dismissRatingCard() },
+                                    onRatingRate = {
+                                        openStoreListing(context)
+                                        prompts.dismissRatingCard()
+                                    },
+                                    onOpenFiles = { if (notesFoldersViewModel != null) showFiles = true },
+                                )
+                            } else {
+                                // File is open: show preview or editor based on mode
+                                // Scroll position and edits preserved across mode toggles
+                                // M-154: a document too large to edit stays in the reader in editor mode.
+                                val editorSupport = currentDocument.value!!.editorSupport
+                                when (shownViewMode(mode.value, editorSupport)) {
+                                    ViewMode.READER -> {
+                                        // Preview mode (block-level RecyclerView). Restores scroll
+                                        // from previewScroll and reports changes via callback.
+                                        // imePadding so the open search keyboard insets the preview
+                                        // (like the editor already does) — otherwise a scrolled-to
+                                        // search match near the document end is painted correctly but
+                                        // hidden behind the keyboard with no room to scroll above it.
+                                        MarkdownPreview(
+                                            modifier = Modifier.fillMaxSize().imePadding(),
+                                            model = readerModel.value?.takeIf {
+                                                it.content === currentDocument.value!!.content
                                             },
-                                            lineNumbersEnabled = lineNumbersEnabled.value,
-                                            fontScale = editorFontScale.value,
+                                            renderer = renderer,
+                                            fontScale = previewFontScale.value,
                                             fontSet = fontSet,
-                                            themeMode = themeMode.value,
-                                            plainText = plainToggleAvailable.value,
-                                            scrollPosition = editorScroll.value,
+                                            mermaidRenderer = mermaidRenderer,
+                                            wrapCodeLines = wrapCodeLines.value,
+                                            scrollPosition = previewScroll.value,
                                             onScrollChanged = { position ->
-                                                viewModel.updateEditorScroll(position)
+                                                viewModel.updatePreviewScroll(position)
                                             },
-                                            initialCursor = editorCursor.value,
-                                            documentId = editedDocument,
-                                            onCursorChange = { offset ->
-                                                viewModel.updateEditorCursor(offset)
+                                            // Pinch-to-zoom commits the new preview scale through the
+                                            // same setting the Settings A−/A+ slider writes (stays in sync).
+                                            onFontScaleChange = { viewModel.setPreviewFontScale(it) },
+                                            searchMatches = searchMatches.value,
+                                            currentMatchIndex = currentMatchIndex.value,
+                                            jumpPosition = headingJump.value?.position ?: -1,
+                                            jumpSeq = headingJump.value?.seq ?: 0,
+                                            onJumpHandled = { viewModel.onHeadingJumpHandled(it) },
+                                            caretRevealBlock = caretReveal.value?.blockIndex ?: -1,
+                                            caretRevealSeq = caretReveal.value?.seq ?: 0,
+                                            onCaretRevealHandled = { viewModel.onCaretRevealHandled(it) },
+                                            onReaderMoved = {
+                                                readingBars.onReaderScrolled()
+                                                viewModel.onReaderMoved()
                                             },
-                                            codeEditorInstance = soraCodeEditor,
-                                            history = editHistory,
-                                            onUndo = { soraCodeEditor.undo() },
-                                            onRedo = { soraCodeEditor.redo() },
-                                            undoRedo = undoRedo.value,
-                                            formattingBarEnabled = formattingBarEnabled.value,
-                                            syntaxHighlighting = editorSupport == EditorSupport.HIGHLIGHTED,
+                                            onReaderMiddleChanged = viewModel::updateReaderMiddle,
+                                            imeVisible = WindowInsets.isImeVisible,
+                                            documentUri = currentDocument.value!!.uri,
+                                            documentKey = currentDocument.value!!.id,
+                                            imageAccessKey = imageFolder?.value?.accessKey.orEmpty(),
+                                            onImageTap = { imageFolderViewModel?.requestFolderAccess() },
+                                            onNoteLink = { destination ->
+                                                // Inside an added folder only; otherwise today's behaviour.
+                                                val uri = currentDocument.value?.uri
+                                                uri != null && noteLinksViewModel?.follow(uri, destination) == true
+                                            },
+                                            onLineLink = { viewModel.jumpToLine(it) },
+                                            annotations = annotationList,
+                                            // A document not saved yet has no file for a link to name.
+                                            onAnnotate = annotationsUi?.takeIf { currentDocument.value?.uri != null }
+                                                ?.let { ui -> { range, quote -> ui.onAnnotate(range, quote) } },
+                                            onAnnotationTap = { annotationsUi?.onEdit(it) },
+                                            onAnnotationsPlaced = { places ->
+                                                annotationsUi?.onPlaced(currentDocument.value?.uri, places)
+                                            },
+                                            onTaskToggle = { block, ordinal, count ->
+                                                viewModel.toggleTask(block, ordinal, count)
+                                            },
+                                            landOn = linkLanding?.value?.takeIf {
+                                                it.uri == currentDocument.value!!.uri
+                                            }
+                                                ?.let { it.heading.orEmpty() },
+                                            onLanded = { noteLinksViewModel?.onLanded() },
                                             openFile = openFileLine(
-                                                editorFileName,
-                                                currentDocument.value?.uri,
+                                                currentDocument.value!!.displayName,
+                                                currentDocument.value!!.uri,
                                                 noteFolderPath?.value,
-                                                unsaved = currentDocument.value?.dirty == true,
+                                                unsaved = currentDocument.value!!.dirty,
                                             ),
                                         )
                                     }
-                                }
-                                ViewMode.HYBRID -> {
-                                    // Hybrid: the text styled as its Markdown says, every symbol kept, editable.
-                                    // Keyed and guarded exactly as the editor above (M-23, M-112).
-                                    key(currentDocument.value!!.id) {
-                                        val editedDocument = currentDocument.value!!.id
-                                        HybridEditor(
-                                            modifier = Modifier.fillMaxSize(),
-                                            content = currentDocument.value!!.content,
-                                            onContentChange = { newContent ->
-                                                viewModel.updateContent(editedDocument, newContent)
-                                            },
-                                            editor = hybridEditor,
-                                            fontScale = previewFontScale.value,
-                                            fontSet = fontSet,
-                                            themeMode = themeMode.value,
-                                            initialCursor = editorCursor.value,
-                                            documentId = editedDocument,
-                                            history = editHistory,
-                                            onCursorChange = { offset -> viewModel.updateEditorCursor(offset) },
-                                            onUndo = { hybridEditor.undo() },
-                                            onRedo = { hybridEditor.redo() },
-                                            undoRedo = undoRedo.value,
-                                            formattingBarEnabled = formattingBarEnabled.value,
-                                            onFontScaleChange = { viewModel.setPreviewFontScale(it) },
-                                            openFile = openFileLine(
-                                                currentDocument.value?.displayName.orEmpty(),
-                                                currentDocument.value?.uri,
-                                                noteFolderPath?.value,
-                                                unsaved = currentDocument.value?.dirty == true,
-                                            ),
-                                        )
+                                    ViewMode.EDITOR -> {
+                                        // Editor mode: editable source with line numbers + One Dark highlighting.
+                                        // Restores scroll from editorScroll.
+                                        // key(id), not key(uri): the document's id survives Save-As (the
+                                        // slot adopts the new location onto the same id), so the editor and
+                                        // its undo history survive it too (M-23), including a new document's
+                                        // first Save-As, where the uri goes null → real (M-112). Re-keying
+                                        // rebuilds the node, whose factory setText()s a new Content and drops
+                                        // the undo stack. A different document has a different id and still
+                                        // gets a freshly seeded editor.
+                                        key(currentDocument.value!!.id) {
+                                            // The document this editor was composed for. Its edits carry
+                                            // this id, so an edit still arriving after another document
+                                            // was published is dropped, not written into it.
+                                            val editedDocument = currentDocument.value!!.id
+                                            // TalkBack names the editor after the open file (M-265).
+                                            val editorFileName = currentDocument.value?.displayName.orEmpty()
+                                            androidx.compose.runtime.LaunchedEffect(editorFileName) {
+                                                soraCodeEditor.fileName = editorFileName
+                                            }
+                                            MarkdownEditor(
+                                                modifier = Modifier.fillMaxSize(),
+                                                content = currentDocument.value!!.content,
+                                                onContentChange = { newContent ->
+                                                    // Update ViewModel: marks content dirty, flows to UI
+                                                    viewModel.updateContent(editedDocument, newContent)
+                                                },
+                                                lineNumbersEnabled = lineNumbersEnabled.value,
+                                                fontScale = editorFontScale.value,
+                                                fontSet = fontSet,
+                                                themeMode = themeMode.value,
+                                                plainText = plainToggleAvailable.value,
+                                                scrollPosition = editorScroll.value,
+                                                onScrollChanged = { position ->
+                                                    viewModel.updateEditorScroll(position)
+                                                },
+                                                initialCursor = editorCursor.value,
+                                                documentId = editedDocument,
+                                                onCursorChange = { offset ->
+                                                    viewModel.updateEditorCursor(offset)
+                                                },
+                                                codeEditorInstance = soraCodeEditor,
+                                                history = editHistory,
+                                                onUndo = { soraCodeEditor.undo() },
+                                                onRedo = { soraCodeEditor.redo() },
+                                                undoRedo = undoRedo.value,
+                                                formattingBarEnabled = formattingBarEnabled.value,
+                                                syntaxHighlighting = editorSupport == EditorSupport.HIGHLIGHTED,
+                                                openFile = openFileLine(
+                                                    editorFileName,
+                                                    currentDocument.value?.uri,
+                                                    noteFolderPath?.value,
+                                                    unsaved = currentDocument.value?.dirty == true,
+                                                ),
+                                            )
+                                        }
+                                    }
+                                    ViewMode.HYBRID -> {
+                                        // Hybrid: the text styled as its Markdown says, every symbol kept, editable.
+                                        // Keyed and guarded exactly as the editor above (M-23, M-112).
+                                        key(currentDocument.value!!.id) {
+                                            val editedDocument = currentDocument.value!!.id
+                                            HybridEditor(
+                                                modifier = Modifier.fillMaxSize(),
+                                                content = currentDocument.value!!.content,
+                                                onContentChange = { newContent ->
+                                                    viewModel.updateContent(editedDocument, newContent)
+                                                },
+                                                editor = hybridEditor,
+                                                fontScale = previewFontScale.value,
+                                                fontSet = fontSet,
+                                                themeMode = themeMode.value,
+                                                initialCursor = editorCursor.value,
+                                                documentId = editedDocument,
+                                                history = editHistory,
+                                                onCursorChange = { offset -> viewModel.updateEditorCursor(offset) },
+                                                onUndo = { hybridEditor.undo() },
+                                                onRedo = { hybridEditor.redo() },
+                                                undoRedo = undoRedo.value,
+                                                formattingBarEnabled = formattingBarEnabled.value,
+                                                onFontScaleChange = { viewModel.setPreviewFontScale(it) },
+                                                openFile = openFileLine(
+                                                    currentDocument.value?.displayName.orEmpty(),
+                                                    currentDocument.value?.uri,
+                                                    noteFolderPath?.value,
+                                                    unsaved = currentDocument.value?.dirty == true,
+                                                ),
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                annotationsUi?.Dialogs(annotationList)
-                AnnotationsClearedNotice(annotationsViewModel)
+                    annotationsUi?.Dialogs(annotationList)
+                    AnnotationsClearedNotice(annotationsViewModel)
 
-                // Unsaved-changes guard. Closing a dirty file asks to Save or Discard
-                // rather than silently dropping edits. Save-then-close happens in one VM
-                // coroutine; a failed save keeps the file open and surfaces the error
-                // (Safeguard 1: never lose the user's content).
-                if (showCloseConfirm) {
-                    AlertDialog(
-                        onDismissRequest = { showCloseConfirm = false },
-                        containerColor = mdColors().secondarySurface,
-                        titleContentColor = mdColors().primaryText,
-                        textContentColor = mdColors().secondaryText,
-                        title = { Text(stringResource(R.string.main_dialog_unsaved_title)) },
-                        text = { Text(stringResource(R.string.main_dialog_unsaved_close_text)) },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                showCloseConfirm = false
-                                // Neither a transient doc nor a never-saved one (M-91) can save
-                                // in place → route to Save-As (adopts a persistable location; the
-                                // user can then close it normally). Otherwise the atomic
-                                // save-then-close. Without the unsaved case here, tapping Save on
-                                // the close prompt for a brand-new document would close it and
-                                // DISCARD the text (Safeguard 1).
-                                if (savesOnlyAsCopy()) {
-                                    launchSaveAs()
-                                } else {
-                                    viewModel.saveAndClose()
+                    // Unsaved-changes guard. Closing a dirty file asks to Save or Discard
+                    // rather than silently dropping edits. Save-then-close happens in one VM
+                    // coroutine; a failed save keeps the file open and surfaces the error
+                    // (Safeguard 1: never lose the user's content).
+                    if (showCloseConfirm) {
+                        AlertDialog(
+                            onDismissRequest = { showCloseConfirm = false },
+                            containerColor = mdColors().secondarySurface,
+                            titleContentColor = mdColors().primaryText,
+                            textContentColor = mdColors().secondaryText,
+                            title = { Text(stringResource(R.string.main_dialog_unsaved_title)) },
+                            text = { Text(stringResource(R.string.main_dialog_unsaved_close_text)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    showCloseConfirm = false
+                                    // Neither a transient doc nor a never-saved one (M-91) can save
+                                    // in place → route to Save-As (adopts a persistable location; the
+                                    // user can then close it normally). Otherwise the atomic
+                                    // save-then-close. Without the unsaved case here, tapping Save on
+                                    // the close prompt for a brand-new document would close it and
+                                    // DISCARD the text (Safeguard 1).
+                                    if (savesOnlyAsCopy()) {
+                                        launchSaveAs()
+                                    } else {
+                                        viewModel.saveAndClose()
+                                    }
+                                }) {
+                                    Text(stringResource(R.string.main_action_save), color = mdColors().primaryText)
                                 }
-                            }) {
-                                Text(stringResource(R.string.main_action_save), color = mdColors().primaryText)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = {
-                                showCloseConfirm = false
-                                viewModel.discardAndClose() // the user chose to lose the edits
-                            }) {
-                                Text(stringResource(R.string.main_action_discard), color = mdColors().secondaryText)
-                            }
-                        },
-                    )
-                }
-
-                // S8-A46: Reload over unsaved edits, only once the user agrees to lose them.
-                if (showEditChoice) {
-                    EditChoiceDialog(
-                        onAllowEditing = {
-                            showEditChoice = false
-                            showAllowEditing = true
-                        },
-                        onSaveCopy = {
-                            showEditChoice = false
-                            launchSaveAs()
-                        },
-                        onDismiss = { showEditChoice = false },
-                    )
-                }
-                if (showAllowEditing) {
-                    AllowEditingDialog(
-                        onContinue = {
-                            showAllowEditing = false
-                            launchAllowEditing()
-                        },
-                        onDismiss = { showAllowEditing = false },
-                    )
-                }
-                if (showNotSameFile) {
-                    NotSameFileDialog(
-                        onPickAgain = {
-                            showNotSameFile = false
-                            launchAllowEditing()
-                        },
-                        onDismiss = { showNotSameFile = false },
-                    )
-                }
-
-                // S8-A90: any in-place Save (toolbar, close prompt, open-another prompt) of a file another
-                // app changed asks first; Overwrite runs that same Save, confirmed.
-                overwriteQuestion.value?.let { save ->
-                    OverwriteChangedFileDialog(
-                        onSaveACopy = {
-                            viewModel.dismissOverwriteQuestion()
-                            launchSaveAs()
-                        },
-                        onOverwrite = {
-                            viewModel.dismissOverwriteQuestion()
-                            when (save) {
-                                OverwriteFor.SAVE -> viewModel.saveFile(overwriteConfirmed = true)
-                                OverwriteFor.CLOSE -> viewModel.saveAndClose(overwriteConfirmed = true)
-                                OverwriteFor.OPEN_PENDING -> viewModel.saveAndOpenPending(overwriteConfirmed = true)
-                            }
-                        },
-                        onDismiss = { viewModel.dismissOverwriteQuestion() },
-                    )
-                }
-
-                if (showStatistics && currentDocument.value != null) {
-                    CountedStatisticsDialog(
-                        text = currentDocument.value?.content,
-                        renderMode = renderMode.value,
-                        count = viewModel::countStatistics,
-                        onDismiss = { showStatistics = false },
-                    )
-                }
-
-                if (showReloadConfirm) {
-                    AlertDialog(
-                        onDismissRequest = { showReloadConfirm = false },
-                        containerColor = mdColors().secondarySurface,
-                        titleContentColor = mdColors().primaryText,
-                        textContentColor = mdColors().secondaryText,
-                        title = { Text(stringResource(R.string.main_dialog_reload_title)) },
-                        text = { Text(stringResource(R.string.main_dialog_reload_text)) },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                showReloadConfirm = false
-                                viewModel.reloadChangedFile(discardEdits = true) // the user chose to lose the edits
-                            }) {
-                                Text(stringResource(R.string.main_action_reload), color = mdColors().primaryText)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showReloadConfirm = false }) {
-                                Text(
-                                    stringResource(R.string.main_dialog_reload_cancel),
-                                    color = mdColors().secondaryText,
-                                )
-                            }
-                        },
-                    )
-                }
-
-                // Warm-intent open while the current file has unsaved edits. Same
-                // Save/Discard guard as Close, so switching files can't silently drop edits.
-                if (pendingOpenUri.value != null) {
-                    AlertDialog(
-                        onDismissRequest = {
-                            filesReturn.forget()
-                            viewModel.cancelPendingOpen()
-                            noteLinksViewModel?.cancelPending()
-                        },
-                        containerColor = mdColors().secondarySurface,
-                        titleContentColor = mdColors().primaryText,
-                        textContentColor = mdColors().secondaryText,
-                        title = { Text(stringResource(R.string.main_dialog_unsaved_title)) },
-                        text = { Text(stringResource(R.string.main_dialog_unsaved_open_text)) },
-                        confirmButton = {
-                            // Neither a transient doc nor a never-saved one (M-91) can save in
-                            // place → route to Save-As (adopts a persistable location); the prompt
-                            // stays up so a second Save (now clean) proceeds to open the pending
-                            // file. Otherwise the atomic save-then-open.
-                            TextButton(onClick = {
-                                if (savesOnlyAsCopy()) {
-                                    launchSaveAs()
-                                } else {
-                                    viewModel.saveAndOpenPending()
-                                }
-                            }) {
-                                Text(stringResource(R.string.main_action_save), color = mdColors().primaryText)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { viewModel.discardAndOpenPending() }) {
-                                Text(stringResource(R.string.main_action_discard), color = mdColors().secondaryText)
-                            }
-                        },
-                    )
-                }
-
-                // Stranded-WAL-slot dialog (escape hatch): lists 1..N stranded slots, each with its
-                // own "Save a copy" (rescue raw bytes to a new file) and "Discard". Auto-popped on a
-                // cold launcher start with slots; otherwise opened from the persistent indicator.
-                // Closes itself when the last slot is rescued/discarded (list goes empty). Never
-                // auto-discards — dismiss leaves every slot intact.
-                val anyToRecover = strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty()
-                if (strandedDialogVisible.value && anyToRecover) {
-                    StrandedSlotsDialog(
-                        slots = strandedSlots.value,
-                        onRescue = { slot -> launchRescue(slot) },
-                        onDiscard = { slot -> viewModel.discardStrandedSlot(slot.key) },
-                        onDismiss = { viewModel.dismissStrandedDialog() },
-                        orphans = orphanDrafts.value,
-                        onRescueOrphan = { orphan -> launchOrphanCopy(orphan) },
-                        onDiscardOrphan = { orphan -> viewModel.discardOrphanDraft(orphan.uri) },
-                    )
-                } else {
-                    // Unsaved edits kept from before the app was ended. Modal on purpose: typing
-                    // under it would start replacing the very text it asks about. One dialog at a
-                    // time, so the stranded-slot one above goes first.
-                    recoveryOffer.value?.let { offer ->
-                        val context = LocalContext.current
-                        DraftRecoveryDialog(
-                            info = remember(offer) {
-                                DraftDialogInfo(offer.displayName, draftTime(context, offer.savedAt), offer.diskChanged)
                             },
-                            onRestore = { viewModel.restoreDraft() },
-                            onSaveCopy = { launchDraftCopy(offer) },
-                            onDiscard = { viewModel.discardDraft() },
+                            dismissButton = {
+                                TextButton(onClick = {
+                                    showCloseConfirm = false
+                                    viewModel.discardAndClose() // the user chose to lose the edits
+                                }) {
+                                    Text(stringResource(R.string.main_action_discard), color = mdColors().secondaryText)
+                                }
+                            },
                         )
                     }
-                }
-            }
-            // Full-screen reading: a swiped-in top bar overlays the text, so nothing moves under the
-            // reader's eyes. It sits below the status bar the system just drew.
-            if (readingBarsOn && readingBars.revealed) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .background(mdColors().primaryBackground)
-                        .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
-                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-                        .restartsRevealOnTouch(readingBars),
-                ) { toolbar() }
-            }
 
-            // Transient centered save-status message. Lives at the Box level (sibling of the
-            // Column above) so it overlays the content instead of displacing it. Accent
-            // background on success, red on failure — clearly visible over the editor.
-            AnimatedVisibility(
-                visible = statusToastVisible,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.align(Alignment.Center),
-            ) {
-                Text(
-                    text = statusToastText,
-                    color = if (statusToastError) mdColors().onError else mdColors().onAccent,
-                    fontSize = 16.sp,
-                    modifier = Modifier
-                        .background(
-                            if (statusToastError) mdColors().error else mdColors().accent,
-                            shape = RoundedCornerShape(8.dp),
-                        )
-                        .padding(horizontal = 24.dp, vertical = 12.dp)
-                        .then(
-                            if (statusToastAnnounced) {
-                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            } else {
-                                Modifier
+                    // S8-A46: Reload over unsaved edits, only once the user agrees to lose them.
+                    if (showEditChoice) {
+                        EditChoiceDialog(
+                            onAllowEditing = {
+                                showEditChoice = false
+                                showAllowEditing = true
                             },
-                        ),
-                )
+                            onSaveCopy = {
+                                showEditChoice = false
+                                launchSaveAs()
+                            },
+                            onDismiss = { showEditChoice = false },
+                        )
+                    }
+                    if (showAllowEditing) {
+                        AllowEditingDialog(
+                            onContinue = {
+                                showAllowEditing = false
+                                launchAllowEditing()
+                            },
+                            onDismiss = { showAllowEditing = false },
+                        )
+                    }
+                    if (showNotSameFile) {
+                        NotSameFileDialog(
+                            onPickAgain = {
+                                showNotSameFile = false
+                                launchAllowEditing()
+                            },
+                            onDismiss = { showNotSameFile = false },
+                        )
+                    }
+
+                    // S8-A90: any in-place Save (toolbar, close prompt, open-another prompt) of a file another
+                    // app changed asks first; Overwrite runs that same Save, confirmed.
+                    overwriteQuestion.value?.let { save ->
+                        OverwriteChangedFileDialog(
+                            onSaveACopy = {
+                                viewModel.dismissOverwriteQuestion()
+                                launchSaveAs()
+                            },
+                            onOverwrite = {
+                                viewModel.dismissOverwriteQuestion()
+                                when (save) {
+                                    OverwriteFor.SAVE -> viewModel.saveFile(overwriteConfirmed = true)
+                                    OverwriteFor.CLOSE -> viewModel.saveAndClose(overwriteConfirmed = true)
+                                    OverwriteFor.OPEN_PENDING -> viewModel.saveAndOpenPending(overwriteConfirmed = true)
+                                }
+                            },
+                            onDismiss = { viewModel.dismissOverwriteQuestion() },
+                        )
+                    }
+
+                    if (showStatistics && currentDocument.value != null) {
+                        CountedStatisticsDialog(
+                            text = currentDocument.value?.content,
+                            renderMode = renderMode.value,
+                            count = viewModel::countStatistics,
+                            onDismiss = { showStatistics = false },
+                        )
+                    }
+
+                    if (showReloadConfirm) {
+                        AlertDialog(
+                            onDismissRequest = { showReloadConfirm = false },
+                            containerColor = mdColors().secondarySurface,
+                            titleContentColor = mdColors().primaryText,
+                            textContentColor = mdColors().secondaryText,
+                            title = { Text(stringResource(R.string.main_dialog_reload_title)) },
+                            text = { Text(stringResource(R.string.main_dialog_reload_text)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    showReloadConfirm = false
+                                    viewModel.reloadChangedFile(discardEdits = true) // the user chose to lose the edits
+                                }) {
+                                    Text(stringResource(R.string.main_action_reload), color = mdColors().primaryText)
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showReloadConfirm = false }) {
+                                    Text(
+                                        stringResource(R.string.main_dialog_reload_cancel),
+                                        color = mdColors().secondaryText,
+                                    )
+                                }
+                            },
+                        )
+                    }
+
+                    // Warm-intent open while the current file has unsaved edits. Same
+                    // Save/Discard guard as Close, so switching files can't silently drop edits.
+                    if (pendingOpenUri.value != null) {
+                        AlertDialog(
+                            onDismissRequest = {
+                                filesReturn.forget()
+                                viewModel.cancelPendingOpen()
+                                noteLinksViewModel?.cancelPending()
+                            },
+                            containerColor = mdColors().secondarySurface,
+                            titleContentColor = mdColors().primaryText,
+                            textContentColor = mdColors().secondaryText,
+                            title = { Text(stringResource(R.string.main_dialog_unsaved_title)) },
+                            text = { Text(stringResource(R.string.main_dialog_unsaved_open_text)) },
+                            confirmButton = {
+                                // Neither a transient doc nor a never-saved one (M-91) can save in
+                                // place → route to Save-As (adopts a persistable location); the prompt
+                                // stays up so a second Save (now clean) proceeds to open the pending
+                                // file. Otherwise the atomic save-then-open.
+                                TextButton(onClick = {
+                                    if (savesOnlyAsCopy()) {
+                                        launchSaveAs()
+                                    } else {
+                                        viewModel.saveAndOpenPending()
+                                    }
+                                }) {
+                                    Text(stringResource(R.string.main_action_save), color = mdColors().primaryText)
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { viewModel.discardAndOpenPending() }) {
+                                    Text(stringResource(R.string.main_action_discard), color = mdColors().secondaryText)
+                                }
+                            },
+                        )
+                    }
+
+                    // Stranded-WAL-slot dialog (escape hatch): lists 1..N stranded slots, each with its
+                    // own "Save a copy" (rescue raw bytes to a new file) and "Discard". Auto-popped on a
+                    // cold launcher start with slots; otherwise opened from the persistent indicator.
+                    // Closes itself when the last slot is rescued/discarded (list goes empty). Never
+                    // auto-discards — dismiss leaves every slot intact.
+                    val anyToRecover = strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty()
+                    if (strandedDialogVisible.value && anyToRecover) {
+                        StrandedSlotsDialog(
+                            slots = strandedSlots.value,
+                            onRescue = { slot -> launchRescue(slot) },
+                            onDiscard = { slot -> viewModel.discardStrandedSlot(slot.key) },
+                            onDismiss = { viewModel.dismissStrandedDialog() },
+                            orphans = orphanDrafts.value,
+                            onRescueOrphan = { orphan -> launchOrphanCopy(orphan) },
+                            onDiscardOrphan = { orphan -> viewModel.discardOrphanDraft(orphan.uri) },
+                        )
+                    } else {
+                        // Unsaved edits kept from before the app was ended. Modal on purpose: typing
+                        // under it would start replacing the very text it asks about. One dialog at a
+                        // time, so the stranded-slot one above goes first.
+                        recoveryOffer.value?.let { offer ->
+                            val context = LocalContext.current
+                            DraftRecoveryDialog(
+                                info = remember(offer) {
+                                    DraftDialogInfo(
+                                        offer.displayName,
+                                        draftTime(context, offer.savedAt),
+                                        offer.diskChanged,
+                                    )
+                                },
+                                onRestore = { viewModel.restoreDraft() },
+                                onSaveCopy = { launchDraftCopy(offer) },
+                                onDiscard = { viewModel.discardDraft() },
+                            )
+                        }
+                    }
+                }
+                // Full-screen reading: a swiped-in top bar overlays the text, so nothing moves under the
+                // reader's eyes. It sits below the status bar the system just drew.
+                if (readingBarsOn && readingBars.revealed) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .background(mdColors().primaryBackground)
+                            .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
+                            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                            .restartsRevealOnTouch(readingBars),
+                    ) { toolbar() }
+                }
+
+                // Transient centered save-status message. Lives at the Box level (sibling of the
+                // Column above) so it overlays the content instead of displacing it. Accent
+                // background on success, red on failure — clearly visible over the editor.
+                AnimatedVisibility(
+                    visible = statusToastVisible,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.Center),
+                ) {
+                    Text(
+                        text = statusToastText,
+                        color = if (statusToastError) mdColors().onError else mdColors().onAccent,
+                        fontSize = 16.sp,
+                        modifier = Modifier
+                            .background(
+                                if (statusToastError) mdColors().error else mdColors().accent,
+                                shape = RoundedCornerShape(8.dp),
+                            )
+                            .padding(horizontal = 24.dp, vertical = 12.dp)
+                            .then(
+                                if (statusToastAnnounced) {
+                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    )
+                }
             }
         }
     }

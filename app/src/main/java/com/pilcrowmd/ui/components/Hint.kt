@@ -5,37 +5,45 @@ package com.pilcrowmd.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.mdColors
+import kotlin.math.roundToInt
 
 /** A one-time hint shown beside the control it explains. Stored by [id] once seen. */
 enum class Hint(val id: String) {
@@ -100,36 +108,86 @@ fun HintBubble(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+/** A hint a [HintPopup] asked for: the bounds of the control it points at, in the root, and its text. */
+internal class ShownHint(val anchor: Rect, val text: String, val onDismiss: () -> Unit, val owner: Any) {
+    fun sameAs(other: ShownHint) = owner === other.owner && anchor == other.anchor && text == other.text
+}
+
+/** Where [HintPopup]s hand their hint over to be drawn. At most one shows: the last one asked for. */
+class HintHostState {
+    private var shown by mutableStateOf<ShownHint?>(null)
+
+    internal val current: ShownHint? get() = shown
+
+    internal fun show(hint: ShownHint) {
+        if (shown?.sameAs(hint) != true) shown = hint
+    }
+
+    internal fun clear(owner: Any) {
+        if (shown?.owner === owner) shown = null
+    }
+}
+
+private val LocalHintHost = staticCompositionLocalOf<HintHostState?> { null }
+
 /**
- * [HintBubble] in a window of its own, right under the control this is composed beside (put both in
- * one Box). The arrow points at that control's middle: from the bubble's start, or from its end for a
- * control in the far half of the screen, so the bubble always opens toward the screen's middle.
- * It takes no touches but those on itself.
+ * Draws [content], and over it the bubble of the [HintPopup] inside it that is showing. The bubble is
+ * part of this layout: no window of its own, and it takes no touches but those on itself.
+ */
+@Composable
+fun HintHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val state = remember { HintHostState() }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    CompositionLocalProvider(LocalHintHost provides state) {
+        Box(modifier.onGloballyPositioned { origin = it.positionInRoot() }) {
+            content()
+            state.current?.let { hint -> HintOverlay(hint, origin) }
+        }
+    }
+}
+
+/** [hint]'s bubble right under its control, the arrow at the control's middle. */
+@Composable
+private fun BoxScope.HintOverlay(hint: ShownHint, origin: Offset) {
+    val inset = with(LocalDensity.current) { ARROW_INSET.roundToPx() }
+    BoxWithConstraints(Modifier.matchParentSize()) {
+        val width = constraints.maxWidth
+        val middle = (hint.anchor.center.x - origin.x).roundToInt()
+        val top = (hint.anchor.bottom - origin.y).roundToInt()
+        // From the bubble's start, or from its end for a control in the far half: it opens toward the middle.
+        val atEnd = middle > width / 2
+        HintBubble(
+            text = hint.text,
+            onDismiss = hint.onDismiss,
+            arrowAtEnd = atEnd,
+            modifier = Modifier.layout { measurable, constraints ->
+                val bubble = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                val x = if (atEnd) middle + inset - bubble.width else middle - inset
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    bubble.place(x.coerceIn(0, (width - bubble.width).coerceAtLeast(0)), top)
+                }
+            },
+        )
+    }
+}
+
+/**
+ * A hint under the control this is composed beside (put both in one Box or Column): the nearest
+ * [HintHost] draws the [HintBubble] there. Takes no room. Without a host nothing shows.
  */
 @Composable
 fun HintPopup(text: String, onDismiss: () -> Unit) {
-    var arrowAtEnd by remember { mutableStateOf(false) }
-    val inset = with(LocalDensity.current) { ARROW_INSET.roundToPx() }
-    val position = remember(inset) {
-        object : PopupPositionProvider {
-            override fun calculatePosition(
-                anchorBounds: IntRect,
-                windowSize: IntSize,
-                layoutDirection: LayoutDirection,
-                popupContentSize: IntSize,
-            ): IntOffset {
-                val middle = anchorBounds.left + anchorBounds.width / 2
-                val atEnd = middle > windowSize.width / 2
-                arrowAtEnd = atEnd
-                val x = if (atEnd) middle + inset - popupContentSize.width else middle - inset
-                val furthest = (windowSize.width - popupContentSize.width).coerceAtLeast(0)
-                return IntOffset(x.coerceIn(0, furthest), anchorBounds.bottom)
+    val host = LocalHintHost.current ?: return
+    val owner = remember { Any() }
+    val dismiss by rememberUpdatedState(onDismiss)
+    DisposableEffect(host, owner) { onDispose { host.clear(owner) } }
+    Spacer(
+        Modifier.size(0.dp).onGloballyPositioned { coordinates ->
+            coordinates.parentLayoutCoordinates?.let { parent ->
+                host.show(ShownHint(parent.boundsInRoot(), text, { dismiss() }, owner))
             }
-        }
-    }
-    Popup(popupPositionProvider = position) {
-        HintBubble(text = text, onDismiss = onDismiss, arrowAtEnd = arrowAtEnd)
-    }
+        },
+    )
 }
 
 /**

@@ -41,14 +41,16 @@ class ToolbarAnnotationsHintTest {
     private fun show(answersTaps: Boolean, annotations: Boolean = false, modeHint: Boolean = false) {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                PilcrowToolbar(
-                    currentMode = ViewMode.READER,
-                    onAnnotations = { opened++ },
-                    annotationsEnabled = annotations,
-                    onAnnotationsUnavailable = if (answersTaps) ({ asked = true }) else null,
-                    modeHint = if (modeHint) ({ HintPopup("Mode hint") {} }) else null,
-                    annotationsHint = if (asked) ({ HintPopup("How to annotate") { asked = false } }) else null,
-                )
+                HintHost {
+                    PilcrowToolbar(
+                        currentMode = ViewMode.READER,
+                        onAnnotations = { opened++ },
+                        annotationsEnabled = annotations,
+                        onAnnotationsUnavailable = if (answersTaps) ({ asked = true }) else null,
+                        modeHint = if (modeHint) ({ HintPopup("Mode hint") {} }) else null,
+                        annotationsHint = if (asked) ({ HintPopup("How to annotate") { asked = false } }) else null,
+                    )
+                }
             }
         }
     }

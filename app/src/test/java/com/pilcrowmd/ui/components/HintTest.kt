@@ -136,7 +136,9 @@ class HintTest {
         var shown by mutableStateOf(true)
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+                HintHost {
+                    WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+                }
             }
         }
         composeRule.onNodeWithText("About vaults").assertExists().performClick()
@@ -157,5 +159,16 @@ class HintTest {
         assertEquals(1, resets)
         offered = false
         composeRule.onNodeWithText("Reset hints").assertDoesNotExist()
+    }
+
+    @Test
+    fun `without a host a hint shows nothing and breaks nothing`() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                WelcomeScreen(vaultsHint = { HintPopup("About vaults") {} })
+            }
+        }
+        composeRule.onNodeWithText("About vaults").assertDoesNotExist()
+        composeRule.onNodeWithText("Vaults").assertExists()
     }
 }
