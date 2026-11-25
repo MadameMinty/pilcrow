@@ -32,7 +32,7 @@
     <string name="main_dialog_edit_text">Aplikacja, która przekazała ten plik, pozwala tylko na jego odczyt.</string>
     <string name="main_action_allow_editing">Zezwól na edycję</string>
     <string name="main_dialog_allow_editing_title">Zezwól na edycję</string>
-    <string name="main_dialog_allow_editing_text">Android pokaże twoje pliki. Wystarczy raz wybrać ten sam plik, a Hedera będzie mogła odtąd zapisywać w nim zmiany.</string>
+    <string name="main_dialog_allow_editing_text">System pokaże twoje pliki. Wystarczy raz wybrać ten sam plik, aby odtąd móc zapisywać w nim zmiany.</string>
     <string name="main_action_continue">Kontynuuj</string>
     <string name="main_dialog_not_same_file_title">To nie jest ten sam plik</string>
     <string name="main_dialog_not_same_file_text">Wybrany plik różni się od otwartego tutaj, więc niczego nie zmieniono.</string>
@@ -68,12 +68,12 @@
     <string name="main_view_as_markdown">Wyświetl jako Markdown</string>
     <string name="main_view_as_plain_text">Wyświetl jako zwykły tekst</string>
     <string name="main_draft_title">Niezapisane zmiany w pliku %1$s</string>
-    <string name="main_draft_text">Hedera ma kopię tekstu wpisanego o %1$s. „Przywróć” wstawi go z powrotem do edytora. Plik pozostanie bez zmian, dopóki go nie zapiszesz.</string>
-    <string name="main_draft_text_file_changed">Ten plik zmieniono po tym, jak o %1$s wpisano ten tekst. „Przywróć” wstawi zachowany tekst do edytora; plik pozostanie bez zmian, dopóki go nie zapiszesz. Możesz też zapisać zachowany tekst jako kopię.</string>
+    <string name="main_draft_text">Hedera ma kopię tekstu wpisanego o %1$s. „Przywróć” otworzy go ponownie. Plik pozostanie bez zmian, dopóki go nie zapiszesz.</string>
+    <string name="main_draft_text_file_changed">Ten plik zmienił się po edycjach dokonanych o %1$s. „Przywróć” otworzy go ponownie; plik pozostanie bez zmian, dopóki go nie zapiszesz. Możesz też zapisać zachowany tekst jako kopię.</string>
     <string name="main_draft_restore">Przywróć</string>
     <string name="main_recover_title">Odzyskiwanie niezapisanych plików</string>
-    <string name="main_recover_text">Tych zmian nie udało się zapisać w pierwotnym miejscu. Zapisz kopię każdej z nich, aby ją zachować, albo ją odrzuć.</string>
-    <string name="main_recover_orphans_text">Te niezapisane zmiany zostały zachowane, ale ich plików nie da się już otworzyć. Zapisz kopię każdej z nich, aby ją zachować, albo ją odrzuć.</string>
+    <string name="main_recover_text">Tych zmian nie udało się zapisać w pierwotnym miejscu. Zapisz ich kopie lub je odrzuć.</string>
+    <string name="main_recover_orphans_text">Te niezapisane zmiany zostały zachowane, ale ich plików nie da się już otworzyć. Zapisz ich kopie lub je odrzuć.</string>
     <string name="toolbar_search">Szukaj</string>
     <string name="toolbar_contents">Spis treści</string>
     <string name="toolbar_save">Zapisz</string>
@@ -181,10 +181,10 @@
         <item quantity="many">W folderze tej notatki jest %1$d obrazów.</item>
         <item quantity="other">W folderze tej notatki jest %1$d obrazu.</item>
     </plurals>
-    <string name="banner_ask_folder_detail">Zezwól aplikacji Hedera na otwarcie folderu, aby je pokazać.</string>
+    <string name="banner_ask_folder_detail">Zezwól na otwarcie tego folderu, aby je pokazać.</string>
     <string name="banner_cannot_show_title">Nie można pokazać obrazów z tego folderu.</string>
     <string name="banner_cannot_show_detail">Przenieś notatkę i jej obrazy do podfolderu.</string>
-    <string name="banner_pick_folder_detail">Android nie podał, który to folder. Wybierz folder z plikiem %1$s, aby je pokazać.</string>
+    <string name="banner_pick_folder_detail">System nie podał, który to folder. Wybierz folder z plikiem %1$s, aby je pokazać.</string>
     <string name="banner_wrong_folder_title">Pliku %1$s nie ma w tym folderze.</string>
     <string name="banner_wrong_folder_detail">Wybierz folder z tą notatką, aby pokazać jej obrazy.</string>
     <string name="banner_allow_folder">Zezwól na dostęp</string>
@@ -280,7 +280,7 @@
     <string name="licenses_text_unavailable">Tekst licencji jest niedostępny: zobacz LICENSES.md</string>
     <string name="licenses_unknown">Nieznane</string>
     <string name="store_rating_ask">Ocena w Google Play pomaga innym znaleźć tę bezpłatną aplikację i wspiera jej rozwój.</string>
-    <string name="contact_no_email_app">Nie znaleziono aplikacji do poczty e-mail. Napisz na adres %1$s</string>
+    <string name="contact_no_email_app">Nie znaleziono aplikacji e-mail. Napisz do %1$s</string>
     <string name="contact_no_browser">Nie znaleziono przeglądarki. Adres: %1$s</string>
     <string name="render_code_copy">Kopiuj</string>
     <string name="render_code_copied">Skopiowano</string>
@@ -319,14 +319,14 @@
     <string name="files_folder_unavailable">niedostępny</string>
     <string name="files_no_folders_title">Nie dodano sejfów</string>
     <string name="files_no_folders_body">Dodaj sejf, aby przeglądać pliki Markdown.</string>
-    <string name="files_unavailable">Sejf jest niedostępny. Został przeniesiony albo cofnięto dostęp do niego.</string>
+    <string name="files_unavailable">Sejf jest niedostępny. Został przeniesiony albo cofnięto do niego dostęp.</string>
     <string name="files_find_again">Wybierz ponownie</string>
     <string name="files_remove">Usuń z listy</string>
     <string name="files_no_notes">W tym sejfie nie ma plików Markdown.</string>
     <string name="files_loading">Wczytywanie</string>
     <string name="files_message_already_listed">Ten folder jest już sejfem.</string>
     <string name="files_message_not_a_folder">Jako sejfy można dodawać tylko foldery.</string>
-    <string name="files_message_permission_refused">Android nie zezwolił na dostęp do tego folderu.</string>
+    <string name="files_message_permission_refused">System nie zezwolił na dostęp do tego folderu.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">dodano %1$s temu</string>
