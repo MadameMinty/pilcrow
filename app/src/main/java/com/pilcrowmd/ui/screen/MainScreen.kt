@@ -21,6 +21,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +71,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +82,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -101,6 +106,8 @@ import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
+import com.pilcrowmd.ui.components.Hint
+import com.pilcrowmd.ui.components.HintBubble
 import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
@@ -112,6 +119,7 @@ import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
 import com.pilcrowmd.ui.components.Tooltip
 import com.pilcrowmd.ui.components.WelcomeScreen
+import com.pilcrowmd.ui.components.hintToShow
 import com.pilcrowmd.ui.components.launchTagline
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
@@ -181,6 +189,8 @@ fun MainScreen(
     noteLinksViewModel: NoteLinksViewModel? = null,
     // Annotations on the open document. Null: none can be made or shown (tests).
     annotationsViewModel: AnnotationsViewModel? = null,
+    // The one-time hints ([Hint]). Off unless asked for: the app asks, most tests do not.
+    showHints: Boolean = false,
 ) {
     // Collect state from ViewModel (collectAsStateWithLifecycle returns State<T>)
     val currentDocument = viewModel.currentDocument.collectAsStateWithLifecycle()
@@ -882,6 +892,19 @@ fun MainScreen(
             (strandedDialogVisible.value && (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty())) ||
             recoveryOffer.value != null,
     )
+    // One-time hints: at most one shows, and any touch anywhere marks it seen.
+    val seenHints = viewModel.seenHints.collectAsStateWithLifecycle()
+    val documentCoveredForHint = showFiles || showSettings || showLicenses || searchVisible.value
+    val shownHint = hintToShow(
+        enabled = showHints,
+        seen = seenHints.value,
+        annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
+        modeButtonShown =
+        currentDocument.value != null && !readingBarsOn && !documentCoveredForHint && !drawerState.isOpen,
+        mode = shownMode,
+        canEdit = currentDocument.value?.editorSupport != EditorSupport.READ_ONLY,
+    )
+    val dismissHint: () -> Unit = { shownHint?.let { viewModel.markHintSeen(it.id) } }
     val readingBars = rememberReadingBars(readingBarsOn, ReadingPlace(shownMode, currentDocument.value?.id))
 
     // UI hierarchy.
@@ -913,6 +936,7 @@ fun MainScreen(
                         scope.launch { drawerState.close() }
                     },
                     rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                    onExportHintDismissed = { dismissHint() }.takeIf { shownHint == Hint.ANNOTATIONS_EXPORT },
                 )
             } else {
                 HeadingsDrawer(
@@ -926,7 +950,15 @@ fun MainScreen(
                 )
             }
         },
-        modifier = modifier.fillMaxSize(),
+        // Sees every touch on its way down, without taking it: the touch does what it always did.
+        modifier = modifier.fillMaxSize().pointerInput(shownHint) {
+            if (shownHint != null) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    dismissHint()
+                }
+            }
+        },
     ) {
         val toolbar: @Composable () -> Unit = {
             PilcrowToolbar(
@@ -1047,6 +1079,17 @@ fun MainScreen(
                 val documentCovered = showFiles || showSettings || showLicenses
                 if (currentDocument.value != null && !documentCovered) {
                     if (!readingBarsOn) toolbar()
+                    // Its own window just under the toolbar's start, where the mode button is: it
+                    // covers the top of the document and moves nothing.
+                    if (shownHint == Hint.HYBRID_LONG_PRESS) {
+                        Popup(alignment = Alignment.TopStart) {
+                            HintBubble(
+                                text = stringResource(R.string.hint_hybrid_long_press),
+                                onDismiss = { dismissHint() },
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                        }
+                    }
 
                     // Transient (read-only "Open with") banner: opened from another app, no
                     // persisted write grant → won't stay in Recents and can't save in place. Tapping

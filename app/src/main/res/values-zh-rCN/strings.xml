@@ -387,4 +387,6 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">打赏 (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">长按视图按钮可切换到混合模式</string>
+    <string name="hint_annotations_export">保存或分享批注后，它们会从应用中清除</string>
 </resources>

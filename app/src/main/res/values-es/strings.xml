@@ -413,4 +413,6 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">Dejar una propina (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">Mantén pulsado el botón de vista para cambiar al modo híbrido</string>
+    <string name="hint_annotations_export">Al guardar o compartir tus anotaciones, se borran de la app</string>
 </resources>

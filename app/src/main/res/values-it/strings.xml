@@ -413,4 +413,6 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">Lascia una mancia (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">Tieni premuto il pulsante di visualizzazione per passare alla modalità ibrida</string>
+    <string name="hint_annotations_export">Salvando o condividendo le annotazioni, queste vengono rimosse dall\'app</string>
 </resources>

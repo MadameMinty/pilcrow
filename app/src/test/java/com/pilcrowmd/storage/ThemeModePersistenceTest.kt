@@ -64,8 +64,9 @@ class ThemeModePersistenceTest {
     fun `following the system survives a restart, keeps the chosen theme, and ends when one is picked`() = runBlocking {
         val file = tempFolder.newFile("theme_system_test.preferences_pb")
         val first = open(file)
-        assertEquals("off by default", false, first.themeFollowsSystem.first())
+        assertEquals("a new install follows the system", true, first.themeFollowsSystem.first())
         first.setThemeMode(ThemeMode.AMOLED)
+        assertEquals("a picked theme ends it", false, first.themeFollowsSystem.first())
         first.followSystemTheme()
 
         scopes.single().coroutineContext[Job]!!.cancelAndJoin()

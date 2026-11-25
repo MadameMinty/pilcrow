@@ -229,6 +229,7 @@ fun PilcrowApp(
             notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
             noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
             annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
+            showHints = true,
         )
     }
 }

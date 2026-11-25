@@ -426,4 +426,6 @@
     <string name="settings_annotations_discard_of">Odrzuć adnotacje: %1$s</string>
     <string name="annotations_export_failed">Nie udało się wyeksportować adnotacji</string>
     <string name="settings_leave_tip">Zostaw napiwek (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">Przytrzymaj przycisk widoku, aby przejść do trybu hybrydowego</string>
+    <string name="hint_annotations_export">Zapisanie lub udostępnienie adnotacji usuwa je z aplikacji</string>
 </resources>

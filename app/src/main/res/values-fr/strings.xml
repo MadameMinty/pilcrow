@@ -413,4 +413,6 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">Laisser un pourboire (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">Appuyez longuement sur le bouton de vue pour passer en mode hybride</string>
+    <string name="hint_annotations_export">Enregistrer ou partager vos annotations les efface de l\'application</string>
 </resources>

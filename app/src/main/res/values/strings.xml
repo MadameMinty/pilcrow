@@ -783,4 +783,9 @@
     <string name="annotations_export_failed">Couldn\'t export the annotations</string>
     <!-- Settings, About card: button with a tip jar picture that opens the author's Ko-fi page in the browser. Ko-fi is a brand name. -->
     <string name="settings_leave_tip">Leave a tip (Ko-fi)</string>
+    <!-- One-time hint bubbles. Each shows once, beside the control it explains, until the next touch. Full sentence, no full stop. -->
+    <!-- Under the toolbar button that switches between Read and Edit (the view button). -->
+    <string name="hint_hybrid_long_press">Long-press the view button to switch to Hybrid mode</string>
+    <!-- Under the Save and Share buttons of the annotations panel. -->
+    <string name="hint_annotations_export">Saving or sharing your annotations clears them from the app</string>
 </resources>
