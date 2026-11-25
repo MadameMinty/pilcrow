@@ -393,4 +393,5 @@
     <string name="annotations_export_failed">टिप्पणियां एक्सपोर्ट नहीं हो सकीं</string>
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
+    <string name="settings_leave_tip">टिप दें (Ko-fi)</string>
 </resources>

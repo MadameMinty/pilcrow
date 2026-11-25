@@ -380,4 +380,5 @@
     <string name="annotations_export_failed">无法导出批注</string>
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
+    <string name="settings_leave_tip">打赏 (Ko-fi)</string>
 </resources>

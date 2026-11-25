@@ -419,4 +419,5 @@
     <string name="annotations_export_failed">Не вдалося експортувати анотації</string>
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
+    <string name="settings_leave_tip">Залишити чайові (Ko-fi)</string>
 </resources>
