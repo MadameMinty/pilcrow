@@ -22,7 +22,7 @@ class DebugBuildIdentityTest {
 
     @Test
     fun `the debug build has its own application id`() {
-        assertEquals("com.pilcrowmd.debug", BuildConfig.APPLICATION_ID)
+        assertEquals("minty.hedera.debug", BuildConfig.APPLICATION_ID)
     }
 
     @Test

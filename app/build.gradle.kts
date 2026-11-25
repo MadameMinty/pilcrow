@@ -41,7 +41,7 @@ android {
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "com.pilcrowmd"
+        applicationId = "minty.hedera"
         minSdk = 26
         targetSdk = 36
         versionCode = 23
@@ -69,7 +69,7 @@ android {
 
     buildTypes {
         debug {
-            // A test build installs beside the Play app (com.pilcrowmd) instead of replacing it, and
+            // A test build installs beside the release app (minty.hedera) instead of replacing it, and
             // shows as "PilcrowMD debug" (src/debug/res). Release keeps the bare id. NEW-110.
             applicationIdSuffix = ".debug"
         }
