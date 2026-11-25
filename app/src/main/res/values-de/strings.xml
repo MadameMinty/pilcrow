@@ -151,8 +151,8 @@
     <string name="welcome_tagline_5">Folge dem blauen Link.</string>
     <string name="welcome_open">Öffnen</string>
     <string name="welcome_new">Neu</string>
-    <string name="welcome_browse">Durchsuchen</string>
-    <string name="welcome_browse_description">Alle Dateien durchsuchen</string>
+    <string name="welcome_browse">Beliebige Datei</string>
+    <string name="welcome_browse_description">Beliebige Datei öffnen</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>

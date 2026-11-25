@@ -99,7 +99,7 @@ class WelcomeCtaReachableTest {
         val squares = listOf(
             open,
             composeRule.onNodeWithText("New").fetchSemanticsNode(),
-            composeRule.onNodeWithContentDescription("Browse all files").fetchSemanticsNode(),
+            composeRule.onNodeWithContentDescription("Open any file").fetchSemanticsNode(),
             composeRule.onNodeWithText("Vaults").fetchSemanticsNode(),
         )
         // The lowest square must keep a clearance under it, not merely end on screen: a block parked

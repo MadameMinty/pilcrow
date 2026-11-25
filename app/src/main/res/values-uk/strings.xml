@@ -161,8 +161,8 @@
     <string name="welcome_tagline_5">Іди за синім посиланням.</string>
     <string name="welcome_open">Відкрити</string>
     <string name="welcome_new">Створити</string>
-    <string name="welcome_browse">Огляд</string>
-    <string name="welcome_browse_description">Огляд усіх файлів</string>
+    <string name="welcome_browse">Будь-який файл</string>
+    <string name="welcome_browse_description">Відкрити будь-який файл</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>

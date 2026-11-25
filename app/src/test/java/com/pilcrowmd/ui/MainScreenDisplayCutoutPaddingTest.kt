@@ -92,7 +92,7 @@ class MainScreenDisplayCutoutPaddingTest {
     }
 
     private fun leftEdgeOfFirstSquare(): Float =
-        composeRule.onNodeWithContentDescription("Browse all files").fetchSemanticsNode().positionInRoot.x
+        composeRule.onNodeWithContentDescription("Open any file").fetchSemanticsNode().positionInRoot.x
 
     private companion object {
         const val CUTOUT_PX = 136

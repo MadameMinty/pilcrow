@@ -146,7 +146,7 @@ class WelcomeDisabledActionsTest {
 
     @Test
     fun browseAllFilesDimsWhileLoading() =
-        assertDimmed("Browse") { composeRule.onNodeWithContentDescription("Browse all files") }
+        assertDimmed("Any file") { composeRule.onNodeWithContentDescription("Open any file") }
 
     @Test
     fun vaultsDimsWhileLoading() = assertDimmed("Vaults") { composeRule.onNodeWithText("Vaults") }

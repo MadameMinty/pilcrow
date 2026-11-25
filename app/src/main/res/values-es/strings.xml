@@ -156,8 +156,8 @@
     <string name="welcome_tagline_5">Sigue el enlace azul.</string>
     <string name="welcome_open">Abrir</string>
     <string name="welcome_new">Nuevo</string>
-    <string name="welcome_browse">Explorar</string>
-    <string name="welcome_browse_description">Explorar todos los archivos</string>
+    <string name="welcome_browse">Cualquier archivo</string>
+    <string name="welcome_browse_description">Abrir cualquier archivo</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>

@@ -146,8 +146,8 @@
     <string name="welcome_tagline_5">跟随蓝色链接。</string>
     <string name="welcome_open">打开</string>
     <string name="welcome_new">新建</string>
-    <string name="welcome_browse">浏览</string>
-    <string name="welcome_browse_description">浏览所有文件</string>
+    <string name="welcome_browse">任意文件</string>
+    <string name="welcome_browse_description">打开任意文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>

@@ -52,7 +52,7 @@ class WelcomeActionGridTest {
 
     private fun open() = composeRule.onNodeWithText("Open")
     private fun new() = composeRule.onNodeWithText("New")
-    private fun browse() = composeRule.onNodeWithContentDescription("Browse all files")
+    private fun browse() = composeRule.onNodeWithContentDescription("Open any file")
     private fun vaults() = composeRule.onNodeWithText("Vaults")
     private fun wordmark() = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode()
 
