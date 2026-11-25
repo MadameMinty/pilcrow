@@ -166,8 +166,6 @@
     <string name="welcome_recent_clear">Limpiar</string>
     <string name="welcome_recent_remove_description">Quitar de Recientes</string>
     <string name="welcome_recent_unavailable">%1$s · no disponible</string>
-    <string name="update_note_dismiss_description">Descartar aviso de actualización</string>
-    <string name="update_note_text">Esta versión tiene más de 2 meses. Probablemente haya una más reciente con correcciones donde instalaste la app.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">Esta nota tiene %1$d imagen en su carpeta.</item>
         <item quantity="many">Esta nota tiene %1$d de imágenes en su carpeta.</item>

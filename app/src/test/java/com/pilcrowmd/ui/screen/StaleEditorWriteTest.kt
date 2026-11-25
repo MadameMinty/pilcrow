@@ -100,15 +100,12 @@ class StaleEditorWriteTest {
         override suspend fun discardSlot(key: String) = Result.success(Unit)
     }
 
-    /** M-177/M-174: MainScreen's prompts, all hidden — not a Play install, no release date. */
+    /** M-177: MainScreen's prompts, all hidden — not a Play install. */
     private fun prompts() = WelcomePromptsViewModel(
         storage,
         object : InstallSource {
             override fun isPlayInstall() = false
             override fun firstInstallTimeMillis(): Long? = null
-        },
-        object : AppInfo {
-            override val versionName = "test"
         },
         Clock { 0L },
     )

@@ -244,12 +244,6 @@ interface StorageManager {
     /** Hide the welcome-screen rating card for good. */
     suspend fun dismissRatingCard()
 
-    /** When the M-174 update note was last dismissed (epoch millis), or null if never. */
-    val updateNoteDismissedAt: Flow<Long?>
-
-    /** Record that the update note was dismissed at [atMillis]; it snoozes from then. */
-    suspend fun dismissUpdateNote(atMillis: Long)
-
     // vNext hooks (not implemented in v1):
     // suspend fun syncPreferences(destination: SyncBackend): Result<Unit>
     // suspend fun uploadContent(uri: Uri, content: String): Result<CloudId>

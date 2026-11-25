@@ -88,7 +88,6 @@ class InstallSourceTest {
                 firstInstallMillis = firstInstall,
                 nowMillis = 1_800_000_000_000L,
                 dismissed = false,
-                updateNoteDue = false,
             ),
         )
     }

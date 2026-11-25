@@ -161,8 +161,6 @@
     <string name="welcome_recent_clear">Leeren</string>
     <string name="welcome_recent_remove_description">Aus Kürzlich geöffnet entfernen</string>
     <string name="welcome_recent_unavailable">%1$s · nicht verfügbar</string>
-    <string name="update_note_dismiss_description">Update-Hinweis schließen</string>
-    <string name="update_note_text">Diese Version ist über 2 Monate alt. Eine neuere mit Korrekturen ist dort, wo Sie die App installiert haben, wahrscheinlich verfügbar.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">Diese Notiz hat %1$d Bild in ihrem Ordner.</item>
         <item quantity="other">Diese Notiz hat %1$d Bilder in ihrem Ordner.</item>

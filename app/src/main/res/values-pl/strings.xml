@@ -173,8 +173,6 @@
     <string name="welcome_recent_clear">Wyczyść</string>
     <string name="welcome_recent_remove_description">Usuń z listy ostatnich</string>
     <string name="welcome_recent_unavailable">%1$s · niedostępny</string>
-    <string name="update_note_dismiss_description">Zamknij informację o aktualizacji</string>
-    <string name="update_note_text">Ta wersja ma ponad 2 miesiące. Nowsza, z poprawkami, jest prawdopodobnie dostępna tam, skąd zainstalowano aplikację.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">W folderze tej notatki jest %1$d obraz.</item>
         <item quantity="few">W folderze tej notatki są %1$d obrazy.</item>

@@ -7,12 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pilcrowmd.di.AppContainer
-import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
 import com.pilcrowmd.domain.model.RATING_PROMPTS_ENABLED
 import com.pilcrowmd.domain.model.isRatingCardDue
-import com.pilcrowmd.domain.model.isUpdateNoteDue
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The small, dismissable prompts around the welcome screen: the rating cards (M-176, M-177) and
- * the update note (M-174).
+ * The small, dismissable prompts around the welcome screen: the rating cards (M-176, M-177).
  *
  * Its own ViewModel rather than more state on [MarkdownViewModel], which is about the open
  * document. It only reads preferences and install facts; the one thing it needs from the document
@@ -36,7 +33,6 @@ import kotlinx.coroutines.withContext
 class WelcomePromptsViewModel(
     private val storage: StorageManager,
     private val installSource: InstallSource,
-    private val appInfo: AppInfo,
     private val clock: Clock,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val ratingPromptsEnabled: Boolean = RATING_PROMPTS_ENABLED,
@@ -60,26 +56,12 @@ class WelcomePromptsViewModel(
         .map { ratingPromptsEnabled && it?.isPlayInstall == true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /**
-     * M-174, re-decided against the clock whenever the stored dismissal changes. Cold, so the
-     * rating card's `combine` waits for its first real value instead of an initial `false`: a card
-     * must never flash up for one frame before the note that outranks it is known.
-     */
-    private val updateNoteDue = storage.updateNoteDismissedAt.map { dismissedAt ->
-        isUpdateNoteDue(appInfo.releasePrepMillis, clock.nowMillis(), dismissedAt)
-    }
-
-    /** M-174: the welcome-screen note that this version is over two months old. */
-    val updateNoteVisible: StateFlow<Boolean> = updateNoteDue
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
     /** M-177: the one-time welcome-screen rating card. */
     val ratingCardVisible: StateFlow<Boolean> = combine(
         installFacts,
         storage.documentsOpened,
         storage.ratingCardDismissed,
-        updateNoteDue,
-    ) { facts, opens, dismissed, noteDue ->
+    ) { facts, opens, dismissed ->
         ratingPromptsEnabled &&
             facts != null &&
             isRatingCardDue(
@@ -88,18 +70,12 @@ class WelcomePromptsViewModel(
                 firstInstallMillis = facts.firstInstallMillis,
                 nowMillis = clock.nowMillis(),
                 dismissed = dismissed,
-                updateNoteDue = noteDue,
             )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Either button on the welcome card: hide it for good. */
     fun dismissRatingCard() {
         viewModelScope.launch { storage.dismissRatingCard() }
-    }
-
-    /** The note's ×: snooze it for [com.pilcrowmd.domain.model.UPDATE_NOTE_SNOOZE_DAYS] from now. */
-    fun dismissUpdateNote() {
-        viewModelScope.launch { storage.dismissUpdateNote(clock.nowMillis()) }
     }
 
     companion object {
@@ -109,7 +85,6 @@ class WelcomePromptsViewModel(
                 return WelcomePromptsViewModel(
                     storage = container.storageManager,
                     installSource = container.installSource,
-                    appInfo = container.appInfo,
                     clock = container.clock,
                 ) as T
             }

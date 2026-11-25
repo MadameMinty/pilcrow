@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Looper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
-import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
 import com.pilcrowmd.domain.model.DAY_MILLIS
@@ -18,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,17 +68,12 @@ class WelcomePromptsViewModelTest {
 
     private fun vm(
         play: Boolean = true,
-        releaseMillis: Long? = null,
         install: InstallSource = FakeInstall(play, installed),
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         ratingPromptsEnabled: Boolean = true,
     ) = WelcomePromptsViewModel(
         storage,
         install,
-        object : AppInfo {
-            override val versionName = "1.0.11"
-            override val releasePrepMillis = releaseMillis
-        },
         clock,
         ioDispatcher,
         ratingPromptsEnabled,
@@ -95,10 +88,6 @@ class WelcomePromptsViewModelTest {
         val vm = WelcomePromptsViewModel(
             storage,
             install,
-            object : AppInfo {
-                override val versionName = "1.0.11"
-                override val releasePrepMillis: Long? = null
-            },
             clock,
             Dispatchers.Main,
         )
@@ -107,9 +96,6 @@ class WelcomePromptsViewModelTest {
         assertEquals("no Settings rate card", false, vm.rateCardVisible.value)
         assertEquals("no welcome rating card", false, vm.ratingCardVisible.value)
     }
-
-    /** A release 70 days before [clock]'s now, so the M-174 note is due. */
-    private val oldRelease = installed + 30 * DAY_MILLIS - 70 * DAY_MILLIS
 
     private fun opened(n: Int) = runBlocking { repeat(n) { storage.incrementDocumentsOpened() } }
 
@@ -167,35 +153,5 @@ class WelcomePromptsViewModelTest {
         awaitValue(true, "next launch has read its install facts") { next.rateCardVisible.value }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, next.ratingCardVisible.value)
-    }
-
-    @Test
-    fun `when both are due only the update note shows, and dismissing it lets the card through`() {
-        opened(5)
-        val vm = vm(releaseMillis = oldRelease)
-        awaitValue(true, "the note is due") { vm.updateNoteVisible.value }
-        awaitValue(true, "install facts read") { vm.rateCardVisible.value }
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("the rating card showed alongside the update note", false, vm.ratingCardVisible.value)
-
-        vm.dismissUpdateNote()
-        awaitValue(false, "the \u00d7 hides the note") { vm.updateNoteVisible.value }
-        awaitValue(true, "the card was only held back while the note was due") { vm.ratingCardVisible.value }
-    }
-
-    @Test
-    fun `a dismissed note stays snoozed on the next launch`() {
-        val vm = vm(releaseMillis = oldRelease)
-        awaitValue(true, "the note is due") { vm.updateNoteVisible.value }
-        vm.dismissUpdateNote()
-        awaitValue(false, "the \u00d7 hides the note") { vm.updateNoteVisible.value }
-        // Stored with its time, not held in memory: a fresh ViewModel on the same clock reads the
-        // dismissal. `false` is also the note's initial value, so the barrier is the rating card:
-        // it can only turn true once the note's flow has emitted "not due" from the stored time.
-        assertEquals(clock.nowMillis(), runBlocking { storage.updateNoteDismissedAt.first() })
-        opened(5)
-        val next = vm(releaseMillis = oldRelease)
-        awaitValue(true, "next launch decided the note from the stored dismissal") { next.ratingCardVisible.value }
-        assertEquals(false, next.updateNoteVisible.value)
     }
 }

@@ -28,10 +28,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The welcome rating card (M-177) and update note (M-174) in AMOLED (M-92). [WelcomeScreenshotTest]
+ * The welcome rating card (M-177) in AMOLED (M-92). [WelcomeScreenshotTest]
  * runs Dark and Light only; adding AMOLED there would add an AMOLED golden for every welcome state,
- * so the two cards get theirs here, with the same portrait viewport, recents and tolerance. No
- * landscape pair: there the cards sit below the fold (accepted, M-177), so a capture would not show them.
+ * so the card gets its own here, with the same portrait viewport, recents and tolerance. No
+ * landscape pair: there the card sits below the fold (accepted, M-177), so a capture would not show them.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -49,17 +49,13 @@ class WelcomePromptsAmoledScreenshotTest {
     @Test
     fun goldenRatingCardWithRecents() = capture("rating_recents", showRatingCard = true)
 
-    @Test
-    fun goldenUpdateNoteWithRecents() = capture("update_note_recents", showUpdateNote = true)
-
-    private fun capture(suffix: String, showRatingCard: Boolean = false, showUpdateNote: Boolean = false) {
+    private fun capture(suffix: String, showRatingCard: Boolean = false) {
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(AmoledColorScheme.primaryBackground)) {
                 CompositionLocalProvider(LocalMDColors provides AmoledColorScheme) {
                     WelcomeScreen(
                         recentFiles = recents,
                         showRatingCard = showRatingCard,
-                        showUpdateNote = showUpdateNote,
                     )
                 }
             }

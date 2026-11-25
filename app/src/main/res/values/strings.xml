@@ -335,10 +335,6 @@
     <!-- A recent row's subtitle: %1$s is how long ago it was opened (e.g. "5 minutes ago"). The suffix marks a file that can no longer be found. -->
     <string name="welcome_recent_unavailable">%1$s · unavailable</string>
 
-    <!-- Update note (M-174), shown in the prompt slot. Store-neutral on purpose. -->
-    <!-- Content description of the × on the update note (verb phrase, imperative): dismisses it for a while. -->
-    <string name="update_note_dismiss_description">Dismiss update note</string>
-    <string name="update_note_text">This version is over 2 months old. A newer one with fixes is probably available where you installed the app.</string>
 
     <!-- Image folder banner (M-93), under the toolbar. -->
 

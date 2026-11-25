@@ -161,8 +161,6 @@
     <string name="welcome_recent_clear">साफ करें</string>
     <string name="welcome_recent_remove_description">हाल की सूची से हटाएं</string>
     <string name="welcome_recent_unavailable">%1$s · अनुपलब्ध</string>
-    <string name="update_note_dismiss_description">अपडेट नोट बंद करें</string>
-    <string name="update_note_text">यह वर्शन 2 महीने से ज़्यादा पुराना है. जहां से आपने ऐप इंस्टॉल किया था, वहां संभवतः सुधारों वाला नया वर्शन उपलब्ध है.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">इस नोट के फ़ोल्डर में %1$d तस्वीर है.</item>
         <item quantity="other">इस नोट के फ़ोल्डर में %1$d तस्वीरें हैं.</item>

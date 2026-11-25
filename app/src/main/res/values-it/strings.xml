@@ -166,8 +166,6 @@
     <string name="welcome_recent_clear">Cancella</string>
     <string name="welcome_recent_remove_description">Rimuovi da Recenti</string>
     <string name="welcome_recent_unavailable">%1$s · non disponibile</string>
-    <string name="update_note_dismiss_description">Chiudi avviso di aggiornamento</string>
-    <string name="update_note_text">Questa versione ha più di 2 mesi. Probabilmente ne è disponibile una più recente, con correzioni, dove hai installato l\'app.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">Questa nota ha %1$d immagine nella sua cartella.</item>
         <item quantity="many">Questa nota ha %1$d immagini nella sua cartella.</item>
