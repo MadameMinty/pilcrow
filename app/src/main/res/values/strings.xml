@@ -508,6 +508,8 @@
     <string name="settings_theme_amoled">AMOLED</string>
     <!-- SettingsScreen: theme option label (adjective used as a noun: light colour scheme). -->
     <string name="settings_theme_light">Light</string>
+    <!-- SettingsScreen: theme option label: the theme follows the system's dark or light setting. One short word. -->
+    <string name="settings_theme_system">System</string>
 
     <!-- SettingsScreen: content description of the small-A button that shrinks the text (adjective phrase, read aloud by TalkBack). -->
     <string name="settings_smaller_text">Smaller text</string>

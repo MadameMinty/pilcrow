@@ -8,3 +8,13 @@ enum class ThemeMode {
     AMOLED, // M-92: a true-black page for OLED screens. Persisted by name, like the others.
     LIGHT,
 }
+
+/**
+ * The theme on screen: [chosen], or with [followSystem] the one that matches the system's dark
+ * setting ([systemDark]): Dark or Light.
+ */
+fun effectiveTheme(chosen: ThemeMode, followSystem: Boolean, systemDark: Boolean): ThemeMode = when {
+    !followSystem -> chosen
+    systemDark -> ThemeMode.DARK
+    else -> ThemeMode.LIGHT
+}

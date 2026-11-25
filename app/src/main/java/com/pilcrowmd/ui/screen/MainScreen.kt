@@ -21,6 +21,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -207,7 +208,11 @@ fun MainScreen(
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
     // Theme mode (Dark/Light)
+    val systemDark = isSystemInDarkTheme()
+    remember(systemDark) { viewModel.setSystemDark(systemDark) }
     val themeMode = viewModel.themeMode.collectAsStateWithLifecycle()
+    val chosenTheme = viewModel.chosenTheme.collectAsStateWithLifecycle()
+    val themeFollowsSystem = viewModel.themeFollowsSystem.collectAsStateWithLifecycle()
     val pdfColors = viewModel.pdfColors.collectAsStateWithLifecycle()
     // appInfo injected from ViewModel (PackageManager call deferred to AppContainer init)
     val appInfo = viewModel.appInfo
@@ -1131,8 +1136,10 @@ fun MainScreen(
                         onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
                         fullScreenHybrid = fullScreenHybrid.value,
                         onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
-                        themeMode = themeMode.value,
+                        themeMode = chosenTheme.value,
                         onThemeSelected = { viewModel.setThemeMode(it) },
+                        themeFollowsSystem = themeFollowsSystem.value,
+                        onFollowSystemTheme = { viewModel.followSystemTheme() },
                         pdfColors = pdfColors.value,
                         onPdfColorsSelected = { viewModel.setPdfColors(it) },
                         appLanguage = AppLanguage.fromTag(appLanguageTag.value),

@@ -23,6 +23,7 @@ import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.SearchMatches
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.domain.model.effectiveTheme
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.PrepareReaderModelUseCase
 import com.pilcrowmd.domain.usecase.ReadEditLanding
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -526,9 +528,21 @@ constructor(
     // The app's own language: a BCP-47 tag, or null for the system language (languages spec D1).
     val appLanguageTag: StateFlow<String?> = appLanguageStore.languageTag
 
-    // Theme mode selection (Dark or Light). Persisted in DataStore.
-    val themeMode: StateFlow<ThemeMode> = storage.themeMode
+    /** The theme picked in Settings, kept while the theme follows the system. Persisted in DataStore. */
+    val chosenTheme: StateFlow<ThemeMode> = storage.themeMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
+
+    /** Settings' "System" choice: the theme follows the system's dark setting. */
+    val themeFollowsSystem: StateFlow<Boolean> = storage.themeFollowsSystem
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The system's dark setting, as the screen last reported it. */
+    private val systemDark = MutableStateFlow(false)
+
+    /** The theme on screen. */
+    val themeMode: StateFlow<ThemeMode> =
+        combine(storage.themeMode, storage.themeFollowsSystem, systemDark, ::effectiveTheme)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
     // Recent files, annotated with current permission availability.
     val recentFiles: StateFlow<List<RecentFileUi>> = storage.recentFiles
@@ -2460,6 +2474,14 @@ constructor(
         viewModelScope.launch { storage.setThemeMode(mode) }
     }
 
+    fun followSystemTheme() {
+        viewModelScope.launch { storage.followSystemTheme() }
+    }
+
+    fun setSystemDark(dark: Boolean) {
+        systemDark.value = dark
+    }
+
     fun takePermission(uri: Uri) {
         viewModelScope.launch {
             repository.takePersistableUriPermission(uri)
@@ -2580,7 +2602,7 @@ constructor(
                     uri,
                     slot.renderMode.value,
                     storage.pdfColors.first(),
-                    storage.themeMode.first(),
+                    effectiveTheme(storage.themeMode.first(), storage.themeFollowsSystem.first(), systemDark.value),
                     // The note's own address, so its relative pictures resolve whichever mode is on screen.
                     slot.document.value?.uri,
                     FontSets.of(storage.fontSetId.first(), storage.codeFontId.first(), storage.codeLigatures.first()),

@@ -130,6 +130,7 @@ class LocalStorageManager(
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
+    private val themeFollowsSystemKey = booleanPreferencesKey("theme_follows_system")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
     private val documentsOpenedKey = intPreferencesKey("documents_opened")
@@ -221,6 +222,10 @@ class LocalStorageManager(
         val modeStr = prefs[themeModeKey] ?: "DARK"
         runCatching { ThemeMode.valueOf(modeStr) }
             .getOrDefault(ThemeMode.DARK) // fallback to Dark on corrupt/unknown value
+    }.distinctUntilChanged()
+
+    override val themeFollowsSystem: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[themeFollowsSystemKey] ?: false
     }.distinctUntilChanged()
 
     override val documentsOpened: Flow<Int> = dataStore.data.map { prefs ->
@@ -369,7 +374,14 @@ class LocalStorageManager(
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        dataStore.edit { prefs -> prefs[themeModeKey] = mode.name }
+        dataStore.edit { prefs ->
+            prefs[themeModeKey] = mode.name
+            prefs[themeFollowsSystemKey] = false
+        }
+    }
+
+    override suspend fun followSystemTheme() {
+        dataStore.edit { prefs -> prefs[themeFollowsSystemKey] = true }
     }
 
     override val dismissedImageFolders: Flow<Set<String>> = dataStore.data.map { prefs ->
