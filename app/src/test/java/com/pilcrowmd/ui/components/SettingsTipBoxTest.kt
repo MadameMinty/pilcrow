@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -59,7 +60,7 @@ class SettingsTipBoxTest {
     @Test
     fun `closing the About card hides the tip box`() {
         setSettings(withTip = true)
-        composeRule.onNodeWithText("About PilcrowMD").performScrollTo().performClick()
+        composeRule.onNodeWithText(app.getString(R.string.settings_about_title)).performScrollTo().performClick()
         composeRule.onNodeWithText(tip).assertDoesNotExist()
         assertEquals(0, tips)
     }
