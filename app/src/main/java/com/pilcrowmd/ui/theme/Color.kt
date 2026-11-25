@@ -216,7 +216,7 @@ val DarkColorScheme = PilcrowColorScheme(
     scrimOverlay = Color.Black.copy(alpha = 0.32f),
     codeSyntax = OneDarkCodeSyntax,
     footnoteMarker = Color(0xFF96C378), // 6.91:1 on the page, 6.43:1 on #313131
-    link = Color(0xFF80CBC4), // M-219: the teal Dark links already had on the S24+; 7.49:1 on the page
+    link = Color(0xFF80C8D2), // M-219's teal, a step towards blue; 7.40:1 on the page
     callouts = CalloutColors(
         note = Color(0xFF5C9CE6),
         tip = Color(0xFF58B368),
@@ -310,7 +310,7 @@ val LightColorScheme = PilcrowColorScheme(
     scrimOverlay = Color.Black.copy(alpha = 0.32f),
     codeSyntax = LightCodeSyntax,
     footnoteMarker = Color(0xFF5DAC2E), // more saturated than accent; 2.48:1 on the page
-    link = Color(0xFF00796B), // M-219: 4.65:1 on the page (the platform teal was 1.63:1)
+    link = Color(0xFF007488), // M-219's teal, a step towards blue; 4.76:1 on the page
     callouts = LightCalloutColors,
 )
 

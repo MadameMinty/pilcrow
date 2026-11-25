@@ -100,20 +100,20 @@ class ContrastFixesTest {
     @Test
     fun `light links are the agreed teal and read on the page`() {
         val link = linkColour(LightColorScheme)
-        assertEquals("light link colour (agreed with the Mac app)", hex("#00796B"), link)
+        assertEquals("light link colour", hex("#007488"), link)
         assertTrue(ratio(link, LightColorScheme.primaryBackground.toArgb()) >= AA)
     }
 
     @Test
-    fun `dark links keep the teal they had on the phone`() {
-        assertEquals(hex("#80CBC4"), linkColour(DarkColorScheme))
+    fun `dark links are the blue-leaning teal`() {
+        assertEquals(hex("#80C8D2"), linkColour(DarkColorScheme))
     }
 
     @Test
     fun `light task boxes take the link teal, with a tick that reads on it`() {
         val (fill, outline, tick) = taskBox(LightColorScheme)
-        assertEquals(hex("#00796B"), fill)
-        assertEquals(hex("#00796B"), outline)
+        assertEquals(hex("#007488"), fill)
+        assertEquals(hex("#007488"), outline)
         val page = LightColorScheme.primaryBackground.toArgb()
         assertTrue("an unchecked box's outline reads on the page", ratio(outline, page) >= AA)
         assertTrue("the tick reads on the filled box", ratio(tick, fill) >= AA)
@@ -122,8 +122,8 @@ class ContrastFixesTest {
     @Test
     fun `dark task boxes take the link teal, with a tick that reads on it`() {
         val (fill, outline, tick) = taskBox(DarkColorScheme)
-        assertEquals(hex("#80CBC4"), fill)
-        assertEquals(hex("#80CBC4"), outline)
+        assertEquals(hex("#80C8D2"), fill)
+        assertEquals(hex("#80C8D2"), outline)
         val page = DarkColorScheme.primaryBackground.toArgb()
         assertTrue("an unchecked box's outline reads on the page", ratio(outline, page) >= AA)
         assertTrue("the tick reads on the filled box", ratio(tick, fill) >= AA)
