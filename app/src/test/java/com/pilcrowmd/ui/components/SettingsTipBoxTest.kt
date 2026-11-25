@@ -7,14 +7,17 @@ import android.app.Application
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -60,7 +63,9 @@ class SettingsTipBoxTest {
     @Test
     fun `closing the About card hides the tip box`() {
         setSettings(withTip = true)
-        composeRule.onNodeWithText(app.getString(R.string.settings_about_title)).performScrollTo().performClick()
+        // The card is one node; its title row is at the top. The middle may hold a link of its own.
+        composeRule.onNodeWithText(app.getString(R.string.settings_about_title)).performScrollTo()
+            .performTouchInput { click(Offset(centerX, TITLE_ROW_Y)) }
         composeRule.onNodeWithText(tip).assertDoesNotExist()
         assertEquals(0, tips)
     }
@@ -85,5 +90,10 @@ class SettingsTipBoxTest {
         openTipPage(app)
         assertNull(shadowOf(app).nextStartedActivity)
         assertEquals("No browser found. The address is ko-fi.com/mmeminty", ShadowToast.getTextOfLatestToast())
+    }
+
+    private companion object {
+        /** Pixels below the card's top edge, inside its title row. */
+        const val TITLE_ROW_Y = 60f
     }
 }
