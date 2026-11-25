@@ -302,4 +302,5 @@
     <string name="note_link_not_found">未找到笔记：%1$s</string>
     <string name="footnote_marker">脚注 %1$s</string>
     <string name="footnote_sheet_close">关闭</string>
+    <string name="settings_leave_tip">打赏 (Ko-fi)</string>
 </resources>

@@ -4,6 +4,7 @@
 package com.pilcrowmd.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -132,6 +134,8 @@ fun SettingsScreen(
     onOpenLicenses: () -> Unit = {},
     onEmailUs: () -> Unit = {},
     onReportIssue: () -> Unit = {},
+    /** Opens the tip page; the About card shows its tip box only when this is given (no golden has it). */
+    onLeaveTip: (() -> Unit)? = null,
 ) {
     val c = mdColors()
     val screenTitle = stringResource(R.string.settings_title)
@@ -478,9 +482,37 @@ fun SettingsScreen(
         Spacer(Modifier.height(18.dp))
 
         // ───────────── ABOUT ─────────────
-        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses)
+        AboutCard(appVersion = appVersion, onOpenLicenses = onOpenLicenses, onLeaveTip = onLeaveTip)
 
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** The tip jar, in its own colours, and "Leave a tip": opens the tip page in the browser. */
+@Composable
+private fun TipBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = mdColors()
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.primaryBackground)
+            .border(1.dp, c.toolbarBorder, RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_tip_jar),
+            contentDescription = null,
+            modifier = Modifier.size(40.dp),
+        )
+        Text(
+            text = stringResource(R.string.settings_leave_tip),
+            color = c.primaryText,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 
@@ -852,7 +884,7 @@ private fun InfoCard(
 
 /** About row that expands to show version + OSS/font credits. Expanded by default. */
 @Composable
-private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
+private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}, onLeaveTip: (() -> Unit)? = null) {
     val c = mdColors()
     var expanded by remember { mutableStateOf(true) }
     Column(
@@ -949,6 +981,10 @@ private fun AboutCard(appVersion: String, onOpenLicenses: () -> Unit = {}) {
                     tint = c.secondaryText,
                     modifier = Modifier.size(16.dp),
                 )
+            }
+            if (onLeaveTip != null) {
+                Spacer(Modifier.height(8.dp))
+                TipBox(onLeaveTip, Modifier.align(Alignment.CenterHorizontally))
             }
         }
     }

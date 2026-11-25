@@ -608,4 +608,6 @@
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
     <string name="note_link_not_found">Note not found: %1$s</string>
+    <!-- Settings, About card: button with a tip jar picture that opens the author's Ko-fi page in the browser. Ko-fi is a brand name. -->
+    <string name="settings_leave_tip">Leave a tip (Ko-fi)</string>
 </resources>

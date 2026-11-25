@@ -320,4 +320,5 @@
     <string name="note_link_not_found">Nota non trovata: %1$s</string>
     <string name="footnote_marker">Nota a piè di pagina %1$s</string>
     <string name="footnote_sheet_close">Chiudi</string>
+    <string name="settings_leave_tip">Lascia una mancia (Ko-fi)</string>
 </resources>

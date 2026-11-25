@@ -45,6 +45,14 @@ fun openIssueReport(context: Context) {
     startOrToast(context, intent, fallback)
 }
 
+/** Open the tip page in the browser; with none, a toast gives the address. */
+fun openTipPage(context: Context) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(TIP_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startOrToast(context, intent, context.getString(R.string.contact_no_browser, TIP_URL.removePrefix("https://")))
+}
+
+private const val TIP_URL = "https://ko-fi.com/mmeminty"
+
 /**
  * Start [intent]. No handler throws [ActivityNotFoundException]; a component the system will not
  * open (managed profile, restricted app) throws [SecurityException]. Both show [fallback].
