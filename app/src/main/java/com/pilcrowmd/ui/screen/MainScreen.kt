@@ -1235,6 +1235,14 @@ fun MainScreen(
                         onCodeSlashedZeroChanged = { viewModel.setCodeSlashedZero(it) },
                         customReadingFont = customReadingFont.value,
                         customCodeFont = customCodeFont.value,
+                        onResetHints = {
+                            viewModel.resetHints()
+                            android.widget.Toast.makeText(
+                                context,
+                                R.string.settings_reset_hints_done,
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }.takeIf { showHints },
                         onChooseFontFile = { kind ->
                             fontFileKind = kind
                             fontFileLauncher.launch(FONT_FILE_TYPES)

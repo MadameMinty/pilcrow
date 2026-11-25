@@ -254,6 +254,9 @@ interface StorageManager {
     /** Record that the hint [id] was seen, so it never shows again. */
     suspend fun markHintSeen(id: String)
 
+    /** Forget which hints were seen, so each shows once more. */
+    suspend fun resetHints()
+
     /**
      * M-93: folders whose "show this note's pictures" banner the user answered with "Not now", by
      * folder key. The reader does not offer the banner for these again; "Tap to show" still works.
