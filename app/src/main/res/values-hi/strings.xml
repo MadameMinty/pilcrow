@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">जिस ऐप ने यह फ़ाइल भेजी है, वह Hedera को केवल इसे पढ़ने देता है.</string>
     <string name="main_action_allow_editing">बदलाव की अनुमति दें</string>
     <string name="main_dialog_allow_editing_title">बदलाव की अनुमति दें</string>
-    <string name="main_dialog_allow_editing_text">Android आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर Hedera आगे से इसमें सेव कर सकेगा.</string>
+    <string name="main_dialog_allow_editing_text">सिस्टम आपकी फ़ाइलें दिखाएगा. यही फ़ाइल एक बार चुनें, फिर Hedera आगे से इसमें सेव कर सकेगा.</string>
     <string name="main_action_continue">जारी रखें</string>
     <string name="main_dialog_not_same_file_title">यह वही फ़ाइल नहीं है</string>
     <string name="main_dialog_not_same_file_text">आपकी चुनी हुई फ़ाइल यहां खुली फ़ाइल से अलग है, इसलिए कुछ नहीं बदला गया.</string>
@@ -170,7 +170,7 @@
     <string name="banner_ask_folder_detail">उन्हें दिखाने के लिए Hedera को फ़ोल्डर खोलने की अनुमति दें.</string>
     <string name="banner_cannot_show_title">इस फ़ोल्डर से तस्वीरें नहीं दिखाई जा सकतीं.</string>
     <string name="banner_cannot_show_detail">नोट और उसकी तस्वीरों को किसी सबफ़ोल्डर में ले जाएं.</string>
-    <string name="banner_pick_folder_detail">Android ने नहीं बताया कि वह कौन-सा फ़ोल्डर है. उन्हें दिखाने के लिए वह फ़ोल्डर चुनें जिसमें %1$s है.</string>
+    <string name="banner_pick_folder_detail">सिस्टम ने नहीं बताया कि वह कौन-सा फ़ोल्डर है. उन्हें दिखाने के लिए वह फ़ोल्डर चुनें जिसमें %1$s है.</string>
     <string name="banner_wrong_folder_title">%1$s उस फ़ोल्डर में नहीं है.</string>
     <string name="banner_wrong_folder_detail">इसकी तस्वीरें दिखाने के लिए वह फ़ोल्डर चुनें जिसमें यह है.</string>
     <string name="banner_allow_folder">फ़ोल्डर की अनुमति दें</string>
@@ -312,7 +312,7 @@
     <string name="files_loading">लोड हो रहा है</string>
     <string name="files_message_already_listed">वह फ़ोल्डर पहले से एक तिजोरी है.</string>
     <string name="files_message_not_a_folder">केवल फ़ोल्डर ही तिजोरी के रूप में जोड़े जा सकते हैं.</string>
-    <string name="files_message_permission_refused">Android ने इस फ़ोल्डर तक पहुंच की अनुमति नहीं दी.</string>
+    <string name="files_message_permission_refused">सिस्टम ने इस फ़ोल्डर तक पहुंच की अनुमति नहीं दी.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">%1$s पहले जोड़ा गया</string>

@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">发送此文件的应用只允许 Hedera 读取它。</string>
     <string name="main_action_allow_editing">允许编辑</string>
     <string name="main_dialog_allow_editing_title">允许编辑</string>
-    <string name="main_dialog_allow_editing_text">Android 将显示您的文件。请选择同一个文件一次，之后 Hedera 就可以保存到该文件。</string>
+    <string name="main_dialog_allow_editing_text">系统将显示您的文件。请选择同一个文件一次，之后 Hedera 就可以保存到该文件。</string>
     <string name="main_action_continue">继续</string>
     <string name="main_dialog_not_same_file_title">这不是同一个文件</string>
     <string name="main_dialog_not_same_file_text">您选择的文件与此处打开的文件不同，因此未做任何更改。</string>
@@ -164,7 +164,7 @@
     <string name="banner_ask_folder_detail">允许 Hedera 打开该文件夹以显示这些图片。</string>
     <string name="banner_cannot_show_title">无法显示此文件夹中的图片。</string>
     <string name="banner_cannot_show_detail">请将笔记及其图片移到子文件夹中。</string>
-    <string name="banner_pick_folder_detail">Android 没有说明那是哪个文件夹。请选择包含 %1$s 的文件夹以显示这些图片。</string>
+    <string name="banner_pick_folder_detail">系统没有说明那是哪个文件夹。请选择包含 %1$s 的文件夹以显示这些图片。</string>
     <string name="banner_wrong_folder_title">%1$s 不在该文件夹中。</string>
     <string name="banner_wrong_folder_detail">请选择包含它的文件夹以显示其图片。</string>
     <string name="banner_allow_folder">允许访问文件夹</string>
@@ -306,7 +306,7 @@
     <string name="files_loading">正在加载</string>
     <string name="files_message_already_listed">该文件夹已是仓库。</string>
     <string name="files_message_not_a_folder">只能将文件夹添加为仓库。</string>
-    <string name="files_message_permission_refused">Android 不允许访问此文件夹。</string>
+    <string name="files_message_permission_refused">系统不允许访问此文件夹。</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">%1$s前添加</string>

@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">Застосунок, що надіслав цей файл, дозволяє Hedera лише читати його.</string>
     <string name="main_action_allow_editing">Дозволити редагування</string>
     <string name="main_dialog_allow_editing_title">Дозволити редагування</string>
-    <string name="main_dialog_allow_editing_text">Android покаже ваші файли. Виберіть цей самий файл один раз, і відтоді Hedera зможе зберігати в нього.</string>
+    <string name="main_dialog_allow_editing_text">Система покаже ваші файли. Виберіть цей самий файл один раз, і відтоді Hedera зможе зберігати в нього.</string>
     <string name="main_action_continue">Продовжити</string>
     <string name="main_dialog_not_same_file_title">Це не той самий файл</string>
     <string name="main_dialog_not_same_file_text">Вибраний файл відрізняється від відкритого тут, тож нічого не змінено.</string>
@@ -182,7 +182,7 @@
     <string name="banner_ask_folder_detail">Дозвольте Hedera відкрити теку, щоб показати їх.</string>
     <string name="banner_cannot_show_title">Зображення з цієї теки не можна показати.</string>
     <string name="banner_cannot_show_detail">Перемістіть нотатку та її зображення в підтеку.</string>
-    <string name="banner_pick_folder_detail">Android не повідомив, що це за тека. Виберіть теку, у якій лежить %1$s, щоб показати їх.</string>
+    <string name="banner_pick_folder_detail">Система не повідомила, що це за тека. Виберіть теку, у якій лежить %1$s, щоб показати їх.</string>
     <string name="banner_wrong_folder_title">%1$s немає в цій теці.</string>
     <string name="banner_wrong_folder_detail">Виберіть теку, де лежить ця нотатка, щоб показати її зображення.</string>
     <string name="banner_allow_folder">Дозволити теку</string>
@@ -324,7 +324,7 @@
     <string name="files_loading">Завантаження</string>
     <string name="files_message_already_listed">Ця тека вже є сховищем.</string>
     <string name="files_message_not_a_folder">Як сховища можна додавати лише теки.</string>
-    <string name="files_message_permission_refused">Android не дозволив доступ до цієї теки.</string>
+    <string name="files_message_permission_refused">Система не дозволила доступ до цієї теки.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">додано %1$s тому</string>

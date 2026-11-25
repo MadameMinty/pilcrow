@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">Die App, die diese Datei gesendet hat, erlaubt Hedera nur das Lesen.</string>
     <string name="main_action_allow_editing">Bearbeiten erlauben</string>
     <string name="main_dialog_allow_editing_title">Bearbeiten erlauben</string>
-    <string name="main_dialog_allow_editing_text">Android zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann Hedera darin speichern.</string>
+    <string name="main_dialog_allow_editing_text">Das System zeigt Ihre Dateien an. Wählen Sie genau diese Datei einmal aus, danach kann Hedera darin speichern.</string>
     <string name="main_action_continue">Weiter</string>
     <string name="main_dialog_not_same_file_title">Das ist nicht dieselbe Datei</string>
     <string name="main_dialog_not_same_file_text">Die ausgewählte Datei unterscheidet sich von der hier geöffneten, daher wurde nichts geändert.</string>
@@ -170,7 +170,7 @@
     <string name="banner_ask_folder_detail">Erlauben Sie Hedera, den Ordner zu öffnen, um sie anzuzeigen.</string>
     <string name="banner_cannot_show_title">Bilder aus diesem Ordner können nicht angezeigt werden.</string>
     <string name="banner_cannot_show_detail">Verschieben Sie die Notiz und ihre Bilder in einen Unterordner.</string>
-    <string name="banner_pick_folder_detail">Android hat nicht mitgeteilt, um welchen Ordner es sich handelt. Wählen Sie den Ordner mit %1$s aus, um sie anzuzeigen.</string>
+    <string name="banner_pick_folder_detail">Das System hat nicht mitgeteilt, um welchen Ordner es sich handelt. Wählen Sie den Ordner mit %1$s aus, um sie anzuzeigen.</string>
     <string name="banner_wrong_folder_title">%1$s befindet sich nicht in diesem Ordner.</string>
     <string name="banner_wrong_folder_detail">Wählen Sie den Ordner aus, der sie enthält, um ihre Bilder anzuzeigen.</string>
     <string name="banner_allow_folder">Ordner erlauben</string>
@@ -312,7 +312,7 @@
     <string name="files_loading">Wird geladen</string>
     <string name="files_message_already_listed">Dieser Ordner ist bereits ein Vault.</string>
     <string name="files_message_not_a_folder">Nur Ordner können als Vaults hinzugefügt werden.</string>
-    <string name="files_message_permission_refused">Android hat den Zugriff auf diesen Ordner nicht erlaubt.</string>
+    <string name="files_message_permission_refused">Das System hat den Zugriff auf diesen Ordner nicht erlaubt.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">vor %1$s hinzugefügt</string>
