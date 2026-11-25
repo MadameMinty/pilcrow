@@ -125,7 +125,6 @@ class LocalStorageManager(
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
     private val documentsOpenedKey = intPreferencesKey("documents_opened")
     private val ratingCardDismissedKey = booleanPreferencesKey("rating_card_dismissed")
-    private val updateNoteDismissedAtKey = longPreferencesKey("update_note_dismissed_at")
 
     private val maxRecents = 8
 
@@ -204,10 +203,6 @@ class LocalStorageManager(
 
     override val ratingCardDismissed: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[ratingCardDismissedKey] ?: false
-    }.distinctUntilChanged()
-
-    override val updateNoteDismissedAt: Flow<Long?> = dataStore.data.map { prefs ->
-        prefs[updateNoteDismissedAtKey]
     }.distinctUntilChanged()
 
     override suspend fun isRestoreInProgress(): Boolean = dataStore.data.first()[restoreInProgressKey] ?: false
@@ -356,10 +351,6 @@ class LocalStorageManager(
 
     override suspend fun dismissRatingCard() {
         dataStore.edit { prefs -> prefs[ratingCardDismissedKey] = true }
-    }
-
-    override suspend fun dismissUpdateNote(atMillis: Long) {
-        dataStore.edit { prefs -> prefs[updateNoteDismissedAtKey] = atMillis }
     }
 
     private fun encodeRecents(list: List<RecentFile>): String =

@@ -88,6 +88,6 @@ interface AppContainer {
     /** How this copy was installed: Play or not, and when first (M-176, M-177). */
     val installSource: InstallSource
 
-    /** Wall-clock time for date-gated prompts (M-177, M-174). */
+    /** Wall-clock time for the date-gated rating card (M-177). */
     val clock: Clock
 }

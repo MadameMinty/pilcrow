@@ -5,47 +5,17 @@ package com.pilcrowmd.domain.model
 
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.TimeZone
 
-/**
- * M-174's gate, one boundary per pair: 59/60 is decided by the 60-day comparison alone and 73/74 by
- * the snooze comparison alone (the release is 73+ days old on both sides of that pair).
- */
-class UpdateNoteTest {
+/** The version line of Settings → About: its month is the release-prep date's, in UTC. */
+class VersionLabelTest {
 
-    private val release = 1_700_000_000_000L
-    private fun day(n: Int) = release + n * DAY_MILLIS
     private val defaultZone: TimeZone = TimeZone.getDefault()
 
     @After
     fun restoreZone() = TimeZone.setDefault(defaultZone)
-
-    @Test
-    fun `hidden at 59 days, shown at 60 and 74`() {
-        assertFalse(isUpdateNoteDue(release, day(59), dismissedAtMillis = null))
-        assertTrue(isUpdateNoteDue(release, day(60), dismissedAtMillis = null))
-        assertTrue(isUpdateNoteDue(release, day(74), dismissedAtMillis = null))
-    }
-
-    @Test
-    fun `dismissed at day 60 it is hidden at day 73 and back at day 74`() {
-        assertFalse(isUpdateNoteDue(release, day(73), dismissedAtMillis = day(60)))
-        assertTrue(isUpdateNoteDue(release, day(74), dismissedAtMillis = day(60)))
-    }
-
-    @Test
-    fun `a clock earlier than the release date hides it`() {
-        assertFalse(isUpdateNoteDue(release, release - DAY_MILLIS, dismissedAtMillis = null))
-    }
-
-    @Test
-    fun `an unknown release date hides it`() {
-        assertFalse(isUpdateNoteDue(null, day(400), dismissedAtMillis = null))
-    }
 
     @Test
     fun `the About month is taken in UTC, not the device timezone`() {

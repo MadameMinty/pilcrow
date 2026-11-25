@@ -147,26 +147,6 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
     )
 
     /**
-     * M-174: the update note in the rating card's slot, with the recents list full. New goldens;
-     * every existing one must stay byte-identical, because the note defaults to hidden.
-     */
-    @Test
-    fun goldenUpdateNoteWithRecents() = captureWelcome(
-        suffix = themeSuffix() + "_update_note_recents",
-        recentFiles = sampleRecents(),
-        showUpdateNote = true,
-    )
-
-    /** M-174 in the S24+'s landscape viewport. */
-    @Test
-    @Config(qualifiers = LANDSCAPE_S24_PLUS)
-    fun goldenLandscapeUpdateNoteWithRecents() = captureWelcome(
-        suffix = themeSuffix() + "_landscape_update_note_recents",
-        recentFiles = sampleRecents(),
-        showUpdateNote = true,
-    )
-
-    /**
      * Same composition under the short landscape viewport. Method-level [Config] overrides only the
      * size qualifiers; everything else is inherited from the class.
      */
@@ -209,7 +189,6 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
         recentFiles: List<RecentFileUi> = emptyList(),
         isLoading: Boolean = false,
         showRatingCard: Boolean = false,
-        showUpdateNote: Boolean = false,
     ) {
         val colorScheme = when (themeMode) {
             ThemeMode.DARK -> DarkColorScheme
@@ -228,7 +207,6 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
                         recentFiles = recentFiles,
                         isLoading = isLoading,
                         showRatingCard = showRatingCard,
-                        showUpdateNote = showUpdateNote,
                     )
                 }
             }

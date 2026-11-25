@@ -15,20 +15,14 @@ class WelcomePromptsTest {
 
     private val installed = 1_000_000_000_000L
 
-    private fun due(
-        isPlayInstall: Boolean = true,
-        opens: Int = 5,
-        days: Long = 7,
-        dismissed: Boolean = false,
-        updateNoteDue: Boolean = false,
-    ) = isRatingCardDue(
-        isPlayInstall = isPlayInstall,
-        opens = opens,
-        firstInstallMillis = installed,
-        nowMillis = installed + days * DAY_MILLIS,
-        dismissed = dismissed,
-        updateNoteDue = updateNoteDue,
-    )
+    private fun due(isPlayInstall: Boolean = true, opens: Int = 5, days: Long = 7, dismissed: Boolean = false) =
+        isRatingCardDue(
+            isPlayInstall = isPlayInstall,
+            opens = opens,
+            firstInstallMillis = installed,
+            nowMillis = installed + days * DAY_MILLIS,
+            dismissed = dismissed,
+        )
 
     @Test
     fun `5 opens on day 7 shows the card`() = assertTrue(due())
@@ -41,15 +35,12 @@ class WelcomePromptsTest {
 
     @Test
     fun `one millisecond short of 7 days hides it`() = assertFalse(
-        isRatingCardDue(true, 5, installed, installed + 7 * DAY_MILLIS - 1, dismissed = false, updateNoteDue = false),
+        isRatingCardDue(true, 5, installed, installed + 7 * DAY_MILLIS - 1, dismissed = false),
     )
 
     @Test
     fun `either button hides it for good, a year and many opens later`() =
         assertFalse(due(opens = 500, days = 365, dismissed = true))
-
-    @Test
-    fun `the update note wins when both are due`() = assertFalse(due(updateNoteDue = true))
 
     @Test
     fun `a non-Play install never shows it, at 50 opens and 365 days`() =
@@ -61,6 +52,6 @@ class WelcomePromptsTest {
     /** An unreadable install time is not "installed at epoch zero", which would pass the day gate. */
     @Test
     fun `an unknown install time hides it, at 50 opens`() = assertFalse(
-        isRatingCardDue(true, 50, firstInstallMillis = null, installed, dismissed = false, updateNoteDue = false),
+        isRatingCardDue(true, 50, firstInstallMillis = null, installed, dismissed = false),
     )
 }

@@ -23,9 +23,9 @@ interface AppInfo {
     val versionName: String
 
     /**
-     * M-174: the release-prep date as UTC midnight in epoch millis; null when unknown, which hides
-     * the update note. Only [DefaultAppInfo] reads the real `BuildConfig` value — tests inject theirs,
-     * because it changes every release.
+     * M-174: the release-prep date as UTC midnight in epoch millis; null when unknown, which
+     * leaves the month out of the About version. Only [DefaultAppInfo] reads the real `BuildConfig`
+     * value — tests inject theirs, because it changes every release.
      */
     val releasePrepMillis: Long? get() = null
 }

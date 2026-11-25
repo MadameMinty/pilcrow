@@ -201,7 +201,6 @@ fun MainScreen(
     val recentFiles = viewModel.recentFiles.collectAsStateWithLifecycle()
     val isPlayInstall = prompts.isPlayInstall.collectAsStateWithLifecycle()
     val ratingCardVisible = prompts.ratingCardVisible.collectAsStateWithLifecycle()
-    val updateNoteVisible = prompts.updateNoteVisible.collectAsStateWithLifecycle()
     // M-174: About shows the version with its release month. Both inputs are fixed for the process.
     val aboutVersion = remember(appInfo) { versionLabel(appInfo.versionName, appInfo.releasePrepMillis) }
 
@@ -1129,8 +1128,6 @@ fun MainScreen(
                                 onOpenSettings = { showSettings = true },
                                 showRatingCard = ratingCardVisible.value,
                                 onRatingNotNow = { prompts.dismissRatingCard() },
-                                showUpdateNote = updateNoteVisible.value,
-                                onDismissUpdateNote = { prompts.dismissUpdateNote() },
                                 onRatingRate = {
                                     openStoreListing(context)
                                     prompts.dismissRatingCard()

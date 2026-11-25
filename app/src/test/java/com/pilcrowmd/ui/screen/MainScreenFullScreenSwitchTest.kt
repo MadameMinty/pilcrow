@@ -139,9 +139,6 @@ class MainScreenFullScreenSwitchTest {
                                 override fun isPlayInstall() = false
                                 override fun firstInstallTimeMillis(): Long? = null
                             },
-                            object : AppInfo {
-                                override val versionName = "test"
-                            },
                             Clock { 0L },
                         )
                     },

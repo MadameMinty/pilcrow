@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -291,12 +290,6 @@ fun WelcomeScreen(
     showRatingCard: Boolean = false,
     onRatingNotNow: () -> Unit = {},
     onRatingRate: () -> Unit = {},
-    /**
-     * M-174: the "this version is over 2 months old" note, in the rating card's slot. The ViewModel
-     * never has both due at once — the note wins. False by default, like the card.
-     */
-    showUpdateNote: Boolean = false,
-    onDismissUpdateNote: () -> Unit = {},
     // M-162b: the Files screen, for the notes folders the user added.
     onOpenFiles: () -> Unit = {},
 ) {
@@ -482,12 +475,10 @@ fun WelcomeScreen(
                                         )
                                     }
                                     NotReopenedNote(notReopenedMessage)
-                                    // M-177/M-174: between the fallback link and Recent. In the slot below
+                                    // M-177: between the fallback link and Recent. In the slot below
                                     // the block, like the recents, so it cannot move the block (M-196).
                                     PromptSlot(
-                                        showUpdateNote = showUpdateNote,
                                         showRatingCard = showRatingCard,
-                                        onDismissUpdateNote = onDismissUpdateNote,
                                         onRatingNotNow = onRatingNotNow,
                                         onRatingRate = onRatingRate,
                                     )
@@ -851,64 +842,12 @@ private fun RatingCard(onNotNow: () -> Unit, onRate: () -> Unit) {
     }
 }
 
-/**
- * The one slot the welcome prompts share. The ViewModel never has both due at once; if a caller
- * passed both, the note still wins, as M-177 rules.
- */
+/** The slot of the welcome prompt: the rating card, with its gap above. */
 @Composable
-private fun PromptSlot(
-    showUpdateNote: Boolean,
-    showRatingCard: Boolean,
-    onDismissUpdateNote: () -> Unit,
-    onRatingNotNow: () -> Unit,
-    onRatingRate: () -> Unit,
-) {
-    if (!showUpdateNote && !showRatingCard) return
+private fun PromptSlot(showRatingCard: Boolean, onRatingNotNow: () -> Unit, onRatingRate: () -> Unit) {
+    if (!showRatingCard) return
     Spacer(Modifier.height(20.dp))
-    if (showUpdateNote) {
-        UpdateNote(onDismiss = onDismissUpdateNote)
-    } else {
-        RatingCard(onNotNow = onRatingNotNow, onRate = onRatingRate)
-    }
-}
-
-/**
- * M-174: an inline note, never a dialog, and store-neutral — it reads correctly for Play, F-Droid
- * and GitHub installs, and links nowhere. × snoozes it. Colours from the token layer only.
- */
-@Composable
-private fun UpdateNote(onDismiss: () -> Unit) {
-    val c = mdColors()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(c.secondarySurface)
-            .border(1.dp, c.toolbarBorder, RoundedCornerShape(16.dp))
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Update,
-            contentDescription = null,
-            tint = c.accent,
-            modifier = Modifier.padding(top = 12.dp).size(18.dp),
-        )
-        Text(
-            text = stringResource(R.string.update_note_text),
-            color = c.secondaryText,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f).padding(vertical = 10.dp),
-        )
-        IconButton(onClick = onDismiss) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.update_note_dismiss_description),
-                tint = c.secondaryText,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
+    RatingCard(onNotNow = onRatingNotNow, onRate = onRatingRate)
 }
 
 /** M-162b: the way into the Files screen, an outline row like New file. Inert while a restore runs (M-115). */

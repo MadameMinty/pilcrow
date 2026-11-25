@@ -128,8 +128,6 @@
     <string name="welcome_recent_clear">Очистити</string>
     <string name="welcome_recent_remove_description">Вилучити з останніх</string>
     <string name="welcome_recent_unavailable">%1$s · недоступний</string>
-    <string name="update_note_dismiss_description">Закрити примітку про оновлення</string>
-    <string name="update_note_text">Цій версії понад 2 місяці. Новіша версія з виправленнями, імовірно, доступна там, де ви встановили застосунок.</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">У теці цієї нотатки є %1$d зображення.</item>
         <item quantity="few">У теці цієї нотатки є %1$d зображення.</item>
