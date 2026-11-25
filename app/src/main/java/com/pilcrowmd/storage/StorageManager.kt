@@ -236,11 +236,20 @@ interface StorageManager {
      */
     suspend fun setThemeMode(mode: ThemeMode)
 
-    /** Whether the theme follows the system's dark setting instead of [themeMode]. Default: false. */
+    /**
+     * Whether the theme follows the system's dark setting instead of [themeMode]. Default: true until
+     * a theme is picked, so a new install matches the phone; an install that has a stored theme keeps it.
+     */
     val themeFollowsSystem: Flow<Boolean>
 
     /** Follow the system's dark setting. [setThemeMode] ends it. */
     suspend fun followSystemTheme()
+
+    /** The ids of the one-time hints the user has seen. */
+    val seenHints: Flow<Set<String>>
+
+    /** Record that the hint [id] was seen, so it never shows again. */
+    suspend fun markHintSeen(id: String)
 
     /**
      * M-93: folders whose "show this note's pictures" banner the user answered with "Not now", by

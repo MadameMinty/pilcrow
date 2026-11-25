@@ -400,4 +400,8 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">Trinkgeld geben (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">Halten Sie die Ansichtstaste gedrückt, um in den Hybridmodus zu wechseln</string>
+    <string name="hint_annotations_export">Beim Speichern oder Teilen werden Ihre Anmerkungen aus der App entfernt</string>
+    <string name="hint_how_to_annotate">Text markieren, dann auf „%1$s“ tippen</string>
+    <string name="hint_vaults">Fügen Sie einen Ordner mit Markdown-Dateien als Vault hinzu, um ihn mit einem Tippen zu öffnen</string>
 </resources>

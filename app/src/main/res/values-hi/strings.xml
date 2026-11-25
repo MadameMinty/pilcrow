@@ -400,4 +400,8 @@
     <string name="annotation_row_number">%1$d.</string>
     <string name="annotation_row_quote">%1$d. %2$s</string>
     <string name="settings_leave_tip">टिप दें (Ko-fi)</string>
+    <string name="hint_hybrid_long_press">हाइब्रिड मोड में जाने के लिए व्यू बटन को दबाकर रखें</string>
+    <string name="hint_annotations_export">टिप्पणियां सेव या शेयर करने पर वे ऐप से हट जाती हैं</string>
+    <string name="hint_how_to_annotate">टेक्स्ट चुनें, फिर “%1$s” पर टैप करें</string>
+    <string name="hint_vaults">Markdown फ़ाइलों का फ़ोल्डर तिजोरी के रूप में जोड़ें, ताकि वह एक टैप पर खुले</string>
 </resources>

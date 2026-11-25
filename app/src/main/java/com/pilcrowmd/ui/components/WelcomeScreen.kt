@@ -288,6 +288,8 @@ fun WelcomeScreen(
     onOpenSettings: () -> Unit = {},
     /** Which of [TAGLINES] sits under the wordmark. The app passes [launchTagline]. */
     tagline: Int = 0,
+    /** A hint shown under the Vaults square ([HintPopup]). Null: none. */
+    vaultsHint: (@Composable () -> Unit)? = null,
     /**
      * M-177: the one-time rating card. Decided in the ViewModel; false by default, so every
      * existing call site and golden renders exactly as before.
@@ -589,6 +591,7 @@ fun WelcomeScreen(
                                     enabled = !isLoading,
                                     fill = ActionFill.ACCENT,
                                     onClick = onOpenFiles,
+                                    hint = vaultsHint,
                                 )
                                 // M-91: start from nothing, a blank document in the editor.
                                 ActionSquare(
@@ -899,6 +902,7 @@ private enum class ActionFill { OUTLINE, CREAM, ACCENT }
  * while disabled, as a disabled button is.
  *
  * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
+ * [hint], when set, is a [HintPopup] shown under the square.
  */
 @Composable
 @Suppress("LongParameterList") // A leaf composable: its look, its label and its action.
@@ -909,6 +913,7 @@ private fun ActionSquare(
     onClick: () -> Unit,
     fill: ActionFill = ActionFill.OUTLINE,
     spokenName: String? = null,
+    hint: (@Composable () -> Unit)? = null,
 ) {
     val c = mdColors()
     val shape = RoundedCornerShape(16.dp)
@@ -934,6 +939,8 @@ private fun ActionSquare(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // A window of its own under the square: it takes no room here.
+        hint?.invoke()
         Icon(imageVector = icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
         Spacer(Modifier.height(10.dp))
         val style = LocalTextStyle.current.merge(

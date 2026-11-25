@@ -556,6 +556,14 @@ constructor(
     val themeFollowsSystem: StateFlow<Boolean> = storage.themeFollowsSystem
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** The ids of the one-time hints already seen. Null until read, so none flashes up. */
+    val seenHints: StateFlow<Set<String>?> = storage.seenHints
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun markHintSeen(id: String) {
+        viewModelScope.launch { storage.markHintSeen(id) }
+    }
+
     /** The system's dark setting, as the screen last reported it. */
     private val systemDark = MutableStateFlow(false)
 

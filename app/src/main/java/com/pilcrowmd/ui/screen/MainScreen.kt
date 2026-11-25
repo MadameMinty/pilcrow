@@ -21,6 +21,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +71,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -101,6 +105,8 @@ import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
+import com.pilcrowmd.ui.components.Hint
+import com.pilcrowmd.ui.components.HintPopup
 import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
@@ -112,6 +118,7 @@ import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
 import com.pilcrowmd.ui.components.Tooltip
 import com.pilcrowmd.ui.components.WelcomeScreen
+import com.pilcrowmd.ui.components.hintToShow
 import com.pilcrowmd.ui.components.launchTagline
 import com.pilcrowmd.ui.components.openEmailUs
 import com.pilcrowmd.ui.components.openIssueReport
@@ -181,6 +188,8 @@ fun MainScreen(
     noteLinksViewModel: NoteLinksViewModel? = null,
     // Annotations on the open document. Null: none can be made or shown (tests).
     annotationsViewModel: AnnotationsViewModel? = null,
+    // The one-time hints ([Hint]). Off unless asked for: the app asks, most tests do not.
+    showHints: Boolean = false,
 ) {
     // Collect state from ViewModel (collectAsStateWithLifecycle returns State<T>)
     val currentDocument = viewModel.currentDocument.collectAsStateWithLifecycle()
@@ -882,6 +891,34 @@ fun MainScreen(
             (strandedDialogVisible.value && (strandedSlots.value.isNotEmpty() || orphanDrafts.value.isNotEmpty())) ||
             recoveryOffer.value != null,
     )
+    // One-time hints: at most one shows, and any touch anywhere marks it seen.
+    val seenHints = viewModel.seenHints.collectAsStateWithLifecycle()
+    val documentCoveredForHint = showFiles || showSettings || showLicenses || searchVisible.value
+    // The answer to a tap on the greyed-out annotations button: shown until the next touch, never stored.
+    var annotateHintAsked by remember { mutableStateOf(false) }
+    val shownHint = if (annotateHintAsked) {
+        Hint.HOW_TO_ANNOTATE
+    } else {
+        hintToShow(
+            enabled = showHints,
+            seen = seenHints.value,
+            startScreenShown = currentDocument.value == null &&
+                !documentCoveredForHint &&
+                fileLoadState.value !is FileLoadState.Loading,
+            annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
+            modeButtonShown =
+            currentDocument.value != null && !readingBarsOn && !documentCoveredForHint && !drawerState.isOpen,
+            mode = shownMode,
+            canEdit = currentDocument.value?.editorSupport != EditorSupport.READ_ONLY,
+        )
+    }
+    val dismissHint: () -> Unit = {
+        when (shownHint) {
+            null -> Unit
+            Hint.HOW_TO_ANNOTATE -> annotateHintAsked = false
+            else -> viewModel.markHintSeen(shownHint.id)
+        }
+    }
     val readingBars = rememberReadingBars(readingBarsOn, ReadingPlace(shownMode, currentDocument.value?.id))
 
     // UI hierarchy.
@@ -913,6 +950,7 @@ fun MainScreen(
                         scope.launch { drawerState.close() }
                     },
                     rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                    onExportHintDismissed = { dismissHint() }.takeIf { shownHint == Hint.ANNOTATIONS_EXPORT },
                 )
             } else {
                 HeadingsDrawer(
@@ -926,8 +964,36 @@ fun MainScreen(
                 )
             }
         },
-        modifier = modifier.fillMaxSize(),
+        // Sees every touch on its way down, without taking it: the touch does what it always did.
+        modifier = modifier.fillMaxSize().pointerInput(shownHint) {
+            if (shownHint != null) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    dismissHint()
+                }
+            }
+        },
     ) {
+        val modeHint: (@Composable () -> Unit)? = if (shownHint == Hint.HYBRID_LONG_PRESS) {
+            { HintPopup(stringResource(R.string.hint_hybrid_long_press), dismissHint) }
+        } else {
+            null
+        }
+        val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
+            { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
+        } else {
+            null
+        }
+        val annotationsHint: (@Composable () -> Unit)? = if (shownHint == Hint.HOW_TO_ANNOTATE) {
+            {
+                HintPopup(
+                    stringResource(R.string.hint_how_to_annotate, stringResource(R.string.annotation_annotate)),
+                    dismissHint,
+                )
+            }
+        } else {
+            null
+        }
         val toolbar: @Composable () -> Unit = {
             PilcrowToolbar(
                 currentMode = mode.value,
@@ -981,6 +1047,9 @@ fun MainScreen(
                     }
                 },
                 annotationsEnabled = annotationList.isNotEmpty(),
+                onAnnotationsUnavailable = { annotateHintAsked = true },
+                modeHint = modeHint,
+                annotationsHint = annotationsHint,
                 onExportPdf = {
                     // Launch SAF CREATE_DOCUMENT dialog for PDF export. Default name = the
                     // open doc's SAF display name with its extension swapped for .pdf (a
@@ -1291,6 +1360,7 @@ fun MainScreen(
                                 onClearRecents = { viewModel.clearRecents() },
                                 onOpenSettings = { showSettings = true },
                                 tagline = launchTagline,
+                                vaultsHint = vaultsHint,
                                 showRatingCard = ratingCardVisible.value,
                                 onRatingNotNow = { prompts.dismissRatingCard() },
                                 onRatingRate = {

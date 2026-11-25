@@ -141,6 +141,7 @@ class LocalStorageManager(
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val themeFollowsSystemKey = booleanPreferencesKey("theme_follows_system")
+    private val seenHintsKey = stringSetPreferencesKey("seen_hints")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
     private val documentsOpenedKey = intPreferencesKey("documents_opened")
@@ -279,7 +280,7 @@ class LocalStorageManager(
     }.distinctUntilChanged()
 
     override val themeFollowsSystem: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[themeFollowsSystemKey] ?: false
+        prefs[themeFollowsSystemKey] ?: (prefs[themeModeKey] == null)
     }.distinctUntilChanged()
 
     override val documentsOpened: Flow<Int> = dataStore.data.map { prefs ->
@@ -444,6 +445,14 @@ class LocalStorageManager(
 
     override suspend fun followSystemTheme() {
         dataStore.edit { prefs -> prefs[themeFollowsSystemKey] = true }
+    }
+
+    override val seenHints: Flow<Set<String>> = dataStore.data.map { prefs ->
+        prefs[seenHintsKey].orEmpty()
+    }.distinctUntilChanged()
+
+    override suspend fun markHintSeen(id: String) {
+        dataStore.edit { prefs -> prefs[seenHintsKey] = prefs[seenHintsKey].orEmpty() + id }
     }
 
     override val dismissedImageFolders: Flow<Set<String>> = dataStore.data.map { prefs ->

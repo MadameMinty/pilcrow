@@ -68,6 +68,7 @@ class AnnotationsDrawerActions(
  * Contents drawer and as wide. A tap jumps to the annotated text; a long press offers Edit and
  * Delete. The title row holds the export controls. [unanchored]: annotations whose text is gone.
  */
+@Suppress("LongParameterList") // A panel: what it lists, its actions, and two switches of its own.
 @Composable
 fun AnnotationsDrawer(
     modifier: Modifier = Modifier,
@@ -76,6 +77,8 @@ fun AnnotationsDrawer(
     actions: AnnotationsDrawerActions = AnnotationsDrawerActions(),
     // As in HeadingsDrawer (M-307): a closed drawer's rows are no Tab stops.
     rowsFocusable: () -> Boolean = { true },
+    // The one-time hint under Save and Share: exporting clears the annotations. Null: not shown.
+    onExportHintDismissed: (() -> Unit)? = null,
 ) {
     val c = mdColors()
     Column(
@@ -126,6 +129,14 @@ fun AnnotationsDrawer(
                     modifier = Modifier.size(22.dp),
                 )
             }
+        }
+        if (onExportHintDismissed != null) {
+            HintBubble(
+                text = stringResource(R.string.hint_annotations_export),
+                onDismiss = onExportHintDismissed,
+                modifier = Modifier.fillMaxWidth().padding(bottom = PilcrowSpacing.sm),
+                arrowAtEnd = true,
+            )
         }
         if (annotations.isEmpty()) {
             Text(stringResource(R.string.annotations_empty), color = c.secondaryText, fontSize = 14.sp)

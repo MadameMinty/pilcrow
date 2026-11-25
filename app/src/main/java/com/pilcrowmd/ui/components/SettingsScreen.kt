@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -664,15 +665,18 @@ internal fun SettingsCardTitle(text: String) {
 private fun LanguageRow(appLanguage: AppLanguage, onAppLanguageSelected: (AppLanguage) -> Unit) {
     val c = mdColors()
     var dialogOpen by remember { mutableStateOf(false) }
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button) { dialogOpen = true },
-        verticalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsCardTitle(stringResource(R.string.settings_language))
-        Text(text = appLanguage.label(), color = c.secondaryText, fontSize = 12.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            SettingsCardTitle(stringResource(R.string.settings_language))
+            Text(text = appLanguage.label(), color = c.secondaryText, fontSize = 12.sp)
+        }
+        ChoicesMark()
     }
     if (dialogOpen) {
         LanguageDialog(
@@ -688,15 +692,18 @@ private fun LanguageRow(appLanguage: AppLanguage, onAppLanguageSelected: (AppLan
 private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) -> Unit) {
     val c = mdColors()
     var dialogOpen by remember { mutableStateOf(false) }
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button) { dialogOpen = true },
-        verticalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsCardTitle(stringResource(R.string.settings_pdf_colors))
-        Text(text = stringResource(pdfColors.labelRes()), color = c.secondaryText, fontSize = 12.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            SettingsCardTitle(stringResource(R.string.settings_pdf_colors))
+            Text(text = stringResource(pdfColors.labelRes()), color = c.secondaryText, fontSize = 12.sp)
+        }
+        ChoicesMark()
     }
     if (dialogOpen) {
         PdfColorsDialog(
@@ -739,6 +746,17 @@ private fun ThemeRow(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Uni
     )
 }
 
+/** The mark at the end of a row that opens a list of choices: a small triangle in the accent color. */
+@Composable
+private fun ChoicesMark() {
+    Icon(
+        imageVector = Icons.Filled.ArrowDropDown,
+        contentDescription = null,
+        tint = mdColors().accent,
+        modifier = Modifier.size(28.dp),
+    )
+}
+
 /**
  * A setting with a few named choices: [title] over the current choice's label, and a [ChoiceDialog]
  * on tap. With [action], the dialog's last row.
@@ -754,15 +772,18 @@ private fun <T> ChoiceRow(
     val c = mdColors()
     var dialogOpen by remember { mutableStateOf(false) }
     val current = choices.firstOrNull { it.value == selected } ?: choices.first()
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button) { dialogOpen = true },
-        verticalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsCardTitle(title)
-        Text(text = current.label, color = c.secondaryText, fontFamily = current.family, fontSize = 12.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            SettingsCardTitle(title)
+            Text(text = current.label, color = c.secondaryText, fontFamily = current.family, fontSize = 12.sp)
+        }
+        ChoicesMark()
     }
     if (dialogOpen) {
         ChoiceDialog(
