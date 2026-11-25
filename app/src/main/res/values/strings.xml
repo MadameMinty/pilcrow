@@ -67,7 +67,7 @@
     <!-- S8-A55: title of the dialog shown before the system file picker opens. Short imperative (same words as the button). -->
     <string name="main_dialog_allow_editing_title">Allow editing</string>
     <!-- S8-A55: text of that dialog. Full sentences. -->
-    <string name="main_dialog_allow_editing_text">Android will show your files. Pick this same file once, and Hedera can save to it from then on.</string>
+    <string name="main_dialog_allow_editing_text">The system will show your files. Pick this same file once, and Hedera can save to it from then on.</string>
     <!-- S8-A55: button of that dialog that opens the system file picker. Short imperative. -->
     <string name="main_action_continue">Continue</string>
     <!-- S8-A55: title of the dialog when the picked file is not the one open in Hedera. Full sentence. -->
@@ -293,7 +293,7 @@
     <string name="banner_cannot_show_title">Pictures can\'t be shown from this folder.</string>
     <string name="banner_cannot_show_detail">Move the note and its pictures into a subfolder.</string>
     <!-- %1$s is the note's file name. -->
-    <string name="banner_pick_folder_detail">Android did not say which folder that is. Pick the folder that holds %1$s to show them.</string>
+    <string name="banner_pick_folder_detail">The system did not say which folder that is. Pick the folder that holds %1$s to show them.</string>
     <!-- %1$s is the note's file name, e.g. "notes.md is not in that folder." -->
     <string name="banner_wrong_folder_title">%1$s is not in that folder.</string>
     <string name="banner_wrong_folder_detail">Pick the folder that holds it to show its pictures.</string>
@@ -571,7 +571,7 @@
     <!-- Messages after the user picks a folder to add. "folder" is the folder picked; vault = a folder of notes added to the app (Obsidian's term). -->
     <string name="files_message_already_listed">That folder is already a vault.</string>
     <string name="files_message_not_a_folder">Only folders can be added as vaults.</string>
-    <string name="files_message_permission_refused">Android did not allow access to this folder.</string>
+    <string name="files_message_permission_refused">The system did not allow access to this folder.</string>
     <!-- The letter inside a note's mark: New, Updated (M1, M2). -->
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>

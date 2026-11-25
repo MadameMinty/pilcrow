@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">La app que envió este archivo solo permite que Hedera lo lea.</string>
     <string name="main_action_allow_editing">Permitir edición</string>
     <string name="main_dialog_allow_editing_title">Permitir edición</string>
-    <string name="main_dialog_allow_editing_text">Android mostrará tus archivos. Elige este mismo archivo una vez y Hedera podrá guardar en él a partir de entonces.</string>
+    <string name="main_dialog_allow_editing_text">El sistema mostrará tus archivos. Elige este mismo archivo una vez y Hedera podrá guardar en él a partir de entonces.</string>
     <string name="main_action_continue">Continuar</string>
     <string name="main_dialog_not_same_file_title">Ese no es el mismo archivo</string>
     <string name="main_dialog_not_same_file_text">El archivo que elegiste es distinto del que está abierto aquí, así que no se cambió nada.</string>
@@ -137,7 +137,7 @@
     <string name="banner_ask_folder_detail">Permite que Hedera abra la carpeta para mostrarlas.</string>
     <string name="banner_cannot_show_title">No se pueden mostrar imágenes de esta carpeta.</string>
     <string name="banner_cannot_show_detail">Mueve la nota y sus imágenes a una subcarpeta.</string>
-    <string name="banner_pick_folder_detail">Android no indicó qué carpeta es. Elige la carpeta que contiene %1$s para mostrarlas.</string>
+    <string name="banner_pick_folder_detail">El sistema no indicó qué carpeta es. Elige la carpeta que contiene %1$s para mostrarlas.</string>
     <string name="banner_wrong_folder_title">%1$s no está en esa carpeta.</string>
     <string name="banner_wrong_folder_detail">Elige la carpeta que la contiene para mostrar sus imágenes.</string>
     <string name="banner_allow_folder">Permitir carpeta</string>
@@ -269,7 +269,7 @@
     <string name="files_loading">Cargando</string>
     <string name="files_message_already_listed">Esa carpeta ya es una bóveda.</string>
     <string name="files_message_not_a_folder">Solo se pueden añadir carpetas como bóvedas.</string>
-    <string name="files_message_permission_refused">Android no permitió el acceso a esta carpeta.</string>
+    <string name="files_message_permission_refused">El sistema no permitió el acceso a esta carpeta.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">añadida hace %1$s</string>

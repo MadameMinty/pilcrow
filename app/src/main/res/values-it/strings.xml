@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">L\'app che ha inviato questo file consente a Hedera di aprirlo in sola lettura.</string>
     <string name="main_action_allow_editing">Consenti modifica</string>
     <string name="main_dialog_allow_editing_title">Consenti modifica</string>
-    <string name="main_dialog_allow_editing_text">Android mostrerà i tuoi file. Scegli una volta questo stesso file e da quel momento Hedera potrà salvarlo.</string>
+    <string name="main_dialog_allow_editing_text">Il sistema mostrerà i tuoi file. Scegli una volta questo stesso file e da quel momento Hedera potrà salvarlo.</string>
     <string name="main_action_continue">Continua</string>
     <string name="main_dialog_not_same_file_title">Non è lo stesso file</string>
     <string name="main_dialog_not_same_file_text">Il file scelto è diverso da quello già aperto, quindi non è stato modificato nulla.</string>
@@ -137,7 +137,7 @@
     <string name="banner_ask_folder_detail">Consenti a Hedera di aprire la cartella per mostrarle.</string>
     <string name="banner_cannot_show_title">Non è possibile mostrare le immagini di questa cartella.</string>
     <string name="banner_cannot_show_detail">Sposta la nota e le sue immagini in una sottocartella.</string>
-    <string name="banner_pick_folder_detail">Android non ha indicato di quale cartella si tratta. Scegli la cartella che contiene %1$s per mostrarle.</string>
+    <string name="banner_pick_folder_detail">Il sistema non ha indicato di quale cartella si tratta. Scegli la cartella che contiene %1$s per mostrarle.</string>
     <string name="banner_wrong_folder_title">%1$s non è nella cartella indicata.</string>
     <string name="banner_wrong_folder_detail">Per visualizzare le immagini, scegli la cartella di origine.</string>
     <string name="banner_allow_folder">Consenti cartella</string>
@@ -269,7 +269,7 @@
     <string name="files_loading">Caricamento</string>
     <string name="files_message_already_listed">Questa cartella è già un vault.</string>
     <string name="files_message_not_a_folder">Si possono aggiungere come vault solo cartelle.</string>
-    <string name="files_message_permission_refused">Android non ha consentito l\'accesso a questa cartella.</string>
+    <string name="files_message_permission_refused">Il sistema non ha consentito l\'accesso a questa cartella.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">aggiunta %1$s fa</string>

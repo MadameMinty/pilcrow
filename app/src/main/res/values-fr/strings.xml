@@ -30,7 +30,7 @@
     <string name="main_dialog_edit_text">L\'application qui a envoyé ce fichier autorise seulement Hedera à le lire.</string>
     <string name="main_action_allow_editing">Autoriser la modification</string>
     <string name="main_dialog_allow_editing_title">Autoriser la modification</string>
-    <string name="main_dialog_allow_editing_text">Android va afficher vos fichiers. Choisissez ce même fichier une seule fois, et Hedera pourra y enregistrer par la suite.</string>
+    <string name="main_dialog_allow_editing_text">Le système va afficher vos fichiers. Choisissez ce même fichier une seule fois, et Hedera pourra y enregistrer par la suite.</string>
     <string name="main_action_continue">Continuer</string>
     <string name="main_dialog_not_same_file_title">Ce n\'est pas le même fichier</string>
     <string name="main_dialog_not_same_file_text">Le fichier que vous avez choisi est différent de celui ouvert ici, donc rien n\'a été modifié.</string>
@@ -137,7 +137,7 @@
     <string name="banner_ask_folder_detail">Autorisez Hedera à ouvrir le dossier pour les afficher.</string>
     <string name="banner_cannot_show_title">Les images ne peuvent pas être affichées depuis ce dossier.</string>
     <string name="banner_cannot_show_detail">Déplacez la note et ses images dans un sous-dossier.</string>
-    <string name="banner_pick_folder_detail">Android n\'a pas indiqué de quel dossier il s\'agit. Choisissez le dossier qui contient %1$s pour les afficher.</string>
+    <string name="banner_pick_folder_detail">Le système n\'a pas indiqué de quel dossier il s\'agit. Choisissez le dossier qui contient %1$s pour les afficher.</string>
     <string name="banner_wrong_folder_title">%1$s n\'est pas dans ce dossier.</string>
     <string name="banner_wrong_folder_detail">Choisissez le dossier qui la contient pour afficher ses images.</string>
     <string name="banner_allow_folder">Autoriser le dossier</string>
@@ -269,7 +269,7 @@
     <string name="files_loading">Chargement</string>
     <string name="files_message_already_listed">Ce dossier est déjà un coffre.</string>
     <string name="files_message_not_a_folder">Seuls des dossiers peuvent être ajoutés comme coffres.</string>
-    <string name="files_message_permission_refused">Android n\'a pas autorisé l\'accès à ce dossier.</string>
+    <string name="files_message_permission_refused">Le système n\'a pas autorisé l\'accès à ce dossier.</string>
     <string name="files_mark_new_letter">N</string>
     <string name="files_mark_updated_letter">U</string>
     <string name="files_added_ago">ajouté il y a %1$s</string>
