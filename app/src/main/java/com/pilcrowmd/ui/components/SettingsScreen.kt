@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -41,8 +40,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
@@ -53,6 +54,8 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Slider
@@ -80,6 +83,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
@@ -125,6 +129,8 @@ fun SettingsScreen(
     onCodeFontSelected: (String) -> Unit = {},
     codeLigatures: Boolean = true,
     onCodeLigaturesChanged: (Boolean) -> Unit = {},
+    codeSlashedZero: Boolean = false,
+    onCodeSlashedZeroChanged: (Boolean) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
@@ -243,19 +249,12 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            SettingsCardTitle(stringResource(R.string.settings_reading_font))
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FontSets.ALL.forEach { set ->
-                    FontPill(
-                        label = stringResource(set.displayNameRes),
-                        family = set.readingFamily,
-                        selected = set.id == fontSetId,
-                        fontName = stringResource(set.readingNameRes),
-                        onClick = { onFontSetSelected(set.id) },
-                    )
-                }
-            }
+            FontDropdown(
+                title = stringResource(R.string.settings_reading_font),
+                options = FontSets.ALL.map { FontOption(it.id, stringResource(it.readingNameRes), it.readingFamily) },
+                selectedId = fontSetId,
+                onSelected = onFontSetSelected,
+            )
             Spacer(Modifier.height(8.dp))
             SizeControl(
                 name = stringResource(R.string.settings_reading_text_size),
@@ -285,12 +284,12 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(8.dp))
             // Live sample in the selected mono font, sized to the editor scale; its zero and punctuation show how
-            // distinct 0 ( ) ; / & ? read at that size, and <- whether ligatures are drawn.
+            // distinct 0 ( ) ; / & ? read at that size, <- whether ligatures are drawn, and 0 its slash.
             FontSizeSample(
                 text = "let answer = (42 + 0); // <- & question?",
                 family = codeFont.family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
-                fontFeatureSettings = codeFontFeatures(codeLigatures),
+                fontFeatureSettings = codeFontFeatures(codeLigatures, codeSlashedZero),
             )
             Spacer(Modifier.height(4.dp))
             CodeLigaturesRow(
@@ -298,6 +297,18 @@ fun SettingsScreen(
                 onCodeLigaturesChanged = onCodeLigaturesChanged,
                 // A font with no ligatures has nothing to switch: the row is off and says so.
                 fontWithout = stringResource(codeFont.displayNameRes).takeUnless { codeFont.hasLigatures },
+            )
+            // A font whose zero always has a slash has nothing to switch: the row is on, off-limits, and says so.
+            SwitchRow(
+                title = stringResource(R.string.settings_code_slashed_zero),
+                summary = if (codeFont.alwaysSlashedZero) {
+                    stringResource(R.string.settings_code_slashed_zero_always, stringResource(codeFont.displayNameRes))
+                } else {
+                    stringResource(R.string.settings_code_slashed_zero_summary)
+                },
+                checked = codeSlashedZero || codeFont.alwaysSlashedZero,
+                enabled = !codeFont.alwaysSlashedZero,
+                onCheckedChange = onCodeSlashedZeroChanged,
             )
             SwitchRow(
                 title = stringResource(R.string.settings_line_numbers),
@@ -800,52 +811,6 @@ private fun ThemeOption(
     }
 }
 
-/**
- * A selectable font pill; its [label] is shown in that font's own [family]. With [fontName], a long
- * press shows the font's own name; TalkBack reads only the label.
- */
-@Composable
-private fun RowScope.FontPill(
-    label: String,
-    family: FontFamily,
-    selected: Boolean,
-    fontName: String? = null,
-    onClick: () -> Unit,
-) {
-    val c = mdColors()
-    val pill: @Composable () -> Unit = {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                // A floor, not a fixed height: at large system font scales the label outgrows it and a
-                // fixed box cut it off at the bottom.
-                .heightIn(min = CHOICE_MIN_HEIGHT)
-                .clip(RoundedCornerShape(9.dp))
-                .background(if (selected) c.accent else c.primaryBackground)
-                .border(
-                    1.dp,
-                    if (selected) c.accent else c.border,
-                    RoundedCornerShape(9.dp),
-                )
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = label,
-                color = if (selected) c.primaryBackground else c.primaryText,
-                fontFamily = family,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                // A long name wraps centered at large font scales.
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-    if (fontName == null) Box(Modifier.weight(1f)) { pill() } else Tooltip(fontName, Modifier.weight(1f), pill)
-}
-
 private const val PERCENT = 100
 private const val SCALE_MIN_PCT = (FontScaleRange.MIN * PERCENT).toInt()
 private const val SCALE_MAX_PCT = (FontScaleRange.MAX * PERCENT).toInt()
@@ -988,19 +953,62 @@ private fun FontSizeSample(
     )
 }
 
-/** The code font options: one radio button per font, each name drawn in its font. */
+/** The code font choice. */
 @Composable
 private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> Unit) {
-    SettingsCardTitle(stringResource(R.string.settings_code_font))
-    Spacer(Modifier.height(8.dp))
-    Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CodeFonts.ALL.forEach { font ->
-            FontPill(
-                label = stringResource(font.displayNameRes),
-                family = font.family,
-                selected = font.id == codeFontId,
-                onClick = { onCodeFontSelected(font.id) },
+    FontDropdown(
+        title = stringResource(R.string.settings_code_font),
+        options = CodeFonts.ALL.map { FontOption(it.id, stringResource(it.displayNameRes), it.family) },
+        selectedId = codeFontId,
+        onSelected = onCodeFontSelected,
+    )
+}
+
+/** One font of a [FontDropdown]: its id, its own name, and the family that name is drawn in. */
+private class FontOption(val id: String, val name: String, val family: FontFamily)
+
+/**
+ * A font choice: [title] over the chosen font's name, which opens a menu of [options] on tap. Every
+ * name is a proper name, drawn in its own font.
+ */
+@Composable
+private fun FontDropdown(title: String, options: List<FontOption>, selectedId: String, onSelected: (String) -> Unit) {
+    val c = mdColors()
+    var open by remember { mutableStateOf(false) }
+    val chosen = options.firstOrNull { it.id == selectedId } ?: options.first()
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.DropdownList) { open = true },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                SettingsCardTitle(title)
+                Text(text = chosen.name, color = c.secondaryText, fontFamily = chosen.family, fontSize = 13.sp)
+            }
+            Icon(
+                imageVector = Icons.Outlined.ArrowDropDown,
+                contentDescription = null,
+                tint = c.secondaryText,
             )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { option ->
+                val isChosen = option.id == chosen.id
+                DropdownMenuItem(
+                    text = { Text(text = option.name, fontFamily = option.family, fontSize = 15.sp) },
+                    trailingIcon = {
+                        if (isChosen) Icon(imageVector = Icons.Outlined.Check, contentDescription = null)
+                    },
+                    onClick = {
+                        open = false
+                        onSelected(option.id)
+                    },
+                    modifier = Modifier.semantics { selected = isChosen },
+                )
+            }
         }
     }
 }

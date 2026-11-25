@@ -26,7 +26,6 @@ import com.pilcrowmd.R
  */
 data class FontSet(
     val id: String,
-    @StringRes val displayNameRes: Int,
     /** The reading font's own name, a proper name. */
     @StringRes val readingNameRes: Int,
     @FontRes val readingRegular: Int,
@@ -34,6 +33,8 @@ data class FontSet(
     @FontRes val monoRegular: Int,
     @FontRes val monoBold: Int,
     val codeLigatures: Boolean = true,
+    /** Code draws its font's slashed zero (the OpenType `zero` feature). */
+    val codeSlashedZero: Boolean = false,
 ) {
     val readingFamily: FontFamily = FontFamily(
         Font(readingRegular, FontWeight.Normal),
@@ -48,7 +49,7 @@ data class FontSet(
     fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
 
     /** The font features code is drawn with: null keeps the font's defaults, ligatures included. */
-    val codeFeatures: String? get() = codeFontFeatures(codeLigatures)
+    val codeFeatures: String? get() = codeFontFeatures(codeLigatures, codeSlashedZero)
 }
 
 /**
@@ -57,8 +58,17 @@ data class FontSet(
  */
 const val CODE_LIGATURES_OFF = "'liga' 0,'calt' 0,'hlig' 0,'dlig' 0,'clig' 0"
 
-/** The font feature settings for code with [ligatures] on or off; null leaves the font's defaults. */
-fun codeFontFeatures(ligatures: Boolean): String? = if (ligatures) null else CODE_LIGATURES_OFF
+/** The font feature that draws a code font's zero with a slash. */
+const val CODE_SLASHED_ZERO = "'zero' 1"
+
+/**
+ * The font feature settings for code with [ligatures] on or off and its zero slashed or not; null
+ * leaves the font's defaults.
+ */
+fun codeFontFeatures(ligatures: Boolean, slashedZero: Boolean = false): String? =
+    listOfNotNull(CODE_LIGATURES_OFF.takeUnless { ligatures }, CODE_SLASHED_ZERO.takeIf { slashedZero })
+        .joinToString(",")
+        .ifEmpty { null }
 
 /** A bundled monospace font for code. Its name is a proper name, the same in every language. */
 data class CodeFont(
@@ -68,6 +78,8 @@ data class CodeFont(
     @FontRes val bold: Int,
     /** The font draws `->` and `!=` as single symbols (an OpenType `calt` or `liga` feature). */
     val hasLigatures: Boolean,
+    /** The font's own zero has a slash, so the slashed zero setting changes nothing in it. */
+    val alwaysSlashedZero: Boolean = false,
 ) {
     val family: FontFamily = FontFamily(
         Font(regular, FontWeight.Normal),
@@ -93,7 +105,17 @@ object CodeFonts {
         hasLigatures = false,
     )
 
-    val ALL = listOf(JETBRAINS_MONO, IBM_PLEX_MONO)
+    /** A subset: the characters the other two code fonts have, with its ligatures. Narrow. */
+    val IOSEVKA = CodeFont(
+        id = "iosevka",
+        displayNameRes = R.string.render_code_font_iosevka,
+        regular = R.font.iosevka_regular,
+        bold = R.font.iosevka_bold,
+        hasLigatures = true,
+        alwaysSlashedZero = true,
+    )
+
+    val ALL = listOf(JETBRAINS_MONO, IBM_PLEX_MONO, IOSEVKA)
     val DEFAULT = JETBRAINS_MONO
 
     fun byId(id: String?): CodeFont = ALL.firstOrNull { it.id == id } ?: DEFAULT
@@ -108,7 +130,6 @@ object FontSets {
     // Classic keeps the id "source" so an existing user's persisted selection survives the rename.
     val CLASSIC = FontSet(
         id = "source",
-        displayNameRes = R.string.render_font_set_classic,
         readingNameRes = R.string.render_reading_font_source_serif_4,
         readingRegular = R.font.source_serif_4_regular,
         readingBold = R.font.source_serif_4_bold,
@@ -118,7 +139,6 @@ object FontSets {
 
     val BOOK = FontSet(
         id = "book",
-        displayNameRes = R.string.render_font_set_book,
         readingNameRes = R.string.render_reading_font_merriweather,
         readingRegular = R.font.merriweather_regular,
         readingBold = R.font.merriweather_bold,
@@ -128,7 +148,6 @@ object FontSets {
 
     val MODERN = FontSet(
         id = "modern",
-        displayNameRes = R.string.render_font_set_modern,
         readingNameRes = R.string.render_reading_font_atkinson_hyperlegible,
         readingRegular = R.font.atkinson_hyperlegible_next_regular,
         readingBold = R.font.atkinson_hyperlegible_next_bold,
@@ -144,8 +163,13 @@ object FontSets {
 
     /**
      * The fonts the reader, the editor and the PDF draw with: reading font [fontSetId], code font
-     * [codeFontId], its ligatures on or off.
+     * [codeFontId], its ligatures on or off, its zero slashed or not.
      */
-    fun of(fontSetId: String?, codeFontId: String?, codeLigatures: Boolean = true): FontSet =
-        byId(fontSetId).withCode(CodeFonts.byId(codeFontId)).copy(codeLigatures = codeLigatures)
+    fun of(
+        fontSetId: String?,
+        codeFontId: String?,
+        codeLigatures: Boolean = true,
+        codeSlashedZero: Boolean = false,
+    ): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
+        .copy(codeLigatures = codeLigatures, codeSlashedZero = codeSlashedZero)
 }

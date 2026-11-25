@@ -542,7 +542,7 @@ fun MarkdownPreview(
                 // synchronously so the first layout of the new adapter lands in place — no blank frame,
                 // no reposition flash. A render-mode toggle arrives as a new model instead (path 1).
                 val configKey = "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
-                    "${fontSet.codeLigatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
+                    "${fontSet.codeFeatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the

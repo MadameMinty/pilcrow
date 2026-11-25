@@ -20,7 +20,6 @@ import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PrintCodeColorScheme
-import com.pilcrowmd.ui.theme.codeFontFeatures
 import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
 import io.noties.markwon.RenderProps
@@ -124,7 +123,7 @@ class MarkwonRenderer(
         scheme: PilcrowColorScheme,
         mathScale: Float = 1f,
         @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
-        codeLigatures: Boolean = true,
+        codeFeatures: String? = null,
     ): Markwon = buildPilcrowMarkwon(
         context,
         scheme,
@@ -133,7 +132,7 @@ class MarkwonRenderer(
         emoji = emoji,
         words = words,
         codeFont = codeFont,
-        codeLigatures = codeLigatures,
+        codeFeatures = codeFeatures,
     )
 
     // M-93: one image loader for every screen instance, so its memory cap covers them all. The PDF
@@ -153,7 +152,7 @@ class MarkwonRenderer(
         val codeColors: PilcrowColorScheme,
         val fontScale: Float,
         @FontRes val codeFont: Int,
-        val codeLigatures: Boolean,
+        val codeFeatures: String?,
     )
 
     // M-121: the export's instance for the last non-default reading size or code font. One is enough: an
@@ -165,7 +164,7 @@ class MarkwonRenderer(
 
     /**
      * The export's instance with its maths sized for [fontScale] and its code in [codeFont], with
-     * ligatures if [codeLigatures]. The plugin starts its own render of each formula when a block is
+     * the font features [codeFeatures]. The plugin starts its own render of each formula when a block is
      * bound, and it can land after the export's synchronous one, so its size must be the reading size
      * too, or which of the two wins would decide the size in the PDF.
      */
@@ -173,16 +172,16 @@ class MarkwonRenderer(
         fontScale: Float,
         codeColors: PilcrowColorScheme = PrintCodeColorScheme,
         @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
-        codeLigatures: Boolean = true,
+        codeFeatures: String? = null,
     ): Markwon {
-        val key = PrintKey(codeColors, fontScale, codeFont, codeLigatures)
+        val key = PrintKey(codeColors, fontScale, codeFont, codeFeatures)
         if (codeColors !== PrintCodeColorScheme) {
             return synchronized(this) {
                 themedPrint?.takeIf { it.first == key }?.second
                     ?: printInstance(key).also { themedPrint = key to it }
             }
         }
-        if (fontScale == 1f && codeFont == CodeFonts.DEFAULT.regular && codeLigatures) return printMarkwon
+        if (fontScale == 1f && codeFont == CodeFonts.DEFAULT.regular && codeFeatures == null) return printMarkwon
         return synchronized(this) {
             scaledPrint?.takeIf { it.first == key }?.second
                 ?: printInstance(key).also { scaledPrint = key to it }
@@ -191,7 +190,7 @@ class MarkwonRenderer(
 
     /** [printMarkwonFor] with the code font and ligatures of [fontSet]. */
     fun printMarkwonFor(fontScale: Float, codeColors: PilcrowColorScheme, fontSet: FontSet): Markwon =
-        printMarkwonFor(fontScale, codeColors, fontSet.monoRegular, fontSet.codeLigatures)
+        printMarkwonFor(fontScale, codeColors, fontSet.monoRegular, fontSet.codeFeatures)
 
     private fun printInstance(key: PrintKey): Markwon = buildPrintMarkwon(
         context,
@@ -201,7 +200,7 @@ class MarkwonRenderer(
         codeColors = key.codeColors,
         pictures = printPictures,
         codeFont = key.codeFont,
-        codeLigatures = key.codeLigatures,
+        codeFeatures = key.codeFeatures,
     )
 
     /**
@@ -223,16 +222,16 @@ class MarkwonRenderer(
         val scheme: PilcrowColorScheme,
         val fontScale: Float,
         @FontRes val codeFont: Int,
-        val codeLigatures: Boolean,
+        val codeFeatures: String?,
     )
 
     /** [markwonFor] with the code font and ligatures of [fontSet]. */
     fun markwonFor(colorScheme: PilcrowColorScheme, fontScale: Float, fontSet: FontSet): Markwon =
-        markwonFor(colorScheme, fontScale, fontSet.monoRegular, fontSet.codeLigatures)
+        markwonFor(colorScheme, fontScale, fontSet.monoRegular, fontSet.codeFeatures)
 
     /**
      * The instance whose code colors match [colorScheme], whose math is sized for [fontScale] and whose
-     * code is drawn in [codeFont], with ligatures if [codeLigatures] — the reader's entry point. At 100%
+     * code is drawn in [codeFont], with the font features [codeFeatures] — the reader's entry point. At 100%
      * with the default code font and ligatures it is the same instance as before M-121. A scheme that is
      * not one of the three screen schemes gets Dark's, as it always has.
      */
@@ -240,21 +239,21 @@ class MarkwonRenderer(
         colorScheme: PilcrowColorScheme,
         fontScale: Float = 1f,
         @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
-        codeLigatures: Boolean = true,
+        codeFeatures: String? = null,
     ): Markwon {
         val scheme = when {
             colorScheme === LightColorScheme -> LightColorScheme
             colorScheme === AmoledColorScheme -> AmoledColorScheme
             else -> DarkColorScheme
         }
-        val key = InstanceKey(scheme, fontScale, codeFont, codeLigatures)
+        val key = InstanceKey(scheme, fontScale, codeFont, codeFeatures)
         return when {
             fontScale != 1f -> synchronized(scaledInstances) {
-                scaledInstances.getOrPut(key) { screenMarkwon(scheme, fontScale, codeFont, codeLigatures) }
+                scaledInstances.getOrPut(key) { screenMarkwon(scheme, fontScale, codeFont, codeFeatures) }
             }
-            codeFont != CodeFonts.DEFAULT.regular || !codeLigatures -> synchronized(fullSizeInstances) {
+            codeFont != CodeFonts.DEFAULT.regular || codeFeatures != null -> synchronized(fullSizeInstances) {
                 fullSizeInstances.getOrPut(key) {
-                    screenMarkwon(scheme, codeFont = codeFont, codeLigatures = codeLigatures)
+                    screenMarkwon(scheme, codeFont = codeFont, codeFeatures = codeFeatures)
                 }
             }
             scheme === LightColorScheme -> lightMarkwon
@@ -347,7 +346,7 @@ class MarkwonRenderer(
  * first word, so a fence with attributes keeps its colours (M-243). This instance reads only the code
  * colours of [PrintCodeColorScheme] and its link colour, which is Print's (M-219); every other PDF
  * colour comes from the export itself. Its level-1 and level-2 heading rules end at the text's edge
- * (M-191, [PrintHeadingRulePlugin]). Its code is in [codeFont], with ligatures if [codeLigatures].
+ * (M-191, [PrintHeadingRulePlugin]). Its code is in [codeFont], with the font features [codeFeatures].
  */
 // One parameter per way the export differs: maths size, emoji, words, colours, pictures, code font.
 @Suppress("LongParameterList")
@@ -364,7 +363,7 @@ internal fun buildPrintMarkwon(
     pictures: PrintPictures? = null,
     // The chosen code font and its ligatures, as on screen.
     @FontRes codeFont: Int = CodeFonts.DEFAULT.regular,
-    codeLigatures: Boolean = true,
+    codeFeatures: String? = null,
 ): Markwon = buildPilcrowMarkwon(
     context,
     codeColors,
@@ -377,7 +376,7 @@ internal fun buildPrintMarkwon(
     forPrint = true,
     printPictures = pictures,
     codeFont = codeFont,
-    codeLigatures = codeLigatures,
+    codeFeatures = codeFeatures,
 )
 
 /**
@@ -420,7 +419,7 @@ internal fun buildPilcrowMarkwon(
     // The chosen code font for inline code and code blocks. Null keeps Markwon's system monospace.
     @FontRes codeFont: Int? = null,
     // The code font's ligatures; off draws `->` as two characters. Only with [codeFont].
-    codeLigatures: Boolean = true,
+    codeFeatures: String? = null,
 ): Markwon {
     // Prism4j over the kapt-generated grammars, plus the diff/patch aliases unless told otherwise
     val prism4j = Prism4j(grammarLocator)
@@ -538,7 +537,7 @@ internal fun buildPilcrowMarkwon(
         // After CorePlugin, whose code span factories it replaces.
         .apply {
             codeFont?.let { ResourcesCompat.getFont(context, it) }
-                ?.let { usePlugin(CodeTypefacePlugin(it, codeFontFeatures(codeLigatures))) }
+                ?.let { usePlugin(CodeTypefacePlugin(it, codeFeatures)) }
         }
         // Limited HTML (<br>, <sub>, <sup> and the like). `<details>` is NOT handled here: this plugin
         // would only strip its tags. The reader draws it as a collapsible section (M-161, DetailsState).

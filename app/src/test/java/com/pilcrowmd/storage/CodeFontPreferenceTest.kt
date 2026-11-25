@@ -141,4 +141,11 @@ class CodeFontPreferenceTest {
         storage.saveFontSetId("book")
         assertEquals(CodeFonts.JETBRAINS_MONO.id, storage.codeFontId.first())
     }
+
+    @Test
+    fun `the slashed zero is off until set, and stays as set`() = runBlocking {
+        assertEquals(false, storage.codeSlashedZero.first())
+        storage.setCodeSlashedZero(true)
+        assertEquals(true, storage.codeSlashedZero.first())
+    }
 }

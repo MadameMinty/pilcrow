@@ -444,6 +444,11 @@
     <string name="settings_code_ligatures">Code ligatures</string>
     <!-- SettingsScreen: summary under the code ligatures switch. Keep -&gt; (shown as ->) and != as typed. -->
     <string name="settings_code_ligatures_summary">Join pairs like -&gt; and != into one symbol</string>
+    <!-- SettingsScreen: switch title and summary under the code font: the digit zero is drawn with a slash through it. Keep 0 and O as typed. -->
+    <string name="settings_code_slashed_zero">Slashed zero</string>
+    <string name="settings_code_slashed_zero_summary">Draw 0 with a slash, to tell it from O</string>
+    <!-- SettingsScreen: summary under the slashed zero switch when the code font's zero always has a slash. %1$s: the font's name. -->
+    <string name="settings_code_slashed_zero_always">%1$s always slashes its zero</string>
     <!-- SettingsScreen: card title for the reading text size slider (noun phrase). -->
     <string name="settings_reading_text_size">Reading text size</string>
     <!-- SettingsScreen: card title for the slider that sets the size of the Edit mode's code font (noun phrase). -->
@@ -533,7 +538,7 @@
     <string name="settings_credit_prism4j">Prism4j — syntax highlighting (Apache-2.0)</string>
     <string name="settings_credit_sora">Sora Editor — code editor (LGPL-2.1)</string>
     <string name="settings_credit_jlatexmath">JLatexMath — math rendering (GPL w/ classpath)</string>
-    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono (OFL)</string>
+    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono, Iosevka (OFL)</string>
     <!-- Settings > About > Built with: the bullet in front of each line. %1$s is the credit line. -->
     <string name="settings_credit_bullet" translatable="false">• %1$s</string>
     <!-- SettingsScreen: row inside the About card that opens the licenses screen (noun phrase). -->
@@ -603,21 +608,17 @@
     <string name="render_details_expanded">Expanded</string>
     <!-- TalkBack state of an expandable details block while it is closed. Adjective. -->
     <string name="render_details_collapsed">Collapsed</string>
-    <!-- Name of the Classic reading font set, shown on its option in Settings. Proper name, may be kept as is. -->
-    <string name="render_font_set_classic">Classic</string>
-    <!-- Name of the Book reading font set, shown on its option in Settings. Proper name, may be kept as is. -->
-    <string name="render_font_set_book">Book</string>
-    <!-- Name of the Modern reading font set, shown on its option in Settings. Adjective, a font-set name. -->
-    <string name="render_font_set_modern">Modern</string>
-    <!-- Name of the JetBrains Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <!-- Name of the JetBrains Mono code font, shown in the code font menu in Settings. Proper name, keep as is. -->
     <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
-    <!-- Name of the IBM Plex Mono code font, shown on its option in Settings. Proper name, keep as is. -->
+    <!-- Name of the IBM Plex Mono code font, shown in the code font menu in Settings. Proper name, keep as is. -->
     <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
-    <!-- Name of the Source Serif 4 reading font, shown by a long press on the Classic option in Settings. Proper name, keep as is. -->
+    <!-- Name of the Iosevka code font, shown in the code font menu in Settings. Proper name, keep as is. -->
+    <string name="render_code_font_iosevka">Iosevka</string>
+    <!-- Name of the Source Serif 4 reading font, shown in the reading font menu in Settings. Proper name, keep as is. -->
     <string name="render_reading_font_source_serif_4">Source Serif 4</string>
-    <!-- Name of the Merriweather reading font, shown by a long press on the Book option in Settings. Proper name, keep as is. -->
+    <!-- Name of the Merriweather reading font, shown in the reading font menu in Settings. Proper name, keep as is. -->
     <string name="render_reading_font_merriweather">Merriweather</string>
-    <!-- Name of the Atkinson Hyperlegible Next reading font, shown by a long press on the Modern option in Settings. Proper name, keep as is. -->
+    <!-- Name of the Atkinson Hyperlegible Next reading font, shown in the reading font menu in Settings. Proper name, keep as is. -->
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>
     <!-- Grey text after a vault's name when two vaults share a name and the vault sits at the top
          of a storage volume. vault = a folder of notes added to the app (Obsidian's term). -->

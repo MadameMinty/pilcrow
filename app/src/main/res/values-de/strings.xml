@@ -212,6 +212,9 @@
     <string name="settings_code_font">Codeschrift</string>
     <string name="settings_code_ligatures">Code-Ligaturen</string>
     <string name="settings_code_ligatures_summary">Zeichenpaare wie -&gt; und != zu einem Zeichen verbinden</string>
+    <string name="settings_code_slashed_zero">Durchgestrichene Null</string>
+    <string name="settings_code_slashed_zero_summary">0 mit Schrägstrich zeichnen, zur Unterscheidung von O</string>
+    <string name="settings_code_slashed_zero_always">%1$s zeichnet die Null immer mit Schrägstrich</string>
     <string name="settings_reading_text_size">Textgröße beim Lesen</string>
     <string name="settings_edit_text_size">Textgröße für Code</string>
     <string name="settings_line_numbers">Zeilennummern</string>
@@ -254,7 +257,7 @@
     <string name="settings_credit_prism4j">Prism4j: Syntaxhervorhebung (Apache-2.0)</string>
     <string name="settings_credit_sora">Sora Editor: Code-Editor (LGPL-2.1)</string>
     <string name="settings_credit_jlatexmath">JLatexMath: Formeldarstellung (GPL mit Classpath)</string>
-    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono (OFL)</string>
+    <string name="settings_credit_fonts">Source Serif 4, Merriweather, Atkinson Hyperlegible Next, JetBrains Mono, IBM Plex Mono, Iosevka (OFL)</string>
     <string name="settings_open_source_licenses">Open-Source-Lizenzen</string>
     <string name="licenses_title">Open-Source-Lizenzen</string>
     <string name="licenses_pane_title">Open-Source-Lizenzen</string>
@@ -286,11 +289,9 @@
     <string name="render_image_tap_to_show">Zum Anzeigen tippen</string>
     <string name="render_details_expanded">Maximiert</string>
     <string name="render_details_collapsed">Minimiert</string>
-    <string name="render_font_set_classic">Klassisch</string>
-    <string name="render_font_set_book">Buch</string>
-    <string name="render_font_set_modern">Modern</string>
     <string name="render_code_font_jetbrains_mono">JetBrains Mono</string>
     <string name="render_code_font_ibm_plex_mono">IBM Plex Mono</string>
+    <string name="render_code_font_iosevka">Iosevka</string>
     <string name="render_reading_font_source_serif_4">Source Serif 4</string>
     <string name="render_reading_font_merriweather">Merriweather</string>
     <string name="render_reading_font_atkinson_hyperlegible">Atkinson Hyperlegible Next</string>

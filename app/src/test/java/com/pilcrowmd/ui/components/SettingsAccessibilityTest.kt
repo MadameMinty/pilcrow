@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -108,20 +109,11 @@ class SettingsAccessibilityTest {
     }
 
     @Test
-    fun fontPillsAreRadioButtonsSelectedByTheCurrentSet() {
-        show(fontSetId = "book")
-        composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
-        composeRule.onNode(hasText("Classic") and isRadio).assertIsNotSelected()
-        composeRule.onNode(hasText("Modern") and isRadio).assertIsNotSelected()
-    }
-
-    @Test
-    fun codeFontPillsAreRadioButtonsSelectedByTheCurrentCodeFont() {
+    fun fontRowsAreDropDownButtonsThatSayTheChosenFont() {
         show(fontSetId = "book", codeFontId = "jetbrains_mono")
-        composeRule.onNode(hasText("JetBrains Mono") and isRadio).assertIsSelected()
-        composeRule.onNode(hasText("IBM Plex Mono") and isRadio).assertIsNotSelected()
-        // Chosen apart: Book no longer means IBM Plex Mono.
-        composeRule.onNode(hasText("Book") and isRadio).assertIsSelected()
+        val isDropDown = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)
+        composeRule.onNode(hasText("Reading font") and isDropDown).assertTextContains("Merriweather")
+        composeRule.onNode(hasText("Code font") and isDropDown).assertTextContains("JetBrains Mono")
     }
 
     @Test
