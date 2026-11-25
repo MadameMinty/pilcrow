@@ -102,7 +102,8 @@ class TranslationsTest {
             if (text in sources && folder !in allowed && ALL !in allowed) {
                 add("$folder: $key is still English: '$text'")
             }
-            if (key in LETTERS && text != reference) add("$folder: $key must stay '$reference' (D4), is '$text'")
+            val letter = OWN_LETTERS[folder]?.get(key) ?: reference
+            if (key in LETTERS && text != letter) add("$folder: $key must stay '$letter' (D4), is '$text'")
         }
 
     private class Entry(val texts: List<String>, val quantities: List<String>?, val untranslatable: Boolean)
@@ -153,8 +154,11 @@ class TranslationsTest {
 
         const val ALL = "*"
 
-        /** The N and U marks stay as they are in every language (languages spec D4). */
+        /** The N and U marks stay as they are in every language (languages spec D4), but for [OWN_LETTERS]. */
         val LETTERS = setOf("files_mark_new_letter", "files_mark_updated_letter")
+
+        /** Where a language has its own letter: Polish marks "zaktualizowana" with Z. */
+        val OWN_LETTERS = mapOf("values-pl" to mapOf("files_mark_updated_letter" to "Z"))
 
         /**
          * Keys whose text may equal the English one, and in which folders: brand names, symbols and
