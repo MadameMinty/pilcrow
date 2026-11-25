@@ -18,7 +18,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.parseFrontmatterFields
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -112,7 +111,7 @@ class FrontmatterBlockEntry(
             // Reading font (not mono) — the card reads like prose, not code. Stays INSIDE the try:
             // `getFont` is the throwing call, and hoisting it would put it outside the catch and
             // turn a graceful degrade into a crash (Safeguard 3).
-            holder.codeView.typeface = ResourcesCompat.getFont(context, fontSet.readingRegular)
+            holder.codeView.typeface = fontSet.readingTypeface(context)
             // Reset the base colour every bind: the holder is recycled, and the row spans cover only
             // the key/value text (not the tab/newline separators), so unspanned chars must not inherit
             // a sibling's (or the catch-path's) colour.

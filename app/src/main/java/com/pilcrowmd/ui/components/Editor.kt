@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
@@ -256,7 +255,7 @@ fun MarkdownEditor(
 
                     // Set the selected font set's monospace typeface
                     try {
-                        val typeface = ResourcesCompat.getFont(context, fontSet.monoRegular)
+                        val typeface = fontSet.monoTypeface(context)
                         if (typeface != null) {
                             editor.setTypefaceText(typeface)
                         }

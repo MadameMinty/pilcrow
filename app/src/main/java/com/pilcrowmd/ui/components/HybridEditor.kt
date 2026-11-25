@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.editor.DocumentHistory
 import com.pilcrowmd.domain.folders.OpenFileLine
@@ -198,8 +197,7 @@ internal fun hybridTopPaddingPx(density: Float): Int = (ProseBlockEntry.PARAGRAP
 
 /** The typefaces and colours Hybrid draws with, from the reader's font set and the active scheme. */
 internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: ThemeMode, fontSet: FontSet): HybridLook {
-    fun font(res: Int, fallback: Typeface): Typeface = ResourcesCompat.getFont(context, res) ?: fallback
-    val reading = font(fontSet.readingRegular, Typeface.SERIF)
+    val reading = fontSet.readingTypeface(context) ?: Typeface.SERIF
     val density = context.resources.displayMetrics.density
     // The reading face's own line height and bottom, per px of text size.
     val metrics = Paint().apply {
@@ -235,7 +233,7 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
         inlineCodeBackground = c.inlineCodeBg.toArgb(),
         codeBlockBackground = c.codeBlockBg.toArgb(),
         reading = reading,
-        mono = font(fontSet.monoRegular, Typeface.MONOSPACE),
+        mono = fontSet.monoTypeface(context) ?: Typeface.MONOSPACE,
         monoFeatures = fontSet.codeFeatures,
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
         spacing = spacing,

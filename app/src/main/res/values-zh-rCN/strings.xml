@@ -204,6 +204,8 @@
     <string name="settings_theme">主题</string>
     <string name="settings_reading_font">阅读字体</string>
     <string name="settings_code_font">代码字体</string>
+    <string name="settings_font_choose_file">选择字体文件…</string>
+    <string name="settings_font_file_refused">此文件无法用作字体</string>
     <string name="settings_code_ligatures">代码连字</string>
     <string name="settings_code_ligatures_summary">将 -&gt; 和 != 这类字符对合并为一个符号</string>
     <string name="settings_code_slashed_zero">带斜线的零</string>

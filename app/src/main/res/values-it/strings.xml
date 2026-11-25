@@ -216,6 +216,8 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_reading_font">Carattere di lettura</string>
     <string name="settings_code_font">Carattere del codice</string>
+    <string name="settings_font_choose_file">Scegli un file di font…</string>
+    <string name="settings_font_file_refused">Questo file non può essere usato come font</string>
     <string name="settings_code_ligatures">Legature del codice</string>
     <string name="settings_code_ligatures_summary">Unisce coppie come -&gt; e != in un unico simbolo</string>
     <string name="settings_code_slashed_zero">Zero barrato</string>

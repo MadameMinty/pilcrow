@@ -3,12 +3,18 @@
 
 package com.pilcrowmd.ui.theme
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.annotation.FontRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
+import java.io.DataInputStream
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The fonts handed to the reader and the editor: a reading font (preview body, headings, tables,
@@ -35,21 +41,71 @@ data class FontSet(
     val codeLigatures: Boolean = true,
     /** Code draws its font's slashed zero (the OpenType `zero` feature). */
     val codeSlashedZero: Boolean = false,
+    /** The user's own reading font file, drawn instead of [readingRegular] and [readingBold]. */
+    val readingFile: String? = null,
+    /** The user's own code font file, drawn instead of [monoRegular] and [monoBold]. */
+    val monoFile: String? = null,
 ) {
-    val readingFamily: FontFamily = FontFamily(
+    val readingFamily: FontFamily = readingFile?.let(::fileFamily) ?: FontFamily(
         Font(readingRegular, FontWeight.Normal),
         Font(readingBold, FontWeight.Bold),
     )
-    val monoFamily: FontFamily = FontFamily(
+    val monoFamily: FontFamily = monoFile?.let(::fileFamily) ?: FontFamily(
         Font(monoRegular, FontWeight.Normal),
         Font(monoBold, FontWeight.Bold),
     )
+
+    /** The reading typeface: the user's file, or the bundled font if there is none or it no longer loads. */
+    fun readingTypeface(context: Context): Typeface? =
+        readingFile?.let(FontFiles::typeface) ?: ResourcesCompat.getFont(context, readingRegular)
+
+    /** The bold reading typeface. A user's file has one weight, so its bold is the platform's. */
+    fun readingBoldTypeface(context: Context): Typeface? =
+        readingFile?.let(FontFiles::typeface)?.let { Typeface.create(it, Typeface.BOLD) }
+            ?: ResourcesCompat.getFont(context, readingBold)
+
+    /** The code typeface: the user's file, or the bundled font if there is none or it no longer loads. */
+    fun monoTypeface(context: Context): Typeface? =
+        monoFile?.let(FontFiles::typeface) ?: ResourcesCompat.getFont(context, monoRegular)
 
     /** This set's reading font with [code] for everything drawn in monospace. */
     fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
 
     /** The font features code is drawn with: null keeps the font's defaults, ligatures included. */
     val codeFeatures: String? get() = codeFontFeatures(codeLigatures, codeSlashedZero)
+}
+
+/** Which of the two font choices a font is for. */
+enum class FontKind { READING, CODE }
+
+/** A font file the user picked, copied into the app: the [name] shown for it and where the copy is. */
+data class CustomFont(val name: String, val path: String) {
+    val family: FontFamily get() = fileFamily(path)
+}
+
+/** The font id that stands for the user's own font file, in either choice. */
+const val CUSTOM_FONT_ID = "custom"
+
+private fun fileFamily(path: String): FontFamily = FontFamily(Font(File(path)))
+
+/** Typefaces of the user's font files, loaded once each. A file that will not load gives null. */
+object FontFiles {
+    private val loaded = ConcurrentHashMap<String, Typeface>()
+
+    fun typeface(path: String): Typeface? = loaded[path] ?: load(File(path))?.also { loaded[path] = it }
+
+    /** [file] as a typeface, or null if it is missing or is not a font the platform can draw. */
+    fun load(file: File): Typeface? =
+        if (!isFontFile(file)) null else runCatching { Typeface.Builder(file).build() }.getOrNull()
+
+    // The four-byte tags a TrueType, OpenType or collection file starts with: 1.0, OTTO, true, ttcf.
+    // Checked before the platform sees the file: some platforms hand back a default typeface for anything.
+    private val FONT_TAGS = setOf(0x00010000, 0x4F54544F, 0x74727565, 0x74746366)
+
+    private fun isFontFile(file: File): Boolean = file.isFile &&
+        runCatching {
+            DataInputStream(file.inputStream()).use { it.readInt() } in FONT_TAGS
+        }.getOrDefault(false)
 }
 
 /**
@@ -163,13 +219,27 @@ object FontSets {
 
     /**
      * The fonts the reader, the editor and the PDF draw with: reading font [fontSetId], code font
-     * [codeFontId], its ligatures on or off, its zero slashed or not.
+     * [codeFontId], its ligatures on or off, its zero slashed or not. With the id [CUSTOM_FONT_ID], a
+     * choice is the user's own file: [customReading] or [customCode].
      */
+    @Suppress("LongParameterList") // One input per font setting.
     fun of(
         fontSetId: String?,
         codeFontId: String?,
         codeLigatures: Boolean = true,
         codeSlashedZero: Boolean = false,
-    ): FontSet = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
-        .copy(codeLigatures = codeLigatures, codeSlashedZero = codeSlashedZero)
+        customReading: CustomFont? = null,
+        customCode: CustomFont? = null,
+    ): FontSet {
+        val bundled = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
+            .copy(codeLigatures = codeLigatures, codeSlashedZero = codeSlashedZero)
+        // A custom id with no file (never picked, or cleared) is the default font, as any unknown id is.
+        val reading = customReading?.takeIf { fontSetId == CUSTOM_FONT_ID }
+        val code = customCode?.takeIf { codeFontId == CUSTOM_FONT_ID }
+        return bundled.copy(
+            id = if (reading != null) CUSTOM_FONT_ID else bundled.id,
+            readingFile = reading?.path,
+            monoFile = code?.path,
+        )
+    }
 }

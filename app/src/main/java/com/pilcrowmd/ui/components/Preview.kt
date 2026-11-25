@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -370,7 +369,7 @@ fun MarkdownPreview(
                         readerBodyLineHeightPx(
                             context,
                             fontScale,
-                            ResourcesCompat.getFont(context, fontSet.readingRegular),
+                            fontSet.readingTypeface(context),
                         ),
                     )
                     setTag(R.id.details_state, detailsState)
@@ -541,8 +540,10 @@ fun MarkdownPreview(
                 // already-populated (swapAdapter keeps the recycled-view pool), then restore the anchor
                 // synchronously so the first layout of the new adapter lands in place — no blank frame,
                 // no reposition flash. A render-mode toggle arrives as a new model instead (path 1).
-                val configKey = "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
-                    "${fontSet.codeFeatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
+                val configKey =
+                    "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
+                        "${fontSet.readingFile}|${fontSet.monoFile}|" +
+                        "${fontSet.codeFeatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the
@@ -580,7 +581,7 @@ fun MarkdownPreview(
                         readerBodyLineHeightPx(
                             rv.context,
                             liveFontScale.value,
-                            ResourcesCompat.getFont(rv.context, fontSet.readingRegular),
+                            fontSet.readingTypeface(rv.context),
                         ),
                     )
                     lastModel.value = shown // the model is now shown; the (1) re-render is skipped this pass
@@ -1072,7 +1073,7 @@ private class ReaderTextMetrics(
         private const val SAMPLE = "The quick brown fox jumps over the lazy dog, and then it rests a while. "
 
         fun measure(context: Context, fontSet: FontSet, scale: Float): ReaderTextMetrics {
-            val typeface = ResourcesCompat.getFont(context, fontSet.readingRegular)
+            val typeface = fontSet.readingTypeface(context)
             val paint = TextPaint()
             paint.typeface = typeface
             paint.textSize = TypedValue.applyDimension(

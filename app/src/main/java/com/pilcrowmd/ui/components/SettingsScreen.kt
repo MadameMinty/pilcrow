@@ -40,22 +40,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Slider
@@ -104,8 +100,11 @@ import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
+import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
@@ -131,6 +130,11 @@ fun SettingsScreen(
     onCodeLigaturesChanged: (Boolean) -> Unit = {},
     codeSlashedZero: Boolean = false,
     onCodeSlashedZeroChanged: (Boolean) -> Unit = {},
+    /** The user's own font files, offered in the font choices beside the bundled fonts. */
+    customReadingFont: CustomFont? = null,
+    customCodeFont: CustomFont? = null,
+    /** "Choose a font file…" in a font choice: pick a file for that kind of font. */
+    onChooseFontFile: (FontKind) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
     editorFontScale: Float = 1.0f,
@@ -229,9 +233,7 @@ fun SettingsScreen(
         SettingsSectionLabel(stringResource(R.string.settings_section_appearance))
 
         SettingsCard {
-            SettingsCardTitle(stringResource(R.string.settings_theme))
-            Spacer(Modifier.height(8.dp))
-            ThemeOptionGroup(
+            ThemeRow(
                 themeMode = themeMode.takeUnless { themeFollowsSystem },
                 onThemeSelected = { it?.let(onThemeSelected) ?: onFollowSystemTheme() },
             )
@@ -249,11 +251,14 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            FontDropdown(
+            val ownReadingFont = customReadingFont?.let { DialogChoice(CUSTOM_FONT_ID, it.name, it.family) }
+            FontRow(
                 title = stringResource(R.string.settings_reading_font),
-                options = FontSets.ALL.map { FontOption(it.id, stringResource(it.readingNameRes), it.readingFamily) },
+                fonts = FontSets.ALL.map { DialogChoice(it.id, stringResource(it.readingNameRes), it.readingFamily) } +
+                    listOfNotNull(ownReadingFont),
                 selectedId = fontSetId,
                 onSelected = onFontSetSelected,
+                onChooseFile = { onChooseFontFile(FontKind.READING) },
             )
             Spacer(Modifier.height(8.dp))
             SizeControl(
@@ -265,7 +270,8 @@ fun SettingsScreen(
             // Live sample in the selected reading font, sized and line-spaced as Read mode's prose.
             FontSizeSample(
                 text = "Sphinx of black quartz, judge my vow!",
-                family = FontSets.byId(fontSetId).readingFamily,
+                family = ownReadingFont?.family?.takeIf { fontSetId == CUSTOM_FONT_ID }
+                    ?: FontSets.byId(fontSetId).readingFamily,
                 sizeSp = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * previewFontScale,
                 lineSpacingMultiplier = PreviewLineHeightMultiplier,
             )
@@ -275,7 +281,16 @@ fun SettingsScreen(
         CardGap()
         SettingsCard {
             val codeFont = CodeFonts.byId(codeFontId)
-            CodeFontPicker(codeFontId = codeFontId, onCodeFontSelected = onCodeFontSelected)
+            // The user's own code font: nothing is known of its ligatures or zero, so both switches stay live.
+            val ownCodeFont = customCodeFont?.let { DialogChoice(CUSTOM_FONT_ID, it.name, it.family) }
+            FontRow(
+                title = stringResource(R.string.settings_code_font),
+                fonts = CodeFonts.ALL.map { DialogChoice(it.id, stringResource(it.displayNameRes), it.family) } +
+                    listOfNotNull(ownCodeFont),
+                selectedId = codeFontId,
+                onSelected = onCodeFontSelected,
+                onChooseFile = { onChooseFontFile(FontKind.CODE) },
+            )
             Spacer(Modifier.height(8.dp))
             SizeControl(
                 name = stringResource(R.string.settings_edit_text_size),
@@ -287,7 +302,7 @@ fun SettingsScreen(
             // distinct 0 ( ) ; / & ? read at that size, <- whether ligatures are drawn, and 0 its slash.
             FontSizeSample(
                 text = "let answer = (42 + 0); // <- & question?",
-                family = codeFont.family,
+                family = ownCodeFont?.family?.takeIf { codeFontId == CUSTOM_FONT_ID } ?: codeFont.family,
                 sizeSp = PilcrowTypography.CODE_BLOCK_FONT_SIZE_SP * editorFontScale,
                 fontFeatureSettings = codeFontFeatures(codeLigatures, codeSlashedZero),
             )
@@ -696,11 +711,13 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
 // A null value is "System": the theme follows the system's dark setting.
-private val THEME_CHOICES = listOf<Choice<ThemeMode?>>(
-    Choice(Icons.Outlined.BrightnessAuto, R.string.settings_theme_system, null),
-    Choice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
-    Choice(Icons.Outlined.Nightlight, R.string.settings_theme_amoled, ThemeMode.AMOLED),
-    Choice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
+// Icons with no letter in them, so they read the same in every language: a half-filled circle for
+// "follows light or dark", and a solid disc of the same diameter for the pure-black theme.
+private val THEME_CHOICES = listOf<Triple<ThemeMode?, Int, ImageVector>>(
+    Triple(null, R.string.settings_theme_system, Icons.Outlined.Contrast),
+    Triple(ThemeMode.DARK, R.string.settings_theme_dark, Icons.Outlined.DarkMode),
+    Triple(ThemeMode.AMOLED, R.string.settings_theme_amoled, Icons.Filled.Circle),
+    Triple(ThemeMode.LIGHT, R.string.settings_theme_light, Icons.Outlined.LightMode),
 )
 
 // The same words and icons as the toolbar's mode button, so the setting and the button match.
@@ -710,12 +727,57 @@ private val OPENING_MODE_CHOICES = listOf(
     Choice(Icons.Outlined.HistoryEdu, R.string.toolbar_hybrid, ViewMode.HYBRID),
 )
 
+/** The Theme card: the current choice, and a dialog to change it. A null [themeMode] is "System". */
 @Composable
-private fun ThemeOptionGroup(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Unit) =
-    OptionGroup(choices = THEME_CHOICES, selected = themeMode, onSelected = onThemeSelected)
+private fun ThemeRow(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Unit) {
+    val choices = THEME_CHOICES.map { (mode, label, icon) -> DialogChoice(mode, stringResource(label), icon = icon) }
+    ChoiceRow(
+        title = stringResource(R.string.settings_theme),
+        choices = choices,
+        selected = themeMode,
+        onSelected = onThemeSelected,
+    )
+}
 
 /**
- * M-92: the options sit in one row, as the font choices do. When a label would not fit beside its
+ * A setting with a few named choices: [title] over the current choice's label, and a [ChoiceDialog]
+ * on tap. With [action], the dialog's last row.
+ */
+@Composable
+private fun <T> ChoiceRow(
+    title: String,
+    choices: List<DialogChoice<T>>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    action: Pair<String, () -> Unit>? = null,
+) {
+    val c = mdColors()
+    var dialogOpen by remember { mutableStateOf(false) }
+    val current = choices.firstOrNull { it.value == selected } ?: choices.first()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { dialogOpen = true },
+        verticalArrangement = Arrangement.Center,
+    ) {
+        SettingsCardTitle(title)
+        Text(text = current.label, color = c.secondaryText, fontFamily = current.family, fontSize = 12.sp)
+    }
+    if (dialogOpen) {
+        ChoiceDialog(
+            title = title,
+            choices = choices,
+            selected = current.value,
+            onSelected = onSelected,
+            onDismiss = { dialogOpen = false },
+            action = action,
+        )
+    }
+}
+
+/**
+ * M-92: the options sit in one row. When a label would not fit beside its
  * icon in its share of the row (large system font, narrow screen), the icons go and the labels stay;
  * a label still too wide shrinks to fit rather than break mid-word.
  */
@@ -953,64 +1015,25 @@ private fun FontSizeSample(
     )
 }
 
-/** The code font choice. */
-@Composable
-private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> Unit) {
-    FontDropdown(
-        title = stringResource(R.string.settings_code_font),
-        options = CodeFonts.ALL.map { FontOption(it.id, stringResource(it.displayNameRes), it.family) },
-        selectedId = codeFontId,
-        onSelected = onCodeFontSelected,
-    )
-}
-
-/** One font of a [FontDropdown]: its id, its own name, and the family that name is drawn in. */
-private class FontOption(val id: String, val name: String, val family: FontFamily)
-
 /**
- * A font choice: [title] over the chosen font's name, which opens a menu of [options] on tap. Every
- * name is a proper name, drawn in its own font.
+ * A font choice: the bundled [fonts] under their own names, each drawn in its font, the user's own
+ * font if there is one, and a last row that picks a font file.
  */
 @Composable
-private fun FontDropdown(title: String, options: List<FontOption>, selectedId: String, onSelected: (String) -> Unit) {
-    val c = mdColors()
-    var open by remember { mutableStateOf(false) }
-    val chosen = options.firstOrNull { it.id == selectedId } ?: options.first()
-    Box {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.DropdownList) { open = true },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                SettingsCardTitle(title)
-                Text(text = chosen.name, color = c.secondaryText, fontFamily = chosen.family, fontSize = 13.sp)
-            }
-            Icon(
-                imageVector = Icons.Outlined.ArrowDropDown,
-                contentDescription = null,
-                tint = c.secondaryText,
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            options.forEach { option ->
-                val isChosen = option.id == chosen.id
-                DropdownMenuItem(
-                    text = { Text(text = option.name, fontFamily = option.family, fontSize = 15.sp) },
-                    trailingIcon = {
-                        if (isChosen) Icon(imageVector = Icons.Outlined.Check, contentDescription = null)
-                    },
-                    onClick = {
-                        open = false
-                        onSelected(option.id)
-                    },
-                    modifier = Modifier.semantics { selected = isChosen },
-                )
-            }
-        }
-    }
+private fun FontRow(
+    title: String,
+    fonts: List<DialogChoice<String>>,
+    selectedId: String,
+    onSelected: (String) -> Unit,
+    onChooseFile: () -> Unit,
+) {
+    ChoiceRow(
+        title = title,
+        choices = fonts,
+        selected = selectedId,
+        onSelected = onSelected,
+        action = stringResource(R.string.settings_font_choose_file) to onChooseFile,
+    )
 }
 
 /**

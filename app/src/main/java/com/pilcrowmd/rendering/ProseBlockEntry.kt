@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.CalloutBlock
 import com.pilcrowmd.domain.markdown.Details
@@ -56,7 +55,7 @@ class ProseBlockEntry(
 
     private val headerStyle by lazy {
         DetailsHeaderStyle(
-            boldFace = ResourcesCompat.getFont(context, fontSet.readingBold) ?: android.graphics.Typeface.DEFAULT_BOLD,
+            boldFace = fontSet.readingBoldTypeface(context) ?: android.graphics.Typeface.DEFAULT_BOLD,
             chevronColor = colorScheme.accent.toArgb(),
             fontScale = fontScale,
         )
@@ -69,7 +68,7 @@ class ProseBlockEntry(
         val scaledBodySize = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, scaledBodySize)
         tv.setLineSpacing(0f, PreviewLineHeightMultiplier)
-        tv.typeface = ResourcesCompat.getFont(context, fontSet.readingRegular)
+        tv.typeface = fontSet.readingTypeface(context)
         tv.setSpannableFactory(KeepSpannableFactory) // M-322, see the object's KDoc
         return Holder(tv)
     }

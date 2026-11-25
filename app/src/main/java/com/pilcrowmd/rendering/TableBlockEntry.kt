@@ -21,7 +21,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.content.res.ResourcesCompat
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.EmojiShortcode
 import com.pilcrowmd.domain.markdown.FootnoteReference
@@ -171,7 +170,7 @@ class TableBlockEntry(
     private class MathBudget(var remaining: Int)
 
     private fun buildCell(markwon: Markwon, cell: TableCell, header: Boolean, mathBudget: MathBudget): TextView {
-        val serif = ResourcesCompat.getFont(context, fontSet.readingRegular)
+        val serif = fontSet.readingTypeface(context)
         return ReaderTextView(context).apply {
             // As prose sets its text (ProseBlockEntry): through setParsedMarkdown, so a link gets its
             // movement method and the plugins' after-set hooks run, then the wider footnote hit area.

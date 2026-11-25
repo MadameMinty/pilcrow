@@ -439,6 +439,10 @@
     <string name="settings_reading_font">Reading font</string>
     <!-- SettingsScreen: card title for the code font picker: the monospace font of code in Read mode and of all text in Edit mode (noun phrase). -->
     <string name="settings_code_font">Code font</string>
+    <!-- SettingsScreen: last row of a font choice dialog: opens the file picker for a font file (.ttf, .otf). Imperative, with an ellipsis. -->
+    <string name="settings_font_choose_file">Choose a font file…</string>
+    <!-- Toast when the picked file is not a font the app can draw with. Short sentence, no full stop. -->
+    <string name="settings_font_file_refused">That file can\'t be used as a font</string>
     <!-- SettingsScreen: switch title under the code font picker: whether the code font joins character
          pairs such as -> into one symbol (noun phrase). -->
     <string name="settings_code_ligatures">Code ligatures</string>

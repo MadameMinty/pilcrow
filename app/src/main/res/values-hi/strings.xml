@@ -210,6 +210,8 @@
     <string name="settings_theme">थीम</string>
     <string name="settings_reading_font">पढ़ने का फ़ॉन्ट</string>
     <string name="settings_code_font">कोड का फ़ॉन्ट</string>
+    <string name="settings_font_choose_file">फ़ॉन्ट फ़ाइल चुनें…</string>
+    <string name="settings_font_file_refused">इस फ़ाइल को फ़ॉन्ट के रूप में इस्तेमाल नहीं किया जा सकता</string>
     <string name="settings_code_ligatures">कोड लिगेचर</string>
     <string name="settings_code_ligatures_summary">-&gt; और != जैसे जोड़ों को एक चिह्न में जोड़ें</string>
     <string name="settings_code_slashed_zero">स्लैश वाला शून्य</string>

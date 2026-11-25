@@ -5,6 +5,7 @@ package com.pilcrowmd.storage
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -16,7 +17,11 @@ import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.CustomFont
+import com.pilcrowmd.ui.theme.FontFiles
+import com.pilcrowmd.ui.theme.FontKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.io.File
 
 // Top-level (process-singleton) DataStore. DataStore requires exactly one active
@@ -126,6 +132,9 @@ class LocalStorageManager(
     private val codeFontIdKey = stringPreferencesKey("code_font_id")
     private val codeLigaturesKey = booleanPreferencesKey("code_ligatures")
     private val codeSlashedZeroKey = booleanPreferencesKey("code_slashed_zero")
+    private val customReadingFontKey = stringPreferencesKey("custom_reading_font")
+    private val customCodeFontKey = stringPreferencesKey("custom_code_font")
+    private val appContext = context.applicationContext
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
@@ -193,6 +202,50 @@ class LocalStorageManager(
     override val codeFontId: Flow<String> = dataStore.data.map { prefs ->
         prefs[codeFontIdKey] ?: CodeFonts.pairedWith(prefs[fontSetIdKey]).id
     }.distinctUntilChanged()
+
+    private fun customFontKey(kind: FontKind) =
+        if (kind == FontKind.READING) customReadingFontKey else customCodeFontKey
+
+    // Stored as "file name in fonts/" + '/' + "shown name": a file name has no slash.
+    override fun customFont(kind: FontKind): Flow<CustomFont?> = dataStore.data.map { prefs ->
+        prefs[customFontKey(kind)]?.let { stored ->
+            val file = File(customFontsDir(), stored.substringBefore('/'))
+            CustomFont(name = stored.substringAfter('/'), path = file.absolutePath).takeIf { file.isFile }
+        }
+    }.distinctUntilChanged()
+
+    private fun customFontsDir() = File(appContext.filesDir, "fonts")
+
+    override suspend fun importCustomFont(kind: FontKind, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        val prefix = kind.name.lowercase()
+        val dir = customFontsDir().apply { mkdirs() }
+        // A new file name each time, so everything keyed by the path sees the change.
+        val target = File(dir, "$prefix-${System.currentTimeMillis()}.font")
+        val copied = runCatching {
+            appContext.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { input.copyTo(it) }
+            } != null
+        }.getOrDefault(false)
+        if (!copied || FontFiles.load(target) == null) {
+            target.delete()
+            return@withContext false
+        }
+        // The file's own name, without folders (either slash) or extension.
+        val name = displayName(uri).orEmpty().substringAfterLast('/').substringAfterLast('\\')
+            .substringBeforeLast('.').trim().ifEmpty { target.name }
+        dataStore.edit { prefs ->
+            prefs[customFontKey(kind)] = target.name + "/" + name
+            prefs[if (kind == FontKind.READING) fontSetIdKey else codeFontIdKey] = CUSTOM_FONT_ID
+        }
+        dir.listFiles { file -> file.name.startsWith("$prefix-") && file != target }?.forEach { it.delete() }
+        true
+    }
+
+    private fun displayName(uri: Uri): String? = runCatching {
+        appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment
 
     override val codeLigatures: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[codeLigaturesKey] ?: true // Default: ON, as code always drew

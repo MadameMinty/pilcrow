@@ -9,6 +9,8 @@ import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.ui.theme.CustomFont
+import com.pilcrowmd.ui.theme.FontKind
 import kotlinx.coroutines.flow.Flow
 
 /** A recently-opened file entry. */
@@ -168,6 +170,15 @@ interface StorageManager {
 
     /** Persist the selected code font id. */
     suspend fun saveCodeFontId(id: String)
+
+    /** The user's own font file for [kind], copied into the app, or null if none was picked. */
+    fun customFont(kind: FontKind): Flow<CustomFont?>
+
+    /**
+     * Copies the font file at [uri] into the app as the custom font for [kind], replacing the one
+     * before, and selects it. False, with nothing changed, if it cannot be read or is not a font.
+     */
+    suspend fun importCustomFont(kind: FontKind, uri: Uri): Boolean
 
     /** Flow of the code font's ligatures (`->` drawn as an arrow) on or off. Default: true. */
     val codeLigatures: Flow<Boolean>

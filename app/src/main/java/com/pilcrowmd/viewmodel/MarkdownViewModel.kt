@@ -42,11 +42,15 @@ import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
 import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.CustomFont
+import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -511,6 +515,19 @@ constructor(
 
     val codeSlashedZero: StateFlow<Boolean> = storage.codeSlashedZero
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The user's own reading font file, if one was picked. */
+    val customReadingFont: StateFlow<CustomFont?> = storage.customFont(FontKind.READING)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The user's own code font file, if one was picked. */
+    val customCodeFont: StateFlow<CustomFont?> = storage.customFont(FontKind.CODE)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _fontFileRefused = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** A picked file was not a font the app can use. */
+    val fontFileRefused: SharedFlow<Unit> = _fontFileRefused
 
     // Reader code blocks: wrap long lines instead of side-scrolling (default off, M-134).
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
@@ -2443,6 +2460,13 @@ constructor(
         viewModelScope.launch { storage.saveCodeFontId(id) }
     }
 
+    /** Takes the font file at [uri] as the custom font for [kind] and selects it, or reports it refused. */
+    fun importCustomFont(kind: FontKind, uri: Uri) {
+        viewModelScope.launch {
+            if (!storage.importCustomFont(kind, uri)) _fontFileRefused.tryEmit(Unit)
+        }
+    }
+
     fun setCodeLigatures(enabled: Boolean) {
         viewModelScope.launch { storage.setCodeLigatures(enabled) }
     }
@@ -2617,6 +2641,8 @@ constructor(
                         storage.codeFontId.first(),
                         storage.codeLigatures.first(),
                         storage.codeSlashedZero.first(),
+                        storage.customFont(FontKind.READING).first(),
+                        storage.customFont(FontKind.CODE).first(),
                     ),
                 )
             }.onSuccess {
