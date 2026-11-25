@@ -18,6 +18,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.ui.screen.MainScreen
 import com.pilcrowmd.ui.theme.HederaMaterialColors
+import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
@@ -227,6 +228,7 @@ fun PilcrowApp(
             // M-162b: the Files screen and its New and Updated marks.
             notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
             noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
+            annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
         )
     }
 }

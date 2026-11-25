@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 pleree
+
+package com.pilcrowmd.ui.components
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import com.pilcrowmd.domain.annotations.Annotation
+import com.pilcrowmd.domain.annotations.DocumentAnnotations
+import com.pilcrowmd.domain.markdown.TextPoint
+import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.LocalMDColors
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The annotations drawer and the Annotations section of Settings: what they show and what each control does. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w384dp-h832dp-night-xxhdpi")
+class AnnotationsPanelsTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private fun annotation(id: String, block: Int, quote: String, note: String) =
+        Annotation(id, TextPoint(block, 0), TextPoint(block, 4), quote, note)
+
+    private val first = annotation("a", 1, "quoted words", "First note")
+    private val second = annotation("b", 5, "other words", "Second note")
+    private val events = mutableListOf<String>()
+
+    private fun showDrawer(annotations: List<Annotation>, unanchored: Set<String> = emptySet()) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                AnnotationsDrawer(
+                    annotations = annotations,
+                    unanchored = unanchored,
+                    actions = AnnotationsDrawerActions(
+                        onSelected = { events += "select ${it.id}" },
+                        onEdit = { events += "edit $it" },
+                        onDelete = { events += "delete $it" },
+                        onSave = { events += "save" },
+                        onShare = { events += "share" },
+                    ),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `the drawer lists the annotations by number, and a tap selects one`() {
+        showDrawer(listOf(first, second), unanchored = setOf("b"))
+        composeRule.onNodeWithText("1. quoted words").assertExists()
+        composeRule.onNodeWithText("2. other words").assertExists()
+        composeRule.onNodeWithText("Text not found").assertExists()
+        composeRule.onNodeWithText("Second note").performClick()
+        assertEquals(listOf("select b"), events)
+    }
+
+    @Test
+    fun `a long press offers Edit and Delete`() {
+        showDrawer(listOf(first, second))
+        composeRule.onNodeWithText("First note").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Edit").performClick()
+        composeRule.onNodeWithText("First note").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Delete").performClick()
+        assertEquals(listOf("edit a", "delete a"), events)
+    }
+
+    @Test
+    fun `the drawer exports with Save and Share, which are off with nothing to export`() {
+        showDrawer(listOf(first))
+        composeRule.onNodeWithContentDescription("Save annotations as a file").assertIsEnabled().performClick()
+        composeRule.onNodeWithContentDescription("Share annotations").assertIsEnabled().performClick()
+        assertEquals(listOf("save", "share"), events)
+    }
+
+    @Test
+    fun `an empty drawer says so`() {
+        showDrawer(emptyList())
+        composeRule.onNodeWithText("No annotations").assertExists()
+        composeRule.onNodeWithContentDescription("Save annotations as a file").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Share annotations").assertIsNotEnabled()
+    }
+
+    private fun showSettings(documents: List<DocumentAnnotations>) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                Column {
+                    AnnotationsSettings(
+                        documents = documents,
+                        filePattern = "{name}_annotations_{datetime}",
+                        onFilePatternChanged = { events += "pattern $it" },
+                        actions = AnnotationsSettingsActions(
+                            onSave = { events += "save $it" },
+                            onShare = { events += "share $it" },
+                            onDiscard = { events += "discard $it" },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private val features = DocumentAnnotations("uri:features", "features.md", listOf(first, second))
+    private val plan = DocumentAnnotations("uri:plan", "plan.md", listOf(first))
+
+    @Test
+    fun `Settings acts on one file or on all of them`() {
+        showSettings(listOf(features, plan))
+        composeRule.onNodeWithText("features.md").assertExists()
+        composeRule.onNodeWithContentDescription("Save annotations: plan.md").performClick()
+        composeRule.onNodeWithContentDescription("Share annotations: features.md").performClick()
+        composeRule.onNodeWithContentDescription("Discard annotations: All files").performClick()
+        assertEquals(
+            listOf("save [uri:plan]", "share [uri:features]", "discard [uri:features, uri:plan]"),
+            events,
+        )
+    }
+
+    @Test
+    fun `one file has no All files row, and none says None`() {
+        showSettings(listOf(features))
+        composeRule.onNodeWithText("All files").assertDoesNotExist()
+        composeRule.onNodeWithText("None").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the file name pattern shows an example and reports what is typed`() {
+        showSettings(emptyList())
+        composeRule.onNodeWithText("None").assertExists()
+        composeRule.onNodeWithText("features_annotations_2026-11-24T14-30-05.md").assertExists()
+        composeRule.onNodeWithText("{name}_annotations_{datetime}").performTextReplacement("notes {name}")
+        composeRule.onNodeWithText("notes features.md").assertExists()
+        assertEquals(listOf("pattern notes {name}"), events)
+    }
+}

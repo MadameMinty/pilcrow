@@ -16,10 +16,12 @@ import com.pilcrowmd.rendering.isReaderFormula
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.rendering.mermaid.WebViewMermaidRenderer
 import com.pilcrowmd.rendering.readerWords
+import com.pilcrowmd.repository.AnnotationExporter
 import com.pilcrowmd.repository.AssetEmojiTable
 import com.pilcrowmd.repository.DraftRepository
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FolderAccessRepository
+import com.pilcrowmd.repository.LocalAnnotationExporter
 import com.pilcrowmd.repository.LocalDraftRepository
 import com.pilcrowmd.repository.LocalFileRepository
 import com.pilcrowmd.repository.LocalFolderAccessRepository
@@ -29,8 +31,10 @@ import com.pilcrowmd.repository.NoteLinkRepository
 import com.pilcrowmd.repository.NotesFolderRepository
 import com.pilcrowmd.repository.ProviderDocumentTree
 import com.pilcrowmd.repository.SaveReportingFileRepository
+import com.pilcrowmd.storage.AnnotationStore
 import com.pilcrowmd.storage.AppCompatLanguageStore
 import com.pilcrowmd.storage.AppLanguageStore
+import com.pilcrowmd.storage.LocalAnnotationStore
 import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalStorageManager
@@ -38,6 +42,7 @@ import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 /**
  * Default AppContainer implementation. All dependencies are built lazily from
@@ -125,6 +130,12 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     override val noteMarksStore: NoteMarksStore by lazy {
         LocalNoteMarksStore(appContext)
     }
+
+    override val annotationStore: AnnotationStore by lazy {
+        LocalAnnotationStore(File(appContext.filesDir, "annotations"))
+    }
+
+    override val annotationExporter: AnnotationExporter by lazy { LocalAnnotationExporter(appContext) }
 
     private val documentTree by lazy {
         ProviderDocumentTree(appContext.contentResolver, appContext.packageManager)

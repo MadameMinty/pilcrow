@@ -7,9 +7,13 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pilcrowmd.domain.annotations.AnnotationHeading
+import com.pilcrowmd.domain.annotations.AnnotationPlace
+import com.pilcrowmd.domain.markdown.LineAnchors
 import com.pilcrowmd.domain.markdown.PlainTextChunks
 import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.domain.markdown.TaskListToggle
+import com.pilcrowmd.domain.markdown.TextPoint
 import com.pilcrowmd.domain.model.DocumentKind
 import com.pilcrowmd.domain.model.EditorSupport
 import com.pilcrowmd.domain.model.FontScaleRange
@@ -24,6 +28,7 @@ import com.pilcrowmd.domain.usecase.PrepareReaderModelUseCase
 import com.pilcrowmd.domain.usecase.ReadEditLanding
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.export.PdfExporter
+import com.pilcrowmd.rendering.PlainTextChunk
 import com.pilcrowmd.repository.ByteFingerprint
 import com.pilcrowmd.repository.Draft
 import com.pilcrowmd.repository.DraftInfo
@@ -1622,10 +1627,57 @@ constructor(
         viewModelScope.launch { _tocVisible.emit(visible) }
     }
 
-    fun jumpToHeading(heading: HeadingNode) {
-        // Signal Preview to smooth-scroll to this block; seq makes repeat taps distinct.
+    fun jumpToHeading(heading: HeadingNode) = jumpToBlock(heading.adapterPosition)
+
+    /** Signals the reader to smooth-scroll to [block]; the seq makes repeat taps distinct. */
+    fun jumpToBlock(block: Int) {
         headingJumpSeq++
-        _headingJump.value = HeadingJump(heading.adapterPosition, headingJumpSeq)
+        _headingJump.value = HeadingJump(block, headingJumpSeq)
+    }
+
+    /**
+     * A `#L226` link: jump to the reader block holding the 1-based source [line]. The block is found
+     * off Main (one parse of the text above the line); a document replaced meanwhile drops the jump.
+     */
+    fun jumpToLine(line: Int) {
+        val doc = slot.document.value ?: return
+        val model = currentReaderModel(doc) ?: return
+        viewModelScope.launch {
+            val block = withContext(cpuDispatcher) {
+                val offset = LineAnchors.offsetOfLine(doc.content, line)
+                readEditLanding.blockForOffset(doc.content, model is ReaderModel.Plain, offset, model.blocks)
+            } ?: return@launch
+            if (slot.document.value?.id != doc.id) return@launch
+            headingJumpSeq++
+            _headingJump.value = HeadingJump(block, headingJumpSeq)
+        }
+    }
+
+    /**
+     * Where an annotation that starts at [start] and ends in block [endBlock] is in the source: the
+     * line its first block starts on (in plain text, the very line), and the heading above it. Null
+     * when the reader's model is not that of the open text right now.
+     */
+    suspend fun annotationPlace(start: TextPoint, endBlock: Int): AnnotationPlace? {
+        val doc = slot.document.value ?: return null
+        val model = currentReaderModel(doc) ?: return null
+        val heading = slot.headings.value.lastOrNull { it.adapterPosition <= start.block }
+        return withContext(cpuDispatcher) {
+            val plain = model is ReaderModel.Plain
+            val point = ReadEditLanding.ReaderPoint(start.block, 0f)
+            val offset = readEditLanding.offsetForBlock(doc.content, plain, point, model.blocks)
+                ?: return@withContext null
+            val chunk = (model.blocks.getOrNull(start.block) as? PlainTextChunk)?.literal.orEmpty()
+            val linesDown = chunk.take(start.offset.coerceIn(0, chunk.length)).count { it == '\n' }
+            val anchor = heading?.let { h ->
+                (model as? ReaderModel.Markdown)?.anchors?.entries?.firstOrNull { it.value == h.adapterPosition }?.key
+            }
+            AnnotationPlace(
+                line = LineAnchors.lineAt(doc.content, offset) + linesDown,
+                heading = heading?.let { AnnotationHeading(it.text, anchor) },
+                onHeading = heading != null && heading.adapterPosition == start.block && endBlock == start.block,
+            )
+        }
     }
 
     /**

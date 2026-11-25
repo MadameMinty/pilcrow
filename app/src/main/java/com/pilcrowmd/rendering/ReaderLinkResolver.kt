@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.View
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.HeadingAnchors
+import com.pilcrowmd.domain.markdown.LineAnchors
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.LinkResolver
 import io.noties.markwon.LinkResolverDef
@@ -36,11 +37,20 @@ fun interface NoteLinkHandler {
 }
 
 /**
+ * What a tap on a `#L226` link does, set on the reader's RecyclerView as `R.id.line_link_handler`:
+ * the screen finds the block holding that source line off the main thread and jumps to it.
+ */
+fun interface LineLinkHandler {
+    fun onLine(line: Int)
+}
+
+/**
  * Decides what a tapped link does in the reader (M-159, M-173). No tap may leave the app wrongly or crash it.
  *
  * - `#heading`: jump to that heading in this document, through the footnote jump. Never delegated —
  *   Markwon's default would turn it into `https://#heading` and open a browser. A link that names no
- *   heading, or a view with no reader around it (the PDF export), does nothing.
+ *   heading goes to the screen's [LineLinkHandler] when it names a line (`#L226`, [LineAnchors]);
+ *   otherwise, or in a view with no reader around it (the PDF export), it does nothing.
  * - `file:`: does nothing. Handing the platform a `file://` URI throws `FileUriExposedException`.
  * - Any other scheme-less link goes first to the screen's [NoteLinkHandler] (M-160: a note or file in
  *   an added folder). The handler declines a web address written without a scheme: one that starts
@@ -54,8 +64,14 @@ internal class ReaderLinkResolver(private val delegate: LinkResolver = LinkResol
 
     override fun resolve(view: View, link: String) {
         if (link.startsWith("#")) {
-            val targets = (view.findRecyclerViewAncestor()?.getTag(R.id.anchor_targets) as? AnchorTargets)
-            HeadingAnchors.blockIndexOf(targets?.byAnchor ?: emptyMap(), link)?.let(view::jumpToBlock)
+            val list = view.findRecyclerViewAncestor()
+            val targets = (list?.getTag(R.id.anchor_targets) as? AnchorTargets)
+            val heading = HeadingAnchors.blockIndexOf(targets?.byAnchor ?: emptyMap(), link)
+            if (heading != null) {
+                view.jumpToBlock(heading)
+            } else {
+                LineAnchors.lineOf(link)?.let { (list?.getTag(R.id.line_link_handler) as? LineLinkHandler)?.onLine(it) }
+            }
             return
         }
         val uri = Uri.parse(link)

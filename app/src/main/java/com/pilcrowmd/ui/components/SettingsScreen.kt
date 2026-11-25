@@ -154,6 +154,8 @@ fun SettingsScreen(
     @Suppress("UnusedParameter") onEmailUs: () -> Unit = {},
     onReportIssue: () -> Unit = {},
     onOpenUpstream: () -> Unit = {},
+    /** The Annotations section ([AnnotationsSettings]), above Feedback. Null shows none, as every golden has it. */
+    annotations: (@Composable () -> Unit)? = null,
 ) {
     val c = mdColors()
     val screenTitle = stringResource(R.string.settings_title)
@@ -210,10 +212,10 @@ fun SettingsScreen(
         Spacer(Modifier.height(14.dp))
 
         // ───────────── APPEARANCE ─────────────
-        SectionLabel(stringResource(R.string.settings_section_appearance))
+        SettingsSectionLabel(stringResource(R.string.settings_section_appearance))
 
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_theme))
+            SettingsCardTitle(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(8.dp))
             ThemeOptionGroup(themeMode = themeMode, onThemeSelected = onThemeSelected)
         }
@@ -230,7 +232,7 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_reading_font))
+            SettingsCardTitle(stringResource(R.string.settings_reading_font))
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FontSets.ALL.forEach { set ->
@@ -300,7 +302,7 @@ fun SettingsScreen(
         // Edit switch to the three modes once Hybrid existed.
         CardGap()
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_opening_mode))
+            SettingsCardTitle(stringResource(R.string.settings_opening_mode))
             Text(
                 text = stringResource(R.string.settings_opening_mode_summary),
                 color = c.secondaryText,
@@ -330,7 +332,7 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_formatting_bar))
+                    SettingsCardTitle(stringResource(R.string.settings_formatting_bar))
                     Text(
                         text = stringResource(R.string.settings_formatting_bar_summary),
                         color = c.secondaryText,
@@ -364,7 +366,7 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.settings_wrap_code_lines))
+                    SettingsCardTitle(stringResource(R.string.settings_wrap_code_lines))
                     Text(
                         text = stringResource(R.string.settings_wrap_code_lines_summary),
                         color = c.secondaryText,
@@ -389,7 +391,7 @@ fun SettingsScreen(
         // S8-A41: off by default, so reading looks exactly as before until the reader asks. One card says
         // what full screen does; under it a switch for Read and one for Hybrid, each off by default.
         SettingsCard {
-            CardTitle(stringResource(R.string.settings_full_screen))
+            SettingsCardTitle(stringResource(R.string.settings_full_screen))
             Text(
                 text = stringResource(R.string.settings_full_screen_summary),
                 color = c.secondaryText,
@@ -413,10 +415,15 @@ fun SettingsScreen(
             )
         }
 
+        if (annotations != null) {
+            Spacer(Modifier.height(18.dp))
+            annotations()
+        }
+
         Spacer(Modifier.height(18.dp))
 
         // ───────────── FEEDBACK ─────────────
-        SectionLabel(stringResource(R.string.settings_section_feedback))
+        SettingsSectionLabel(stringResource(R.string.settings_section_feedback))
         // Hedera: hidden, since the address is upstream's. Restoring it needs the Icons.Outlined.MailOutline import.
         // InfoCard(
         //     leadingIcon = Icons.Outlined.MailOutline,
@@ -479,7 +486,7 @@ fun SettingsScreen(
 // ── Building blocks ────────────────────────────────────────────────────────
 
 @Composable
-private fun SectionLabel(text: String) {
+internal fun SettingsSectionLabel(text: String) {
     val c = mdColors()
     Text(
         text = text.uppercase(),
@@ -494,7 +501,7 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     val c = mdColors()
     Column(
         modifier = Modifier
@@ -547,7 +554,7 @@ private fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            CardTitle(title)
+            SettingsCardTitle(title)
             Text(text = summary, color = c.secondaryText, fontSize = 12.sp)
         }
         SettingSwitch(checked)
@@ -572,7 +579,7 @@ private fun SettingSwitch(checked: Boolean) {
 }
 
 @Composable
-private fun CardTitle(text: String) {
+internal fun SettingsCardTitle(text: String) {
     val c = mdColors()
     Text(
         text = text,
@@ -594,7 +601,7 @@ private fun LanguageRow(appLanguage: AppLanguage, onAppLanguageSelected: (AppLan
             .clickable(role = Role.Button) { dialogOpen = true },
         verticalArrangement = Arrangement.Center,
     ) {
-        CardTitle(stringResource(R.string.settings_language))
+        SettingsCardTitle(stringResource(R.string.settings_language))
         Text(text = appLanguage.label(), color = c.secondaryText, fontSize = 12.sp)
     }
     if (dialogOpen) {
@@ -618,7 +625,7 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
             .clickable(role = Role.Button) { dialogOpen = true },
         verticalArrangement = Arrangement.Center,
     ) {
-        CardTitle(stringResource(R.string.settings_pdf_colors))
+        SettingsCardTitle(stringResource(R.string.settings_pdf_colors))
         Text(text = stringResource(pdfColors.labelRes()), color = c.secondaryText, fontSize = 12.sp)
     }
     if (dialogOpen) {
@@ -938,7 +945,7 @@ private fun FontSizeSample(
 /** The code font options: one radio button per font, each name drawn in its font. */
 @Composable
 private fun CodeFontPicker(codeFontId: String, onCodeFontSelected: (String) -> Unit) {
-    CardTitle(stringResource(R.string.settings_code_font))
+    SettingsCardTitle(stringResource(R.string.settings_code_font))
     Spacer(Modifier.height(8.dp))
     Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CodeFonts.ALL.forEach { font ->
@@ -1003,7 +1010,7 @@ private fun InfoCard(
             modifier = Modifier.size(20.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
-            CardTitle(title)
+            SettingsCardTitle(title)
             Text(text = subtitle, color = c.secondaryText, fontSize = 12.sp)
         }
         if (trailing != null) trailing()

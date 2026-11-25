@@ -65,6 +65,22 @@
             <meta-data android:name="autoStoreLocales" android:value="true" />
         </service>
 
+        <!-- Serves the annotation file made for a share (cache/annotations/), by per-share read grant only. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.annotations"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/annotation_share_paths" />
+        </provider>
+
+        <!-- Told by the share sheet that an annotation file was sent to a target; app-internal. -->
+        <receiver
+            android:name=".repository.AnnotationShareReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

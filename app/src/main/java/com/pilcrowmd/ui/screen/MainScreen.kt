@@ -94,6 +94,7 @@ import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
 import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.ui.components.AccessibleCodeEditor
+import com.pilcrowmd.ui.components.AnnotationsDrawer
 import com.pilcrowmd.ui.components.AppLanguage
 import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
@@ -120,6 +121,7 @@ import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ExportState
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
@@ -164,6 +166,8 @@ fun MainScreen(
     notesFoldersViewModel: NotesFoldersViewModel? = null,
     // M-160: links between notes in an added folder. Null: links behave as before (tests).
     noteLinksViewModel: NoteLinksViewModel? = null,
+    // Annotations on the open document. Null: none can be made or shown (tests).
+    annotationsViewModel: AnnotationsViewModel? = null,
 ) {
     // Collect state from ViewModel (collectAsStateWithLifecycle returns State<T>)
     val currentDocument = viewModel.currentDocument.collectAsStateWithLifecycle()
@@ -318,6 +322,23 @@ fun MainScreen(
     // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { showFiles = true }
     NoteSeenEffect(notesFoldersViewModel, currentDocument.value?.uri, currentDocument.value?.id)
+    val annotationsUi = rememberAnnotationsUi(
+        annotationsViewModel,
+        viewModel,
+        currentDocument.value?.uri,
+        currentDocument.value?.displayName.orEmpty(),
+    )
+    val annotationList = annotationsOf(annotationsViewModel)
+    val unanchoredAnnotations = annotationsViewModel?.unanchored?.collectAsStateWithLifecycle()
+    // The one drawer shows Contents or, opened from the Annotations button, the annotations.
+    var drawerShowsAnnotations by rememberSaveable { mutableStateOf(false) }
+    // Close, from the toolbar or Back: annotations are asked about first, then unsaved edits.
+    val requestClose = {
+        val close = {
+            if (currentDocument.value?.dirty == true) showCloseConfirm = true else viewModel.closeFile()
+        }
+        annotationsUi?.closeAsking(close) ?: close()
+    }
     val canGoBackLink = noteLinksViewModel?.canGoBack?.collectAsStateWithLifecycle()
     val linkLanding = noteLinksViewModel?.landing?.collectAsStateWithLifecycle()
     val noteFolderPath = noteLinksViewModel?.folderPath?.collectAsStateWithLifecycle()
@@ -463,10 +484,10 @@ fun MainScreen(
             }
             BackIntent.CloseSettings -> showSettings = false
             // Reuse the existing unsaved-edits guard — never invent a new save dialog here.
-            BackIntent.PromptUnsavedClose -> showCloseConfirm = true
+            BackIntent.PromptUnsavedClose -> requestClose()
             BackIntent.None -> Unit // M-148: a write is in flight; Back is inert, like the X
             BackIntent.LinkBack -> followLinkBack(noteLinksViewModel, viewModel, currentDocument.value?.uri)
-            BackIntent.CloseFile -> viewModel.closeFile()
+            BackIntent.CloseFile -> requestClose()
             BackIntent.ArmExit -> {
                 exitArmed = true
                 Toast.makeText(
@@ -836,15 +857,27 @@ fun MainScreen(
         // it OPEN (then a reactive close produced a visible flash). A stable width never re-anchors;
         // an empty heading list simply renders the title with no rows.
         drawerContent = {
-            HeadingsDrawer(
-                headings = headings.value,
-                onHeadingSelected = { heading ->
-                    viewModel.jumpToHeading(heading)
-                    scope.launch { drawerState.close() }
-                },
-                rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
-                documentKey = currentDocument.value?.id,
-            )
+            if (drawerShowsAnnotations && annotationsUi != null) {
+                AnnotationsDrawer(
+                    annotations = annotationList,
+                    unanchored = unanchoredAnnotations?.value.orEmpty(),
+                    actions = annotationsUi.drawerActions { annotation ->
+                        viewModel.jumpToBlock(annotation.start.block)
+                        scope.launch { drawerState.close() }
+                    },
+                    rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                )
+            } else {
+                HeadingsDrawer(
+                    headings = headings.value,
+                    onHeadingSelected = { heading ->
+                        viewModel.jumpToHeading(heading)
+                        scope.launch { drawerState.close() }
+                    },
+                    rowsFocusable = { drawerState.targetValue == DrawerValue.Open },
+                    documentKey = currentDocument.value?.id,
+                )
+            }
         },
         modifier = modifier.fillMaxSize(),
     ) {
@@ -884,19 +917,23 @@ fun MainScreen(
                 } else {
                     null
                 },
-                onClose = {
-                    // Safeguard against silent data loss: prompt if there are unsaved edits.
-                    if (currentDocument.value?.dirty == true) {
-                        showCloseConfirm = true
-                    } else {
-                        viewModel.closeFile()
-                    }
-                },
+                // Safeguard against silent data loss: prompts if there are annotations or unsaved edits.
+                onClose = { requestClose() },
                 onSearch = {
                     searchFocusRequest++
                     viewModel.setSearchVisible(true)
                 },
-                onTOC = { scope.launch { drawerState.open() } },
+                onTOC = {
+                    drawerShowsAnnotations = false
+                    scope.launch { drawerState.open() }
+                },
+                onAnnotations = annotationsUi?.let {
+                    {
+                        drawerShowsAnnotations = true
+                        scope.launch { drawerState.open() }
+                    }
+                },
+                annotationsEnabled = annotationList.isNotEmpty(),
                 onExportPdf = {
                     // Launch SAF CREATE_DOCUMENT dialog for PDF export. Default name = the
                     // open doc's SAF display name with its extension swapped for .pdf (a
@@ -1105,6 +1142,7 @@ fun MainScreen(
                         onEmailUs = { openEmailUs(context) },
                         onReportIssue = { openIssueReport(context) },
                         onOpenUpstream = { openUpstreamListing(context) },
+                        annotations = annotationsUi?.let { ui -> { ui.Settings() } },
                         onClose = { showSettings = false },
                         // Close Settings as we open Licenses — the modal blocks are checked
                         // showSettings-first, so leaving it true would keep Settings on top.
@@ -1257,6 +1295,15 @@ fun MainScreen(
                                             val uri = currentDocument.value?.uri
                                             uri != null && noteLinksViewModel?.follow(uri, destination) == true
                                         },
+                                        onLineLink = { viewModel.jumpToLine(it) },
+                                        annotations = annotationList,
+                                        // A document not saved yet has no file for a link to name.
+                                        onAnnotate = annotationsUi?.takeIf { currentDocument.value?.uri != null }
+                                            ?.let { ui -> { range, quote -> ui.onAnnotate(range, quote) } },
+                                        onAnnotationTap = { annotationsUi?.onEdit(it) },
+                                        onAnnotationsPlaced = { places ->
+                                            annotationsUi?.onPlaced(currentDocument.value?.uri, places)
+                                        },
                                         onTaskToggle = { block, ordinal, count ->
                                             viewModel.toggleTask(block, ordinal, count)
                                         },
@@ -1365,6 +1412,9 @@ fun MainScreen(
                         }
                     }
                 }
+
+                annotationsUi?.Dialogs(annotationList)
+                AnnotationsClearedNotice(annotationsViewModel)
 
                 // Unsaved-changes guard. Closing a dirty file asks to Save or Discard
                 // rather than silently dropping edits. Save-then-close happens in one VM

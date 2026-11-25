@@ -709,4 +709,68 @@
     <string name="settings_full_screen_in_hybrid">Hybrid mode</string>
     <!-- Under the Code ligatures switch when the chosen code font has none; the switch is then off. %1$s is the font name, e.g. IBM Plex Mono. -->
     <string name="settings_code_ligatures_none">%1$s has no ligatures</string>
+
+    <!-- Annotations: notes a reader attaches to a stretch of text in Read mode, without changing the file. -->
+    <!-- Item in the floating menu over selected text, next to Copy. Verb, short. -->
+    <string name="annotation_annotate">Annotate</string>
+    <!-- Title of the dialog where the note of a new annotation is typed. -->
+    <string name="annotation_dialog_new_title">New annotation</string>
+    <!-- Title of the dialog that shows an existing annotation for editing. Noun. -->
+    <string name="annotation_dialog_edit_title">Annotation</string>
+    <!-- Label of the text field holding an annotation's note. Noun. -->
+    <string name="annotation_note_label">Note</string>
+    <!-- Button in the annotation dialog and item in an annotation's menu: deletes that annotation. Verb. -->
+    <string name="annotation_delete">Delete</string>
+    <!-- Item in the menu a long press on an annotation opens: opens it for editing. Verb. -->
+    <string name="annotation_edit">Edit</string>
+    <!-- A row of the annotations list with no quoted text: its number alone. %1$d is the number. Keep as is unless the language writes list numbers differently. -->
+    <string name="annotation_row_number">%1$d.</string>
+    <!-- A row of the annotations list: its number, then the annotated text. %1$d is the number, %2$s the text. -->
+    <string name="annotation_row_quote">%1$d. %2$s</string>
+    <!-- TalkBack: what a long press on an annotation in the list does. -->
+    <string name="annotation_row_actions">Edit or delete</string>
+    <!-- Small label on an annotation whose annotated text is no longer in the document. -->
+    <string name="annotation_unanchored">Text not found</string>
+    <!-- Toolbar button (top bar, Read mode): opens the list of annotations. Icon button TalkBack label. -->
+    <string name="toolbar_annotations">Annotations</string>
+    <!-- Title of the side panel listing the annotations, and of the dialog shown when closing a file that has some. -->
+    <string name="annotations_title">Annotations</string>
+    <!-- Shown in the annotations panel when the document has none. -->
+    <string name="annotations_empty">No annotations</string>
+    <!-- Icon button in the annotations panel: saves all annotations as a Markdown file. TalkBack label. -->
+    <string name="annotations_save">Save annotations as a file</string>
+    <!-- Icon button in the annotations panel: sends all annotations as a file to another app. TalkBack label. -->
+    <string name="annotations_share">Share annotations</string>
+    <!-- Button: sends the annotations as a file to another app. Verb, short. -->
+    <string name="annotations_share_button">Share</string>
+    <!-- Button in the dialog shown when closing a file with annotations: closes and keeps them in the app. -->
+    <string name="annotations_keep">Keep for later</string>
+    <!-- Text of the dialog shown when closing a file with annotations. %1$d is how many. Its buttons: Save, Share, Discard, Keep for later. -->
+    <string name="annotations_close_text">Annotations on this file: %1$d. Save or share them as a file, keep them in the app for later, or discard them.</string>
+    <!-- Short notice after annotations were saved, shared or discarded; an Undo button follows it. -->
+    <string name="annotations_cleared">Annotations cleared</string>
+    <!-- Button next to that notice: brings the cleared annotations back. Verb. -->
+    <string name="annotations_undo">Undo</string>
+    <!-- Toast after saving an annotation file whose links could not be made relative to the saved place. -->
+    <string name="annotations_links_by_name">Links use the file name only</string>
+    <!-- Settings: heading of the section about annotations. -->
+    <string name="settings_section_annotations">Annotations</string>
+    <!-- Settings card title: the pattern for the name of a file annotations are saved or shared as. -->
+    <string name="settings_annotations_file_name">Annotation file name</string>
+    <!-- Under that title. %1$s and %2$s are placeholders the user may type, shown literally ({name}, {datetime}); %3$s is the file extension (.md). -->
+    <string name="settings_annotations_file_name_summary">%1$s is the annotated file\'s name, %2$s the date and time. %3$s is added.</string>
+    <!-- Settings card title: the list of files whose annotations are still stored in the app. -->
+    <string name="settings_annotations_kept">Kept annotations</string>
+    <!-- Shown in that card when no file has stored annotations. -->
+    <string name="settings_annotations_none">None</string>
+    <!-- First row of that list when it has two or more files: stands for all of them together. -->
+    <string name="settings_annotations_all">All files</string>
+    <!-- TalkBack label of the row Save button. %1$s is a file name, or the "All files" label. -->
+    <string name="settings_annotations_save_of">Save annotations: %1$s</string>
+    <!-- TalkBack label of the row Share button. %1$s is a file name, or the "All files" label. -->
+    <string name="settings_annotations_share_of">Share annotations: %1$s</string>
+    <!-- TalkBack label of the row Discard button. %1$s is a file name, or the "All files" label. -->
+    <string name="settings_annotations_discard_of">Discard annotations: %1$s</string>
+    <!-- Toast when the annotation file could not be written or shared. -->
+    <string name="annotations_export_failed">Couldn\'t export the annotations</string>
 </resources>

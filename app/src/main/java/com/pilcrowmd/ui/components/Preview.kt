@@ -69,17 +69,23 @@ import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.annotations.Annotation
+import com.pilcrowmd.domain.annotations.AnnotationPlacement
 import com.pilcrowmd.domain.folders.OpenFileLine
 import com.pilcrowmd.domain.markdown.FootnoteDefinitionBlock
 import com.pilcrowmd.domain.markdown.HeadingAnchors
+import com.pilcrowmd.domain.markdown.LineAnchors
 import com.pilcrowmd.domain.markdown.ParagraphSeams
 import com.pilcrowmd.domain.markdown.ReaderModel
+import com.pilcrowmd.domain.markdown.ReaderSelectionRange
 import com.pilcrowmd.domain.markdown.ScrollPercent
 import com.pilcrowmd.domain.model.SearchMatch
 import com.pilcrowmd.rendering.AnchorTargets
+import com.pilcrowmd.rendering.AnnotationMarks
 import com.pilcrowmd.rendering.CodeHighlighting
 import com.pilcrowmd.rendering.DetailsDecoration
 import com.pilcrowmd.rendering.DetailsState
+import com.pilcrowmd.rendering.LineLinkHandler
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.MermaidDiagrams
 import com.pilcrowmd.rendering.NoteLinkHandler
@@ -184,6 +190,8 @@ fun MarkdownPreview(
     onImageTap: () -> Unit = {},
     // M-160: a tap on a scheme-less link; true when the screen handles it (a note in an added folder).
     onNoteLink: (String) -> Boolean = { false },
+    // A `#L226` link, tapped or landed on: jump to the block holding that 1-based source line.
+    onLineLink: (Int) -> Unit = {},
     // A tap on a task-list box: block index, the box's position among the block's boxes, how many it has.
     onTaskToggle: (block: Int, ordinal: Int, count: Int) -> Unit = { _, _, _ -> },
     // M-160: this note was opened by a followed link: land on this heading (raw fragment), or at the
@@ -192,9 +200,21 @@ fun MarkdownPreview(
     onLanded: () -> Unit = {},
     // The line that names the open file, pinned above the reader; null shows none.
     openFile: OpenFileLine? = null,
+    // The document's annotations, tinted over the text. [onAnnotate] is Annotate in the selection menu
+    // (null: no such item), [onAnnotationTap] a tap on a tinted stretch, and [onAnnotationsPlaced] says
+    // where each one is in the text now shown (null: its text was not found).
+    annotations: List<Annotation> = emptyList(),
+    onAnnotate: ((ReaderSelectionRange, String) -> Unit)? = null,
+    onAnnotationTap: (String) -> Unit = {},
+    onAnnotationsPlaced: (Map<String, ReaderSelectionRange?>) -> Unit = {},
 ) {
+    val currentOnAnnotate = rememberUpdatedState(onAnnotate)
+    val currentOnAnnotationTap = rememberUpdatedState(onAnnotationTap)
+    val currentOnAnnotationsPlaced = rememberUpdatedState(onAnnotationsPlaced)
+    val annotationMarks = remember { mutableStateOf<AnnotationMarks?>(null) }
     val currentOnImageTap = rememberUpdatedState(onImageTap)
     val currentOnNoteLink = rememberUpdatedState(onNoteLink)
+    val currentOnLineLink = rememberUpdatedState(onLineLink)
     val currentOnTaskToggle = rememberUpdatedState(onTaskToggle)
     val currentOnJumpHandled = rememberUpdatedState(onJumpHandled)
     val currentOnCaretRevealHandled = rememberUpdatedState(onCaretRevealHandled)
@@ -263,6 +283,19 @@ fun MarkdownPreview(
     val recyclerView = remember { mutableStateOf<RecyclerView?>(null) }
     // M-163: text is selected, so Back ends the selection before it closes anything.
     val selectionActive = remember { mutableStateOf(false) }
+    // Where each annotation is in the text shown: again for each model and each change of the list.
+    val marks = annotationMarks.value
+    LaunchedEffect(marks, shown, annotations) {
+        val blocks = shown?.blocks
+        if (marks == null || blocks == null) return@LaunchedEffect
+        val markwon = renderer.markwonFor(c)
+        val texts = HashMap<Int, CharSequence?>()
+        val places = AnnotationPlacement.place(annotations, blocks.size) { block ->
+            texts.getOrPut(block) { blocks.getOrNull(block)?.let { readerBlockText(markwon, it) } }
+        }
+        marks.ranges = places.mapNotNull { (id, range) -> range?.let { id to it } }.toMap()
+        if (model != null) currentOnAnnotationsPlaced.value(places)
+    }
     BackHandler(enabled = selectionActive.value) { recyclerView.value?.readerSelection()?.clear() }
     DisposableEffect(Unit) { onDispose { recyclerView.value?.readerSelection()?.clear() } }
     // Only show the jump controls when the content overflows the viewport (not on short docs).
@@ -344,6 +377,7 @@ fun MarkdownPreview(
                     setTag(R.id.anchor_targets, anchorTargets)
                     setImageTapHandler { currentOnImageTap.value() }
                     setTag(R.id.note_link_handler, NoteLinkHandler { currentOnNoteLink.value(it) })
+                    setTag(R.id.line_link_handler, LineLinkHandler { currentOnLineLink.value(it) })
                     // M-76: a marker tap opens its note in the sheet below.
                     setFootnoteTapHandler { openNoteAt.value(it) }
                     setTag(
@@ -473,14 +507,22 @@ fun MarkdownPreview(
                         }
                     })
                     // M-163: touch selection, across blocks. A block off screen has its text rendered again.
-                    installReaderSelection { block ->
+                    val selection = installReaderSelection { block ->
                         val node = currentModel.value?.blocks?.getOrNull(block)
                         val hidden = node == null || detailsState.isHidden(block)
                         if (hidden) null else readerBlockText(renderer.markwonFor(c), node)
-                    }.onActiveChanged = { selectionActive.value = it }
+                    }
+                    selection.onActiveChanged = { selectionActive.value = it }
+                    val tint = AnnotationMarks(this, selection)
+                    selection.onTextTap =
+                        { point -> tint.annotationAt(point)?.let { currentOnAnnotationTap.value(it) } }
+                    annotationMarks.value = tint
                 }
             },
             update = { rv ->
+                rv.readerSelection()?.onAnnotate =
+                    if (onAnnotate == null) null else { range, text -> currentOnAnnotate.value?.invoke(range, text) }
+                annotationMarks.value?.color = c.accent.copy(alpha = ANNOTATION_TINT_ALPHA).toArgb()
                 // M-93: set before any render below, so a relative image binds against this note.
                 renderer.imageBase.noteUri = documentUri
                 // Sync the persisted scale INTO the live render scale ONLY when the param itself
@@ -593,8 +635,10 @@ fun MarkdownPreview(
                 } else if (shown != null && !pendingRestore.landed) {
                     pendingRestore.landed = true
                     val anchors = (shown as? ReaderModel.Markdown)?.anchors.orEmpty()
-                    val index = HeadingAnchors.blockIndexOf(anchors, "#$landOn") ?: 0
-                    pendingRestore.post(rv, ScrollAnchor(index, 0))
+                    val index = HeadingAnchors.blockIndexOf(anchors, "#$landOn")
+                    pendingRestore.post(rv, ScrollAnchor(index ?: 0, 0))
+                    // No such heading: a line (`L226`) is found off the main thread, then jumped to.
+                    if (index == null) LineAnchors.lineOf(landOn)?.let { currentOnLineLink.value(it) }
                     onLanded()
                 }
 
@@ -891,6 +935,9 @@ internal const val JUMP_CONTROLS_LINGER_MS = 1_500L
  * (`LANDING_PRECOMPUTE_MAX_CHARS`); not measured for memory at that size.
  */
 internal const val HOLD_MODEL_MAX_CHARS = 2_000_000
+
+/** How strongly the accent colour tints an annotated stretch of text. */
+private const val ANNOTATION_TINT_ALPHA = 0.25f
 
 /**
  * True while the list is [scrolling] and for [JUMP_CONTROLS_LINGER_MS] after it stops (M-195): the

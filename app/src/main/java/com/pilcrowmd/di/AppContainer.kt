@@ -10,11 +10,13 @@ import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.export.PdfExporter
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
+import com.pilcrowmd.repository.AnnotationExporter
 import com.pilcrowmd.repository.DraftRepository
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FolderAccessRepository
 import com.pilcrowmd.repository.NoteLinkRepository
 import com.pilcrowmd.repository.NotesFolderRepository
+import com.pilcrowmd.storage.AnnotationStore
 import com.pilcrowmd.storage.AppLanguageStore
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
@@ -60,6 +62,12 @@ interface AppContainer {
 
     /** M-162b: the New and Updated marks of each notes folder. */
     val noteMarksStore: NoteMarksStore
+
+    /** The reader's annotations, per document, until exported or discarded. */
+    val annotationStore: AnnotationStore
+
+    /** Writes annotation files, to save or to share. */
+    val annotationExporter: AnnotationExporter
 
     /** The app's own language choice (languages spec D1). */
     val appLanguageStore: AppLanguageStore

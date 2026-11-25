@@ -77,6 +77,26 @@ class ReaderLinkResolverTest {
     }
 
     @Test
+    fun `a line link goes to the screen's line handler`() {
+        val reader = reader("#L226", targets = mapOf("target" to 7))
+        val lines = mutableListOf<Int>()
+        reader.list!!.setTag(R.id.line_link_handler, LineLinkHandler { lines += it })
+        reader.tap()
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals(listOf(226), lines)
+    }
+
+    @Test
+    fun `a heading whose anchor reads as a line wins over the line`() {
+        val reader = reader("#L226", targets = mapOf("l226" to 7))
+        val lines = mutableListOf<Int>()
+        reader.list!!.setTag(R.id.line_link_handler, LineLinkHandler { lines += it })
+        reader.tap()
+        assertEquals(7, highlightedBlock(reader.list))
+        assertEquals(emptyList<Int>(), lines)
+    }
+
+    @Test
     fun `a heading link in a reader that has no targets does nothing`() {
         val reader = reader("#target")
         reader.tap()

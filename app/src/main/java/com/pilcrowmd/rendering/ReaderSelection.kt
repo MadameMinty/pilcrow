@@ -13,6 +13,8 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.text.Spanned
+import android.text.style.ClickableSpan
 import android.util.Log
 import android.view.ActionMode
 import android.view.HapticFeedbackConstants
@@ -54,6 +56,16 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
 
     /** Told when a selection appears or goes, so Back can end it first. */
     var onActiveChanged: ((Boolean) -> Unit)? = null
+
+    /** Annotate in the menu: called with the selection and its text. Null leaves the item out. */
+    var onAnnotate: ((ReaderSelectionRange, String) -> Unit)? = null
+
+    /**
+     * A single tap on text that is no link, with nothing selected: called once a double tap can no
+     * longer follow, so a double tap still selects a word. See [AnnotationMarks].
+     */
+    var onTextTap: ((TextPoint) -> Unit)? = null
+    private var pendingTap: Runnable? = null
 
     /** The selection, or null for none. */
     var range: ReaderSelectionRange? = null
@@ -133,6 +145,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
     /** Ends the selection, its menu and any gesture building one. */
     fun clear() {
         list.removeCallbacks(longPress)
+        dropPendingTap()
         drag = Drag.NONE
         word = null
         finishMenu()
@@ -149,6 +162,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 watchAdapter()
+                dropPendingTap()
                 downX = e.x
                 downY = e.y
                 lastX = e.x
@@ -194,6 +208,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
                         clear()
                         return true
                     }
+                    postTextTap(e.x, e.y)
                 }
             }
             MotionEvent.ACTION_CANCEL -> list.removeCallbacks(longPress)
@@ -218,6 +233,29 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
     }
 
     override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) = Unit
+
+    private fun postTextTap(x: Float, y: Float) {
+        val handler = onTextTap ?: return
+        val point = textPointAt(x, y)?.takeUnless(::hasClickableAt) ?: return
+        val tap = Runnable {
+            pendingTap = null
+            if (range == null) handler(point)
+        }
+        pendingTap = tap
+        list.postDelayed(tap, ViewConfiguration.getDoubleTapTimeout().toLong())
+    }
+
+    private fun dropPendingTap() {
+        pendingTap?.let(list::removeCallbacks)
+        pendingTap = null
+    }
+
+    /** A link or a task box at [point] takes the tap itself. */
+    private fun hasClickableAt(point: TextPoint): Boolean {
+        val text = blockText(point.block) as? Spanned ?: return false
+        val at = point.offset.coerceIn(0, text.length)
+        return text.getSpans(at, at, ClickableSpan::class.java).isNotEmpty()
+    }
 
     private fun beyondSlop(e: MotionEvent): Boolean =
         abs(e.x - downX) > config.scaledTouchSlop || abs(e.y - downY) > config.scaledTouchSlop
@@ -398,7 +436,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
     }
 
     /** A block's shown text: its view's while on screen, else what [textOf] renders. */
-    private fun blockText(block: Int): CharSequence? {
+    internal fun blockText(block: Int): CharSequence? {
         val view = list.findViewHolderForAdapterPosition(block)?.itemView
         if (view != null && view.height == 0) return null
         return view?.let(::selectableText)?.text ?: textOf(block)
@@ -410,7 +448,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
         val current = range ?: return
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
-            if (selectionPathOf(child, current, path)) {
+            if (pathOf(child, current, path)) {
                 paint.color = selectableText(child)?.highlightColor?.let(::overlayColor) ?: wholeBlockColor
                 c.drawPath(path, paint)
             }
@@ -421,7 +459,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
 
     /** Puts the selected part of [child] into [out], in the list's coordinates; false when none of it is. */
     @Suppress("ReturnCount")
-    private fun selectionPathOf(child: View, current: ReaderSelectionRange, out: Path): Boolean {
+    internal fun pathOf(child: View, current: ReaderSelectionRange, out: Path): Boolean {
         val block = list.getChildAdapterPosition(child)
         if (child.height == 0 || block < current.start.block || block > current.end.block) return false
         out.reset()
@@ -499,6 +537,14 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
         clipboard.setPrimaryClip(ClipData.newPlainText(null, text))
     }
 
+    /** Annotate in the menu: hands the selection, start first, and its text to [onAnnotate], and ends it. */
+    internal fun annotate() {
+        val current = range ?: return
+        val text = selectedText()
+        clear()
+        onAnnotate?.invoke(ReaderSelectionRange(current.start, current.end), text)
+    }
+
     /** Selects the whole document, every block. */
     fun selectAll() {
         val count = list.adapter?.itemCount ?: 0
@@ -513,6 +559,10 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             menu.add(Menu.NONE, android.R.id.selectAll, 1, android.R.string.selectAll)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            if (onAnnotate != null) {
+                menu.add(Menu.NONE, R.id.reader_annotate, 2, R.string.annotation_annotate)
+                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            }
             return true
         }
 
@@ -526,6 +576,10 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
             }
             android.R.id.selectAll -> {
                 selectAll()
+                true
+            }
+            R.id.reader_annotate -> {
+                annotate()
                 true
             }
             else -> false
@@ -549,7 +603,7 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
         val all = RectF()
         if (current != null) {
             for (i in 0 until list.childCount) {
-                if (!selectionPathOf(list.getChildAt(i), current, path)) continue
+                if (!pathOf(list.getChildAt(i), current, path)) continue
                 path.computeBounds(bounds, true)
                 if (found) all.union(bounds) else all.set(bounds)
                 found = true

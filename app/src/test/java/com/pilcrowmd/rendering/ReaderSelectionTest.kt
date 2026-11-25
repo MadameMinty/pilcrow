@@ -17,6 +17,7 @@ import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.AdapterBlocks
 import com.pilcrowmd.domain.markdown.Details
 import com.pilcrowmd.domain.markdown.ReaderDocument
+import com.pilcrowmd.domain.markdown.ReaderSelectionRange
 import com.pilcrowmd.domain.markdown.TextPoint
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -224,6 +225,73 @@ class ReaderSelectionTest {
         longPressDrag(list, list.at(1, 7))
         list.adapter!!.notifyDataSetChanged()
         idle()
+        assertNull(list.selection().range)
+    }
+
+    private fun idlePastDoubleTap() =
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getDoubleTapTimeout() + 50L))
+
+    @Test
+    fun `a tap on annotated text names the annotation there, the later-starting of two`() {
+        val list = reader(helloWorld)
+        val marks = AnnotationMarks(list, list.selection())
+        marks.ranges = mapOf(
+            "wide" to ReaderSelectionRange(TextPoint(1, 0), TextPoint(1, 10)),
+            "inner" to ReaderSelectionRange(TextPoint(1, 6), TextPoint(1, 10)),
+            "heading" to ReaderSelectionRange(TextPoint(0, 0), TextPoint(1, 2)),
+        )
+        val tapped = mutableListOf<String?>()
+        list.selection().onTextTap = { tapped += marks.annotationAt(it) }
+
+        tap(list, list.at(1, 7))
+        assertEquals("nothing until a double tap can no longer follow", emptyList<String?>(), tapped)
+        idlePastDoubleTap()
+        tap(list, list.at(1, 3))
+        idlePastDoubleTap()
+        tap(list, list.at(0, 2))
+        idlePastDoubleTap()
+        tap(list, list.at(1, 12))
+        idlePastDoubleTap()
+        assertEquals(listOf("inner", "wide", "heading", null), tapped)
+    }
+
+    @Test
+    fun `a double tap selects a word and is no text tap`() {
+        val list = reader(helloWorld)
+        var taps = 0
+        list.selection().onTextTap = { taps++ }
+        tap(list, list.at(1, 7))
+        tap(list, list.at(1, 7))
+        idlePastDoubleTap()
+        assertEquals("wide", list.selection().selectedText())
+        assertEquals(0, taps)
+    }
+
+    @Test
+    fun `a tap on a link is the link's, not a text tap`() {
+        val list = reader("See [the site](https://example.com) now\n")
+        var taps = 0
+        list.selection().onTextTap = { taps++ }
+        tap(list, list.at(0, 6))
+        idlePastDoubleTap()
+        assertEquals(0, taps)
+        tap(list, list.at(0, 1))
+        idlePastDoubleTap()
+        assertEquals(1, taps)
+    }
+
+    @Test
+    fun `Annotate hands over the selection and its text, then ends the selection`() {
+        val list = reader(helloWorld)
+        val annotated = mutableListOf<Pair<ReaderSelectionRange, String>>()
+        list.selection().onAnnotate = { range, text -> annotated += range to text }
+        longPressDrag(list, list.at(1, 7), list.at(0, 1))
+        list.selection().annotate()
+        idle()
+        assertEquals(1, annotated.size)
+        assertEquals(TextPoint(0, 1), annotated[0].first.start)
+        assertEquals(TextPoint(1, 10), annotated[0].first.end)
+        assertEquals("ello\n\nWorld wide", annotated[0].second)
         assertNull(list.selection().range)
     }
 
