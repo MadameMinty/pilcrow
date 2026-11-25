@@ -519,6 +519,8 @@
     <string name="settings_theme_light">Light</string>
     <!-- SettingsScreen: theme option label: the theme follows the system's dark or light setting. One short word. -->
     <string name="settings_theme_system">System</string>
+    <!-- SettingsScreen: a theme that follows the system, named with its dark side: %1$s is settings_theme_system, %2$s a theme name, e.g. "System (Dark)". -->
+    <string name="settings_theme_system_with">%1$s (%2$s)</string>
 
     <!-- SettingsScreen: content description of the small-A button that shrinks the text (adjective phrase, read aloud by TalkBack). -->
     <string name="settings_smaller_text">Smaller text</string>

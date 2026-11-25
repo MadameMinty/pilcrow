@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import com.pilcrowmd.domain.model.ThemeMode
@@ -26,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The Theme dialog's "System" choice: one of four, selected instead of the stored theme while it is on. */
+/** The Theme dialog's two "System" choices: selected instead of the stored theme while one is on. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
 class SettingsSystemThemeTest {
@@ -35,6 +36,7 @@ class SettingsSystemThemeTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var follows by mutableStateOf(false)
+    private var night by mutableStateOf(ThemeMode.DARK)
     private var picked: ThemeMode? = null
 
     /** The Theme row: its title and the current choice, one button. */
@@ -42,7 +44,8 @@ class SettingsSystemThemeTest {
 
     private val inDialog = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
 
-    private fun option(label: String) = composeRule.onNode(hasText(label) and inDialog)
+    /** The dialog row whose whole label is [label]: "Dark" is not "System (Dark)". */
+    private fun option(label: String) = composeRule.onNode(hasTextExactly(label) and inDialog)
 
     private fun show() {
         composeRule.setContent {
@@ -51,7 +54,11 @@ class SettingsSystemThemeTest {
                     themeMode = ThemeMode.DARK,
                     onThemeSelected = { picked = it },
                     themeFollowsSystem = follows,
-                    onFollowSystemTheme = { follows = true },
+                    systemNightTheme = night,
+                    onFollowSystemTheme = {
+                        follows = true
+                        night = it
+                    },
                     appVersion = "1.0.0",
                 )
             }
@@ -63,10 +70,13 @@ class SettingsSystemThemeTest {
         show()
         row.assertTextContains("Dark").performClick()
         option("Dark").assertIsSelected()
-        option("System").assertIsNotSelected().performClick()
-        row.assertTextContains("System").performClick()
-        option("System").assertIsSelected()
+        option("System (Dark)").assertIsNotSelected().performClick()
+        row.assertTextContains("System (Dark)").performClick()
+        option("System (Dark)").assertIsSelected()
         option("Dark").assertIsNotSelected()
+        option("System (AMOLED)").assertIsNotSelected().performClick()
+        assertEquals(ThemeMode.AMOLED, night)
+        row.assertTextContains("System (AMOLED)")
     }
 
     @Test

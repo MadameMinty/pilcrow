@@ -253,6 +253,7 @@
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_system_with">%1$s (%2$s)</string>
     <string name="settings_smaller_text">Texto más pequeño</string>
     <string name="settings_larger_text">Texto más grande</string>
     <string name="settings_percent">%1$d%%</string>

@@ -249,6 +249,7 @@ fun MainScreen(
     val themeMode = viewModel.themeMode.collectAsStateWithLifecycle()
     val chosenTheme = viewModel.chosenTheme.collectAsStateWithLifecycle()
     val themeFollowsSystem = viewModel.themeFollowsSystem.collectAsStateWithLifecycle()
+    val systemNightTheme = viewModel.systemNightTheme.collectAsStateWithLifecycle()
     val pdfColors = viewModel.pdfColors.collectAsStateWithLifecycle()
     // appInfo injected from ViewModel (PackageManager call deferred to AppContainer init)
     val appInfo = viewModel.appInfo
@@ -1257,7 +1258,8 @@ fun MainScreen(
                         themeMode = chosenTheme.value,
                         onThemeSelected = { viewModel.setThemeMode(it) },
                         themeFollowsSystem = themeFollowsSystem.value,
-                        onFollowSystemTheme = { viewModel.followSystemTheme() },
+                        systemNightTheme = systemNightTheme.value,
+                        onFollowSystemTheme = { viewModel.followSystemTheme(it) },
                         pdfColors = pdfColors.value,
                         onPdfColorsSelected = { viewModel.setPdfColors(it) },
                         appLanguage = AppLanguage.fromTag(appLanguageTag.value),

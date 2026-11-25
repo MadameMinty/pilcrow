@@ -242,8 +242,11 @@ interface StorageManager {
      */
     val themeFollowsSystem: Flow<Boolean>
 
-    /** Follow the system's dark setting. [setThemeMode] ends it. */
-    suspend fun followSystemTheme()
+    /** Follow the system's dark setting, with [night] (Dark or AMOLED) as the dark side. [setThemeMode] ends it. */
+    suspend fun followSystemTheme(night: ThemeMode = ThemeMode.DARK)
+
+    /** The dark side of the system-following theme: Dark (the default) or AMOLED. */
+    val systemNightTheme: Flow<ThemeMode>
 
     /** The ids of the one-time hints the user has seen. */
     val seenHints: Flow<Set<String>>

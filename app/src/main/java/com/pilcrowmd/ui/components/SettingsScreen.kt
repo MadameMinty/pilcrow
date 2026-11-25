@@ -71,7 +71,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -156,7 +159,10 @@ fun SettingsScreen(
     onThemeSelected: (ThemeMode) -> Unit = {},
     /** The "System" theme choice is on: the theme follows the system's dark setting, not [themeMode]. */
     themeFollowsSystem: Boolean = false,
-    onFollowSystemTheme: () -> Unit = {},
+    /** The dark side of the two "System" choices: Dark or AMOLED. */
+    systemNightTheme: ThemeMode = ThemeMode.DARK,
+    /** A "System" choice was picked: follow the system, with this theme at night. */
+    onFollowSystemTheme: (ThemeMode) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
     onPdfColorsSelected: (PdfColors) -> Unit = {},
     appLanguage: AppLanguage = AppLanguage.SYSTEM,
@@ -235,8 +241,8 @@ fun SettingsScreen(
 
         SettingsCard {
             ThemeRow(
-                themeMode = themeMode.takeUnless { themeFollowsSystem },
-                onThemeSelected = { it?.let(onThemeSelected) ?: onFollowSystemTheme() },
+                selected = if (themeFollowsSystem) ThemeChoice.system(systemNightTheme) else ThemeChoice.of(themeMode),
+                onSelected = { choice -> choice.night?.let(onFollowSystemTheme) ?: onThemeSelected(choice.mode) },
             )
         }
 
@@ -717,15 +723,47 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 /** One option of a radio-style card row: an icon, a label and the value it stands for. */
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
-// A null value is "System": the theme follows the system's dark setting.
-// Icons with no letter in them, so they read the same in every language: a half-filled circle for
-// "follows light or dark", and a solid disc of the same diameter for the pure-black theme.
-private val THEME_CHOICES = listOf<Triple<ThemeMode?, Int, ImageVector>>(
-    Triple(null, R.string.settings_theme_system, Icons.Outlined.Contrast),
-    Triple(ThemeMode.DARK, R.string.settings_theme_dark, Icons.Outlined.DarkMode),
-    Triple(ThemeMode.AMOLED, R.string.settings_theme_amoled, Icons.Filled.Circle),
-    Triple(ThemeMode.LIGHT, R.string.settings_theme_light, Icons.Outlined.LightMode),
-)
+/**
+ * The Theme dialog's choices. The two "System" ones follow the phone, Light by day and [night] in the
+ * dark; the others are [mode] itself. Icons carry no letter, so they read the same in every language:
+ * a half-filled circle for System with Dark, a three-quarter one for System with AMOLED, a solid
+ * disc of the same diameter for AMOLED.
+ */
+private enum class ThemeChoice(val mode: ThemeMode, val night: ThemeMode?, val icon: ImageVector) {
+    SYSTEM_DARK(ThemeMode.DARK, ThemeMode.DARK, Icons.Outlined.Contrast),
+    SYSTEM_AMOLED(ThemeMode.AMOLED, ThemeMode.AMOLED, ThreeQuarterCircle),
+    DARK(ThemeMode.DARK, null, Icons.Outlined.DarkMode),
+    AMOLED(ThemeMode.AMOLED, null, Icons.Filled.Circle),
+    LIGHT(ThemeMode.LIGHT, null, Icons.Outlined.LightMode),
+    ;
+
+    companion object {
+        fun of(mode: ThemeMode) = entries.first { it.night == null && it.mode == mode }
+        fun system(night: ThemeMode) = if (night == ThemeMode.AMOLED) SYSTEM_AMOLED else SYSTEM_DARK
+    }
+}
+
+/** A circle filled but for its upper left quarter, drawn to match the outlined Contrast icon. */
+private val ThreeQuarterCircle: ImageVector by lazy {
+    ImageVector.Builder("ThreeQuarterCircle", 24.dp, 24.dp, 24f, 24f)
+        .path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
+            moveTo(12f, 2f)
+            arcToRelative(10f, 10f, 0f, true, false, 0f, 20f)
+            arcToRelative(10f, 10f, 0f, true, false, 0f, -20f)
+            close()
+            moveTo(12f, 4f)
+            arcToRelative(8f, 8f, 0f, true, true, 0f, 16f)
+            arcToRelative(8f, 8f, 0f, true, true, 0f, -16f)
+            close()
+        }
+        .path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 12f)
+            lineTo(12f, 4f)
+            arcTo(8f, 8f, 0f, true, true, 4f, 12f)
+            close()
+        }
+        .build()
+}
 
 // The same words and icons as the toolbar's mode button, so the setting and the button match.
 private val OPENING_MODE_CHOICES = listOf(
@@ -734,16 +772,34 @@ private val OPENING_MODE_CHOICES = listOf(
     Choice(Icons.Outlined.HistoryEdu, R.string.toolbar_hybrid, ViewMode.HYBRID),
 )
 
-/** The Theme card: the current choice, and a dialog to change it. A null [themeMode] is "System". */
+/** The Theme card: the current choice, and a dialog to change it. */
 @Composable
-private fun ThemeRow(themeMode: ThemeMode?, onThemeSelected: (ThemeMode?) -> Unit) {
-    val choices = THEME_CHOICES.map { (mode, label, icon) -> DialogChoice(mode, stringResource(label), icon = icon) }
+private fun ThemeRow(selected: ThemeChoice, onSelected: (ThemeChoice) -> Unit) {
+    val system = stringResource(R.string.settings_theme_system)
+    val choices = ThemeChoice.entries.map { choice ->
+        val name = stringResource(choice.mode.labelRes())
+        val label = if (choice.night ==
+            null
+        ) {
+            name
+        } else {
+            stringResource(R.string.settings_theme_system_with, system, name)
+        }
+        DialogChoice(choice, label, icon = choice.icon)
+    }
     ChoiceRow(
         title = stringResource(R.string.settings_theme),
         choices = choices,
-        selected = themeMode,
-        onSelected = onThemeSelected,
+        selected = selected,
+        onSelected = onSelected,
     )
+}
+
+@StringRes
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.DARK -> R.string.settings_theme_dark
+    ThemeMode.AMOLED -> R.string.settings_theme_amoled
+    ThemeMode.LIGHT -> R.string.settings_theme_light
 }
 
 /** The mark at the end of a row that opens a list of choices: a small triangle in the accent color. */

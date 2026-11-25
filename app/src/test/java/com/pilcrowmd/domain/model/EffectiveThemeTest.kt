@@ -18,6 +18,18 @@ class EffectiveThemeTest {
     }
 
     @Test
+    fun `following the system with AMOLED as its night gives AMOLED at night and Light by day`() {
+        assertEquals(
+            ThemeMode.AMOLED,
+            effectiveTheme(ThemeMode.DARK, true, systemDark = true, night = ThemeMode.AMOLED),
+        )
+        assertEquals(
+            ThemeMode.LIGHT,
+            effectiveTheme(ThemeMode.DARK, true, systemDark = false, night = ThemeMode.AMOLED),
+        )
+    }
+
+    @Test
     fun `following the system gives Dark at night and Light by day, whatever was chosen`() {
         ThemeMode.entries.forEach { mode ->
             assertEquals(ThemeMode.DARK, effectiveTheme(mode, followSystem = true, systemDark = true))

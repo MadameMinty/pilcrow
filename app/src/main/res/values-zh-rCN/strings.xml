@@ -241,6 +241,7 @@
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_system_with">%1$s（%2$s）</string>
     <string name="settings_smaller_text">较小文字</string>
     <string name="settings_larger_text">较大文字</string>
     <string name="settings_percent">%1$d%%</string>
