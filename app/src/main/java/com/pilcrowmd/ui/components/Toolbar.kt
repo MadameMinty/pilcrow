@@ -89,6 +89,11 @@ fun PilcrowToolbar(
     // Opens the list of annotations (Read mode only); greyed out while there are none. No button when null.
     onAnnotations: (() -> Unit)? = null,
     annotationsEnabled: Boolean = false,
+    // A tap on the greyed-out annotations button. Null: the button is disabled while greyed out.
+    onAnnotationsUnavailable: (() -> Unit)? = null,
+    // Hints shown under the mode button and under the annotations button ([HintPopup]). Null: none.
+    modeHint: (@Composable () -> Unit)? = null,
+    annotationsHint: (@Composable () -> Unit)? = null,
     onExportPdf: () -> Unit = {},
     isSaving: Boolean = false,
     // GitHub #19: Save is greyed out while there is nothing to save, Undo and Redo while there is no step.
@@ -127,7 +132,10 @@ fun PilcrowToolbar(
         ) {
             // One mode button (left): shows the action, not the state. Read offers Edit, Edit offers
             // Hybrid, Hybrid offers Read; long-press shows the same word.
-            ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
+            Box {
+                ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
+                modeHint?.invoke()
+            }
 
             // Actions (right): Search + Contents, then Save (Edit only) or PDF export (Read only), Undo + Redo,
             // overflow, Close.
@@ -150,12 +158,18 @@ fun PilcrowToolbar(
                     enabled = !isSaving,
                 )
                 if (onAnnotations != null && currentMode == ViewMode.READER) {
-                    ActionIcon(
-                        icon = Icons.AutoMirrored.Outlined.Comment,
-                        contentDescription = stringResource(R.string.toolbar_annotations),
-                        onClick = onAnnotations,
-                        enabled = !isSaving && annotationsEnabled,
-                    )
+                    // With none yet, the button looks greyed out; where a tap on it is answered, it stays live.
+                    val explains = !annotationsEnabled && onAnnotationsUnavailable != null
+                    Box {
+                        ActionIcon(
+                            icon = Icons.AutoMirrored.Outlined.Comment,
+                            contentDescription = stringResource(R.string.toolbar_annotations),
+                            onClick = if (explains) onAnnotationsUnavailable!! else onAnnotations,
+                            enabled = !isSaving && (annotationsEnabled || explains),
+                            dimmed = !annotationsEnabled,
+                        )
+                        annotationsHint?.invoke()
+                    }
                 }
                 // Save (Edit and Hybrid). "Save a copy" stays in the overflow menu in every mode.
                 if (currentMode.isEditing) {
@@ -300,6 +314,7 @@ internal fun holdViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.HYBRI
  * A disabled button stays on screen, dimmed to [DISABLED_ACTION_ALPHA] (GitHub #19): the explicit
  * [tint] would otherwise hide IconButton's own disabled colour.
  */
+@Suppress("LongParameterList") // A leaf composable: its look, its name and its action.
 @Composable
 private fun ActionIcon(
     icon: ImageVector,
@@ -307,6 +322,8 @@ private fun ActionIcon(
     onClick: () -> Unit,
     enabled: Boolean = true,
     tint: Color = mdColors().primaryText,
+    // Drawn as a disabled button is, whether or not it takes a tap.
+    dimmed: Boolean = false,
 ) {
     Tooltip(contentDescription) {
         IconButton(
@@ -317,7 +334,7 @@ private fun ActionIcon(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
+                tint = if (enabled && !dimmed) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
                 modifier = Modifier.size(22.dp),
             )
         }

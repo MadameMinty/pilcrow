@@ -11,18 +11,29 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.mdColors
 
@@ -33,6 +44,12 @@ enum class Hint(val id: String) {
 
     /** Under the Save and Share buttons, the first time the annotations panel opens. */
     ANNOTATIONS_EXPORT("annotations_export"),
+
+    /**
+     * Under the toolbar's greyed-out annotations button, whenever it is tapped: how to make the first
+     * annotation. An answer to that tap, so it is never stored as seen.
+     */
+    HOW_TO_ANNOTATE("how_to_annotate"),
 }
 
 private val ARROW_HEIGHT = 8.dp
@@ -77,6 +94,38 @@ fun HintBubble(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifie
         ) {
             Text(text = text, color = c.onAccent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+/**
+ * [HintBubble] in a window of its own, right under the control this is composed beside (put both in
+ * one Box). The arrow points at that control's middle: from the bubble's start, or from its end for a
+ * control in the far half of the screen, so the bubble always opens toward the screen's middle.
+ * It takes no touches but those on itself.
+ */
+@Composable
+fun HintPopup(text: String, onDismiss: () -> Unit) {
+    var arrowAtEnd by remember { mutableStateOf(false) }
+    val inset = with(LocalDensity.current) { ARROW_INSET.roundToPx() }
+    val position = remember(inset) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(
+                anchorBounds: IntRect,
+                windowSize: IntSize,
+                layoutDirection: LayoutDirection,
+                popupContentSize: IntSize,
+            ): IntOffset {
+                val middle = anchorBounds.left + anchorBounds.width / 2
+                val atEnd = middle > windowSize.width / 2
+                arrowAtEnd = atEnd
+                val x = if (atEnd) middle + inset - popupContentSize.width else middle - inset
+                val furthest = (windowSize.width - popupContentSize.width).coerceAtLeast(0)
+                return IntOffset(x.coerceIn(0, furthest), anchorBounds.bottom)
+            }
+        }
+    }
+    Popup(popupPositionProvider = position) {
+        HintBubble(text = text, onDismiss = onDismiss, arrowAtEnd = arrowAtEnd)
     }
 }
 

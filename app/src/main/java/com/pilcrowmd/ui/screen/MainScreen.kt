@@ -82,7 +82,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -107,7 +106,7 @@ import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.HeadingsDrawer
 import com.pilcrowmd.ui.components.Hint
-import com.pilcrowmd.ui.components.HintBubble
+import com.pilcrowmd.ui.components.HintPopup
 import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
@@ -895,16 +894,28 @@ fun MainScreen(
     // One-time hints: at most one shows, and any touch anywhere marks it seen.
     val seenHints = viewModel.seenHints.collectAsStateWithLifecycle()
     val documentCoveredForHint = showFiles || showSettings || showLicenses || searchVisible.value
-    val shownHint = hintToShow(
-        enabled = showHints,
-        seen = seenHints.value,
-        annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
-        modeButtonShown =
-        currentDocument.value != null && !readingBarsOn && !documentCoveredForHint && !drawerState.isOpen,
-        mode = shownMode,
-        canEdit = currentDocument.value?.editorSupport != EditorSupport.READ_ONLY,
-    )
-    val dismissHint: () -> Unit = { shownHint?.let { viewModel.markHintSeen(it.id) } }
+    // The answer to a tap on the greyed-out annotations button: shown until the next touch, never stored.
+    var annotateHintAsked by remember { mutableStateOf(false) }
+    val shownHint = if (annotateHintAsked) {
+        Hint.HOW_TO_ANNOTATE
+    } else {
+        hintToShow(
+            enabled = showHints,
+            seen = seenHints.value,
+            annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
+            modeButtonShown =
+            currentDocument.value != null && !readingBarsOn && !documentCoveredForHint && !drawerState.isOpen,
+            mode = shownMode,
+            canEdit = currentDocument.value?.editorSupport != EditorSupport.READ_ONLY,
+        )
+    }
+    val dismissHint: () -> Unit = {
+        when (shownHint) {
+            null -> Unit
+            Hint.HOW_TO_ANNOTATE -> annotateHintAsked = false
+            else -> viewModel.markHintSeen(shownHint.id)
+        }
+    }
     val readingBars = rememberReadingBars(readingBarsOn, ReadingPlace(shownMode, currentDocument.value?.id))
 
     // UI hierarchy.
@@ -960,6 +971,21 @@ fun MainScreen(
             }
         },
     ) {
+        val modeHint: (@Composable () -> Unit)? = if (shownHint == Hint.HYBRID_LONG_PRESS) {
+            { HintPopup(stringResource(R.string.hint_hybrid_long_press), dismissHint) }
+        } else {
+            null
+        }
+        val annotationsHint: (@Composable () -> Unit)? = if (shownHint == Hint.HOW_TO_ANNOTATE) {
+            {
+                HintPopup(
+                    stringResource(R.string.hint_how_to_annotate, stringResource(R.string.annotation_annotate)),
+                    dismissHint,
+                )
+            }
+        } else {
+            null
+        }
         val toolbar: @Composable () -> Unit = {
             PilcrowToolbar(
                 currentMode = mode.value,
@@ -1013,6 +1039,9 @@ fun MainScreen(
                     }
                 },
                 annotationsEnabled = annotationList.isNotEmpty(),
+                onAnnotationsUnavailable = { annotateHintAsked = true },
+                modeHint = modeHint,
+                annotationsHint = annotationsHint,
                 onExportPdf = {
                     // Launch SAF CREATE_DOCUMENT dialog for PDF export. Default name = the
                     // open doc's SAF display name with its extension swapped for .pdf (a
@@ -1079,17 +1108,6 @@ fun MainScreen(
                 val documentCovered = showFiles || showSettings || showLicenses
                 if (currentDocument.value != null && !documentCovered) {
                     if (!readingBarsOn) toolbar()
-                    // Its own window just under the toolbar's start, where the mode button is: it
-                    // covers the top of the document and moves nothing.
-                    if (shownHint == Hint.HYBRID_LONG_PRESS) {
-                        Popup(alignment = Alignment.TopStart) {
-                            HintBubble(
-                                text = stringResource(R.string.hint_hybrid_long_press),
-                                onDismiss = { dismissHint() },
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                        }
-                    }
 
                     // Transient (read-only "Open with") banner: opened from another app, no
                     // persisted write grant → won't stay in Recents and can't save in place. Tapping

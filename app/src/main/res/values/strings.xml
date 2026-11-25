@@ -788,4 +788,6 @@
     <string name="hint_hybrid_long_press">Long-press the view button to switch to Hybrid mode</string>
     <!-- Under the Save and Share buttons of the annotations panel. -->
     <string name="hint_annotations_export">Saving or sharing your annotations clears them from the app</string>
+    <!-- Hint under the greyed-out annotations button in Read mode, when it is tapped. %1$s is the Annotate action of the text selection menu, as named there. -->
+    <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
 </resources>

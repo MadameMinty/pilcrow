@@ -94,7 +94,7 @@ class HintTest {
         assertEquals(emptySet<String>(), storage.seenHints.first())
         storage.markHintSeen(Hint.HYBRID_LONG_PRESS.id)
         storage.markHintSeen(Hint.ANNOTATIONS_EXPORT.id)
-        assertEquals(Hint.entries.map { it.id }.toSet(), storage.seenHints.first())
+        assertEquals(setOf("hybrid_long_press", "annotations_export"), storage.seenHints.first())
         scope.cancel()
     }
 

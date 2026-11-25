@@ -402,4 +402,5 @@
     <string name="settings_leave_tip">Trinkgeld geben (Ko-fi)</string>
     <string name="hint_hybrid_long_press">Halten Sie die Ansichtstaste gedrückt, um in den Hybridmodus zu wechseln</string>
     <string name="hint_annotations_export">Beim Speichern oder Teilen werden Ihre Anmerkungen aus der App entfernt</string>
+    <string name="hint_how_to_annotate">Text markieren, dann auf „%1$s“ tippen</string>
 </resources>
