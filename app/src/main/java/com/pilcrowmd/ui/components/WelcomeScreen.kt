@@ -5,10 +5,12 @@ package com.pilcrowmd.ui.components
 
 import android.net.Uri
 import android.text.format.DateUtils
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,10 +28,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Settings
@@ -288,8 +290,11 @@ fun WelcomeScreen(
     onOpenSettings: () -> Unit = {},
     /** Which of [TAGLINES] sits under the wordmark. The app passes [launchTagline]. */
     tagline: Int = 0,
-    /** A hint shown under the Vaults square ([HintPopup]). Null: none. */
+    /** Hints shown under the Vaults square and under the Open square ([HintPopup]). Null: none. */
     vaultsHint: (@Composable () -> Unit)? = null,
+    openHint: (@Composable () -> Unit)? = null,
+    /** Opens the Annotations screen: every document with kept annotations. */
+    onOpenAnnotations: () -> Unit = {},
     /**
      * M-177: the one-time rating card. Decided in the ViewModel; false by default, so every
      * existing call site and golden renders exactly as before.
@@ -566,15 +571,13 @@ fun WelcomeScreen(
                                 },
                             ) {
                                 // Two rows, the lower one nearest the thumb. The two filled squares, Open and
-                                // Vaults, sit on one diagonal; the outlined two, Browse and New, on the other.
-                                // The picker unfiltered: some providers report .md as application/octet-stream, which
-                                // Open's filter hides. Read-only, like Open. Its spoken name says what it lists.
+                                // Vaults, sit on one diagonal; the outlined two, Annotations and New, on the other.
+                                // Every document whose annotations are kept in the app.
                                 ActionSquare(
-                                    icon = Icons.Outlined.FindInPage,
-                                    label = stringResource(R.string.welcome_browse),
-                                    spokenName = stringResource(R.string.welcome_browse_description),
+                                    icon = Icons.AutoMirrored.Outlined.Comment,
+                                    label = stringResource(R.string.annotations_title),
                                     enabled = !isLoading,
-                                    onClick = onOpenAnyFile,
+                                    onClick = onOpenAnnotations,
                                 )
                                 // The primary action: the picker filtered to text/Markdown.
                                 ActionSquare(
@@ -583,6 +586,11 @@ fun WelcomeScreen(
                                     enabled = !isLoading,
                                     fill = ActionFill.CREAM,
                                     onClick = onOpenFile,
+                                    // The picker unfiltered: some providers report .md as a generic binary,
+                                    // which the tap's filter greys out. Read-only until allowed, like any open.
+                                    onLongClick = onOpenAnyFile,
+                                    longClickLabel = stringResource(R.string.welcome_browse_description),
+                                    hint = openHint,
                                 )
                                 // M-162b: the Files screen, the folders of notes the user added.
                                 ActionSquare(
@@ -796,7 +804,7 @@ private val TAGLINES = listOf(
 /** This app start's subtitle: drawn once per process, so it stays put while the app is open. */
 val launchTagline: Int by lazy { Random.nextInt(TAGLINES.size) }
 
-/** The welcome actions, in reading order: Browse, Open, Vaults, New, two by two. */
+/** The welcome actions, in reading order: Annotations, Open, Vaults, New, two by two. */
 private const val ACTION_COUNT = 4
 
 /** The space between the action squares, and the clearance kept under the block. */
@@ -902,8 +910,10 @@ private enum class ActionFill { OUTLINE, CREAM, ACCENT }
  * while disabled, as a disabled button is.
  *
  * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
- * [hint], when set, is a [HintPopup] shown under the square.
+ * [hint], when set, is a [HintPopup] shown under the square. [onLongClick], when set, is a second
+ * action on a long press, named [longClickLabel] for TalkBack.
  */
+@OptIn(ExperimentalFoundationApi::class) // combinedClickable, for the long press
 @Composable
 @Suppress("LongParameterList") // A leaf composable: its look, its label and its action.
 private fun ActionSquare(
@@ -914,6 +924,8 @@ private fun ActionSquare(
     fill: ActionFill = ActionFill.OUTLINE,
     spokenName: String? = null,
     hint: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
 ) {
     val c = mdColors()
     val shape = RoundedCornerShape(16.dp)
@@ -933,7 +945,13 @@ private fun ActionSquare(
     }
     Column(
         modifier = look
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .combinedClickable(
+                enabled = enabled,
+                role = Role.Button,
+                onLongClick = onLongClick,
+                onLongClickLabel = longClickLabel,
+                onClick = onClick,
+            )
             .then(if (spokenName != null) Modifier.semantics { contentDescription = spokenName } else Modifier)
             .padding(8.dp),
         verticalArrangement = Arrangement.Center,

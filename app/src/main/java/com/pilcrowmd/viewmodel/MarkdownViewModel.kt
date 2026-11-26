@@ -690,6 +690,9 @@ constructor(
 
     fun loadFile(uri: Uri) = open(uri, ReplacePolicy.IF_CLEAN)
 
+    /** Whether the app still holds the permission to open [uri]. */
+    fun hasAccess(uri: Uri): Boolean = repository.hasPersistedPermission(uri)
+
     /**
      * Open a file chosen via the SAF picker. Persists read/write **before** loading so the transient
      * check inside [loadDocument] reflects the just-granted write permission — a separate

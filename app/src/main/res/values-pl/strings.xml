@@ -163,7 +163,6 @@
     <string name="welcome_tagline_5">Podążaj za niebieskim linkiem.</string>
     <string name="welcome_open">Otwórz</string>
     <string name="welcome_new">Nowy</string>
-    <string name="welcome_browse">Dowolny plik</string>
     <string name="welcome_browse_description">Otwórz dowolny plik</string>
     <string name="welcome_settings_description">Ustawienia</string>
     <string name="welcome_clear_recents_title">Wyczyścić listę ostatnich plików?</string>
@@ -419,8 +418,6 @@
     <string name="settings_section_annotations">Adnotacje</string>
     <string name="settings_annotations_file_name">Nazwa pliku adnotacji</string>
     <string name="settings_annotations_file_name_summary">%1$s to nazwa pliku z adnotacjami, %2$s to data i godzina. Rozszerzenie %3$s jest dodawane automatycznie.</string>
-    <string name="settings_annotations_kept">Zachowane adnotacje</string>
-    <string name="settings_annotations_none">Brak</string>
     <string name="settings_annotations_all">Wszystkie pliki</string>
     <string name="settings_annotations_save_of">Zapisz adnotacje: %1$s</string>
     <string name="settings_annotations_share_of">Udostępnij adnotacje: %1$s</string>
@@ -434,4 +431,7 @@
     <string name="settings_reset_hints_done">Podpowiedzi pojawią się ponownie</string>
     <string name="hint_how_to_annotate">Zaznacz tekst, a potem dotknij „%1$s”</string>
     <string name="hint_vaults">Dodaj folder z plikami Markdown jako sejf, aby mieć go zawsze pod ręką</string>
+    <string name="annotations_how_to">Aby ją dodać, otwórz dokument w trybie czytania, zaznacz tekst i dotknij „%1$s”.</string>
+    <string name="annotations_access_lost">Brak dostępu. Dotknij, aby ponownie wybrać plik</string>
+    <string name="hint_open_long_press">Przytrzymaj „%1$s”, aby wybrać spośród wszystkich plików, nie tylko tekstowych</string>
 </resources>

@@ -161,7 +161,6 @@
     <string name="welcome_tagline_5">Іди за синім посиланням.</string>
     <string name="welcome_open">Відкрити</string>
     <string name="welcome_new">Створити</string>
-    <string name="welcome_browse">Будь-який файл</string>
     <string name="welcome_browse_description">Відкрити будь-який файл</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
@@ -417,8 +416,6 @@
     <string name="settings_section_annotations">Анотації</string>
     <string name="settings_annotations_file_name">Назва файлу анотацій</string>
     <string name="settings_annotations_file_name_summary">%1$s це назва анотованого файлу, %2$s дата й час. %3$s додається.</string>
-    <string name="settings_annotations_kept">Збережені анотації</string>
-    <string name="settings_annotations_none">Немає</string>
     <string name="settings_annotations_all">Усі файли</string>
     <string name="settings_annotations_save_of">Зберегти анотації: %1$s</string>
     <string name="settings_annotations_share_of">Поділитися анотаціями: %1$s</string>
@@ -434,4 +431,7 @@
     <string name="settings_reset_hints_done">Підказки з\'являться знову</string>
     <string name="hint_how_to_annotate">Виділіть текст, потім торкніться «%1$s»</string>
     <string name="hint_vaults">Додайте теку з файлами Markdown як сховище, щоб відкривати її одним дотиком</string>
+    <string name="annotations_how_to">Щоб створити анотацію, відкрийте документ у режимі читання, виділіть текст і торкніться «%1$s».</string>
+    <string name="annotations_access_lost">Доступ втрачено. Торкніться, щоб вибрати файл знову</string>
+    <string name="hint_open_long_press">Утримуйте «%1$s», щоб вибрати з усіх файлів, а не лише текстових</string>
 </resources>

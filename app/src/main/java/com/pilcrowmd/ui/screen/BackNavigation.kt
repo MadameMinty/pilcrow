@@ -23,6 +23,9 @@ sealed interface BackIntent {
     /** Close the Files screen (M-162b), back to whatever it was opened over. */
     data object CloseFiles : BackIntent
 
+    /** The Annotations screen is shown: close it. */
+    data object CloseAnnotations : BackIntent
+
     /** Close the in-document search bar. */
     data object CloseSearch : BackIntent
 
@@ -79,6 +82,8 @@ data class BackNavState(
     val exitArmed: Boolean,
     /** K10 (M-160): the open note was opened by a followed link, and Back returns to the note it was in. */
     val canGoBackLink: Boolean = false,
+    /** The Annotations screen (kept annotations) is shown. */
+    val showAnnotations: Boolean = false,
 )
 
 /** Resolve the single [BackIntent] for a Back press given the current [state]. */
@@ -87,6 +92,7 @@ fun resolveBackIntent(state: BackNavState): BackIntent = overlayIntent(state) ?:
 /** The surfaces drawn over the document or home screen, most specific first; null when none is open. */
 private fun overlayIntent(state: BackNavState): BackIntent? = when {
     state.showFiles -> BackIntent.CloseFiles
+    state.showAnnotations -> BackIntent.CloseAnnotations
     state.searchVisible -> BackIntent.CloseSearch
     state.drawerOpen -> BackIntent.CloseDrawer
     state.showLicenses -> BackIntent.LicensesToSettings

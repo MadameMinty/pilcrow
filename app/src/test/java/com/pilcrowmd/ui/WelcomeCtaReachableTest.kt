@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.pilcrowmd.ui.components.WelcomeScreen
@@ -99,7 +98,7 @@ class WelcomeCtaReachableTest {
         val squares = listOf(
             open,
             composeRule.onNodeWithText("New").fetchSemanticsNode(),
-            composeRule.onNodeWithContentDescription("Open any file").fetchSemanticsNode(),
+            composeRule.onNodeWithText("Annotations").fetchSemanticsNode(),
             composeRule.onNodeWithText("Vaults").fetchSemanticsNode(),
         )
         // The lowest square must keep a clearance under it, not merely end on screen: a block parked

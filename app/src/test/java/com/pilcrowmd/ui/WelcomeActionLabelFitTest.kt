@@ -16,7 +16,6 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,9 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Each action square's label stays on one line inside its square, so a single long word (German
- * "Durchsuchen", French "Parcourir") never breaks mid-word at the largest OS font on a narrow phone.
- * Browse's label has no text semantics (TalkBack reads its spoken name), so a label is one line when
- * it is no taller than the shortest label, which is checked to be one line through its text layout.
+ * "Anmerkungen", Polish "Adnotacje") never breaks mid-word at the largest OS font on a narrow phone.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,12 +61,9 @@ class WelcomeActionLabelFitTest {
             .fetchSemanticsNodes()
         assertEquals("four labels", ACTIONS, labels.size)
         val layouts = labels.mapNotNull { layoutOf(it) }
-        assertTrue("precondition: the labels with text semantics expose their layout", layouts.size >= ACTIONS - 1)
+        assertEquals("every label exposes its text layout", ACTIONS, layouts.size)
+        // A long word is shrunk to the square's width, so heights differ; the line count is the test.
         layouts.forEach { assertEquals("'${it.layoutInput.text}' lines", 1, it.lineCount) }
-        val oneLine = labels.filter { layoutOf(it) != null }.minOf { it.size.height }
-        labels.forEach {
-            assertTrue("a label is ${it.size.height}px tall, one line is $oneLine px", it.size.height <= oneLine + 1)
-        }
     }
 
     private fun layoutOf(node: SemanticsNode): TextLayoutResult? {

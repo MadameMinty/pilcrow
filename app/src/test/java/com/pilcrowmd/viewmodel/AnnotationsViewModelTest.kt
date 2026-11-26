@@ -308,4 +308,27 @@ class AnnotationsViewModelTest {
         assertEquals(AnnotationExport.DEFAULT_PATTERN, vm.filePattern.value)
         assertEquals(AnnotationExport.DEFAULT_PATTERN, store.pattern)
     }
+
+    @Test
+    fun `annotations move with a document picked again under another address`() = runBlocking {
+        store.put(other("b.md"))
+        store.put(other("c.md").copy(uri = "content://elsewhere/b.md", name = "b.md"))
+        idle()
+        vm.moveTo("content://test/b.md", "content://elsewhere/b.md").join()
+        idle()
+        assertEquals("the old address is forgotten", null, store.get("content://test/b.md"))
+        val moved = store.get("content://elsewhere/b.md")!!
+        assertEquals("both sets, joined", setOf("x-b.md", "x-c.md"), moved.annotations.map { it.id }.toSet())
+        assertEquals(listOf("content://elsewhere/b.md"), vm.all.value.map { it.uri })
+    }
+
+    @Test
+    fun `moving to the same address or from an unknown one changes nothing`() = runBlocking {
+        store.put(other("b.md"))
+        idle()
+        vm.moveTo("content://test/b.md", "content://test/b.md").join()
+        vm.moveTo("content://test/none.md", "content://test/b.md").join()
+        idle()
+        assertEquals(listOf("x-b.md"), store.get("content://test/b.md")!!.annotations.map { it.id })
+    }
 }

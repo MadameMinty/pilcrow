@@ -53,6 +53,9 @@ enum class Hint(val id: String) {
     /** Under the Vaults square, the first time the start screen shows. */
     VAULTS("vaults"),
 
+    /** Under the Open square, once the Vaults hint is closed: a long press opens any file. */
+    OPEN_LONG_PRESS("open_long_press"),
+
     /** Under the Save and Share buttons, the first time the annotations panel opens. */
     ANNOTATIONS_EXPORT("annotations_export"),
 
@@ -190,8 +193,11 @@ fun HintPopup(text: String, onDismiss: () -> Unit) {
     )
 }
 
+/** The start screen's hints, in the order they show: one at a time, the next at the following touch. */
+private val START_SCREEN_HINTS = listOf(Hint.VAULTS, Hint.OPEN_LONG_PRESS)
+
 /**
- * The one-time hint to show now, if any: the Vaults one on the start screen; the annotations one
+ * The one-time hint to show now, if any: on the start screen the Vaults one, then the Open one; the annotations one
  * while their panel is open; else the Hybrid one while a document that can be edited shows in Read or
  * Edit with the mode button on screen. None while [seen] is not read yet (null).
  */
@@ -206,7 +212,7 @@ fun hintToShow(
     canEdit: Boolean,
 ): Hint? = when {
     !enabled || seen == null -> null
-    startScreenShown -> Hint.VAULTS.takeIf { it.id !in seen }
+    startScreenShown -> START_SCREEN_HINTS.firstOrNull { it.id !in seen }
     annotationsPanelOpen -> Hint.ANNOTATIONS_EXPORT.takeIf { it.id !in seen }
     modeButtonShown && canEdit && mode != ViewMode.HYBRID -> Hint.HYBRID_LONG_PRESS.takeIf { it.id !in seen }
     else -> null

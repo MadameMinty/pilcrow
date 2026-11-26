@@ -55,7 +55,8 @@ import com.pilcrowmd.repository.AnnotationShares
 import com.pilcrowmd.repository.LocalAnnotationExporter
 import com.pilcrowmd.ui.components.AnnotationsDrawerActions
 import com.pilcrowmd.ui.components.AnnotationsSettings
-import com.pilcrowmd.ui.components.AnnotationsSettingsActions
+import com.pilcrowmd.ui.components.KeptAnnotationsActions
+import com.pilcrowmd.ui.components.KeptAnnotationsScreen
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -234,14 +235,43 @@ class AnnotationsUi internal constructor(
     @Composable
     internal fun Settings() {
         AnnotationsSettings(
-            documents = annotations.all.collectAsStateWithLifecycle().value,
             filePattern = annotations.filePattern.collectAsStateWithLifecycle().value,
             onFilePatternChanged = annotations::setFilePattern,
-            actions = remember {
-                AnnotationsSettingsActions(onSave = ::saveStored, onShare = ::shareStored, onDiscard = ::discard)
-            },
         )
     }
+
+    /**
+     * The Annotations screen: every document with kept annotations. [onOpen] opens one; [onPickAgain]
+     * asks for the file of one the app can no longer open.
+     */
+    @Composable
+    internal fun Screen(
+        modifier: Modifier,
+        onOpen: (String) -> Unit,
+        onPickAgain: (String) -> Unit,
+        onBack: () -> Unit,
+    ) {
+        val documents = annotations.all.collectAsStateWithLifecycle().value
+        val withoutAccess = remember(documents) {
+            documents.map { it.uri }.filterNot { viewModel.hasAccess(Uri.parse(it)) }.toSet()
+        }
+        KeptAnnotationsScreen(
+            documents = documents,
+            modifier = modifier,
+            withoutAccess = withoutAccess,
+            actions = KeptAnnotationsActions(
+                onOpen = onOpen,
+                onPickAgain = onPickAgain,
+                onSave = ::saveStored,
+                onShare = ::shareStored,
+                onDiscard = ::discard,
+            ),
+            onBack = onBack,
+        )
+    }
+
+    /** The file picked for the document [from] is [to]: its annotations go with it. */
+    fun movedTo(from: String, to: Uri) = annotations.moveTo(from, to.toString())
 
     @Composable
     private fun CloseDialog(prompt: ClosePrompt) {

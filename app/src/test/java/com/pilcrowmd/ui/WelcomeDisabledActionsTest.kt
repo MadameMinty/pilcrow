@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -145,8 +144,7 @@ class WelcomeDisabledActionsTest {
     fun createMdFileDimsWhileLoading() = assertDimmed("New") { composeRule.onNodeWithText("New") }
 
     @Test
-    fun browseAllFilesDimsWhileLoading() =
-        assertDimmed("Any file") { composeRule.onNodeWithContentDescription("Open any file") }
+    fun annotationsDimsWhileLoading() = assertDimmed("Annotations") { composeRule.onNodeWithText("Annotations") }
 
     @Test
     fun vaultsDimsWhileLoading() = assertDimmed("Vaults") { composeRule.onNodeWithText("Vaults") }

@@ -176,6 +176,22 @@ class AnnotationsViewModel(
         }.join()
     }
 
+    /**
+     * The document [from] is now reached as [to] (the user picked its file again, under another
+     * address): its annotations move there, joining any that [to] already has.
+     */
+    fun moveTo(from: String, to: String): Job = viewModelScope.launch {
+        if (from == to) return@launch
+        mutex.withLock {
+            val moved = store.get(from) ?: return@withLock
+            val there = store.get(to)?.annotations.orEmpty()
+            val joined = (there + moved.annotations).distinctBy { it.id }.sortedWith(DocumentAnnotations.ORDER)
+            store.put(DocumentAnnotations(to, moved.name, joined))
+            store.drop(from)
+        }
+        follow()
+    }
+
     private fun change(transform: (List<Annotation>) -> List<Annotation>): Job = viewModelScope.launch {
         mutex.withLock {
             val shown = _current.value ?: return@withLock
