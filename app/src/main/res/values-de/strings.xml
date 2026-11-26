@@ -151,7 +151,6 @@
     <string name="welcome_tagline_5">Folge dem blauen Link.</string>
     <string name="welcome_open">Öffnen</string>
     <string name="welcome_new">Neu</string>
-    <string name="welcome_browse">Beliebige Datei</string>
     <string name="welcome_browse_description">Beliebige Datei öffnen</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
@@ -391,8 +390,6 @@
     <string name="settings_section_annotations">Anmerkungen</string>
     <string name="settings_annotations_file_name">Dateiname für Anmerkungen</string>
     <string name="settings_annotations_file_name_summary">%1$s ist der Name der angemerkten Datei, %2$s Datum und Uhrzeit. %3$s wird angehängt.</string>
-    <string name="settings_annotations_kept">Aufbewahrte Anmerkungen</string>
-    <string name="settings_annotations_none">Keine</string>
     <string name="settings_annotations_all">Alle Dateien</string>
     <string name="settings_annotations_save_of">Anmerkungen speichern: %1$s</string>
     <string name="settings_annotations_share_of">Anmerkungen teilen: %1$s</string>
@@ -408,4 +405,7 @@
     <string name="settings_reset_hints_done">Hinweise werden wieder angezeigt</string>
     <string name="hint_how_to_annotate">Text markieren, dann auf „%1$s“ tippen</string>
     <string name="hint_vaults">Fügen Sie einen Ordner mit Markdown-Dateien als Vault hinzu, um ihn mit einem Tippen zu öffnen</string>
+    <string name="annotations_how_to">Öffnen Sie dazu ein Dokument im Lesemodus, markieren Sie Text und tippen Sie auf „%1$s“.</string>
+    <string name="annotations_access_lost">Kein Zugriff mehr. Tippen, um die Datei erneut auszuwählen</string>
+    <string name="hint_open_long_press">Halten Sie „%1$s“ gedrückt, um aus allen Dateien zu wählen, nicht nur aus Textdateien</string>
 </resources>

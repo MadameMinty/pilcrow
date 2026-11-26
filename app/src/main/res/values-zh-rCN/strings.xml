@@ -146,7 +146,6 @@
     <string name="welcome_tagline_5">跟随蓝色链接。</string>
     <string name="welcome_open">打开</string>
     <string name="welcome_new">新建</string>
-    <string name="welcome_browse">任意文件</string>
     <string name="welcome_browse_description">打开任意文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
@@ -378,8 +377,6 @@
     <string name="settings_section_annotations">批注</string>
     <string name="settings_annotations_file_name">批注文件名</string>
     <string name="settings_annotations_file_name_summary">%1$s 是被批注文件的名称，%2$s 是日期和时间。会自动加上 %3$s。</string>
-    <string name="settings_annotations_kept">保留的批注</string>
-    <string name="settings_annotations_none">无</string>
     <string name="settings_annotations_all">所有文件</string>
     <string name="settings_annotations_save_of">保存批注：%1$s</string>
     <string name="settings_annotations_share_of">分享批注：%1$s</string>
@@ -395,4 +392,7 @@
     <string name="settings_reset_hints_done">提示将再次显示</string>
     <string name="hint_how_to_annotate">选中文字，然后点按“%1$s”</string>
     <string name="hint_vaults">将存放 Markdown 文件的文件夹添加为仓库，一点即可打开</string>
+    <string name="annotations_how_to">要添加批注，请在阅读模式下打开文档，选中文字，然后点按“%1$s”。</string>
+    <string name="annotations_access_lost">无法访问。点按以重新选择文件</string>
+    <string name="hint_open_long_press">长按“%1$s”可从所有文件中选择，而不仅是文本文件</string>
 </resources>

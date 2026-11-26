@@ -151,7 +151,6 @@
     <string name="welcome_tagline_5">नीले लिंक का अनुसरण करें।</string>
     <string name="welcome_open">खोलें</string>
     <string name="welcome_new">नया</string>
-    <string name="welcome_browse">कोई भी फ़ाइल</string>
     <string name="welcome_browse_description">कोई भी फ़ाइल खोलें</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
@@ -391,8 +390,6 @@
     <string name="settings_section_annotations">टिप्पणियां</string>
     <string name="settings_annotations_file_name">टिप्पणी फ़ाइल का नाम</string>
     <string name="settings_annotations_file_name_summary">%1$s टिप्पणी वाली फ़ाइल का नाम है, %2$s तारीख और समय. %3$s जोड़ा जाता है.</string>
-    <string name="settings_annotations_kept">रखी गई टिप्पणियां</string>
-    <string name="settings_annotations_none">कोई नहीं</string>
     <string name="settings_annotations_all">सभी फ़ाइलें</string>
     <string name="settings_annotations_save_of">टिप्पणियां सेव करें: %1$s</string>
     <string name="settings_annotations_share_of">टिप्पणियां शेयर करें: %1$s</string>
@@ -408,4 +405,7 @@
     <string name="settings_reset_hints_done">संकेत फिर से दिखेंगे</string>
     <string name="hint_how_to_annotate">टेक्स्ट चुनें, फिर “%1$s” पर टैप करें</string>
     <string name="hint_vaults">Markdown फ़ाइलों का फ़ोल्डर तिजोरी के रूप में जोड़ें, ताकि वह एक टैप पर खुले</string>
+    <string name="annotations_how_to">बनाने के लिए, कोई दस्तावेज़ पढ़ने के मोड में खोलें, टेक्स्ट चुनें और “%1$s” पर टैप करें.</string>
+    <string name="annotations_access_lost">पहुंच नहीं रही. फ़ाइल फिर से चुनने के लिए टैप करें</string>
+    <string name="hint_open_long_press">सिर्फ़ टेक्स्ट नहीं, हर फ़ाइल में से चुनने के लिए “%1$s” को दबाकर रखें</string>
 </resources>

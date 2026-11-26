@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -20,6 +21,7 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.RecentFileUi
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,13 +69,18 @@ class WelcomeAccessibilityTest {
         assertButton(composeRule.onNode(hasText("New") and hasClickAction()))
     }
 
-    /** The square shows "Any file"; TalkBack reads the clearer "Open any file", and only that. */
     @Test
-    fun browseAllFilesIsAButtonReadAsBrowseAllFiles() {
+    fun annotationsIsAButton() {
         show()
-        val browse = composeRule.onNode(hasContentDescription("Open any file") and hasClickAction())
-        assertButton(browse)
-        browse.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+        assertButton(composeRule.onNode(hasText("Annotations") and hasClickAction()))
+    }
+
+    /** Open's long press, the picker with every file, is an action TalkBack offers by name. */
+    @Test
+    fun openOffersAnyFileOnALongPress() {
+        show()
+        val open = composeRule.onNode(hasText("Open") and hasClickAction()).fetchSemanticsNode()
+        assertEquals("Open any file", open.config[SemanticsActions.OnLongClick].label)
     }
 
     @Test

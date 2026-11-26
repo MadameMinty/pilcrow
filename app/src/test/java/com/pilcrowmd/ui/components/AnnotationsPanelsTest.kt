@@ -96,21 +96,21 @@ class AnnotationsPanelsTest {
         composeRule.onNodeWithContentDescription("Share annotations").assertIsNotEnabled()
     }
 
-    private fun showSettings(documents: List<DocumentAnnotations>) {
+    private fun showKept(documents: List<DocumentAnnotations>, withoutAccess: Set<String> = emptySet()) {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                Column {
-                    AnnotationsSettings(
-                        documents = documents,
-                        filePattern = "{name}_annotations_{datetime}",
-                        onFilePatternChanged = { events += "pattern $it" },
-                        actions = AnnotationsSettingsActions(
-                            onSave = { events += "save $it" },
-                            onShare = { events += "share $it" },
-                            onDiscard = { events += "discard $it" },
-                        ),
-                    )
-                }
+                KeptAnnotationsScreen(
+                    documents = documents,
+                    withoutAccess = withoutAccess,
+                    actions = KeptAnnotationsActions(
+                        onOpen = { events += "open $it" },
+                        onPickAgain = { events += "pick again $it" },
+                        onSave = { events += "save $it" },
+                        onShare = { events += "share $it" },
+                        onDiscard = { events += "discard $it" },
+                    ),
+                    onBack = { events += "back" },
+                )
             }
         }
     }
@@ -119,8 +119,8 @@ class AnnotationsPanelsTest {
     private val plan = DocumentAnnotations("uri:plan", "plan.md", listOf(first))
 
     @Test
-    fun `Settings acts on one file or on all of them`() {
-        showSettings(listOf(features, plan))
+    fun `the Annotations screen acts on one file or on all of them`() {
+        showKept(listOf(features, plan))
         composeRule.onNodeWithText("features.md").assertExists()
         composeRule.onNodeWithContentDescription("Save annotations: plan.md").performClick()
         composeRule.onNodeWithContentDescription("Share annotations: features.md").performClick()
@@ -132,16 +132,47 @@ class AnnotationsPanelsTest {
     }
 
     @Test
-    fun `one file has no All files row, and none says None`() {
-        showSettings(listOf(features))
+    fun `a row opens its document, and Back leaves`() {
+        showKept(listOf(features, plan))
+        composeRule.onNodeWithText("plan.md").performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        assertEquals(listOf("open uri:plan", "back"), events)
+    }
+
+    @Test
+    fun `a document the app lost access to says so and asks for its file again`() {
+        showKept(listOf(features, plan), withoutAccess = setOf("uri:plan"))
+        composeRule.onNodeWithText("Access lost. Tap to pick the file again").performClick()
+        // Its annotations can still be exported.
+        composeRule.onNodeWithContentDescription("Save annotations: plan.md").performClick()
+        assertEquals(listOf("pick again uri:plan", "save [uri:plan]"), events)
+    }
+
+    @Test
+    fun `one file has no All files row`() {
+        showKept(listOf(features))
         composeRule.onNodeWithText("All files").assertDoesNotExist()
-        composeRule.onNodeWithText("None").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with no annotations the screen says how to make one`() {
+        showKept(emptyList())
+        composeRule.onNodeWithText("No annotations").assertExists()
+        composeRule.onNodeWithText("select text and tap Annotate", substring = true).assertExists()
     }
 
     @Test
     fun `the file name pattern shows an example and reports what is typed`() {
-        showSettings(emptyList())
-        composeRule.onNodeWithText("None").assertExists()
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                Column {
+                    AnnotationsSettings(
+                        filePattern = "{name}_annotations_{datetime}",
+                        onFilePatternChanged = { events += "pattern $it" },
+                    )
+                }
+            }
+        }
         composeRule.onNodeWithText("features_annotations_2026-11-24T14-30-05.md").assertExists()
         composeRule.onNodeWithText("{name}_annotations_{datetime}").performTextReplacement("notes {name}")
         composeRule.onNodeWithText("notes features.md").assertExists()

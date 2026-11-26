@@ -156,7 +156,6 @@
     <string name="welcome_tagline_5">Sigue el enlace azul.</string>
     <string name="welcome_open">Abrir</string>
     <string name="welcome_new">Nuevo</string>
-    <string name="welcome_browse">Cualquier archivo</string>
     <string name="welcome_browse_description">Abrir cualquier archivo</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
@@ -404,8 +403,6 @@
     <string name="settings_section_annotations">Anotaciones</string>
     <string name="settings_annotations_file_name">Nombre del archivo de anotaciones</string>
     <string name="settings_annotations_file_name_summary">%1$s es el nombre del archivo anotado, %2$s la fecha y la hora. Se añade %3$s.</string>
-    <string name="settings_annotations_kept">Anotaciones conservadas</string>
-    <string name="settings_annotations_none">Ninguna</string>
     <string name="settings_annotations_all">Todos los archivos</string>
     <string name="settings_annotations_save_of">Guardar anotaciones: %1$s</string>
     <string name="settings_annotations_share_of">Compartir anotaciones: %1$s</string>
@@ -421,4 +418,7 @@
     <string name="settings_reset_hints_done">Las sugerencias volverán a mostrarse</string>
     <string name="hint_how_to_annotate">Selecciona texto y toca «%1$s»</string>
     <string name="hint_vaults">Añade una carpeta de archivos Markdown como bóveda para tenerla a un toque</string>
+    <string name="annotations_how_to">Para crear una, abre un documento en modo lectura, selecciona texto y toca «%1$s».</string>
+    <string name="annotations_access_lost">Sin acceso. Toca para volver a elegir el archivo</string>
+    <string name="hint_open_long_press">Mantén pulsado «%1$s» para elegir entre todos los archivos, no solo los de texto</string>
 </resources>

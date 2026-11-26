@@ -377,6 +377,9 @@ fun MainScreen(
 
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
+
+    // The Annotations screen: every document with kept annotations.
+    var showAnnotations by rememberSaveable { mutableStateOf(false) }
     // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { showFiles = true }
     NoteSeenEffect(notesFoldersViewModel, currentDocument.value?.uri, currentDocument.value?.id)
@@ -521,6 +524,7 @@ fun MainScreen(
         val intent = resolveBackIntent(
             BackNavState(
                 showFiles = showFiles,
+                showAnnotations = showAnnotations,
                 searchVisible = searchVisible.value,
                 drawerOpen = drawerState.isOpen,
                 showLicenses = showLicenses,
@@ -534,6 +538,7 @@ fun MainScreen(
         )
         when (intent) {
             BackIntent.CloseFiles -> showFiles = false
+            BackIntent.CloseAnnotations -> showAnnotations = false
             BackIntent.CloseSearch -> viewModel.setSearchVisible(false)
             BackIntent.CloseDrawer -> scope.launch { drawerState.close() }
             BackIntent.LicensesToSettings -> {
@@ -752,6 +757,32 @@ fun MainScreen(
         }
     }
 
+    // A kept annotation's document the app can no longer open: the user picks its file again. The
+    // picker starts at the old address; the file picked opens for reading, and the annotations go
+    // with it if its address differs.
+    var pickAgainFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var readOnOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickAgainLauncher = rememberLauncherForActivityResult(
+        contract = remember { OpenAnyDocument { pickAgainFor?.let(Uri::parse) } },
+    ) { uri ->
+        val from = pickAgainFor
+        pickAgainFor = null
+        if (uri != null && from != null) {
+            annotationsUi?.movedTo(from, uri)
+            readOnOpen = uri.toString()
+            viewModel.openPickedFile(uri)
+            showAnnotations = false
+        }
+    }
+    // A document opened from the Annotations screen shows in Read mode, where its annotations are.
+    androidx.compose.runtime.LaunchedEffect(readOnOpen, currentDocument.value?.uri, fileLoadState.value) {
+        val wanted = readOnOpen ?: return@LaunchedEffect
+        if (currentDocument.value?.uri?.toString() == wanted && fileLoadState.value !is FileLoadState.Loading) {
+            viewModel.setMode(ViewMode.READER)
+            readOnOpen = null
+        }
+    }
+
     // Browse fallback picker. Uses OpenAnyDocument (no EXTRA_MIME_TYPES) so EVERY openable
     // file is selectable — OpenDocument's `arrayOf("*/*")` left non-Markdown files greyed on Samsung's
     // picker (it doesn't treat a literal "*/*" mime entry as "all"; S24+ UAT). Same read-only load.
@@ -886,6 +917,7 @@ fun MainScreen(
         overlayOpen = showSettings ||
             showLicenses ||
             showFiles ||
+            showAnnotations ||
             searchVisible.value ||
             drawerState.isOpen ||
             showCloseConfirm ||
@@ -895,7 +927,8 @@ fun MainScreen(
     )
     // One-time hints: at most one shows, and any touch anywhere marks it seen.
     val seenHints = viewModel.seenHints.collectAsStateWithLifecycle()
-    val documentCoveredForHint = showFiles || showSettings || showLicenses || searchVisible.value
+    val documentCoveredForHint =
+        showFiles || showAnnotations || showSettings || showLicenses || searchVisible.value
     // The answer to a tap on the greyed-out annotations button: shown until the next touch, never stored.
     var annotateHintAsked by remember { mutableStateOf(false) }
     val shownHint = if (annotateHintAsked) {
@@ -987,6 +1020,16 @@ fun MainScreen(
             }
             val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
                 { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
+            } else {
+                null
+            }
+            val openHint: (@Composable () -> Unit)? = if (shownHint == Hint.OPEN_LONG_PRESS) {
+                {
+                    HintPopup(
+                        stringResource(R.string.hint_open_long_press, stringResource(R.string.welcome_open)),
+                        dismissHint,
+                    )
+                }
             } else {
                 null
             }
@@ -1120,7 +1163,7 @@ fun MainScreen(
                     // Toolbar only when a file is open — the welcome screen has its own Open
                     // action, so toggle/save/close would be no-ops there. Files (M-162b), Settings and
                     // Licenses cover it.
-                    val documentCovered = showFiles || showSettings || showLicenses
+                    val documentCovered = showFiles || showAnnotations || showSettings || showLicenses
                     if (currentDocument.value != null && !documentCovered) {
                         if (!readingBarsOn) toolbar()
 
@@ -1305,6 +1348,20 @@ fun MainScreen(
                                 showSettings = true
                             },
                         )
+                    } else if (showAnnotations && annotationsUi != null) {
+                        annotationsUi.Screen(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            onOpen = { uri ->
+                                readOnOpen = uri
+                                viewModel.loadFile(Uri.parse(uri))
+                                showAnnotations = false
+                            },
+                            onPickAgain = { uri ->
+                                pickAgainFor = uri
+                                pickAgainLauncher.launch(Unit)
+                            },
+                            onBack = { showAnnotations = false },
+                        )
                     } else if (showFiles && notesFoldersViewModel != null) {
                         FilesRoute(
                             viewModel = notesFoldersViewModel,
@@ -1377,6 +1434,8 @@ fun MainScreen(
                                     onOpenSettings = { showSettings = true },
                                     tagline = launchTagline,
                                     vaultsHint = vaultsHint,
+                                    openHint = openHint,
+                                    onOpenAnnotations = { showAnnotations = true },
                                     showRatingCard = ratingCardVisible.value,
                                     onRatingNotNow = { prompts.dismissRatingCard() },
                                     onRatingRate = {

@@ -309,9 +309,7 @@
     <string name="welcome_open">Open</string>
     <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->
     <string name="welcome_new">New</string>
-    <!-- Label of a square button on the start screen: opens the file picker showing every file, for a Markdown file that the Open button's picker hides. Two short words at most; the square is small. -->
-    <string name="welcome_browse">Any file</string>
-    <!-- What TalkBack reads for the Browse square button: a clearer, longer name. Imperative verb phrase that contains the welcome_browse label word for word, so a user who says the visible label to Voice Access still finds the button. -->
+    <!-- The long-press action of the Open square on the start screen, as TalkBack names it: opens the file picker showing every file, for a Markdown file that the Open tap's picker hides. Imperative verb phrase. -->
     <string name="welcome_browse_description">Open any file</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
@@ -769,10 +767,7 @@
     <string name="settings_annotations_file_name">Annotation file name</string>
     <!-- Under that title. %1$s and %2$s are placeholders the user may type, shown literally ({name}, {datetime}); %3$s is the file extension (.md). -->
     <string name="settings_annotations_file_name_summary">%1$s is the annotated file\'s name, %2$s the date and time. The %3$s extension is added automatically.</string>
-    <!-- Settings card title: the list of files whose annotations are still stored in the app. -->
-    <string name="settings_annotations_kept">Kept annotations</string>
     <!-- Shown in that card when no file has stored annotations. -->
-    <string name="settings_annotations_none">None</string>
     <!-- First row of that list when it has two or more files: stands for all of them together. -->
     <string name="settings_annotations_all">All files</string>
     <!-- TalkBack label of the row Save button. %1$s is a file name, or the "All files" label. -->
@@ -798,4 +793,10 @@
     <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
     <!-- Hint under the Vaults square on the start screen, the first time it shows. Use the same word for vault as files_add_folder. -->
     <string name="hint_vaults">Add a folder of Markdown files as a vault to keep it one tap away</string>
+    <!-- Annotations screen with no annotations yet: how to make one. %1$s is the Annotate action of the text selection menu. Full sentence. -->
+    <string name="annotations_how_to">To make one, open a document in Read mode, select text and tap %1$s.</string>
+    <!-- Annotations screen: under the name of a document the app may no longer open. Tapping the row opens the file picker. -->
+    <string name="annotations_access_lost">Access lost. Tap to pick the file again</string>
+    <!-- One-time hint under the Open square of the start screen. %1$s is that square's label (welcome_open). -->
+    <string name="hint_open_long_press">Long-press %1$s to pick from every file, not only text</string>
 </resources>

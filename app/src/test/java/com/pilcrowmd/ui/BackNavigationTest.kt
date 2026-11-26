@@ -177,4 +177,15 @@ class BackNavigationTest {
         assertEquals(BackIntent.CloseSearch, resolveBackIntent(followed.copy(searchVisible = true)))
         assertEquals(BackIntent.None, resolveBackIntent(followed.copy(isSaving = true)))
     }
+
+    @Test
+    fun backClosesTheAnnotationsScreenBeforeAnythingUnderIt() {
+        val shown = root.copy(showAnnotations = true, hasDocument = true, showSettings = true)
+        assertEquals(BackIntent.CloseAnnotations, resolveBackIntent(shown))
+        assertEquals(
+            "control: without it, Back goes to what is under",
+            BackIntent.CloseSettings,
+            resolveBackIntent(shown.copy(showAnnotations = false)),
+        )
+    }
 }
