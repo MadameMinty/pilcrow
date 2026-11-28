@@ -450,9 +450,25 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         if (!loading) onCaretChanged?.invoke(selStart)
     }
 
+    // The layout's height before the outermost edit in progress; -1 with no layout yet.
+    private var heightBefore = -1
+
+    /**
+     * Draws every line again after an edit that changed the text's height. The platform draws the
+     * text in cached blocks of lines and moves the blocks below an edit only when the edit changes
+     * the number of lines: a line that becomes a heading, or stops being one, leaves the lines below
+     * drawn where they were until each is drawn again. Setting the shadow to what it is marks every
+     * block for drawing again; no other public call does.
+     */
+    private fun redrawBlocksIfMoved() {
+        val height = layout?.height ?: return
+        if (heightBefore >= 0 && height != heightBefore) setShadowLayer(shadowRadius, shadowDx, shadowDy, shadowColor)
+    }
+
     private inner class Watcher : TextWatcher {
         override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
             if (loading) return
+            if (watcherDepth == 0) heightBefore = layout?.height ?: -1
             pendingStart = start
             pendingBefore = s.subSequence(start, start + count).toString()
         }
@@ -476,7 +492,10 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             } finally {
                 watcherDepth--
             }
-            if (watcherDepth == 0) onFileTextChanged?.invoke(s.toString())
+            if (watcherDepth == 0) {
+                redrawBlocksIfMoved()
+                onFileTextChanged?.invoke(s.toString())
+            }
         }
     }
 
