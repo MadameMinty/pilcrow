@@ -1,14 +1,13 @@
 name: Feature request
-description: Suggest an idea or improvement for PilcrowMD.
+description: Suggest an idea or improvement for Hedera.
 title: "feat: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        v1 is intentionally focused on reading and editing Markdown beautifully and safely, offline.
-        Requests that respect that scope are easiest to land; see the
-        [roadmap](https://github.com/pilcrowmd/pilcrow/blob/main/README.md#roadmap).
+        Hedera is for referencing and annotating Markdown documents on the go, offline.
+        Ideas that serve that are the easiest to take up.
   - type: textarea
     id: problem
     attributes:

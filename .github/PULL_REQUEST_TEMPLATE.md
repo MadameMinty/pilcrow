@@ -1,5 +1,5 @@
 <!--
-This template is the maintainer workflow for PilcrowMD.
+This template is the maintainer workflow for Hedera.
 Outside code contributions are not accepted, at least for now – CONTRIBUTING.md is the
 canonical policy and explains how a change you care about can still reach the app.
 Keep diffs surgical: touch only what the change requires.

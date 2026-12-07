@@ -1,12 +1,12 @@
 name: Question
-description: Ask a question about using PilcrowMD.
+description: Ask a question about using Hedera.
 title: "question: "
 labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
-        Ask anything about using PilcrowMD. Please do not use this form for security issues;
+        Ask anything about using Hedera. Please do not use this form for security issues;
         follow [SECURITY.md](../../SECURITY.md) and report them privately instead.
   - type: textarea
     id: question
@@ -19,7 +19,7 @@ body:
     id: pilcrow-version
     attributes:
       label: App version
-      description: See the about/settings screen (e.g. 1.0.12). Leave blank if it does not matter.
-      placeholder: "1.0.12"
+      description: See Settings, About (e.g. 23.1.1). Leave blank if it does not matter.
+      placeholder: "23.1.1"
     validations:
       required: false
