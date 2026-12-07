@@ -64,6 +64,11 @@ internal fun parseTopLevelBlocks(markwon: Markwon, content: String): List<org.co
     return nodes
 }
 
+/** F51: marks the paragraphs of [nodes] to print indented, by the reader's rule; none when [on] is false. */
+internal fun PdfContentLayoutBuilder.indentParagraphsOf(nodes: List<org.commonmark.node.Node>, on: Boolean) {
+    paragraphs.indented = if (on) com.pilcrowmd.domain.markdown.FirstLineIndent.paragraphs(nodes) else emptySet()
+}
+
 /**
  * Top-level blocks for the active render mode: MARKDOWN parses as always; PLAIN builds
  * the verbatim chunk tree — no parser runs, so the exported PDF matches the plain preview.
@@ -145,6 +150,9 @@ internal class PdfContentLayoutBuilder(
             if (value != field) holderPool.clear()
             field = value
         }
+
+    /** F51: which paragraphs of the export start indented; none unless the exporter says so. */
+    internal val paragraphs = com.pilcrowmd.rendering.ParagraphState()
 
     /**
      * Test visibility: track the peak number of concurrently-live block views.
@@ -278,6 +286,7 @@ internal class PdfContentLayoutBuilder(
                     fontSet,
                     SearchHighlight(),
                     palette.page,
+                    paragraphs = paragraphs,
                 )
             }
         }
@@ -336,6 +345,7 @@ internal class PdfContentLayoutBuilder(
                     fontSet,
                     SearchHighlight(),
                     palette.page,
+                    paragraphs = paragraphs,
                 )
                 entry.bindHolder(
                     markwon,

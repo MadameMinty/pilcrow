@@ -34,9 +34,10 @@ class HybridEditTextTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    // With first-line indents (F51), so every comparison with a fresh box also checks the indents' reach.
     private fun editor(text: String): HybridEditText = HybridEditText(context).apply {
         layoutParams = ViewGroup.LayoutParams(WIDTH, ViewGroup.LayoutParams.WRAP_CONTENT)
-        look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.DEFAULT)
+        look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.DEFAULT, indentFirstLine = true)
         setFileText(text)
         measure(
             View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
@@ -220,6 +221,18 @@ class HybridEditTextTest {
         box.text!!.delete(0, 1)
         assertStyledAsFresh(box, "mending it")
         assertLaidOutAsFresh(box, "mending it")
+    }
+
+    @Test
+    fun `a heading made or unmade above blank lines changes the next paragraph's indent`() {
+        val box = editor("a\n\n\n\nb\n\nc\n")
+        box.typeAt(0, "# ")
+        assertStyledAsFresh(box, "making the first line a heading")
+        box.text!!.delete(0, 2)
+        assertStyledAsFresh(box, "making it a paragraph again")
+        val b = box.fileText().indexOf('b')
+        box.typeAt(b, "---\n\n")
+        assertStyledAsFresh(box, "a rule above b")
     }
 
     @Test

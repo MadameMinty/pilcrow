@@ -240,6 +240,8 @@
     <string name="settings_formatting_bar_summary">Przyciski pogrubienia, list i łączy nad klawiaturą</string>
     <string name="settings_wrap_code_lines">Zawijaj długie wiersze w blokach kodu</string>
     <string name="settings_wrap_code_lines_summary">W trybie czytania zawijaj zamiast przewijać w bok</string>
+    <string name="settings_indent_first_line">Wcięcie pierwszego wiersza</string>
+    <string name="settings_indent_first_line_summary">Zaczynaj akapity z wcięciem, jak w książce</string>
     <string name="settings_full_screen_reading">Czytanie na pełnym ekranie</string>
     <string name="settings_full_screen_reading_summary">Ukrywaj górny pasek i pasek nawigacji podczas czytania</string>
     <string name="settings_full_screen_hybrid">Tryb hybrydowy na pełnym ekranie</string>

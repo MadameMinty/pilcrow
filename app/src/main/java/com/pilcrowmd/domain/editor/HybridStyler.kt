@@ -67,6 +67,13 @@ enum class HybridStyle {
      * ends a block there, and the block's last line has no line spacing after it.
      */
     BLOCK_END,
+
+    /**
+     * The first line of a paragraph that starts indented, as the reader indents it (F51): not the
+     * first paragraph at the top or after a heading, a thematic break, front matter or an HTML line.
+     * Only when asked for ([HybridStyler.style]'s `indents`).
+     */
+    PARAGRAPH_START,
 }
 
 /**
@@ -131,8 +138,16 @@ object HybridStyler {
      * [StyleRun.fenceAfter] knows it. The line at [readFrom] is read as if no paragraph came before
      * it, so start a line or two early when the first styled line may be a setext underline.
      */
-    @Suppress("CyclomaticComplexMethod") // One loop over the lines, and the three things a line can be in.
-    fun style(text: CharSequence, from: Int, to: Int, readFrom: Int = 0, fenceAtReadFrom: OpenFence? = null): Styled {
+    // One loop over the lines, and the three things a line can be in; the reading place and the options.
+    @Suppress("CyclomaticComplexMethod", "LongParameterList")
+    fun style(
+        text: CharSequence,
+        from: Int,
+        to: Int,
+        readFrom: Int = 0,
+        fenceAtReadFrom: OpenFence? = null,
+        indents: Boolean = false,
+    ): Styled {
         val out = ArrayList<StyleRun>()
         val frontmatterEnd = frontMatterEnd(text)
         val lines = LineReader(text, readFrom)
@@ -165,6 +180,8 @@ object HybridStyler {
                 }
                 else -> {
                     val line = styleLine(text, start, end, emit, previous)
+                    val indented = indents && line === PARAGRAPH_LINE && startsIndented(text, start, frontmatterEnd)
+                    if (indented) emit?.add(StyleRun(start, end, HybridStyle.PARAGRAPH_START))
                     fence = line.opensFence
                     setApart = line.setApart
                     blank = line === BLANK_LINE
@@ -186,6 +203,43 @@ object HybridStyler {
         // A setext underline styles the line above it too; above the first styled line, that is not asked for.
         if (firstStyled > 0) out.removeAll { it.start < firstStyled }
         return Styled(out, fence)
+    }
+
+    /**
+     * Whether the paragraph line at [start] begins an indented paragraph: it starts the paragraph (a
+     * blank line or a closing fence above it) at the margin, is no HTML, and the last line with text above it is
+     * no heading, thematic break, setext underline, HTML line or front matter. Reads the lines above
+     * itself, so a caller that starts reading below them still gets the answer.
+     */
+    @Suppress("ReturnCount")
+    private fun startsIndented(text: CharSequence, start: Int, frontmatterEnd: Int): Boolean {
+        // At the margin: an indented line may continue a list item. Not an HTML line, which the reader keeps apart.
+        if (start == 0 || start <= frontmatterEnd || text[start] in " \t<") return false
+        var lineEnd = start - 1
+        var lineStart = lineStartBefore(text, lineEnd)
+        // Text right above: the same paragraph, or a list item or quote it continues; a fence it follows.
+        if (!text.subSequence(lineStart, lineEnd).isBlank()) {
+            return FENCE.containsMatchIn(text.subSequence(lineStart, lineEnd).trimStart())
+        }
+        while (text.subSequence(lineStart, lineEnd).isBlank()) {
+            if (lineStart == 0) return false
+            lineEnd = lineStart - 1
+            lineStart = lineStartBefore(text, lineEnd)
+        }
+        if (lineStart < frontmatterEnd) return false
+        val above = text.subSequence(lineStart, lineEnd).trim()
+        val sectionStart = ATX_HEADING.matches(above) ||
+            THEMATIC_BREAK.matches(above) ||
+            SETEXT_UNDERLINE.matches(above) ||
+            above.startsWith('<')
+        return !sectionStart
+    }
+
+    /** The start of the line whose end (its newline, or the text's end) is at [lineEnd]. */
+    private fun lineStartBefore(text: CharSequence, lineEnd: Int): Int {
+        var i = lineEnd
+        while (i > 0 && text[i - 1] != '\n') i--
+        return i
     }
 
     /** What a line was, as far as the next line's setext underline needs to know. */

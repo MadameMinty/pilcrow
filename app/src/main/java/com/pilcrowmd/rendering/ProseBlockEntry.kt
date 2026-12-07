@@ -6,6 +6,8 @@ package com.pilcrowmd.rendering
 import android.content.Context
 import android.text.Spannable
 import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.LeadingMarginSpan
 import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.markdown.CalloutBlock
 import com.pilcrowmd.domain.markdown.Details
+import com.pilcrowmd.domain.markdown.FirstLineIndent
 import com.pilcrowmd.domain.markdown.ReaderWords
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSet
@@ -28,6 +31,7 @@ import org.commonmark.node.Heading
 import org.commonmark.node.HtmlBlock
 import org.commonmark.node.Node
 import org.commonmark.node.Paragraph
+import kotlin.math.roundToInt
 
 /**
  * Default block entry for prose (headings, paragraphs, lists, blockquotes, rules, …) — every
@@ -49,8 +53,8 @@ class ProseBlockEntry(
     private val colorScheme: PilcrowColorScheme = DarkColorScheme,
     /** M-161: which `<details>` sections are open. Null (the PDF) draws every header open, untappable. */
     private val details: DetailsState? = null,
-    /** M-328: where a split paragraph's pieces meet. Null (the PDF keeps the paragraph whole) means no seams. */
-    private val seams: ParagraphSeamState? = null,
+    /** M-328: where a split paragraph's pieces meet; F51: which paragraphs start indented. Null: neither. */
+    private val paragraphs: ParagraphState? = null,
 ) : MarkwonAdapter.Entry<Node, ProseBlockEntry.Holder>() {
 
     private val headerStyle by lazy {
@@ -132,6 +136,7 @@ class ProseBlockEntry(
             } else {
                 val rendered = tintFootnoteMarkers(markwon.render(node), colorScheme.footnoteMarker.toArgb())
                 addTaskToggles(rendered)
+                if (paragraphs?.indented?.contains(node) == true) indentFirstLine(rendered, holder.textView.textSize)
                 if (callout != null) CalloutStyle.decorateTitles(context, rendered, colorScheme, fontScale)
                 markwon.setParsedMarkdown(holder.textView, rendered)
             }
@@ -169,7 +174,20 @@ class ProseBlockEntry(
         return if (natural > 0f) PilcrowTypography.HEADING_LINE_HEIGHT / natural else 1f
     }
 
-    private fun continuesPrevious(node: Paragraph) = seams?.seams?.continuesPrevious(node) == true
+    /**
+     * F51: the first line of [rendered] starts [FirstLineIndent.EMS] text sizes in, on the side the
+     * text starts from (the right, for right-to-left text). Only the first line: a hard line break
+     * starts a new platform paragraph, which the span stops short of.
+     */
+    private fun indentFirstLine(rendered: CharSequence, textSizePx: Float) {
+        val spannable = rendered as? Spannable ?: return
+        val firstBreak = rendered.indexOf('\n')
+        val end = if (firstBreak < 0) rendered.length else firstBreak + 1
+        val px = (textSizePx * FirstLineIndent.EMS).roundToInt()
+        spannable.setSpan(LeadingMarginSpan.Standard(px, 0), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun continuesPrevious(node: Paragraph) = paragraphs?.seams?.continuesPrevious(node) == true
 
     /**
      * M-328 (docs/proposals/m328-reader-big-content.md): a paragraph's top and bottom padding in px.
@@ -179,7 +197,7 @@ class ProseBlockEntry(
      */
     private fun paragraphPadding(tv: TextView, node: Paragraph, gap: Int): Pair<Int, Int> {
         val continuesPrevious = continuesPrevious(node)
-        val continuesNext = seams?.seams?.continuesNext(node) == true
+        val continuesNext = paragraphs?.seams?.continuesNext(node) == true
         val seamBottom =
             seamBottomPadding(tv.paint.fontMetricsInt, tv.lineSpacingMultiplier, continuesPrevious, continuesNext)
         return (if (continuesPrevious) 0 else gap) to seamBottom + (if (continuesNext) 0 else gap)

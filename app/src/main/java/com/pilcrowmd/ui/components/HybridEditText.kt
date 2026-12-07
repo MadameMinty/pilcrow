@@ -22,6 +22,7 @@ import android.text.TextPaint
 import android.text.TextWatcher
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.LeadingMarginSpan
 import android.text.style.LineBackgroundSpan
 import android.text.style.LineHeightSpan
 import android.text.style.MetricAffectingSpan
@@ -42,6 +43,7 @@ import com.pilcrowmd.domain.editor.HybridStyler
 import com.pilcrowmd.domain.editor.OpenFence
 import com.pilcrowmd.domain.editor.StyleRun
 import com.pilcrowmd.domain.editor.TextHistory
+import com.pilcrowmd.domain.markdown.FirstLineIndent
 import com.pilcrowmd.domain.markdown.FormatAction
 import com.pilcrowmd.domain.markdown.ListContinuation
 import com.pilcrowmd.domain.markdown.MarkdownFormatting
@@ -99,6 +101,8 @@ class HybridLook(
     val headingScale: FloatArray,
     /** The reader's spacing, in the box's terms. */
     val spacing: HybridSpacing,
+    /** F51: a paragraph's first line indented, as the reader indents it. */
+    val indentFirstLine: Boolean = false,
 )
 
 /**
@@ -229,7 +233,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val look = look
         val spans = ArrayList<SpanAt>()
         if (look != null) {
-            val runs = HybridStyler.style(plain, 0, plain.length).runs
+            val runs = HybridStyler.style(plain, 0, plain.length, indents = look.indentFirstLine).runs
             runs.forEach { spansOf(plain, it, look) { span, start, end -> spans.add(SpanAt(span, start, end)) } }
         }
         loading = true
@@ -545,15 +549,10 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         styledLength = length
         // Only an edit on the first line, or of the front matter, changes what the first line is.
         if (lineFrom == 0) placeFirstBlock(plain, frontMatterNow)
-        // A line of only = or - makes the line above it a heading, and reads by that line: while the
-        // last styled line is one, or the next is (it styles the last), the next is styled too.
-        while (lineTo < length) {
-            val nextEnd = plain.indexOf('\n', lineTo + 1).let { if (it < 0) length else it }
-            val chained = underlineLike(plain, lineStartOf(plain, lineTo), lineTo) ||
-                underlineLike(plain, lineTo + 1, nextEnd)
-            if (!chained) break
-            lineTo = nextEnd
-        }
+        lineTo = throughUnderlines(plain, lineTo)
+        // F51: a paragraph's indent reads the last line with text above it, past any blank lines; that
+        // paragraph's first line may in turn be a heading by an underline below it.
+        if (look.indentFirstLine) lineTo = throughUnderlines(plain, throughNextTextLine(plain, lineTo))
         // From the line above the first styled one, which says whether that one is a setext underline;
         // and further up while the line read first could be an underline itself.
         var readFrom = lineFrom
@@ -565,7 +564,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
         val fenceBefore = if (readFrom == 0) null else fenceAfterLineEndingAt(s, readFrom - 1)
         // The fence the last styled line left open before the edit, by its span.
         val fenceWas = if (lineTo < length) fenceAfterLineEndingAt(s, lineTo) else null
-        val styled = HybridStyler.style(plain, lineFrom, lineTo, readFrom, fenceBefore)
+        val styled = HybridStyler.style(plain, lineFrom, lineTo, readFrom, fenceBefore, look.indentFirstLine)
         // A fence opened or closed: every line below reads differently.
         val fenceMoved = lineTo < length && styled.fenceAtEnd != fenceWas
         if (fenceMoved || !replaceStyles(s, plain, lineFrom, lineTo, styled.runs, look)) {
@@ -633,6 +632,34 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             }
         }
         return marks > 0
+    }
+
+    /**
+     * [lineEnd], or further down: a line of only = or - makes the line above it a heading, and reads
+     * by that line, so while the line ending there is one, or the next is (it styles the one before),
+     * the next line is styled too.
+     */
+    private fun throughUnderlines(s: CharSequence, lineEnd: Int): Int {
+        var end = lineEnd
+        while (end < s.length) {
+            val nextEnd = s.indexOf('\n', end + 1).let { if (it < 0) s.length else it }
+            val chained = underlineLike(s, lineStartOf(s, end), end) || underlineLike(s, end + 1, nextEnd)
+            if (!chained) break
+            end = nextEnd
+        }
+        return end
+    }
+
+    /** The end of the first line with text after the line ending at [lineEnd], past blank lines, or the text's end. */
+    private fun throughNextTextLine(s: CharSequence, lineEnd: Int): Int {
+        var end = lineEnd
+        while (end < s.length) {
+            val next = s.indexOf('\n', end + 1).let { if (it < 0) s.length else it }
+            val blank = s.subSequence(end + 1, next).isBlank()
+            end = next
+            if (!blank) break
+        }
+        return end
     }
 
     /** The end of the line after the one holding [offset], or the text's end. */
@@ -711,6 +738,7 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             HybridStyle.LINK_URL -> set(HybridColorSpan(c.url.toArgb()))
             HybridStyle.BLANK -> set(HybridBlankLineSpan(look.spacing, run.level))
             HybridStyle.BLOCK_END -> set(HybridBlockEndSpan(look.spacing))
+            HybridStyle.PARAGRAPH_START -> set(HybridIndentSpan(this))
         }
     }
 
@@ -956,6 +984,35 @@ private class HybridBlockEndSpan(private val spacing: HybridSpacing) :
         fm.descent = fm.ascent + (natural / spacing.multiplier).roundToInt()
         fm.bottom = fm.descent
     }
+}
+
+/**
+ * F51: a paragraph's first line [FirstLineIndent.EMS] text sizes in, on the side the text starts
+ * from, as the reader indents it. Read from [box] when laid out, so a pinch moves it with the text.
+ */
+private class HybridIndentSpan(private val box: android.widget.TextView) :
+    LeadingMarginSpan,
+    HybridSpan {
+    override val look: Any get() = FirstLineIndent.EMS
+
+    override fun getLeadingMargin(first: Boolean): Int =
+        if (first) (box.textSize * FirstLineIndent.EMS).roundToInt() else 0
+
+    @Suppress("LongParameterList") // LeadingMarginSpan's signature
+    override fun drawLeadingMargin(
+        canvas: Canvas,
+        paint: Paint,
+        x: Int,
+        dir: Int,
+        top: Int,
+        baseline: Int,
+        bottom: Int,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        first: Boolean,
+        layout: Layout,
+    ) = Unit
 }
 
 /** A typeface, the whole typeface: `TypefaceSpan(Typeface)` needs API 28 and minSdk is 26. */

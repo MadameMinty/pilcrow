@@ -141,18 +141,21 @@ class PdfExporter(
      * @param fontScale Font scale multiplier
      * @return List of (top, bottom) Y-bounds in pixels for each top-level block
      */
+    @Suppress("LongParameterList") // The document, its mode, the export's colours and fonts, and the indent.
     internal fun measureBlockBounds(
         content: String,
         fontScale: Float = 1.0f,
         renderMode: com.pilcrowmd.domain.model.RenderMode = com.pilcrowmd.domain.model.RenderMode.MARKDOWN,
         palette: PdfPalette = PdfPalette.PRINT,
         fontSet: FontSet = FontSets.DEFAULT,
+        indentFirstLine: Boolean = false,
     ): List<Pair<Int, Int>> = runCatching {
         layoutBuilder.palette = palette
         layoutBuilder.fontSet = fontSet
         val pageContentWidthPx = (ptToPx(PAGE_CONTENT_WIDTH_PT.toFloat()) / PRINT_SCALE).toInt()
         val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code, fontSet)
         val nodes = topLevelBlocksForMode(markwon, content, renderMode)
+        layoutBuilder.indentParagraphsOf(nodes, indentFirstLine)
         layoutBuilder.measureBlockBounds(markwon, nodes, pageContentWidthPx, fontScale)
     }.also {
         layoutBuilder.diagrams.clear()
@@ -187,6 +190,7 @@ class PdfExporter(
         palette: PdfPalette = PdfPalette.PRINT,
         noteUri: android.net.Uri? = null,
         fontSet: FontSet = FontSets.DEFAULT,
+        indentFirstLine: Boolean = false,
     ): PdfDocument = runCatching {
         exportNoteUri = noteUri
         layoutBuilder.palette = palette
@@ -206,6 +210,7 @@ class PdfExporter(
         // read-only render, so it is idempotent and heights stay deterministic across passes.
         val markwon = markwonRenderer.printMarkwonFor(fontScale, palette.code, fontSet)
         val nodes = topLevelBlocksForMode(markwon, content, renderMode)
+        layoutBuilder.indentParagraphsOf(nodes, indentFirstLine)
 
         // Pass 1: Compute block bounds (streaming, O(1) live views)
         val blockBounds =
@@ -378,6 +383,7 @@ class PdfExporter(
         theme: ThemeMode = ThemeMode.DARK,
         noteUri: android.net.Uri? = null,
         fontSet: FontSet = FontSets.DEFAULT,
+        indentFirstLine: Boolean = false,
     ) {
         layoutBuilder.resetPeakLiveBlockViews()
         val pdfDocument = paginateAndRenderStreaming(
@@ -387,6 +393,7 @@ class PdfExporter(
             PdfPalette.of(colors, theme),
             noteUri,
             fontSet,
+            indentFirstLine,
         )
         try {
             writePdfToUri(pdfDocument, uri, context.contentResolver)

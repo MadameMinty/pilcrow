@@ -78,10 +78,14 @@ fun HybridEditor(
     openFile: OpenFileLine? = null,
     // A pinch ended on a new Reading text size (as the reader's pinch does).
     onFontScaleChange: (Float) -> Unit = {},
+    // F51: a paragraph's first line indented, as in Read mode.
+    indentFirstLine: Boolean = false,
 ) {
     val context = LocalContext.current
     val c = mdColors()
-    val look = remember(fontSet, themeMode, c) { hybridLook(context, c, themeMode, fontSet) }
+    val look = remember(fontSet, themeMode, c, indentFirstLine) {
+        hybridLook(context, c, themeMode, fontSet, indentFirstLine)
+    }
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
     val currentOnFontScaleChange by rememberUpdatedState(onFontScaleChange)
@@ -196,7 +200,13 @@ internal fun configureHybridBox(editor: HybridEditText, context: Context, c: Pil
 internal fun hybridTopPaddingPx(density: Float): Int = (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt()
 
 /** The typefaces and colours Hybrid draws with, from the reader's font set and the active scheme. */
-internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: ThemeMode, fontSet: FontSet): HybridLook {
+internal fun hybridLook(
+    context: Context,
+    c: PilcrowColorScheme,
+    themeMode: ThemeMode,
+    fontSet: FontSet,
+    indentFirstLine: Boolean = false,
+): HybridLook {
     val reading = fontSet.readingTypeface(context) ?: Typeface.SERIF
     val density = context.resources.displayMetrics.density
     // The reading face's own line height and bottom, per px of text size.
@@ -237,5 +247,6 @@ internal fun hybridLook(context: Context, c: PilcrowColorScheme, themeMode: Them
         monoFeatures = fontSet.codeFeatures,
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
         spacing = spacing,
+        indentFirstLine = indentFirstLine,
     )
 }

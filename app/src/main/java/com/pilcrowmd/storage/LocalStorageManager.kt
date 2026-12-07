@@ -136,6 +136,7 @@ class LocalStorageManager(
     private val customCodeFontKey = stringPreferencesKey("custom_code_font")
     private val appContext = context.applicationContext
     private val wrapCodeLinesKey = booleanPreferencesKey("wrap_code_lines")
+    private val indentFirstLineKey = booleanPreferencesKey("indent_first_line")
     private val fullScreenReadingKey = booleanPreferencesKey("full_screen_reading")
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
@@ -255,6 +256,10 @@ class LocalStorageManager(
 
     override val wrapCodeLines: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[wrapCodeLinesKey] ?: false // Default: OFF — long lines side-scroll (M-134)
+    }.distinctUntilChanged()
+
+    override val indentFirstLine: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[indentFirstLineKey] ?: true
     }.distinctUntilChanged()
 
     override val fullScreenReading: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -419,6 +424,10 @@ class LocalStorageManager(
 
     override suspend fun setWrapCodeLines(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[wrapCodeLinesKey] = enabled }
+    }
+
+    override suspend fun setIndentFirstLine(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[indentFirstLineKey] = enabled }
     }
 
     override suspend fun setFullScreenReading(enabled: Boolean) {
