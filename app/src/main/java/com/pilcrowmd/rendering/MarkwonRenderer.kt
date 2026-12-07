@@ -24,7 +24,6 @@ import com.pilcrowmd.ui.theme.PrintCodeColorScheme
 import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
 import io.noties.markwon.RenderProps
-import io.noties.markwon.core.CorePlugin
 import io.noties.markwon.ext.latex.JLatexMathBlock
 import io.noties.markwon.ext.latex.JLatexMathNode
 import io.noties.markwon.ext.latex.JLatexMathPlugin
@@ -448,11 +447,10 @@ internal fun buildPilcrowMarkwon(
         (PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * density * mathScale)
     }
 
+    // Markwon.builder holds CorePlugin already: a second copy draws the text while the first gets its listeners.
     val builder = Markwon.builder(context)
         // NEW-11: FIRST, so its post-processor sees the tree before any recursive one (task lists) does.
         .usePlugin(NestingLimitPlugin())
-        // Core markdown parsing (CommonMark)
-        .usePlugin(CorePlugin.create())
         // M-159 / M-173: "#heading" links jump in the reader; no link tap can leave the app wrongly or crash it.
         .usePlugin(ReaderLinkResolverPlugin())
         // M-119: CorePlugin's ListItem visitor MUTATES the parsed tree as it renders, advancing
