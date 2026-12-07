@@ -1,10 +1,10 @@
 # LICENSES.md – Third-Party License Inventory
 
-**App:** Pilcrow · **Module:** `:app` · **Variant analyzed:** `release` (the shipped APK)  
+**App:** Hedera · **Module:** `:app` · **Variant analyzed:** `release` (the shipped APK)  
 **Generated:** 2026-06-12 · **Tooling:** `com.jaredsburrows.license` v0.9.8 (`./gradlew :app:licenseReleaseReport`) + manual inventory of fonts and vendored source.  
 **Machine report source of truth:** `app/build/reports/licenses/licenseReleaseReport.{json,csv}`
 
-> **Scope & disclaimer.** This is a *factual inventory classified by declared license*, not a legal opinion. Pilcrow is distributed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. This document records each bundled dependency's license and confirms it is compatible with distributing the app as a **combined work under GPL-3.0-or-later**. Tiers indicate that compatibility.
+> **Scope & disclaimer.** This is a *factual inventory classified by declared license*, not a legal opinion. Hedera is distributed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. This document records each bundled dependency's license and confirms it is compatible with distributing the app as a **combined work under GPL-3.0-or-later**. Tiers indicate that compatibility.
 
 **Tier legend (compatibility with a GPL-3.0-or-later combined work):**
 - **PERMISSIVE** (MIT/Apache-2.0/BSD/ISC/OFL/zlib/CC0/TextMate Bundle License) → GPL-3.0-compatible; combines freely.
@@ -29,13 +29,13 @@ Plus, from manual inventory (not visible to the Gradle plugin): **6 bundled font
 
 ### Compatibility notes
 
-Because Pilcrow itself is GPL-3.0-or-later, copyleft dependencies are *aligned with* – not in tension with – the project license. The non-permissive licenses below are each confirmed compatible with the combined work:
+Because Hedera itself is GPL-3.0-or-later, copyleft dependencies are *aligned with* – not in tension with – the project license. The non-permissive licenses below are each confirmed compatible with the combined work:
 
 **GPLv2 with Classpath Exception – 1:**
-- ✅ **`ru.noties:jlatexmath-android:0.2.0`** – Declared **GPL-2.0** in its POM, but the upstream source ships under **GPLv2 *with* Classpath Exception**. The Classpath Exception removes the linking restriction, so the library combines freely into Pilcrow's GPL-3.0-or-later work. The exception text is bundled in the app at `licenses/JLaTeXMath-GPLv2-Classpath-Exception.txt` and shown in the in-app Open-source Licenses screen. See §2 and §4a.
+- ✅ **`ru.noties:jlatexmath-android:0.2.0`** – Declared **GPL-2.0** in its POM, but the upstream source ships under **GPLv2 *with* Classpath Exception**. The Classpath Exception removes the linking restriction, so the library combines freely into Hedera's GPL-3.0-or-later work. The exception text is bundled in the app at `licenses/JLaTeXMath-GPLv2-Classpath-Exception.txt` and shown in the in-app Open-source Licenses screen. See §2 and §4a.
 
 **WEAK COPYLEFT – 3:**
-- 🟡 **`io.github.rosemoe:editor:0.24.5`** – **LGPL-2.1** (Sora Editor core). LGPL-2.1 is GPL-compatible and explicitly permits combination into a GPL-licensed work. Because Pilcrow ships as open source under GPL-3.0-or-later with its corresponding source available, LGPL §6's relink provision is satisfied by construction (users have the source and the published dependency coordinate/version, and can rebuild with a substituted editor). Used as an unmodified binary artifact, with LGPL-2.1 attribution and license text retained.
+- 🟡 **`io.github.rosemoe:editor:0.24.5`** – **LGPL-2.1** (Sora Editor core). LGPL-2.1 is GPL-compatible and explicitly permits combination into a GPL-licensed work. Because Hedera ships as open source under GPL-3.0-or-later with its corresponding source available, LGPL §6's relink provision is satisfied by construction (users have the source and the published dependency coordinate/version, and can rebuild with a substituted editor). Used as an unmodified binary artifact, with LGPL-2.1 attribution and license text retained.
 - 🟡 **`io.github.rosemoe:language-textmate:0.24.5`** – **EPL-2.0** (Eclipse TM4E code). The POM says LGPL-2.1, but the source files are EPL-2.0. Covered by the additional permission in `LICENSE-EXCEPTION`.
 - 🟡 **`org.eclipse.jdt:org.eclipse.jdt.annotation:2.4.100`** – **EPL-2.0**, transitive compile-time nullness annotations (via Sora). Covered by the additional permission in `LICENSE-EXCEPTION`; used unmodified with its notice retained.
 
@@ -50,13 +50,13 @@ Because Pilcrow itself is GPL-3.0-or-later, copyleft dependencies are *aligned w
 - **How it enters the build:** transitive dependency of `io.noties.markwon:ext-latex:4.6.2` (LaTeX math rendering – native, no WebView).
 - **POM metadata (the shipped 0.2.0 artifact, from the Gradle cache):** `<name>GNU General Public License, version 2</name>` – no exception recorded.
 - **Upstream reality:** the `noties/jlatexmath-android` `pom.xml` (android branch) and the underlying `opencollab/jlatexmath` declare **"GPLv2 with Classpath Exception"**. The Classpath Exception explicitly allows linking the library into an independent work.
-- **Handling:** The Classpath Exception is documented verbatim in `licenses/JLaTeXMath-GPLv2-Classpath-Exception.txt`, bundled in the APK, and surfaced in the in-app Open-source Licenses screen when the user views the jlatexmath license text. The exception permits linking into Pilcrow's GPL-3.0-or-later combined work; modifications to JLaTeXMath itself remain under its own terms.
+- **Handling:** The Classpath Exception is documented verbatim in `licenses/JLaTeXMath-GPLv2-Classpath-Exception.txt`, bundled in the APK, and surfaced in the in-app Open-source Licenses screen when the user views the jlatexmath license text. The exception permits linking into Hedera's GPL-3.0-or-later combined work; modifications to JLaTeXMath itself remain under its own terms.
 - **Bundled fonts:** the AAR ships math fonts under `assets/org/scilab/forge/jlatexmath/fonts/licences/`: `Knuth_License.txt`, `License_for_dsrom.txt`, `OFL.txt` (and, per upstream docs, some Greek glyphs are GPLv2). These ship inside the APK and carry their own (mostly permissive) terms.
 
 ### 🟡 Sora Editor – `io.github.rosemoe:editor` (LGPL-2.1)
 
 - **How it enters the build:** declared directly as the chosen native code-editor engine (the `:language-textmate` module is EPL-2.0, see next entry). Consumed as **unmodified binary Maven artifacts** via `editor-bom:0.24.5`.
-- **GPL compatibility:** LGPL-2.1 is compatible with the GPL and may be combined into a GPL-licensed work. Since Pilcrow is distributed as open source under GPL-3.0-or-later with corresponding source available, the LGPL §6 relink obligation is inherently met – users have the full source plus the exact dependency coordinate/version and can rebuild the app with their own editor build.
+- **GPL compatibility:** LGPL-2.1 is compatible with the GPL and may be combined into a GPL-licensed work. Since Hedera is distributed as open source under GPL-3.0-or-later with corresponding source available, the LGPL §6 relink obligation is inherently met – users have the full source plus the exact dependency coordinate/version and can rebuild the app with their own editor build.
 - **Compliance:** used unmodified, kept as a separate `.aar` dependency at a published coordinate/version, with LGPL-2.1 license text + attribution included (and shown in-app).
 
 ### 🟡 `io.github.rosemoe:language-textmate:0.24.5` (EPL-2.0)

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report something that is broken or behaving incorrectly in PilcrowMD.
+description: Report something that is broken or behaving incorrectly in Hedera.
 title: "bug: "
 labels: ["bug"]
 body:
@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: A clear description of the bug and what you expected to happen instead.
-      placeholder: When I open a file with…, PilcrowMD…
+      placeholder: When I open a file with…, Hedera…
     validations:
       required: true
   - type: textarea
@@ -38,9 +38,9 @@ body:
   - type: input
     id: pilcrow-version
     attributes:
-      label: PilcrowMD version
-      description: See the about/settings screen (e.g. 1.0.0).
-      placeholder: "1.0.0"
+      label: Hedera version
+      description: See Settings, About (e.g. 23.1.1).
+      placeholder: "23.1.1"
     validations:
       required: true
   - type: input
