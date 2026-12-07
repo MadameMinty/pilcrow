@@ -243,6 +243,7 @@ fun MainScreen(
         )
     }
     val wrapCodeLines = viewModel.wrapCodeLines.collectAsStateWithLifecycle()
+    val indentFirstLine = viewModel.indentFirstLine.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
     // Theme mode (Dark/Light)
     val systemDark = isSystemInDarkTheme()
@@ -1306,6 +1307,8 @@ fun MainScreen(
                             onOpeningModeSelected = { viewModel.setOpeningMode(it) },
                             wrapCodeLines = wrapCodeLines.value,
                             onWrapCodeLinesChanged = { viewModel.setWrapCodeLines(it) },
+                            indentFirstLine = indentFirstLine.value,
+                            onIndentFirstLineChanged = { viewModel.setIndentFirstLine(it) },
                             formattingBarEnabled = formattingBarEnabled.value,
                             onFormattingBarChanged = { viewModel.setFormattingBarEnabled(it) },
                             fullScreenReading = fullScreenReading.value,
@@ -1467,6 +1470,7 @@ fun MainScreen(
                                             fontSet = fontSet,
                                             mermaidRenderer = mermaidRenderer,
                                             wrapCodeLines = wrapCodeLines.value,
+                                            indentFirstLine = indentFirstLine.value,
                                             scrollPosition = previewScroll.value,
                                             onScrollChanged = { position ->
                                                 viewModel.updatePreviewScroll(position)
@@ -1603,6 +1607,7 @@ fun MainScreen(
                                                 undoRedo = undoRedo.value,
                                                 formattingBarEnabled = formattingBarEnabled.value,
                                                 onFontScaleChange = { viewModel.setPreviewFontScale(it) },
+                                                indentFirstLine = indentFirstLine.value,
                                                 openFile = openFileLine(
                                                     currentDocument.value?.displayName.orEmpty(),
                                                     currentDocument.value?.uri,

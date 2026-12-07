@@ -58,6 +58,8 @@ class SettingsSwitchRowAccessibilityTest {
                         onLineNumbersChanged = { toggled[LINE_NUMBERS] = it },
                         wrapCodeLines = false,
                         onWrapCodeLinesChanged = { toggled[WRAP] = it },
+                        indentFirstLine = true,
+                        onIndentFirstLineChanged = { toggled[INDENT] = it },
                         formattingBarEnabled = true,
                         onFormattingBarChanged = { toggled[FORMATTING_BAR] = it },
                         fullScreenReading = false,
@@ -121,6 +123,9 @@ class SettingsSwitchRowAccessibilityTest {
     fun wrapCodeLinesRowIsOneLabelledSwitch() = assertRowToggles(WRAP, WRAP, expected = true)
 
     @Test
+    fun indentFirstLineRowIsOneLabelledSwitch() = assertRowToggles(INDENT, INDENT, expected = false)
+
+    @Test
     fun formattingBarRowIsOneLabelledSwitch() = assertRowToggles(FORMATTING_BAR, FORMATTING_BAR, expected = false)
 
     @Test
@@ -130,7 +135,7 @@ class SettingsSwitchRowAccessibilityTest {
     fun noToggleableNodeLacksALabel() {
         show()
         val nodes = composeRule.onAllNodes(isToggleable()).fetchSemanticsNodes()
-        assertEquals("one toggleable node per switch setting", 7, nodes.size)
+        assertEquals("one toggleable node per switch setting", 8, nodes.size)
         nodes.forEach { node ->
             val label = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
             assertTrue("toggleable node ${node.id} has no label", label.isNotBlank())
@@ -140,6 +145,7 @@ class SettingsSwitchRowAccessibilityTest {
     private companion object {
         const val LINE_NUMBERS = "Line numbers"
         const val WRAP = "Wrap long lines in code blocks"
+        const val INDENT = "Indent first line"
         const val FORMATTING_BAR = "Show formatting bar"
         const val FULL_SCREEN = "Reading mode"
         const val FULL_SCREEN_HYBRID = "Hybrid mode"

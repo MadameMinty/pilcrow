@@ -71,8 +71,9 @@ object RecyclerAdapterEntries {
      * @param codeHighlighting Colours bash/TypeScript/Rust/Ruby blocks (M-136); null leaves them plain
      * @param mermaid Draws ```mermaid blocks on the device (M-70). Null draws none: every diagram shows
      *   its source with the caption, as when a render fails. The reader always passes one.
-     * @param seams Where the pieces of a split paragraph meet (M-328), so they draw with no gap; null
-     *   draws every paragraph with its usual gap (the PDF keeps the paragraph whole)
+     * @param paragraphs Where the pieces of a split paragraph meet (M-328), so they draw with no gap,
+     *   and which paragraphs start indented (F51); null draws every paragraph with its usual gap and
+     *   no indent
      * @param words What a `<details>` without a `<summary>` paints. The reader passes the renderer's, so
      *   the headers match the callout titles and what search finds; English is for tests.
      * @return MarkwonAdapter ready to be set on a RecyclerView
@@ -89,7 +90,7 @@ object RecyclerAdapterEntries {
         details: DetailsState? = null,
         codeHighlighting: CodeHighlighting? = null,
         mermaid: MermaidDiagrams? = null,
-        seams: ParagraphSeamState? = null,
+        paragraphs: ParagraphState? = null,
         words: ReaderWords = ReaderWords.ENGLISH,
     ): MarkwonAdapter {
         fun <N : org.commonmark.node.Node, H : MarkwonAdapter.Holder> hideable(entry: MarkwonAdapter.Entry<N, H>) =
@@ -113,7 +114,9 @@ object RecyclerAdapterEntries {
         // paragraphs, lists, blockquotes etc. match the reading design — NOT the unstyled SimpleEntry default.
         // The prose entry also applies search highlights at bind time.
         val adapter = MarkwonAdapter.builder(
-            hideable(ProseBlockEntry(context, words, fontScale, fontSet, searchHighlight, colorScheme, details, seams)),
+            hideable(
+                ProseBlockEntry(context, words, fontScale, fontSet, searchHighlight, colorScheme, details, paragraphs),
+            ),
         )
             // Register custom entry for YAML frontmatter
             // Must come before generic FencedCodeBlockEntry so "yaml" blocks route here first

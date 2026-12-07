@@ -533,6 +533,10 @@ constructor(
     val wrapCodeLines: StateFlow<Boolean> = storage.wrapCodeLines
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    // F51: the first line of a paragraph indented, in Read, Hybrid and the PDF (default on).
+    val indentFirstLine: StateFlow<Boolean> = storage.indentFirstLine
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     // Editor formatting bar above the keyboard (default on, M-217).
     val formattingBarEnabled: StateFlow<Boolean> = storage.formattingBarEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -2494,6 +2498,10 @@ constructor(
         viewModelScope.launch { storage.setCodeSlashedZero(enabled) }
     }
 
+    fun setIndentFirstLine(enabled: Boolean) {
+        viewModelScope.launch { storage.setIndentFirstLine(enabled) }
+    }
+
     fun setWrapCodeLines(enabled: Boolean) {
         viewModelScope.launch { storage.setWrapCodeLines(enabled) }
     }
@@ -2668,6 +2676,7 @@ constructor(
                         storage.customFont(FontKind.READING).first(),
                         storage.customFont(FontKind.CODE).first(),
                     ),
+                    storage.indentFirstLine.first(),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()

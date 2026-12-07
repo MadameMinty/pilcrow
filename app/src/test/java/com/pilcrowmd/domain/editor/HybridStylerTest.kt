@@ -329,4 +329,37 @@ class HybridStylerTest {
         assertEquals(OpenFence('`', 3), HybridStyler.style(text, 0, text.indexOf("code")).fenceAtEnd)
         assertEquals(null, HybridStyler.style(text, 0, text.length).fenceAtEnd)
     }
+
+    /** The first words of the lines [HybridStyler] marks as indented paragraph starts. */
+    private fun indented(text: String, from: Int = 0, to: Int = text.length, readFrom: Int = 0): List<String> =
+        HybridStyler.style(text, from, to, readFrom, indents = true).runs
+            .filter { it.style == HybridStyle.PARAGRAPH_START }
+            .map { text.substring(it.start, it.end).substringBefore(' ') }
+
+    @Test
+    fun `indents follow the reader's rule`() {
+        val text = "---\nk: v\n---\n\na1\n\na2 more\nstill a2\n\n# H\n\nb1\n\n- item\n\nb2\n\n***\n\nc1\n\n" +
+            "```\ncode\n```\nc2\n\nSetext\n===\n\nd1\n\n<div>\n\nd2\n\n  e\n\n> q\n\nf\n"
+        assertEquals(listOf("a2", "b2", "c2", "f"), indented(text))
+    }
+
+    @Test
+    fun `no indents unless asked for`() {
+        val starts = HybridStyler.runs("a\n\nb").filter { it.style == HybridStyle.PARAGRAPH_START }
+        assertEquals(emptyList<StyleRun>(), starts)
+    }
+
+    @Test
+    fun `a line styled on its own reads the lines above it for its indent`() {
+        val text = "# H\n\n\nb1\n\nb2\n"
+        val b1 = text.indexOf("b1")
+        val b2 = text.indexOf("b2")
+        assertEquals(emptyList<String>(), indented(text, b1, b1, readFrom = b1))
+        assertEquals(listOf("b2"), indented(text, b2, b2, readFrom = b2))
+    }
+
+    @Test
+    fun `a paragraph's first line that a setext underline makes a heading is not indented`() {
+        assertEquals(emptyList<String>(), indented("a\n\nTitle\n===\n"))
+    }
 }

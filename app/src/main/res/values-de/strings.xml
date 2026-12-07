@@ -226,6 +226,8 @@
     <string name="settings_formatting_bar_summary">Schaltflächen für Fett, Listen und Links über der Tastatur</string>
     <string name="settings_wrap_code_lines">Lange Codezeilen umbrechen</string>
     <string name="settings_wrap_code_lines_summary">Im Lesemodus umbrechen statt seitlich scrollen</string>
+    <string name="settings_indent_first_line">Erste Zeile einrücken</string>
+    <string name="settings_indent_first_line_summary">Absätze leicht eingerückt beginnen, wie in einem Buch</string>
     <string name="settings_full_screen_reading">Vollbild-Lesen</string>
     <string name="settings_full_screen_reading_summary">Obere Leiste und Navigationsleiste beim Lesen ausblenden</string>
     <string name="settings_full_screen_hybrid">Vollbild-Hybrid</string>

@@ -472,6 +472,8 @@
     <string name="settings_wrap_code_lines">Wrap long lines in code blocks</string>
     <!-- SettingsScreen: switch subtitle, describes what the switch does (sentence). -->
     <string name="settings_wrap_code_lines_summary">In reading mode, wrap instead of scrolling sideways</string>
+    <string name="settings_indent_first_line">Indent first line</string>
+    <string name="settings_indent_first_line_summary">Start paragraphs slightly indented, as in a book</string>
 
     <!-- SettingsScreen: switch title (noun phrase). Full-screen means the top bar and the Android system bars are hidden while reading. -->
     <string name="settings_full_screen_reading">Full-screen reading</string>

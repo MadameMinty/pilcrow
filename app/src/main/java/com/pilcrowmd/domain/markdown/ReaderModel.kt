@@ -50,6 +50,9 @@ sealed class ReaderModel(
         /** Where the pieces of a split paragraph meet (M-328, [ParagraphSplitter]); the reader draws no gap there. */
         val seams: ParagraphSeams = ParagraphSeams.NONE,
     ) : ReaderModel(content, RenderMode.MARKDOWN, blocks) {
+        /** The paragraphs that start indented when the setting is on (F51, [FirstLineIndent]). */
+        val indented: Set<org.commonmark.node.Node> = FirstLineIndent.paragraphs(blocks, seams)
+
         override val textStarts = ScrollPercent.textStarts(blocks)
         override val rowCounts = ScrollPercent.rowCounts(blocks)
     }

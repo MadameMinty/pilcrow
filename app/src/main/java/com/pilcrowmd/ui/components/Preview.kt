@@ -88,7 +88,7 @@ import com.pilcrowmd.rendering.LineLinkHandler
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.MermaidDiagrams
 import com.pilcrowmd.rendering.NoteLinkHandler
-import com.pilcrowmd.rendering.ParagraphSeamState
+import com.pilcrowmd.rendering.ParagraphState
 import com.pilcrowmd.rendering.ReaderLayoutManager
 import com.pilcrowmd.rendering.RecyclerAdapterEntries
 import com.pilcrowmd.rendering.SearchHighlight
@@ -158,6 +158,8 @@ fun MarkdownPreview(
     fontScale: Float = 1.0f,
     fontSet: FontSet = FontSets.DEFAULT,
     wrapCodeLines: Boolean = false,
+    // F51: indent the first line of a paragraph, as a printed book does.
+    indentFirstLine: Boolean = false,
     scrollPosition: ScrollAnchor = ScrollAnchor(),
     onScrollChanged: (ScrollAnchor) -> Unit = {},
     onFontScaleChange: (Float) -> Unit = {},
@@ -247,7 +249,7 @@ fun MarkdownPreview(
     }
     // M-161: which <details> sections are open. One per screen; the adapters built here read it.
     val detailsState = remember { DetailsState() }
-    val seamState = remember { ParagraphSeamState() }
+    val paragraphState = remember { ParagraphState() }
     // M-159: which heading anchor is which block; the link resolver reads it off the RecyclerView's tag.
     val anchorTargets = remember { AnchorTargets() }
     // M-76: the block of the note open in the sheet (null = no sheet). Saveable, so a rotation keeps the
@@ -395,7 +397,7 @@ fun MarkdownPreview(
                         detailsState,
                         codeHighlighting,
                         mermaidDiagrams,
-                        seams = seamState,
+                        paragraphs = paragraphState,
                         words = renderer.words,
                     )
                     addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -543,7 +545,7 @@ fun MarkdownPreview(
                 val configKey =
                     "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
                         "${fontSet.readingFile}|${fontSet.monoFile}|" +
-                        "${fontSet.codeFeatures}|$wrapCodeLines|${c.primaryBackground}|$imageAccessKey"
+                        "${fontSet.codeFeatures}|$wrapCodeLines|$indentFirstLine|${c.primaryBackground}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the
@@ -568,12 +570,12 @@ fun MarkdownPreview(
                         detailsState,
                         codeHighlighting,
                         mermaidDiagrams,
-                        seams = seamState,
+                        paragraphs = paragraphState,
                         words = renderer.words,
                     )
                     // Populate before attaching → no empty frame.
                     val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet)
-                    newAdapter.show(markwon, shown, detailsState, anchorTargets, seamState)
+                    newAdapter.show(markwon, shown, detailsState, anchorTargets, paragraphState, indentFirstLine)
                     rv.detailsDecoration()?.scheme = c
                     // The tail is two body lines, so it follows the scale and the font the blocks were built at.
                     setReaderBodyLineHeight(
@@ -620,7 +622,7 @@ fun MarkdownPreview(
                     // A tint is an index into the blocks being replaced (M-06).
                     clearReaderHighlight(rv)
                     val markwon = renderer.markwonFor(c, liveFontScale.value, fontSet)
-                    adapter.show(markwon, shown, detailsState, anchorTargets, seamState)
+                    adapter.show(markwon, shown, detailsState, anchorTargets, paragraphState, indentFirstLine)
                     adapter.notifyDataSetChanged()
                     pendingRestore.post(rv, restore)
                     // Re-evaluate scrollability after the new content lays out (short-doc guard).
@@ -1246,17 +1248,20 @@ private fun JumpButton(icon: ImageVector, description: String, onClick: () -> Un
  * the main thread by the ViewModel — a document nested too deeply to render (NEW-11) arrives as a
  * plain model, like a `.txt`. Null empties the reader, so a model being replaced is not kept alive by it.
  */
+@Suppress("LongParameterList") // The model and the four states the reader reads it through, and the indent switch.
 private fun MarkwonAdapter.show(
     markwon: Markwon,
     model: ReaderModel?,
     details: DetailsState,
     anchors: AnchorTargets,
-    seams: ParagraphSeamState,
+    paragraphs: ParagraphState,
+    indentFirstLine: Boolean,
 ) {
     val markdown = model as? ReaderModel.Markdown
     details.load(model?.content.orEmpty(), markdown?.details.orEmpty())
     anchors.byAnchor = markdown?.anchors.orEmpty()
-    seams.seams = markdown?.seams ?: ParagraphSeams.NONE
+    paragraphs.seams = markdown?.seams ?: ParagraphSeams.NONE
+    paragraphs.indented = markdown?.indented?.takeIf { indentFirstLine }.orEmpty()
     setParsedMarkdown(markwon, model?.blocks.orEmpty())
 }
 

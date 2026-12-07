@@ -149,6 +149,8 @@ fun SettingsScreen(
     onOpeningModeSelected: (ViewMode) -> Unit = {},
     wrapCodeLines: Boolean = false,
     onWrapCodeLinesChanged: (Boolean) -> Unit = {},
+    indentFirstLine: Boolean = true,
+    onIndentFirstLineChanged: (Boolean) -> Unit = {},
     formattingBarEnabled: Boolean = true,
     onFormattingBarChanged: (Boolean) -> Unit = {},
     fullScreenReading: Boolean = false,
@@ -283,6 +285,14 @@ fun SettingsScreen(
                     ?: FontSets.byId(fontSetId).readingFamily,
                 sizeSp = PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * previewFontScale,
                 lineSpacingMultiplier = PreviewLineHeightMultiplier,
+            )
+            Spacer(Modifier.height(4.dp))
+            // F51: how a paragraph starts, with the reading font it is drawn in.
+            SwitchRow(
+                title = stringResource(R.string.settings_indent_first_line),
+                summary = stringResource(R.string.settings_indent_first_line_summary),
+                checked = indentFirstLine,
+                onCheckedChange = onIndentFirstLineChanged,
             )
         }
 

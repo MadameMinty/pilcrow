@@ -232,6 +232,8 @@
     <string name="settings_formatting_bar_summary">Botones de negrita, listas y enlaces sobre el teclado</string>
     <string name="settings_wrap_code_lines">Ajustar líneas de código</string>
     <string name="settings_wrap_code_lines_summary">En modo de lectura, ajusta las líneas en lugar de desplazarlas horizontalmente</string>
+    <string name="settings_indent_first_line">Sangrar la primera línea</string>
+    <string name="settings_indent_first_line_summary">Empezar los párrafos con sangría, como en un libro</string>
     <string name="settings_full_screen_reading">Lectura a pantalla completa</string>
     <string name="settings_full_screen_reading_summary">Oculta la barra superior y la de navegación al leer</string>
     <string name="settings_full_screen_hybrid">Híbrido a pantalla completa</string>

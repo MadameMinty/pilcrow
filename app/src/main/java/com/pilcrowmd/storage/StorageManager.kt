@@ -201,6 +201,12 @@ interface StorageManager {
     /** Persist the code-block wrap setting. */
     suspend fun setWrapCodeLines(enabled: Boolean)
 
+    /** Flow of "Indent first line" (F51), for Read, Hybrid and the PDF. Default: on. */
+    val indentFirstLine: Flow<Boolean>
+
+    /** Persist "Indent first line". */
+    suspend fun setIndentFirstLine(enabled: Boolean)
+
     /** Flow of the "PDF colors" setting. Default: light for printing, so nobody's PDF changes unasked. */
     val pdfColors: Flow<PdfColors>
 
