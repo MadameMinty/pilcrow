@@ -34,7 +34,6 @@ import io.noties.markwon.html.HtmlPlugin
 import io.noties.markwon.html.HtmlTag
 import io.noties.markwon.html.tag.SimpleTagHandler
 import io.noties.markwon.inlineparser.MarkwonInlineParserPlugin
-import io.noties.markwon.linkify.LinkifyPlugin
 import io.noties.markwon.syntax.Prism4jSyntaxHighlight
 import io.noties.markwon.syntax.Prism4jTheme
 import io.noties.markwon.syntax.SyntaxHighlightPlugin
@@ -481,8 +480,6 @@ internal fun buildPilcrowMarkwon(
         .usePlugin(TableCellRenderPlugin(TablePlugin.create(context)))
         .usePlugin(StrikethroughPlugin.create())
         .usePlugin(taskListPlugin(colorScheme))
-        // Autolinks
-        .usePlugin(LinkifyPlugin.create())
         // M-93: local images. After CorePlugin, whose image visitor it replaces.
         .apply {
             if (images != null) {
