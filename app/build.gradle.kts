@@ -185,9 +185,6 @@ dependencies {
     implementation("io.noties.markwon:ext-tasklist:4.6.2") {
         exclude(group = "org.jetbrains", module = "annotations-java5")
     }
-    implementation("io.noties.markwon:linkify:4.6.2") {
-        exclude(group = "org.jetbrains", module = "annotations-java5")
-    }
     implementation("io.noties.markwon:syntax-highlight:4.6.2") {
         exclude(group = "org.jetbrains", module = "annotations-java5")
     }

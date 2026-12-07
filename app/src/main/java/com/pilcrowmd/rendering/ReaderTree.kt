@@ -22,6 +22,10 @@ object ReaderTree {
         if (plain) return PlainTextBlocks.build(content, maxLineChars = Int.MAX_VALUE)
         val parsed = markwon.parse(content)
         if (parsed is TooDeepDocument) return PlainTextBlocks.build(content, maxLineChars = Int.MAX_VALUE)
-        return ReaderDocument.transform(parsed, splitLongParagraphs = false, inlineSource = ::calloutTitleSource)
+        val document =
+            ReaderDocument.transform(parsed, splitLongParagraphs = false, inlineSource = ::calloutTitleSource)
+        // As in the reader, so an address written out looks the same on paper: a link, not plain text.
+        linkBareAddresses(document)
+        return document
     }
 }

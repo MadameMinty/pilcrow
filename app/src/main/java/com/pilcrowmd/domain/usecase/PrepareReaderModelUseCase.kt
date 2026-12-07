@@ -15,6 +15,7 @@ import com.pilcrowmd.domain.markdown.TooDeepDocument
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.rendering.PlainTextBlocks
 import com.pilcrowmd.rendering.calloutTitleSource
+import com.pilcrowmd.rendering.linkBareAddresses
 import com.pilcrowmd.rendering.linkBareNotes
 import org.commonmark.node.Node
 
@@ -96,6 +97,8 @@ class PrepareReaderModelUseCase(
         // and a `#link` to it keeps working once the bare links arrive; before the blocks are cut loose,
         // so the blocks, search and the TOC read the links.
         linkBareNotes(document, bareLinks)
+        // F50: after the note links, which it leaves alone as it does every link.
+        linkBareAddresses(document)
         val blocks = detach(document)
         return ReaderModel.Markdown(content, blocks, details, anchors, headings.headingsOf(blocks, inlineText), seams)
     }
