@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 /**
- * The gap you SEE from "HederaMD" down to the ✦ equals the gap from the ✦ down to the tagline.
+ * The gap you SEE from "Hedera" down to the ✦ equals the gap from the ✦ down to the tagline.
  * Layout boxes cannot show this: the wordmark's line box has room under its baseline, which is
  * what made two equal spacers look unequal. So it is read off the drawn pixels: rows with ink in a
  * band around the screen's center, from the wordmark's top to the tagline's bottom, form three runs
@@ -59,7 +59,7 @@ class WelcomeBrandGapsTest {
             }
         }
         composeRule.waitForIdle()
-        val wordmark = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode()
+        val wordmark = composeRule.onNodeWithText("Hedera", substring = true).fetchSemanticsNode()
         val tagline = composeRule.onNodeWithText("Where ideas take root.").fetchSemanticsNode()
         val image = drawContent()
         val density = composeRule.density.density

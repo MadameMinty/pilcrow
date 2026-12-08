@@ -113,7 +113,7 @@ const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
 const val WELCOME_ACTION_LABEL_TEST_TAG = "welcome-action-label"
 
 /**
- * The share of its line the "HederaMD" lockup may occupy before it is scaled down to fit.
+ * The share of its line the "Hedera" lockup may occupy before it is scaled down to fit.
  *
  * This is a SAFETY MARGIN, not a taste decision. At the S24+'s real portrait viewport the lockup at
  * its design size measured 895px against 900px available — a 0.55% margin — and the final "D" left
@@ -139,7 +139,7 @@ private val WORDMARK_TO_DIVIDER = 19.dp
 
 /**
  * Ends the layout box at the last baseline. The text still draws in full; only the room under the
- * baseline ("HederaMD" has no descenders) stops counting as height.
+ * baseline ("Hedera" has no descenders) stops counting as height.
  */
 private fun Modifier.endingAtBaseline(): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
@@ -337,7 +337,7 @@ fun WelcomeScreen(
             .background(c.primaryBackground)
             .onGloballyPositioned { boxTopInRoot = it.positionInRoot().y }
             // M-309: TalkBack speaks the pane title when the screen appears.
-            .semantics { paneTitle = "HederaMD" },
+            .semantics { paneTitle = "Hedera" },
     ) {
         // Large faint hedera mark behind the wordmark. It is BACKGROUND TEXTURE, not a frame: its ink
         // is narrower than the wordmark and the word overhangs it, which is intentional.
@@ -409,7 +409,7 @@ fun WelcomeScreen(
                         // the squares are never pushed off the bottom: [BrandAndActions] sizes them to
                         // the viewport under the gap's floor, with one square gap of clearance under the
                         // last row (a block flush against the bottom edge was rejected on a device). 206dp because the
-                        // wordmark font dropped 72dp -> 58dp to fit the longer "HederaMD"; the 20dp
+                        // wordmark font is 58dp, down from the original 72dp; the 20dp
                         // over the original 186dp put the divider and tagline back on their rows.
                         YieldingTopGap(
                             viewportHeight = viewportHeight,
@@ -479,19 +479,17 @@ fun WelcomeScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
                                         // Serif wordmark over the faint hedera watermark (drawn in the outer Box). One
-                                        // continuous string at a uniform size: the accent brackets the lockup at both
-                                        // ends (H … MD) so "MD" reads as part of the mark, not as a suffix or a title.
+                                        // continuous string at a uniform size, its initial in the accent.
                                         //
                                         // SHRINK TO FIT THE LINE, never grow past the design size. The lockup is
                                         // measured against the width it actually has and scaled down only if it
                                         // does not fit inside [WORDMARK_WIDTH_BUDGET]; where it already fits it
                                         // renders untouched. `softWrap = false` is the second half of the rule and
                                         // the more important half: should a fit ever be missed, the run must run
-                                        // past its box rather than break "HederaMD" in the middle of a word.
+                                        // past its box rather than break "Hedera" in the middle of a word.
                                         val wordmark = buildAnnotatedString {
                                             withStyle(SpanStyle(color = c.accent)) { append("H") }
                                             withStyle(SpanStyle(color = c.primaryText)) { append("edera") }
-                                            withStyle(SpanStyle(color = c.accent)) { append("MD") }
                                         }
                                         val measurer = rememberTextMeasurer()
                                         BoxWithConstraints(

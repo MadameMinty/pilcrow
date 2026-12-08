@@ -158,7 +158,7 @@ class MainScreenPaneTitleTest {
         val vm = viewModel()
         composeMainScreen(vm)
         compose.waitForIdle()
-        assertEquals("no document: only the Welcome screen names itself", listOf("HederaMD"), paneTitles())
+        assertEquals("no document: only the Welcome screen names itself", listOf("Hedera"), paneTitles())
 
         vm.loadFile(aUri)
         awaitTrue("A never finished loading") {

@@ -71,7 +71,7 @@ class WelcomeOpenButtonPositionTest {
         val density = composeRule.density.density
         val viewport = composeRule.onRoot().fetchSemanticsNode().size.height
         val gearBottom = composeRule.onNodeWithContentDescription("Settings").fetchSemanticsNode().boundsInRoot.bottom
-        val wordmarkTop = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode().positionInRoot.y
+        val wordmarkTop = composeRule.onNodeWithText("Hedera", substring = true).fetchSemanticsNode().positionInRoot.y
         assertTrue("precondition: the gap is above its floor", wordmarkTop > gearBottom + density)
         assertTrue("precondition: the gap is below its cap", wordmarkTop < MAX_GAP_DP * density)
         val last = composeRule.onNodeWithText("file$SIX.md").fetchSemanticsNode()
@@ -85,7 +85,7 @@ class WelcomeOpenButtonPositionTest {
 
     /**
      * On the S24+'s portrait viewport six rows do not fit under the squares, so the gap is at its
-     * floor: the wordmark starts at the gear's bottom edge for every count, and Open sits at 225.4 dp.
+     * floor: the wordmark starts at the gear's bottom edge for every count, and Open sits at 227.9 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi")
@@ -94,7 +94,7 @@ class WelcomeOpenButtonPositionTest {
     /**
      * At OS font 2.0 the six-recents rule alone leaves no gap, which would start the wordmark at the
      * top of the screen, under the settings gear. The gap has a floor at the gear button's bottom
-     * edge instead: the wordmark starts there for every count, and Open sits at 258.1 dp.
+     * edge instead: the wordmark starts there for every count, and Open sits at 260.6 dp.
      */
     @Test
     @Config(qualifiers = "w384dp-h832dp-night-450dpi", fontScale = 2.0f)
@@ -107,7 +107,7 @@ class WelcomeOpenButtonPositionTest {
             composeRule.waitForIdle()
             val gearBottom = composeRule.onNodeWithContentDescription("Settings")
                 .fetchSemanticsNode().boundsInRoot.bottom
-            val wordmarkTop = composeRule.onNodeWithText("HederaMD", substring = true)
+            val wordmarkTop = composeRule.onNodeWithText("Hedera", substring = true)
                 .fetchSemanticsNode().positionInRoot.y
             assertTrue(
                 "wordmark top $wordmarkTop px must not be above the gear's bottom $gearBottom px ($count recents)",
@@ -150,8 +150,8 @@ class WelcomeOpenButtonPositionTest {
     }
 
     private companion object {
-        const val S24_PLUS_OPEN_TOP_DP = 225.4f
-        const val LARGE_TEXT_OPEN_TOP_DP = 258.1f
+        const val S24_PLUS_OPEN_TOP_DP = 227.9f
+        const val LARGE_TEXT_OPEN_TOP_DP = 260.6f
 
         /** The recent rows the lead gap is sized for (`RESERVED_RECENT_ROWS`). */
         const val SIX = 6

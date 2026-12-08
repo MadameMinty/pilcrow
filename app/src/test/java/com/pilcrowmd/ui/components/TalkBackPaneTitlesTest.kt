@@ -50,9 +50,9 @@ class TalkBackPaneTitlesTest {
         .map { it.config[SemanticsProperties.PaneTitle] }
 
     @Test
-    fun welcomeIsHederaMD() {
+    fun welcomeIsHedera() {
         show { WelcomeScreen() }
-        assertEquals(listOf("HederaMD"), paneTitles())
+        assertEquals(listOf("Hedera"), paneTitles())
     }
 
     @Test

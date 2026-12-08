@@ -1,6 +1,6 @@
 <div align="center">
 
-# Hedera
+# Hedera ❦
 
 **Reference and annotate Markdown documents on the go. Offline and private.**
 
