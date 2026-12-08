@@ -73,4 +73,6 @@
     <item name="line_link_handler" type="id" />
     <!-- Annotate, in the reader's selection menu. -->
     <item name="reader_annotate" type="id" />
+    <!-- S8-A110: where a reader block's current touch went down, so a swipe is never read as a tap. -->
+    <item name="reader_down_point" type="id" />
 </resources>

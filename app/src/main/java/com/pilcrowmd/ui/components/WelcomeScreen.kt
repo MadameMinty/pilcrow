@@ -29,11 +29,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
@@ -603,7 +603,7 @@ fun WelcomeScreen(
                                 )
                                 // M-91: start from nothing, a blank document in the editor.
                                 ActionSquare(
-                                    icon = Icons.Outlined.NoteAdd,
+                                    icon = Icons.AutoMirrored.Outlined.NoteAdd,
                                     label = stringResource(R.string.welcome_new),
                                     enabled = !isLoading,
                                     onClick = onCreateFile,

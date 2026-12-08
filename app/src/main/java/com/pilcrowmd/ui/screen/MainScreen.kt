@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -147,6 +148,7 @@ import com.pilcrowmd.viewmodel.RecoveryOffer
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import com.pilcrowmd.viewmodel.openFileLine
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /** What the font file picker offers: font files, and the generic type many file providers give them. */
 private val FONT_FILE_TYPES = arrayOf(
@@ -262,8 +264,11 @@ fun MainScreen(
     val recentFiles = viewModel.recentFiles.collectAsStateWithLifecycle()
     val rateCardVisible = prompts.rateCardVisible.collectAsStateWithLifecycle()
     val ratingCardVisible = prompts.ratingCardVisible.collectAsStateWithLifecycle()
-    // M-174: About shows the version with its release month. Both inputs are fixed for the process.
-    val aboutVersion = remember(appInfo) { versionLabel(appInfo.versionName, appInfo.releasePrepMillis) }
+    // M-174: About shows the version with its release month, named in the app language (S8-A104).
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
+    val aboutVersion = remember(appInfo, locale) {
+        versionLabel(appInfo.versionName, appInfo.releasePrepMillis, locale)
+    }
 
     // Search state
     val searchQuery = viewModel.searchQuery.collectAsStateWithLifecycle()
@@ -1565,7 +1570,7 @@ fun MainScreen(
                                                 initialCursor = editorCursor.value,
                                                 documentId = editedDocument,
                                                 onCursorChange = { offset ->
-                                                    viewModel.updateEditorCursor(offset)
+                                                    viewModel.updateEditorCursor(editedDocument, offset)
                                                 },
                                                 codeEditorInstance = soraCodeEditor,
                                                 history = editHistory,
@@ -1601,7 +1606,9 @@ fun MainScreen(
                                                 initialCursor = editorCursor.value,
                                                 documentId = editedDocument,
                                                 history = editHistory,
-                                                onCursorChange = { offset -> viewModel.updateEditorCursor(offset) },
+                                                onCursorChange = { offset ->
+                                                    viewModel.updateEditorCursor(editedDocument, offset)
+                                                },
                                                 onUndo = { hybridEditor.undo() },
                                                 onRedo = { hybridEditor.redo() },
                                                 undoRedo = undoRedo.value,

@@ -29,7 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -149,7 +149,7 @@ fun LicensesListView(
                     val closeLabel = stringResource(R.string.licenses_close)
                     Tooltip(closeLabel) {
                         Icon(
-                            imageVector = Icons.Outlined.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = closeLabel,
                             tint = c.secondaryText,
                             modifier = Modifier
@@ -316,7 +316,7 @@ fun LicenseDetailView(license: License, onBack: () -> Unit) {
             val backLabel = stringResource(R.string.licenses_back)
             Tooltip(backLabel) {
                 Icon(
-                    imageVector = Icons.Outlined.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = backLabel,
                     tint = c.secondaryText,
                     modifier = Modifier
