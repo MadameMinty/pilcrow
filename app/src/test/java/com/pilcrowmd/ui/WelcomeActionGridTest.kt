@@ -57,7 +57,7 @@ class WelcomeActionGridTest {
     private fun new() = composeRule.onNodeWithText("New")
     private fun annotations() = composeRule.onNodeWithText("Annotations")
     private fun vaults() = composeRule.onNodeWithText("Vaults")
-    private fun wordmark() = composeRule.onNodeWithText("HederaMD", substring = true).fetchSemanticsNode()
+    private fun wordmark() = composeRule.onNodeWithText("Hedera", substring = true).fetchSemanticsNode()
 
     /** The squares in reading order: Annotations, Open, then Vaults, New. */
     private fun squares(): List<SemanticsNode> = listOf(annotations(), open(), vaults(), new()).map {
