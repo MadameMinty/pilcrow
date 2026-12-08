@@ -7,6 +7,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.util.Locale
 import java.util.TimeZone
 
 /** The version line of Settings → About: its month is the release-prep date's, in UTC. */
@@ -23,6 +24,14 @@ class VersionLabelTest {
         // device's zone would say September.
         TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
         assertEquals("1.0.11 · October 2026", versionLabel("1.0.11", utcMidnightMillis("2026-10-01")))
+    }
+
+    @Test
+    fun `the About month is named in the app language`() {
+        val oct = utcMidnightMillis("2026-10-01")
+        assertEquals("1.1.5 · ottobre 2026", versionLabel("1.1.5", oct, Locale.ITALIAN))
+        assertEquals("1.1.5 · October 2026", versionLabel("1.1.5", oct, Locale.ENGLISH))
+        assertEquals("1.1.5 · жовтень 2026", versionLabel("1.1.5", oct, Locale.forLanguageTag("uk")))
     }
 
     @Test
