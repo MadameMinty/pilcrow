@@ -263,7 +263,7 @@
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_theme_system">Systemowy</string>
     <string name="settings_theme_system_with">%1$s (%2$s)</string>
-    <string name="settings_theme_follow_system">Zgodnie z systemem</string>
+    <string name="settings_theme_follow_system">Dopasuj do systemu</string>
     <string name="settings_theme_at_night">Motyw nocny</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>
     <string name="settings_larger_text">Większy tekst</string>
@@ -439,6 +439,6 @@
     <string name="annotations_access_lost">Brak dostępu. Dotknij, aby ponownie wybrać plik</string>
     <string name="hint_open_long_press">Przytrzymaj „%1$s”, aby wybrać spośród wszystkich plików, nie tylko tekstowych</string>
     <string name="settings_section_general">Ogólne</string>
-    <string name="settings_confirm_exit">Potwierdzaj wyjście</string>
+    <string name="settings_confirm_exit">Potwierdzenie wyjścia</string>
     <string name="settings_confirm_exit_summary">Na ekranie startowym naciśnij Wstecz dwa razy, aby wyjść z aplikacji</string>
 </resources>
