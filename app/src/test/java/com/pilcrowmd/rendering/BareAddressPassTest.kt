@@ -53,6 +53,21 @@ class BareAddressPassTest {
     }
 
     @Test
+    fun `an address inside an HTML a, code or kbd is left alone, and one after it is a link`() {
+        assertEquals(emptyList<String>(), links(parse("""<a href="https://a.com">https://b.com</a>""")))
+        assertEquals(emptyList<String>(), links(parse("<code>curl https://a.com</code> and <kbd>www.a.com</kbd>")))
+        assertEquals(
+            listOf("https://c.com -> https://c.com"),
+            links(parse("<a id=\"top\"/><code>https://a.com</code> then https://c.com")),
+        )
+        // THE CONTROL: a tag left open ends with its paragraph.
+        assertEquals(
+            listOf("https://c.com -> https://c.com"),
+            links(parse("<code>https://a.com\n\nhttps://c.com")),
+        )
+    }
+
+    @Test
     fun `an address in prose becomes a link and the text is unchanged`() {
         val document = parse("Visit https://www.example.com, or write to a@example.com.")
         assertEquals(

@@ -173,7 +173,7 @@
     <string name="welcome_recent_header">Останні</string>
     <string name="welcome_recent_clear">Очистити</string>
     <string name="welcome_recent_remove_description">Вилучити з останніх</string>
-    <string name="welcome_recent_unavailable">%1$s · недоступний</string>
+    <string name="welcome_recent_unavailable">%1$s · потрібно відкрити знову</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">У теці цієї нотатки є %1$d зображення.</item>
         <item quantity="few">У теці цієї нотатки є %1$d зображення.</item>
@@ -261,6 +261,8 @@
     <string name="settings_theme_light">Світла</string>
     <string name="settings_theme_system">Системна</string>
     <string name="settings_theme_system_with">%1$s (%2$s)</string>
+    <string name="settings_theme_follow_system">Як у системі</string>
+    <string name="settings_theme_at_night">Тема вночі</string>
     <string name="settings_smaller_text">Менший текст</string>
     <string name="settings_larger_text">Більший текст</string>
     <string name="settings_percent">%1$d%%</string>
@@ -436,4 +438,7 @@
     <string name="annotations_how_to">Щоб створити анотацію, відкрийте документ у режимі читання, виділіть текст і торкніться «%1$s».</string>
     <string name="annotations_access_lost">Доступ втрачено. Торкніться, щоб вибрати файл знову</string>
     <string name="hint_open_long_press">Утримуйте «%1$s», щоб вибрати з усіх файлів, а не лише текстових</string>
+    <string name="settings_section_general">Загальні</string>
+    <string name="settings_confirm_exit">Підтверджувати вихід</string>
+    <string name="settings_confirm_exit_summary">На початковому екрані натисніть «Назад» двічі, щоб вийти з застосунку</string>
 </resources>

@@ -163,7 +163,7 @@
     <string name="welcome_recent_header">Kürzlich geöffnet</string>
     <string name="welcome_recent_clear">Leeren</string>
     <string name="welcome_recent_remove_description">Aus Kürzlich geöffnet entfernen</string>
-    <string name="welcome_recent_unavailable">%1$s · nicht verfügbar</string>
+    <string name="welcome_recent_unavailable">%1$s · erneut öffnen</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">Diese Notiz hat %1$d Bild in ihrem Ordner.</item>
         <item quantity="other">Diese Notiz hat %1$d Bilder in ihrem Ordner.</item>
@@ -249,6 +249,8 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_system_with">%1$s (%2$s)</string>
+    <string name="settings_theme_follow_system">System folgen</string>
+    <string name="settings_theme_at_night">Design bei Nacht</string>
     <string name="settings_smaller_text">Kleinerer Text</string>
     <string name="settings_larger_text">Größerer Text</string>
     <string name="settings_percent">%1$d%%</string>
@@ -410,4 +412,7 @@
     <string name="annotations_how_to">Öffnen Sie dazu ein Dokument im Lesemodus, markieren Sie Text und tippen Sie auf „%1$s“.</string>
     <string name="annotations_access_lost">Kein Zugriff mehr. Tippen, um die Datei erneut auszuwählen</string>
     <string name="hint_open_long_press">Halten Sie „%1$s“ gedrückt, um aus allen Dateien zu wählen, nicht nur aus Textdateien</string>
+    <string name="settings_section_general">Allgemein</string>
+    <string name="settings_confirm_exit">Vor dem Beenden bestätigen</string>
+    <string name="settings_confirm_exit_summary">Auf dem Startbildschirm zweimal Zurück drücken, um die App zu verlassen</string>
 </resources>

@@ -53,12 +53,10 @@ class SettingsSystemThemeTest {
                 SettingsScreen(
                     themeMode = ThemeMode.DARK,
                     onThemeSelected = { picked = it },
-                    themeFollowsSystem = follows,
-                    systemNightTheme = night,
-                    onFollowSystemTheme = {
-                        follows = true
-                        night = it
-                    },
+                    followSystemTheme = follows,
+                    onFollowSystemThemeSelected = { follows = true },
+                    nightTheme = night,
+                    onNightThemeSelected = { night = it },
                     appVersion = "1.0.0",
                 )
             }

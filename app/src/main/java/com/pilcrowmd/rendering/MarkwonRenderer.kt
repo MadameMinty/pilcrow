@@ -446,10 +446,11 @@ internal fun buildPilcrowMarkwon(
         (PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * density * mathScale)
     }
 
-    // Markwon.builder holds CorePlugin already: a second copy draws the text while the first gets its listeners.
     val builder = Markwon.builder(context)
         // NEW-11: FIRST, so its post-processor sees the tree before any recursive one (task lists) does.
         .usePlugin(NestingLimitPlugin())
+        // GitHub #35: no CorePlugin here. Markwon.builder() already adds one; a second instance
+        // re-registered every core visitor and ran its set-text hooks twice (it also hid the old autolink listener).
         // M-159 / M-173: "#heading" links jump in the reader; no link tap can leave the app wrongly or crash it.
         .usePlugin(ReaderLinkResolverPlugin())
         // M-119: CorePlugin's ListItem visitor MUTATES the parsed tree as it renders, advancing
@@ -482,6 +483,8 @@ internal fun buildPilcrowMarkwon(
         .usePlugin(TableCellRenderPlugin(TablePlugin.create(context)))
         .usePlugin(StrikethroughPlugin.create())
         .usePlugin(taskListPlugin(colorScheme))
+        // Autolinks (GitHub #35): bare web and e-mail addresses only, never a link's own text.
+        .usePlugin(BareUrlLinkPlugin())
         // M-93: local images. After CorePlugin, whose image visitor it replaces.
         .apply {
             if (images != null) {

@@ -159,12 +159,12 @@ fun SettingsScreen(
     onFullScreenHybridChanged: (Boolean) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DARK,
     onThemeSelected: (ThemeMode) -> Unit = {},
-    /** The "System" theme choice is on: the theme follows the system's dark setting, not [themeMode]. */
-    themeFollowsSystem: Boolean = false,
-    /** The dark side of the two "System" choices: Dark or AMOLED. */
-    systemNightTheme: ThemeMode = ThemeMode.DARK,
-    /** A "System" choice was picked: follow the system, with this theme at night. */
-    onFollowSystemTheme: (ThemeMode) -> Unit = {},
+    followSystemTheme: Boolean = false,
+    onFollowSystemThemeSelected: () -> Unit = {},
+    nightTheme: ThemeMode = ThemeMode.DARK,
+    onNightThemeSelected: (ThemeMode) -> Unit = {},
+    confirmExit: Boolean = true,
+    onConfirmExitChanged: (Boolean) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
     onPdfColorsSelected: (PdfColors) -> Unit = {},
     appLanguage: AppLanguage = AppLanguage.SYSTEM,
@@ -245,8 +245,16 @@ fun SettingsScreen(
 
         SettingsCard {
             ThemeRow(
-                selected = if (themeFollowsSystem) ThemeChoice.system(systemNightTheme) else ThemeChoice.of(themeMode),
-                onSelected = { choice -> choice.night?.let(onFollowSystemTheme) ?: onThemeSelected(choice.mode) },
+                selected = if (followSystemTheme) ThemeChoice.system(nightTheme) else ThemeChoice.of(themeMode),
+                onSelected = { choice ->
+                    val night = choice.night
+                    if (night == null) {
+                        onThemeSelected(choice.mode)
+                    } else {
+                        onNightThemeSelected(night)
+                        onFollowSystemThemeSelected()
+                    }
+                },
             )
         }
 
@@ -479,6 +487,20 @@ fun SettingsScreen(
         if (onResetHints != null) {
             Spacer(Modifier.height(18.dp))
             SettingsCard { ResetHintsRow(onResetHints) }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        // ───────────── GENERAL ─────────────
+        // S8-A120 (#20): on by default, so Back at the root behaves as before until the user asks.
+        SettingsSectionLabel(stringResource(R.string.settings_section_general))
+        SettingsCard {
+            SwitchRow(
+                title = stringResource(R.string.settings_confirm_exit),
+                summary = stringResource(R.string.settings_confirm_exit_summary),
+                checked = confirmExit,
+                onCheckedChange = onConfirmExitChanged,
+            )
         }
 
         Spacer(Modifier.height(18.dp))

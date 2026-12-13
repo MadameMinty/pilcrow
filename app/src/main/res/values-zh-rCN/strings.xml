@@ -158,7 +158,7 @@
     <string name="welcome_recent_header">最近</string>
     <string name="welcome_recent_clear">清除</string>
     <string name="welcome_recent_remove_description">从“最近”中移除</string>
-    <string name="welcome_recent_unavailable">%1$s · 不可用</string>
+    <string name="welcome_recent_unavailable">%1$s · 需要重新打开</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="other">此笔记的文件夹中有 %1$d 张图片。</item>
     </plurals>
@@ -243,6 +243,8 @@
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_system">跟随系统</string>
     <string name="settings_theme_system_with">%1$s（%2$s）</string>
+    <string name="settings_theme_follow_system">跟随系统</string>
+    <string name="settings_theme_at_night">夜间主题</string>
     <string name="settings_smaller_text">较小文字</string>
     <string name="settings_larger_text">较大文字</string>
     <string name="settings_percent">%1$d%%</string>
@@ -397,4 +399,7 @@
     <string name="annotations_how_to">要添加批注，请在阅读模式下打开文档，选中文字，然后点按“%1$s”。</string>
     <string name="annotations_access_lost">无法访问。点按以重新选择文件</string>
     <string name="hint_open_long_press">长按“%1$s”可从所有文件中选择，而不仅是文本文件</string>
+    <string name="settings_section_general">通用</string>
+    <string name="settings_confirm_exit">退出前确认</string>
+    <string name="settings_confirm_exit_summary">在开始屏幕上按两次返回键退出应用</string>
 </resources>

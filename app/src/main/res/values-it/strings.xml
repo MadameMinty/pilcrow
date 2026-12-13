@@ -168,7 +168,7 @@
     <string name="welcome_recent_header">Recenti</string>
     <string name="welcome_recent_clear">Cancella</string>
     <string name="welcome_recent_remove_description">Rimuovi da Recenti</string>
-    <string name="welcome_recent_unavailable">%1$s · non disponibile</string>
+    <string name="welcome_recent_unavailable">%1$s · da riaprire</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">Questa nota ha %1$d immagine nella sua cartella.</item>
         <item quantity="many">Questa nota ha %1$d immagini nella sua cartella.</item>
@@ -255,6 +255,8 @@
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_system_with">%1$s (%2$s)</string>
+    <string name="settings_theme_follow_system">Segui il sistema</string>
+    <string name="settings_theme_at_night">Tema di notte</string>
     <string name="settings_smaller_text">Testo più piccolo</string>
     <string name="settings_larger_text">Testo più grande</string>
     <string name="settings_percent">%1$d%%</string>
@@ -423,4 +425,7 @@
     <string name="annotations_how_to">Per crearne una, apri un documento in modalità lettura, seleziona del testo e tocca «%1$s».</string>
     <string name="annotations_access_lost">Accesso perso. Tocca per scegliere di nuovo il file</string>
     <string name="hint_open_long_press">Tieni premuto «%1$s» per scegliere tra tutti i file, non solo quelli di testo</string>
+    <string name="settings_section_general">Generale</string>
+    <string name="settings_confirm_exit">Conferma prima di uscire</string>
+    <string name="settings_confirm_exit_summary">Nella schermata iniziale, premi Indietro due volte per uscire dall\'app</string>
 </resources>

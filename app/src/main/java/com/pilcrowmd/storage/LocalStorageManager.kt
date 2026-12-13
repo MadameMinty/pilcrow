@@ -141,8 +141,13 @@ class LocalStorageManager(
     private val fullScreenHybridKey = booleanPreferencesKey("full_screen_hybrid")
     private val formattingBarEnabledKey = booleanPreferencesKey("formatting_bar_enabled")
     private val themeModeKey = stringPreferencesKey("theme_mode")
-    private val themeFollowsSystemKey = booleanPreferencesKey("theme_follows_system")
-    private val systemNightThemeKey = stringPreferencesKey("theme_system_night")
+    private val followSystemThemeKey = booleanPreferencesKey("follow_system_theme")
+    private val nightThemeKey = stringPreferencesKey("night_theme")
+
+    // Hedera's names for the two keys above before upstream had the setting: read, never written.
+    private val legacyFollowSystemThemeKey = booleanPreferencesKey("theme_follows_system")
+    private val legacyNightThemeKey = stringPreferencesKey("theme_system_night")
+    private val confirmExitKey = booleanPreferencesKey("confirm_exit")
     private val seenHintsKey = stringSetPreferencesKey("seen_hints")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
@@ -285,8 +290,20 @@ class LocalStorageManager(
             .getOrDefault(ThemeMode.DARK) // fallback to Dark on corrupt/unknown value
     }.distinctUntilChanged()
 
-    override val themeFollowsSystem: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[themeFollowsSystemKey] ?: (prefs[themeModeKey] == null)
+    // Hedera: unset, the theme follows the system until one is picked, so a new install matches the phone.
+    override val followSystemTheme: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[followSystemThemeKey] ?: prefs[legacyFollowSystemThemeKey] ?: (prefs[themeModeKey] == null)
+    }.distinctUntilChanged()
+
+    override val nightTheme: Flow<ThemeMode> = dataStore.data.map { prefs ->
+        // Light is not a night theme: unset, corrupt or unknown all read as Dark.
+        val stored = prefs[nightThemeKey] ?: prefs[legacyNightThemeKey] ?: "DARK"
+        val mode = runCatching { ThemeMode.valueOf(stored) }.getOrDefault(ThemeMode.DARK)
+        if (mode == ThemeMode.LIGHT) ThemeMode.DARK else mode
+    }.distinctUntilChanged()
+
+    override val confirmExit: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[confirmExitKey] ?: true
     }.distinctUntilChanged()
 
     override val documentsOpened: Flow<Int> = dataStore.data.map { prefs ->
@@ -447,23 +464,25 @@ class LocalStorageManager(
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
+        // One edit, so a fixed theme can never be stored with Follow system still on (S8-A116).
         dataStore.edit { prefs ->
             prefs[themeModeKey] = mode.name
-            prefs[themeFollowsSystemKey] = false
+            prefs[followSystemThemeKey] = false
         }
     }
 
-    override suspend fun followSystemTheme(night: ThemeMode) {
-        dataStore.edit { prefs ->
-            prefs[themeFollowsSystemKey] = true
-            prefs[systemNightThemeKey] = night.name
-        }
+    override suspend fun setFollowSystemTheme(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[followSystemThemeKey] = enabled }
     }
 
-    // Anything but AMOLED, a missing value included, is Dark: Light is not a night theme.
-    override val systemNightTheme: Flow<ThemeMode> = dataStore.data.map { prefs ->
-        if (prefs[systemNightThemeKey] == ThemeMode.AMOLED.name) ThemeMode.AMOLED else ThemeMode.DARK
-    }.distinctUntilChanged()
+    override suspend fun setConfirmExit(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[confirmExitKey] = enabled }
+    }
+
+    override suspend fun setNightTheme(mode: ThemeMode) {
+        require(mode != ThemeMode.LIGHT) { "Light is not a night theme" }
+        dataStore.edit { prefs -> prefs[nightThemeKey] = mode.name }
+    }
 
     override val seenHints: Flow<Set<String>> = dataStore.data.map { prefs ->
         prefs[seenHintsKey].orEmpty()

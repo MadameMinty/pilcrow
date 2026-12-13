@@ -5,6 +5,9 @@ package com.pilcrowmd.storage
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.model.ThemeMode
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +46,22 @@ class ThemeModePersistenceTest {
         return LocalStorageManager(context, PreferenceDataStoreFactory.create(scope = scope) { file })
     }
 
+    /** A store whose file already holds [stored], as an earlier version of the app left it. */
+    private suspend fun open(file: File, vararg stored: Pair<String, Any>): LocalStorageManager {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val scope = CoroutineScope(Dispatchers.IO + Job()).also { scopes += it }
+        val dataStore = PreferenceDataStoreFactory.create(scope = scope) { file }
+        dataStore.edit { prefs ->
+            stored.forEach { (name, value) ->
+                when (value) {
+                    is Boolean -> prefs[booleanPreferencesKey(name)] = value
+                    else -> prefs[stringPreferencesKey(name)] = value.toString()
+                }
+            }
+        }
+        return LocalStorageManager(context, dataStore)
+    }
+
     @After
     fun tearDown() {
         scopes.forEach { it.cancel() }
@@ -61,26 +80,62 @@ class ThemeModePersistenceTest {
     }
 
     @Test
-    fun `following the system survives a restart, keeps the chosen theme, and ends when one is picked`() = runBlocking {
-        val file = tempFolder.newFile("theme_system_test.preferences_pb")
+    fun `Follow system and the night theme survive a restart, and default to on and Dark`() = runBlocking {
+        val file = tempFolder.newFile("follow_system_test.preferences_pb")
         val first = open(file)
-        assertEquals("a new install follows the system", true, first.themeFollowsSystem.first())
-        first.setThemeMode(ThemeMode.AMOLED)
-        assertEquals("a picked theme ends it", false, first.themeFollowsSystem.first())
-        assertEquals(
-            "Dark is the night theme until AMOLED is asked for",
-            ThemeMode.DARK,
-            first.systemNightTheme.first(),
-        )
-        first.followSystemTheme(ThemeMode.AMOLED)
+        assertEquals("Hedera: a new install follows the system", true, first.followSystemTheme.first())
+        assertEquals(ThemeMode.DARK, first.nightTheme.first())
+        first.setFollowSystemTheme(true)
+        first.setNightTheme(ThemeMode.AMOLED)
 
         scopes.single().coroutineContext[Job]!!.cancelAndJoin()
 
-        val next = open(file)
-        assertEquals(true, next.themeFollowsSystem.first())
-        assertEquals(ThemeMode.AMOLED, next.systemNightTheme.first())
-        assertEquals(ThemeMode.AMOLED, next.themeMode.first())
-        next.setThemeMode(ThemeMode.LIGHT)
-        assertEquals(false, next.themeFollowsSystem.first())
+        val second = open(file)
+        assertEquals(true, second.followSystemTheme.first())
+        assertEquals(ThemeMode.AMOLED, second.nightTheme.first())
+    }
+
+    @Test
+    fun `picking a fixed theme turns Follow system off in the same write`() = runBlocking {
+        val store = open(tempFolder.newFile("fixed_theme_test.preferences_pb"))
+        store.setFollowSystemTheme(true)
+        store.setThemeMode(ThemeMode.LIGHT)
+        assertEquals(false, store.followSystemTheme.first())
+        assertEquals(ThemeMode.LIGHT, store.themeMode.first())
+    }
+
+    @Test
+    fun `a stored theme alone means a fixed theme`() = runBlocking {
+        val store = open(tempFolder.newFile("stored_theme_test.preferences_pb"), "theme_mode" to "LIGHT")
+        assertEquals(false, store.followSystemTheme.first())
+    }
+
+    @Test
+    fun `the System choice stored under Hedera's earlier keys is kept`() = runBlocking {
+        val store = open(
+            tempFolder.newFile("legacy_keys_test.preferences_pb"),
+            "theme_mode" to "LIGHT",
+            "theme_follows_system" to true,
+            "theme_system_night" to "AMOLED",
+        )
+        assertEquals(true, store.followSystemTheme.first())
+        assertEquals(ThemeMode.AMOLED, store.nightTheme.first())
+        // THE CONTROL: the keys upstream reads win once written.
+        store.setNightTheme(ThemeMode.DARK)
+        store.setThemeMode(ThemeMode.LIGHT)
+        assertEquals(false, store.followSystemTheme.first())
+        assertEquals(ThemeMode.DARK, store.nightTheme.first())
+    }
+
+    @Test
+    fun `Confirm before exit defaults to on and survives a restart`() = runBlocking {
+        val file = tempFolder.newFile("confirm_exit_test.preferences_pb")
+        val first = open(file)
+        assertEquals(true, first.confirmExit.first())
+        first.setConfirmExit(false)
+
+        scopes.single().coroutineContext[Job]!!.cancelAndJoin()
+
+        assertEquals(false, open(file).confirmExit.first())
     }
 }

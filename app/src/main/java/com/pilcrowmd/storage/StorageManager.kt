@@ -238,21 +238,27 @@ interface StorageManager {
     val themeMode: Flow<ThemeMode>
 
     /**
-     * Persist the selected theme mode, and stop following the system's dark setting.
+     * Persist the selected theme mode as a fixed theme: Follow system is turned off in the same write.
      */
     suspend fun setThemeMode(mode: ThemeMode)
 
-    /**
-     * Whether the theme follows the system's dark setting instead of [themeMode]. Default: true until
-     * a theme is picked, so a new install matches the phone; an install that has a stored theme keeps it.
-     */
-    val themeFollowsSystem: Flow<Boolean>
+    /** S8-A116: whether the theme follows the system's light/dark setting. Hedera: true until a theme is picked. */
+    val followSystemTheme: Flow<Boolean>
 
-    /** Follow the system's dark setting, with [night] (Dark or AMOLED) as the dark side. [setThemeMode] ends it. */
-    suspend fun followSystemTheme(night: ThemeMode = ThemeMode.DARK)
+    /** Persist the Follow system setting. */
+    suspend fun setFollowSystemTheme(enabled: Boolean)
 
-    /** The dark side of the system-following theme: Dark (the default) or AMOLED. */
-    val systemNightTheme: Flow<ThemeMode>
+    /** S8-A116: the theme used at night while following the system: Dark (default) or AMOLED. */
+    val nightTheme: Flow<ThemeMode>
+
+    /** Persist the night theme; only Dark or AMOLED. */
+    suspend fun setNightTheme(mode: ThemeMode)
+
+    /** S8-A120 (#20): at the root, Back must be pressed twice to exit. Default: true (no change). */
+    val confirmExit: Flow<Boolean>
+
+    /** Persist the Confirm before exit setting. */
+    suspend fun setConfirmExit(enabled: Boolean)
 
     /** The ids of the one-time hints the user has seen. */
     val seenHints: Flow<Set<String>>
