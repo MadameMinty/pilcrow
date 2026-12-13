@@ -95,6 +95,7 @@ import com.pilcrowmd.domain.model.EditorSupport
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
+import com.pilcrowmd.domain.model.effectiveTheme
 import com.pilcrowmd.domain.model.versionLabel
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.mermaid.MermaidDiagramRenderer
@@ -248,12 +249,14 @@ fun MainScreen(
     val indentFirstLine = viewModel.indentFirstLine.collectAsStateWithLifecycle()
     val formattingBarEnabled = viewModel.formattingBarEnabled.collectAsStateWithLifecycle()
     // Theme mode (Dark/Light)
-    val systemDark = isSystemInDarkTheme()
-    remember(systemDark) { viewModel.setSystemDark(systemDark) }
     val themeMode = viewModel.themeMode.collectAsStateWithLifecycle()
-    val chosenTheme = viewModel.chosenTheme.collectAsStateWithLifecycle()
-    val themeFollowsSystem = viewModel.themeFollowsSystem.collectAsStateWithLifecycle()
-    val systemNightTheme = viewModel.systemNightTheme.collectAsStateWithLifecycle()
+    // S8-A116: Follow system. A system dark-mode change recomposes this with the new value, so the
+    // theme follows at once. A PDF that matches the app theme is handed it at export time.
+    val followSystemTheme = viewModel.followSystemTheme.collectAsStateWithLifecycle()
+    val nightTheme = viewModel.nightTheme.collectAsStateWithLifecycle()
+    val confirmExit = viewModel.confirmExit.collectAsStateWithLifecycle()
+    val systemDark = isSystemInDarkTheme()
+    val shownTheme = effectiveTheme(themeMode.value, followSystemTheme.value, nightTheme.value, systemDark)
     val pdfColors = viewModel.pdfColors.collectAsStateWithLifecycle()
     // appInfo injected from ViewModel (PackageManager call deferred to AppContainer init)
     val appInfo = viewModel.appInfo
@@ -264,10 +267,11 @@ fun MainScreen(
     val recentFiles = viewModel.recentFiles.collectAsStateWithLifecycle()
     val rateCardVisible = prompts.rateCardVisible.collectAsStateWithLifecycle()
     val ratingCardVisible = prompts.ratingCardVisible.collectAsStateWithLifecycle()
-    // M-174: About shows the version with its release month, named in the app language (S8-A104).
+    // M-174: About shows the version with its release month, named in the app language (S8-A104)
+    // and cased as mid-sentence in it (S8-A113).
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ENGLISH
     val aboutVersion = remember(appInfo, locale) {
-        versionLabel(appInfo.versionName, appInfo.releasePrepMillis, locale)
+        versionLabel(appInfo.versionName, appInfo.releasePrepMillis) { aboutMonthYear(it, locale) }
     }
 
     // Search state
@@ -407,6 +411,19 @@ fun MainScreen(
         annotationsUi?.closeAsking(close) ?: close()
     }
     val canGoBackLink = noteLinksViewModel?.canGoBack?.collectAsStateWithLifecycle()
+    val handedOverUri = viewModel.handedOverUri.collectAsStateWithLifecycle()
+    val handedOverText = viewModel.handedOverText.collectAsStateWithLifecycle()
+
+    // The open document is the one another app handed over: its file, or its shared text while it
+    // has no file yet.
+    fun isHandedOver(): Boolean = currentDocument.value?.let { doc ->
+        if (doc.uri == null) handedOverText.value else doc.uri == handedOverUri.value
+    } == true
+    // S8-A115 (#21): Back on an unsaved document from another app prompts first; once it is closed,
+    // finish so Back still lands in that app.
+    var returnAfterClose by rememberSaveable(saver = returnAfterCloseSaver { currentDocument.value != null }) {
+        mutableStateOf(false)
+    }
     val linkLanding = noteLinksViewModel?.landing?.collectAsStateWithLifecycle()
     val noteFolderPath = noteLinksViewModel?.folderPath?.collectAsStateWithLifecycle()
     NoteLinksEffect(
@@ -470,15 +487,15 @@ fun MainScreen(
     // bars get the same colour the old setters gave them at every API level. A fixed light/dark
     // style leaves the 3-button nav-bar contrast scrim off, as Play 1.0.11 showed; re-enabling it
     // painted a light band over the TOC drawer's scrim (NEW-37a).
-    val activeColorScheme = when (themeMode.value) {
+    val activeColorScheme = when (shownTheme) {
         ThemeMode.DARK -> DarkColorScheme
         ThemeMode.AMOLED -> AmoledColorScheme
         ThemeMode.LIGHT -> LightColorScheme
     }
     // Dark icons only on Light's pale bars; Dark and AMOLED (M-92) keep light icons.
-    val lightSystemBars = themeMode.value == ThemeMode.LIGHT
+    val lightSystemBars = shownTheme == ThemeMode.LIGHT
     val systemBarColor = activeColorScheme.primaryBackground
-    androidx.compose.runtime.LaunchedEffect(themeMode.value) {
+    androidx.compose.runtime.LaunchedEffect(shownTheme) {
         val activity = context as? ComponentActivity ?: return@LaunchedEffect
         val scrim = systemBarColor.toArgb()
         val style = if (lightSystemBars) SystemBarStyle.light(scrim, scrim) else SystemBarStyle.dark(scrim)
@@ -523,9 +540,10 @@ fun MainScreen(
     }
 
     // System/gesture Back: navigate within the app instead of terminating it. A single handler
-    // executes the pure-resolved BackIntent (precedence in resolveBackIntent). Always enabled — even
-    // at root we intercept for the double-back exit guard. (AlertDialogs consume Back themselves, so
-    // the unsaved-close / stranded-slot prompts are dismissed by the framework before this runs.)
+    // executes the pure-resolved BackIntent (precedence in resolveBackIntent). Always enabled — at
+    // the root it runs the double-back exit guard, or exits itself when Confirm before exit is off.
+    // (AlertDialogs consume Back themselves, so the unsaved-close / stranded-slot prompts are
+    // dismissed by the framework before this runs.)
     BackHandler {
         val intent = resolveBackIntent(
             BackNavState(
@@ -540,8 +558,12 @@ fun MainScreen(
                 exitArmed = exitArmed,
                 isSaving = writeInFlight.value, // M-148: the same gate the toolbar X uses
                 canGoBackLink = canGoBackLink?.value == true,
+                openedFromOtherApp = isHandedOver(),
+                confirmExit = confirmExit.value,
             ),
         )
+        // Only the prompt this press raises may finish afterwards; any other Back drops a stale one.
+        returnAfterClose = returnAfterCloseFor(intent, isHandedOver(), returnAfterClose)
         when (intent) {
             BackIntent.CloseFiles -> showFiles = false
             BackIntent.CloseAnnotations -> showAnnotations = false
@@ -554,6 +576,11 @@ fun MainScreen(
             BackIntent.CloseSettings -> showSettings = false
             // Reuse the existing unsaved-edits guard — never invent a new save dialog here.
             BackIntent.PromptUnsavedClose -> requestClose()
+            // Hedera: annotations are asked about before the document is left, as on any close.
+            BackIntent.ReturnToCaller -> {
+                val finish = { (context as? android.app.Activity)?.finish() ?: Unit }
+                annotationsUi?.closeAsking(finish) ?: finish()
+            }
             BackIntent.None -> Unit // M-148: a write is in flight; Back is inert, like the X
             BackIntent.LinkBack -> followLinkBack(noteLinksViewModel, viewModel, currentDocument.value?.uri)
             BackIntent.CloseFile -> requestClose()
@@ -566,6 +593,13 @@ fun MainScreen(
                 ).show()
             }
             BackIntent.Exit -> (context as? android.app.Activity)?.finish()
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(returnAfterClose, currentDocument.value == null) {
+        if (returnAfterClose && currentDocument.value == null) {
+            returnAfterClose = false
+            (context as? android.app.Activity)?.finish()
         }
     }
 
@@ -804,7 +838,9 @@ fun MainScreen(
     ) { uri ->
         if (uri != null) {
             // Trigger the PDF export via ViewModel
-            viewModel.exportPdf(uri)
+            // systemDark is this composition's, so a result that arrives after process death still
+            // sees the real night setting (S8-A128).
+            viewModel.exportPdf(uri, systemDark)
         }
     }
 
@@ -1086,7 +1122,10 @@ fun MainScreen(
                         null
                     },
                     // Safeguard against silent data loss: prompts if there are annotations or unsaved edits.
-                    onClose = { requestClose() },
+                    onClose = {
+                        returnAfterClose = false // S8-A115: the X goes home, as today
+                        requestClose()
+                    },
                     onSearch = {
                         searchFocusRequest++
                         viewModel.setSearchVisible(true)
@@ -1320,11 +1359,14 @@ fun MainScreen(
                             onFullScreenReadingChanged = { viewModel.setFullScreenReading(it) },
                             fullScreenHybrid = fullScreenHybrid.value,
                             onFullScreenHybridChanged = { viewModel.setFullScreenHybrid(it) },
-                            themeMode = chosenTheme.value,
+                            themeMode = themeMode.value,
                             onThemeSelected = { viewModel.setThemeMode(it) },
-                            themeFollowsSystem = themeFollowsSystem.value,
-                            systemNightTheme = systemNightTheme.value,
-                            onFollowSystemTheme = { viewModel.followSystemTheme(it) },
+                            followSystemTheme = followSystemTheme.value,
+                            onFollowSystemThemeSelected = { viewModel.setFollowSystemTheme() },
+                            nightTheme = nightTheme.value,
+                            onNightThemeSelected = { viewModel.setNightTheme(it) },
+                            confirmExit = confirmExit.value,
+                            onConfirmExitChanged = { viewModel.setConfirmExit(it) },
                             pdfColors = pdfColors.value,
                             onPdfColorsSelected = { viewModel.setPdfColors(it) },
                             appLanguage = AppLanguage.fromTag(appLanguageTag.value),
@@ -1561,7 +1603,7 @@ fun MainScreen(
                                                 lineNumbersEnabled = lineNumbersEnabled.value,
                                                 fontScale = editorFontScale.value,
                                                 fontSet = fontSet,
-                                                themeMode = themeMode.value,
+                                                themeMode = shownTheme,
                                                 plainText = plainToggleAvailable.value,
                                                 scrollPosition = editorScroll.value,
                                                 onScrollChanged = { position ->
@@ -1602,7 +1644,7 @@ fun MainScreen(
                                                 editor = hybridEditor,
                                                 fontScale = previewFontScale.value,
                                                 fontSet = fontSet,
-                                                themeMode = themeMode.value,
+                                                themeMode = shownTheme,
                                                 initialCursor = editorCursor.value,
                                                 documentId = editedDocument,
                                                 history = editHistory,
@@ -1638,7 +1680,10 @@ fun MainScreen(
                     // (Safeguard 1: never lose the user's content).
                     if (showCloseConfirm) {
                         AlertDialog(
-                            onDismissRequest = { showCloseConfirm = false },
+                            onDismissRequest = {
+                                showCloseConfirm = false
+                                returnAfterClose = false
+                            },
                             containerColor = mdColors().secondarySurface,
                             titleContentColor = mdColors().primaryText,
                             textContentColor = mdColors().secondaryText,
@@ -1654,6 +1699,7 @@ fun MainScreen(
                                     // the close prompt for a brand-new document would close it and
                                     // DISCARD the text (Safeguard 1).
                                     if (savesOnlyAsCopy()) {
+                                        returnAfterClose = false // the copy stays open; Back decides again
                                         launchSaveAs()
                                     } else {
                                         viewModel.saveAndClose()

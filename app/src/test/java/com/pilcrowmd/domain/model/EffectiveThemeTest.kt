@@ -6,34 +6,27 @@ package com.pilcrowmd.domain.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The theme on screen: the chosen one, or Dark and Light after the system when following it. */
+/** S8-A116: Follow system picks Light by day and the chosen night theme by night. */
 class EffectiveThemeTest {
 
     @Test
-    fun `a chosen theme ignores the system`() {
-        ThemeMode.entries.forEach { mode ->
-            assertEquals(mode, effectiveTheme(mode, followSystem = false, systemDark = true))
-            assertEquals(mode, effectiveTheme(mode, followSystem = false, systemDark = false))
-        }
+    fun `following the system, a light system gives Light whatever the night theme`() {
+        assertEquals(ThemeMode.LIGHT, effectiveTheme(ThemeMode.DARK, true, ThemeMode.DARK, systemDark = false))
+        assertEquals(ThemeMode.LIGHT, effectiveTheme(ThemeMode.DARK, true, ThemeMode.AMOLED, systemDark = false))
     }
 
     @Test
-    fun `following the system with AMOLED as its night gives AMOLED at night and Light by day`() {
-        assertEquals(
-            ThemeMode.AMOLED,
-            effectiveTheme(ThemeMode.DARK, true, systemDark = true, night = ThemeMode.AMOLED),
-        )
-        assertEquals(
-            ThemeMode.LIGHT,
-            effectiveTheme(ThemeMode.DARK, true, systemDark = false, night = ThemeMode.AMOLED),
-        )
+    fun `following the system, a dark system gives the chosen night theme`() {
+        assertEquals(ThemeMode.DARK, effectiveTheme(ThemeMode.LIGHT, true, ThemeMode.DARK, systemDark = true))
+        assertEquals(ThemeMode.AMOLED, effectiveTheme(ThemeMode.LIGHT, true, ThemeMode.AMOLED, systemDark = true))
     }
 
     @Test
-    fun `following the system gives Dark at night and Light by day, whatever was chosen`() {
-        ThemeMode.entries.forEach { mode ->
-            assertEquals(ThemeMode.DARK, effectiveTheme(mode, followSystem = true, systemDark = true))
-            assertEquals(ThemeMode.LIGHT, effectiveTheme(mode, followSystem = true, systemDark = false))
+    fun `not following the system, the chosen theme stays whatever the system does`() {
+        for (chosen in ThemeMode.entries) {
+            for (systemDark in listOf(false, true)) {
+                assertEquals(chosen, effectiveTheme(chosen, false, ThemeMode.AMOLED, systemDark))
+            }
         }
     }
 }

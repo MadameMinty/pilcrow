@@ -163,7 +163,7 @@
     <string name="welcome_recent_header">हाल के</string>
     <string name="welcome_recent_clear">साफ करें</string>
     <string name="welcome_recent_remove_description">हाल की सूची से हटाएं</string>
-    <string name="welcome_recent_unavailable">%1$s · अनुपलब्ध</string>
+    <string name="welcome_recent_unavailable">%1$s · फिर से खोलना होगा</string>
     <plurals name="banner_note_pictures_in_folder">
         <item quantity="one">इस नोट के फ़ोल्डर में %1$d तस्वीर है.</item>
         <item quantity="other">इस नोट के फ़ोल्डर में %1$d तस्वीरें हैं.</item>
@@ -249,6 +249,8 @@
     <string name="settings_theme_light">लाइट</string>
     <string name="settings_theme_system">सिस्टम</string>
     <string name="settings_theme_system_with">%1$s (%2$s)</string>
+    <string name="settings_theme_follow_system">सिस्टम के अनुसार</string>
+    <string name="settings_theme_at_night">रात में थीम</string>
     <string name="settings_smaller_text">छोटा टेक्स्ट</string>
     <string name="settings_larger_text">बड़ा टेक्स्ट</string>
     <string name="settings_percent">%1$d%%</string>
@@ -410,4 +412,7 @@
     <string name="annotations_how_to">बनाने के लिए, कोई दस्तावेज़ पढ़ने के मोड में खोलें, टेक्स्ट चुनें और “%1$s” पर टैप करें.</string>
     <string name="annotations_access_lost">पहुंच नहीं रही. फ़ाइल फिर से चुनने के लिए टैप करें</string>
     <string name="hint_open_long_press">सिर्फ़ टेक्स्ट नहीं, हर फ़ाइल में से चुनने के लिए “%1$s” को दबाकर रखें</string>
+    <string name="settings_section_general">सामान्य</string>
+    <string name="settings_confirm_exit">बाहर निकलने से पहले पुष्टि करें</string>
+    <string name="settings_confirm_exit_summary">शुरुआती स्क्रीन पर ऐप से बाहर निकलने के लिए दो बार वापस दबाएँ</string>
 </resources>

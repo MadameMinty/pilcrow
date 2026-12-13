@@ -10,16 +10,12 @@ enum class ThemeMode {
 }
 
 /**
- * The theme on screen: [chosen], or with [followSystem] the one that matches the system's dark
- * setting ([systemDark]): [night] (Dark or AMOLED) when it is on, Light when it is off.
+ * S8-A116: the theme on screen. With [followSystem] off it is the [chosen] one, as before; on, it is
+ * Light while the system is light and the user's [nightTheme] (Dark or AMOLED) while it is dark.
  */
-fun effectiveTheme(
-    chosen: ThemeMode,
-    followSystem: Boolean,
-    systemDark: Boolean,
-    night: ThemeMode = ThemeMode.DARK,
-): ThemeMode = when {
-    !followSystem -> chosen
-    systemDark -> night
-    else -> ThemeMode.LIGHT
-}
+fun effectiveTheme(chosen: ThemeMode, followSystem: Boolean, nightTheme: ThemeMode, systemDark: Boolean): ThemeMode =
+    when {
+        !followSystem -> chosen
+        systemDark -> nightTheme
+        else -> ThemeMode.LIGHT
+    }
