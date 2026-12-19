@@ -391,6 +391,16 @@
         <item quantity="many">%d oznaczonych notatek</item>
         <item quantity="other">%d oznaczonej notatki</item>
     </plurals>
+    <string name="files_search">Szukaj plików</string>
+    <string name="files_search_placeholder">Szukaj w: %1$s</string>
+    <string name="files_search_close">Zamknij wyszukiwanie</string>
+    <string name="files_search_no_matches">Brak pasujących plików</string>
+    <plurals name="files_search_count">
+        <item quantity="one">%d pasujący plik</item>
+        <item quantity="few">%d pasujące pliki</item>
+        <item quantity="many">%d pasujących plików</item>
+        <item quantity="other">%d pasującego pliku</item>
+    </plurals>
     <string name="note_link_cannot_open">Nie można otworzyć tego pliku</string>
     <string name="note_link_not_found">Nie znaleziono notatki: %1$s</string>
     <string name="settings_full_screen">Pełny ekran</string>
