@@ -131,8 +131,11 @@ const val WELCOME_ACTION_LABEL_TEST_TAG = "welcome-action-label"
 /** Test handle for a square's hold label, which TalkBack never reads. */
 const val WELCOME_HOLD_LABEL_TEST_TAG = "welcome-hold-label"
 
-/** How far a held square's label has turned into its hold label: 0 at rest, 1 as the long press fires. */
-val HoldMorphProgress = SemanticsPropertyKey<Float>("HoldMorphProgress")
+/**
+ * How far a held square's label has turned into its hold label: 0 at rest, 1 as the long press fires.
+ * For tests; accessibility services are not given custom properties.
+ */
+internal val HoldMorphProgress = SemanticsPropertyKey<Float>("HoldMorphProgress")
 private var SemanticsPropertyReceiver.holdMorphProgress by HoldMorphProgress
 
 /** New's long press, "From template". Off until templates exist: New then has no long press and no morph. */
