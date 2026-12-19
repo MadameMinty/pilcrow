@@ -403,17 +403,7 @@ fun SettingsScreen(
                         fontSize = 12.sp,
                     )
                 }
-                Switch(
-                    checked = formattingBarEnabled,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
+                SettingSwitch(formattingBarEnabled)
             }
         }
 
@@ -437,17 +427,7 @@ fun SettingsScreen(
                         fontSize = 12.sp,
                     )
                 }
-                Switch(
-                    checked = wrapCodeLines,
-                    onCheckedChange = null,
-                    modifier = Modifier.scale(0.8f),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = c.primaryText,
-                        checkedTrackColor = c.accent,
-                        uncheckedThumbColor = c.secondaryText,
-                        uncheckedTrackColor = c.secondarySurface,
-                    ),
-                )
+                SettingSwitch(wrapCodeLines)
             }
         }
 
@@ -677,7 +657,10 @@ private fun SwitchRow(
     }
 }
 
-/** The small switch every switch row draws; the row, not the switch, takes the tap. */
+/**
+ * The small switch every switch row draws; the row, not the switch, takes the tap. The on thumb takes
+ * the page colour, so it stands out from the accent track in every theme.
+ */
 @Composable
 private fun SettingSwitch(checked: Boolean) {
     val c = mdColors()
@@ -686,7 +669,7 @@ private fun SettingSwitch(checked: Boolean) {
         onCheckedChange = null,
         modifier = Modifier.scale(0.8f),
         colors = SwitchDefaults.colors(
-            checkedThumbColor = c.primaryText,
+            checkedThumbColor = c.primaryBackground,
             checkedTrackColor = c.accent,
             uncheckedThumbColor = c.secondaryText,
             uncheckedTrackColor = c.secondarySurface,
