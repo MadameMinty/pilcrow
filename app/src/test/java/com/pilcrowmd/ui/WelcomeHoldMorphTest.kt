@@ -126,6 +126,23 @@ class WelcomeHoldMorphTest {
     }
 
     @Test
+    fun theLabelStaysBrowseAllFromTheLongPressToTheRelease() {
+        show()
+        press()
+        advance(tapTimeout)
+        // Frame by frame up to the long press: the rise's next write must not lower the forced 1.
+        repeat(longPressTimeout.toInt()) { if (calls.isEmpty()) advance(1) }
+        assertEquals(listOf("any file"), calls)
+        var least = 1f
+        repeat(SETTLE_FRAMES) {
+            least = minOf(least, progress()!!)
+            advance(FRAME_MS)
+        }
+        assertEquals("Browse all from the long press on", 1f, least)
+        release()
+    }
+
+    @Test
     fun lettingGoBeforeTheLongPressOpensAndRestoresOpen() {
         show()
         press()

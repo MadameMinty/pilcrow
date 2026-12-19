@@ -998,7 +998,7 @@ private fun ActionSquare(
                 role = Role.Button,
                 onLongClick = hold?.let { h ->
                     {
-                        // The label reads the hold label when its action runs, whatever the frame timing.
+                        // The hold label from the moment its action runs until the release, whatever the frame timing.
                         morph.floatValue = 1f
                         h.onClick()
                     }
@@ -1135,13 +1135,16 @@ private fun rememberHoldMorph(interactions: InteractionSource, active: Boolean):
     return morph
 }
 
-/** Raises this from 0 to 1 over [spanMillis] of frame time; not at all when animations are off. */
+/**
+ * Raises this from 0 to 1 over [spanMillis] of frame time; not at all when animations are off. Never
+ * lowers it: a 1 set meanwhile (the long press) stays and ends the rise.
+ */
 private suspend fun MutableFloatState.riseOver(spanMillis: Long) {
     if (spanMillis <= 0 || !ValueAnimator.areAnimatorsEnabled()) return
     val start = withFrameMillis { it }
     while (floatValue < 1f) {
         val now = withFrameMillis { it }
-        floatValue = ((now - start).toFloat() / spanMillis).coerceIn(0f, 1f)
+        floatValue = maxOf(floatValue, ((now - start).toFloat() / spanMillis).coerceIn(0f, 1f))
     }
 }
 
