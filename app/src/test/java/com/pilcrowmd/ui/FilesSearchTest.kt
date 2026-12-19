@@ -113,7 +113,7 @@ class FilesSearchTest {
 
         composeRule.onNode(hasSetTextAction()).assertIsFocused()
         composeRule.onNodeWithText("Search Notes").assertExists()
-        composeRule.onNodeWithText("My folders").assertDoesNotExist()
+        composeRule.onNodeWithText("Vaults").assertDoesNotExist()
         // The X is the one close control; system Back is the other way out.
         composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
         // Nothing typed yet: the tree stays.
@@ -151,7 +151,7 @@ class FilesSearchTest {
         composeRule.waitForIdle()
 
         composeRule.onNode(hasSetTextAction()).assertDoesNotExist()
-        composeRule.onNodeWithText("My folders").assertExists()
+        composeRule.onNodeWithText("Vaults").assertExists()
         composeRule.onNodeWithContentDescription("index.md").assertExists()
         assertEquals("the screen stays", 0, backs)
     }
