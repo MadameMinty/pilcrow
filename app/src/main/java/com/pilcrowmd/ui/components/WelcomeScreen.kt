@@ -1150,6 +1150,8 @@ private val CORNER_RIPPLE_PAD = 6.dp
 @Composable
 private fun MenuCorner(menu: CornerMenu, enabled: Boolean, tint: Color, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
+    // A load starting closes the menu for good, rather than hiding it until the load ends.
+    LaunchedEffect(enabled) { if (!enabled) expanded = false }
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -1173,7 +1175,7 @@ private fun MenuCorner(menu: CornerMenu, enabled: Boolean, tint: Color, modifier
         )
         // Styled as the toolbar's ⋮ menu (M-308: the popup window is named, not "Pop-Up Window").
         DropdownMenu(
-            expanded = expanded && enabled,
+            expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier.semantics { paneTitle = menu.spokenLabel },
         ) {

@@ -5,6 +5,9 @@ package com.pilcrowmd.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -166,6 +169,24 @@ class WelcomeOpenMenuCornerTest {
         composeRule.waitForIdle()
         markdownItem().assertDoesNotExist()
         assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun aLoadClosesTheMenuForGood() {
+        var loading by mutableStateOf(false)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                WelcomeScreen(isLoading = loading)
+            }
+        }
+        corner().performClick()
+        markdownItem().assertExists()
+        loading = true
+        composeRule.waitForIdle()
+        markdownItem().assertDoesNotExist()
+        loading = false
+        composeRule.waitForIdle()
+        markdownItem().assertDoesNotExist()
     }
 
     @Test
