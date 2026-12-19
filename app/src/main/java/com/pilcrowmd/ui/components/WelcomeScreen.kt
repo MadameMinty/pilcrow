@@ -3,14 +3,20 @@
 
 package com.pilcrowmd.ui.components
 
+import android.animation.ValueAnimator
 import android.net.Uri
 import android.text.format.DateUtils
+import android.view.ViewConfiguration
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,8 +38,10 @@ import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
@@ -47,12 +55,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -73,10 +83,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -99,6 +112,8 @@ import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 import com.pilcrowmd.viewmodel.RecentFileUi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
@@ -111,6 +126,16 @@ const val WELCOME_WATERMARK_TEST_TAG = "welcome-watermark"
 
 /** Test handle for each action square's label, which Browse hides from TalkBack behind its spoken name. */
 const val WELCOME_ACTION_LABEL_TEST_TAG = "welcome-action-label"
+
+/** Test handle for a square's hold label, which TalkBack never reads. */
+const val WELCOME_HOLD_LABEL_TEST_TAG = "welcome-hold-label"
+
+/** How far a held square's label has turned into its hold label: 0 at rest, 1 as the long press fires. */
+val HoldMorphProgress = SemanticsPropertyKey<Float>("HoldMorphProgress")
+private var SemanticsPropertyReceiver.holdMorphProgress by HoldMorphProgress
+
+/** New's long press, "From template". Off until templates exist: New then has no long press and no morph. */
+private const val NEW_FROM_TEMPLATE_READY = false
 
 /**
  * The share of its line the "Hedera" lockup may occupy before it is scaled down to fit.
@@ -304,6 +329,8 @@ fun WelcomeScreen(
     onRatingRate: () -> Unit = {},
     // M-162b: the Files screen, for the notes folders the user added.
     onOpenFiles: () -> Unit = {},
+    /** New's long press; unused while [NEW_FROM_TEMPLATE_READY] is false. */
+    onCreateFromTemplate: () -> Unit = {},
 ) {
     val c = mdColors()
     // Guard the destructive "Clear recents" with a confirm dialog (QA #5). rememberSaveable so the
@@ -586,8 +613,12 @@ fun WelcomeScreen(
                                     onClick = onOpenFile,
                                     // The picker unfiltered: some providers report .md as a generic binary,
                                     // which the tap's filter greys out. Read-only until allowed, like any open.
-                                    onLongClick = onOpenAnyFile,
-                                    longClickLabel = stringResource(R.string.welcome_browse_description),
+                                    hold = HoldVariant(
+                                        label = stringResource(R.string.welcome_browse_all),
+                                        icon = Icons.Outlined.FolderOpen,
+                                        spokenLabel = stringResource(R.string.welcome_browse_description),
+                                        onClick = onOpenAnyFile,
+                                    ),
                                     hint = openHint,
                                 )
                                 // M-162b: the Files screen, the folders of notes the user added.
@@ -605,6 +636,16 @@ fun WelcomeScreen(
                                     label = stringResource(R.string.welcome_new),
                                     enabled = !isLoading,
                                     onClick = onCreateFile,
+                                    hold = if (NEW_FROM_TEMPLATE_READY) {
+                                        HoldVariant(
+                                            label = stringResource(R.string.welcome_from_template),
+                                            icon = Icons.Outlined.FileCopy,
+                                            spokenLabel = stringResource(R.string.welcome_from_template_description),
+                                            onClick = onCreateFromTemplate,
+                                        )
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                         }
@@ -908,8 +949,8 @@ private enum class ActionFill { OUTLINE, CREAM, ACCENT }
  * while disabled, as a disabled button is.
  *
  * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
- * [hint], when set, is a [HintPopup] shown under the square. [onLongClick], when set, is a second
- * action on a long press, named [longClickLabel] for TalkBack.
+ * [hint], when set, is a [HintPopup] shown under the square. [hold], when set, is a second action on a
+ * long press: while the press is held, the label and icon cross-fade into [hold]'s ([rememberHoldMorph]).
  */
 @OptIn(ExperimentalFoundationApi::class) // combinedClickable, for the long press
 @Composable
@@ -922,9 +963,11 @@ private fun ActionSquare(
     fill: ActionFill = ActionFill.OUTLINE,
     spokenName: String? = null,
     hint: (@Composable () -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null,
-    longClickLabel: String? = null,
+    hold: HoldVariant? = null,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val morph = rememberHoldMorph(interactions, active = enabled && hold != null)
+    val progress = morph.floatValue
     val c = mdColors()
     val shape = RoundedCornerShape(16.dp)
     val colors = when (fill) {
@@ -944,10 +987,18 @@ private fun ActionSquare(
     Column(
         modifier = look
             .combinedClickable(
+                interactionSource = interactions,
+                indication = LocalIndication.current,
                 enabled = enabled,
                 role = Role.Button,
-                onLongClick = onLongClick,
-                onLongClickLabel = longClickLabel,
+                onLongClick = hold?.let { h ->
+                    {
+                        // The label reads the hold label when its action runs, whatever the frame timing.
+                        morph.floatValue = 1f
+                        h.onClick()
+                    }
+                },
+                onLongClickLabel = hold?.spokenLabel,
                 onClick = onClick,
             )
             .then(if (spokenName != null) Modifier.semantics { contentDescription = spokenName } else Modifier)
@@ -957,7 +1008,7 @@ private fun ActionSquare(
     ) {
         // Drawn under the square by the screen's hint host: it takes no room here.
         hint?.invoke()
-        Icon(imageVector = icon, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))
+        SquareIcon(icon, hold?.icon, content, progress)
         Spacer(Modifier.height(10.dp))
         val style = LocalTextStyle.current.merge(
             TextStyle(
@@ -967,28 +1018,122 @@ private fun ActionSquare(
                 textAlign = TextAlign.Center,
             ),
         )
-        // One line, shrunk to the square's width where it does not fit (a long word at a large OS
-        // font): a label never breaks mid-word. Sized in dp for the reason the wordmark gives.
-        val measurer = rememberTextMeasurer()
-        BoxWithConstraints(contentAlignment = Alignment.Center) {
-            val natural = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
-            val fitted = if (natural == 0 || natural <= constraints.maxWidth) {
-                style.fontSize
-            } else {
-                with(LocalDensity.current) {
-                    (style.fontSize.toDp() * (constraints.maxWidth.toFloat() / natural) * WORDMARK_FIT_SLACK).toSp()
-                }
+        SquareLabel(label, hold?.label, style, silent = spokenName != null, progress)
+    }
+}
+
+/** A square's icon, cross-faded into [holdIcon] by [progress] when there is one. */
+@Composable
+private fun SquareIcon(icon: ImageVector, holdIcon: ImageVector?, tint: Color, progress: Float) {
+    Box(contentAlignment = Alignment.Center) {
+        val iconModifier = Modifier.size(28.dp)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = if (holdIcon != null) iconModifier.alpha(1f - progress) else iconModifier,
+        )
+        if (holdIcon != null) {
+            Icon(holdIcon, contentDescription = null, tint = tint, modifier = iconModifier.alpha(progress))
+        }
+    }
+}
+
+/**
+ * A square's label, cross-faded into [holdLabel] by [progress] when there is one. [silent]: TalkBack
+ * reads the square's spoken name instead.
+ *
+ * One line, shrunk to the square's width where it does not fit (a long word at a large OS font): a
+ * label never breaks mid-word. Sized in dp for the reason the wordmark gives. Both labels are always
+ * laid out, one over the other, so the box keeps the larger and the square never changes size.
+ */
+@Composable
+private fun SquareLabel(label: String, holdLabel: String?, style: TextStyle, silent: Boolean, progress: Float) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(
+        contentAlignment = Alignment.Center,
+        modifier = if (holdLabel != null) Modifier.semantics { holdMorphProgress = progress } else Modifier,
+    ) {
+        val maxWidth = constraints.maxWidth
+        val density = LocalDensity.current
+        fun fitted(text: String): TextStyle {
+            val natural = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+            if (natural == 0 || natural <= maxWidth) return style
+            val size = with(density) {
+                (style.fontSize.toDp() * (maxWidth.toFloat() / natural) * WORDMARK_FIT_SLACK).toSp()
             }
+            return style.copy(fontSize = size)
+        }
+        Text(
+            text = label,
+            style = fitted(label),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .testTag(WELCOME_ACTION_LABEL_TEST_TAG)
+                .then(if (silent) Modifier.clearAndSetSemantics {} else Modifier)
+                .then(if (holdLabel != null) Modifier.alpha(1f - progress) else Modifier),
+        )
+        if (holdLabel != null) {
+            // Seen, never read: TalkBack offers it as the long-press action's name instead.
             Text(
-                text = label,
-                style = style.copy(fontSize = fitted),
+                text = holdLabel,
+                style = fitted(holdLabel),
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier
-                    .testTag(WELCOME_ACTION_LABEL_TEST_TAG)
-                    .then(if (spokenName != null) Modifier.clearAndSetSemantics {} else Modifier),
+                    .testTag(WELCOME_HOLD_LABEL_TEST_TAG)
+                    .clearAndSetSemantics {}
+                    .alpha(progress),
             )
         }
+    }
+}
+
+/** A square's long-press action: its label and icon, shown while held, its TalkBack name, and what it runs. */
+private class HoldVariant(val label: String, val icon: ImageVector?, val spokenLabel: String, val onClick: () -> Unit)
+
+/**
+ * How far a held square has turned into its [HoldVariant], 0 to 1, from [interactions]. Inside the
+ * screen's scroll the clickable reports a press only once it outlasts a tap, so a quick tap never
+ * moves this. From that press the value rises linearly to 1 at the long-press timeout. A release or
+ * a cancel (finger off, scroll, the picker taking the window) puts it back to 0 at once. With
+ * animations off (a system setting) it goes straight to 1. Stays 0 while not [active].
+ */
+@Composable
+private fun rememberHoldMorph(interactions: InteractionSource, active: Boolean): MutableFloatState {
+    val morph = remember { mutableFloatStateOf(0f) }
+    val spanMillis = LocalViewConfiguration.current.longPressTimeoutMillis - ViewConfiguration.getTapTimeout()
+    LaunchedEffect(interactions, active, spanMillis) {
+        morph.floatValue = 0f
+        if (!active) return@LaunchedEffect
+        var run: Job? = null
+        interactions.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    run?.cancel()
+                    run = launch { morph.riseOver(spanMillis) }
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    run?.cancel()
+                    morph.floatValue = 0f
+                }
+            }
+        }
+    }
+    return morph
+}
+
+/** Raises this from 0 to 1 over [spanMillis] of frame time; at once when animations are off. */
+private suspend fun MutableFloatState.riseOver(spanMillis: Long) {
+    if (spanMillis <= 0 || !ValueAnimator.areAnimatorsEnabled()) {
+        floatValue = 1f
+        return
+    }
+    val start = withFrameMillis { it }
+    while (floatValue < 1f) {
+        val now = withFrameMillis { it }
+        floatValue = ((now - start).toFloat() / spanMillis).coerceIn(0f, 1f)
     }
 }
 
