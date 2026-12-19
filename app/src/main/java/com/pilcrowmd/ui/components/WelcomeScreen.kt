@@ -1144,8 +1144,10 @@ private val CORNER_RIPPLE_PAD = 6.dp
 /**
  * A square's split-button corner: a small ▾ that opens [menu] under it, tinted [tint]. The touch target
  * is [CORNER_TARGET] at the top-end corner; the glyph sits in that corner, clear of the square's icon
- * even at the smallest square. Laid over the square, so a touch here never reaches the square's tap,
- * ripple or hold morph; a long press here is a tap.
+ * even at the smallest square. Under a 124dp square the target reaches over the icon's end side (at
+ * 88dp, 18 of its 28dp), where a tap opens the menu rather than the square's action: kept, a smaller
+ * target being worse. Laid over the square, so a touch here never reaches the square's tap, ripple or
+ * hold morph; a long press here is a tap.
  */
 @Composable
 private fun MenuCorner(menu: CornerMenu, enabled: Boolean, tint: Color, modifier: Modifier = Modifier) {
