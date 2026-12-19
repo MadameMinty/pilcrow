@@ -8,14 +8,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -27,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The Theme dialog's two "System" choices: selected instead of the stored theme while one is on. */
+/** The Theme card: Follow system takes the selection from the stored theme and shows the night choice. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
 class SettingsSystemThemeTest {
@@ -35,24 +33,19 @@ class SettingsSystemThemeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+    private var theme by mutableStateOf(ThemeMode.DARK)
     private var follows by mutableStateOf(false)
     private var night by mutableStateOf(ThemeMode.DARK)
-    private var picked: ThemeMode? = null
-
-    /** The Theme row: its title and the current choice, one button. */
-    private val row get() = composeRule.onNode(hasText("Theme") and !inDialog)
-
-    private val inDialog = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
-
-    /** The dialog row whose whole label is [label]: "Dark" is not "System (Dark)". */
-    private fun option(label: String) = composeRule.onNode(hasTextExactly(label) and inDialog)
 
     private fun show() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
                 SettingsScreen(
-                    themeMode = ThemeMode.DARK,
-                    onThemeSelected = { picked = it },
+                    themeMode = theme,
+                    onThemeSelected = {
+                        theme = it
+                        follows = false
+                    },
                     followSystemTheme = follows,
                     onFollowSystemThemeSelected = { follows = true },
                     nightTheme = night,
@@ -64,25 +57,38 @@ class SettingsSystemThemeTest {
     }
 
     @Test
-    fun `System takes the selection from the stored theme`() {
+    fun `Follow system takes the selection from the stored theme`() {
         show()
-        row.assertTextContains("Dark").performClick()
-        option("Dark").assertIsSelected()
-        option("System (Dark)").assertIsNotSelected().performClick()
-        row.assertTextContains("System (Dark)").performClick()
-        option("System (Dark)").assertIsSelected()
-        option("Dark").assertIsNotSelected()
-        option("System (AMOLED)").assertIsNotSelected().performClick()
-        assertEquals(ThemeMode.AMOLED, night)
-        row.assertTextContains("System (AMOLED)")
+        composeRule.onNodeWithText("Dark").assertIsSelected()
+        composeRule.onNodeWithText("Theme at night").assertDoesNotExist()
+        composeRule.onNodeWithText("Follow system").assertIsNotSelected().performClick()
+        composeRule.onNodeWithText("Follow system").assertIsSelected()
+        // Dark shows twice now: in the fixed row, unselected, and in the night row, selected.
+        val darks = composeRule.onAllNodesWithText("Dark")
+        darks[0].assertIsNotSelected()
+        darks[1].assertIsSelected()
     }
 
     @Test
-    fun `a theme picked while following the system is reported`() {
+    fun `the night row offers Dark and AMOLED and reports the pick`() {
         follows = true
         show()
-        row.performClick()
-        option("Light").performClick()
-        assertEquals(ThemeMode.LIGHT, picked)
+        composeRule.onNodeWithText("Theme at night").assertExists()
+        composeRule.onAllNodesWithText("Light").assertCountEquals(1)
+        composeRule.onAllNodesWithText("AMOLED")[1].performClick()
+        assertEquals(ThemeMode.AMOLED, night)
+        composeRule.onAllNodesWithText("AMOLED")[1].assertIsSelected()
+        composeRule.onAllNodesWithText("AMOLED")[0].assertIsNotSelected()
+    }
+
+    @Test
+    fun `a theme picked while following the system ends it`() {
+        follows = true
+        show()
+        composeRule.onNodeWithText("Light").performClick()
+        assertEquals(ThemeMode.LIGHT, theme)
+        composeRule.onNodeWithText("Light").assertIsSelected()
+        composeRule.onNodeWithText("Follow system").assertIsNotSelected()
+        composeRule.onNodeWithText("Theme at night").assertDoesNotExist()
     }
 }
