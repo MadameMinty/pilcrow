@@ -155,6 +155,11 @@
     <string name="welcome_browse_all">Alle Dateien</string>
     <string name="welcome_from_template">Aus Vorlage</string>
     <string name="welcome_from_template_description">Aus einer Vorlage erstellen</string>
+    <string name="welcome_open_more_description">Weitere Möglichkeiten zum Öffnen</string>
+    <string name="welcome_open_markdown">Markdown &amp; Text</string>
+    <string name="welcome_open_any_file">Beliebige Datei</string>
+    <string name="welcome_new_more_description">Weitere Möglichkeiten zum Erstellen</string>
+    <string name="welcome_new_file">Neue Datei</string>
     <string name="welcome_settings_description">Einstellungen</string>
     <string name="welcome_clear_recents_title">Kürzlich geöffnete Dateien leeren?</string>
     <string name="welcome_clear_recents_message">Dadurch wird jeder Eintrag aus Ihrer Liste „Kürzlich geöffnet“ entfernt. Ihre Dateien werden nicht gelöscht.</string>

@@ -160,6 +160,11 @@
     <string name="welcome_browse_all">Explorar todo</string>
     <string name="welcome_from_template">Desde plantilla</string>
     <string name="welcome_from_template_description">Crear a partir de una plantilla</string>
+    <string name="welcome_open_more_description">Más formas de abrir</string>
+    <string name="welcome_open_markdown">Markdown y texto</string>
+    <string name="welcome_open_any_file">Cualquier archivo</string>
+    <string name="welcome_new_more_description">Más formas de crear</string>
+    <string name="welcome_new_file">Archivo nuevo</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>

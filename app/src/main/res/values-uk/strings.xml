@@ -165,6 +165,11 @@
     <string name="welcome_browse_all">Переглянути все</string>
     <string name="welcome_from_template">Із шаблону</string>
     <string name="welcome_from_template_description">Створити із шаблону</string>
+    <string name="welcome_open_more_description">Інші способи відкрити</string>
+    <string name="welcome_open_markdown">Markdown і текст</string>
+    <string name="welcome_open_any_file">Будь-який файл</string>
+    <string name="welcome_new_more_description">Інші способи створити</string>
+    <string name="welcome_new_file">Новий файл</string>
     <string name="welcome_settings_description">Налаштування</string>
     <string name="welcome_clear_recents_title">Очистити останні файли?</string>
     <string name="welcome_clear_recents_message">Це видалить усі записи зі списку «Останні». Ваші файли не буде видалено.</string>

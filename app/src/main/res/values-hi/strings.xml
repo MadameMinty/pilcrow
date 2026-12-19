@@ -155,6 +155,11 @@
     <string name="welcome_browse_all">सभी ब्राउज़ करें</string>
     <string name="welcome_from_template">टेम्पलेट से</string>
     <string name="welcome_from_template_description">टेम्पलेट से बनाएँ</string>
+    <string name="welcome_open_more_description">खोलने के और तरीके</string>
+    <string name="welcome_open_markdown">Markdown और टेक्स्ट</string>
+    <string name="welcome_open_any_file">कोई भी फ़ाइल</string>
+    <string name="welcome_new_more_description">बनाने के और तरीके</string>
+    <string name="welcome_new_file">नई फ़ाइल</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>
