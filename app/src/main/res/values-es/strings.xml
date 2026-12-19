@@ -157,6 +157,9 @@
     <string name="welcome_open">Abrir</string>
     <string name="welcome_new">Nuevo</string>
     <string name="welcome_browse_description">Abrir cualquier archivo</string>
+    <string name="welcome_browse_all">Explorar todo</string>
+    <string name="welcome_from_template">Desde plantilla</string>
+    <string name="welcome_from_template_description">Crear a partir de una plantilla</string>
     <string name="welcome_settings_description">Ajustes</string>
     <string name="welcome_clear_recents_title">¿Limpiar los archivos recientes?</string>
     <string name="welcome_clear_recents_message">Esto quita todas las entradas de tu lista de Recientes. Tus archivos no se eliminan.</string>
