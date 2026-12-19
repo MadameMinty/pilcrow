@@ -152,6 +152,9 @@
     <string name="welcome_open">खोलें</string>
     <string name="welcome_new">नया</string>
     <string name="welcome_browse_description">कोई भी फ़ाइल खोलें</string>
+    <string name="welcome_browse_all">सभी ब्राउज़ करें</string>
+    <string name="welcome_from_template">टेम्पलेट से</string>
+    <string name="welcome_from_template_description">टेम्पलेट से बनाएँ</string>
     <string name="welcome_settings_description">सेटिंग</string>
     <string name="welcome_clear_recents_title">हाल की फ़ाइलें साफ करें?</string>
     <string name="welcome_clear_recents_message">इससे आपकी हाल की सूची की सभी प्रविष्टियां हट जाएंगी. आपकी फ़ाइलें नहीं हटाई जाएंगी.</string>

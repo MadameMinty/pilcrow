@@ -311,6 +311,9 @@
     <string name="welcome_new">New</string>
     <!-- The long-press action of the Open square on the start screen, as TalkBack names it: opens the file picker showing every file, for a Markdown file that the Open tap's picker hides. Imperative verb phrase. -->
     <string name="welcome_browse_description">Open any file</string>
+    <string name="welcome_browse_all">Browse all</string>
+    <string name="welcome_from_template">From template</string>
+    <string name="welcome_from_template_description">Create from a template</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 
