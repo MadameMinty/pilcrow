@@ -73,6 +73,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.AlignmentLine
@@ -967,7 +968,8 @@ private fun ActionSquare(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val morph = rememberHoldMorph(interactions, active = enabled && hold != null)
-    val progress = morph.floatValue
+    // Read in the draw and semantics phases only: the morph's frames do not recompose the square.
+    val progress = { morph.floatValue }
     val c = mdColors()
     val shape = RoundedCornerShape(16.dp)
     val colors = when (fill) {
@@ -1024,17 +1026,22 @@ private fun ActionSquare(
 
 /** A square's icon, cross-faded into [holdIcon] by [progress] when there is one. */
 @Composable
-private fun SquareIcon(icon: ImageVector, holdIcon: ImageVector?, tint: Color, progress: Float) {
+private fun SquareIcon(icon: ImageVector, holdIcon: ImageVector?, tint: Color, progress: () -> Float) {
     Box(contentAlignment = Alignment.Center) {
         val iconModifier = Modifier.size(28.dp)
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = if (holdIcon != null) iconModifier.alpha(1f - progress) else iconModifier,
+            modifier = if (holdIcon != null) iconModifier.graphicsLayer { alpha = 1f - progress() } else iconModifier,
         )
         if (holdIcon != null) {
-            Icon(holdIcon, contentDescription = null, tint = tint, modifier = iconModifier.alpha(progress))
+            Icon(
+                holdIcon,
+                contentDescription = null,
+                tint = tint,
+                modifier = iconModifier.graphicsLayer { alpha = progress() },
+            )
         }
     }
 }
@@ -1048,11 +1055,11 @@ private fun SquareIcon(icon: ImageVector, holdIcon: ImageVector?, tint: Color, p
  * laid out, one over the other, so the box keeps the larger and the square never changes size.
  */
 @Composable
-private fun SquareLabel(label: String, holdLabel: String?, style: TextStyle, silent: Boolean, progress: Float) {
+private fun SquareLabel(label: String, holdLabel: String?, style: TextStyle, silent: Boolean, progress: () -> Float) {
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
-        modifier = if (holdLabel != null) Modifier.semantics { holdMorphProgress = progress } else Modifier,
+        modifier = if (holdLabel != null) Modifier.semantics { holdMorphProgress = progress() } else Modifier,
     ) {
         val maxWidth = constraints.maxWidth
         val density = LocalDensity.current
@@ -1072,7 +1079,7 @@ private fun SquareLabel(label: String, holdLabel: String?, style: TextStyle, sil
             modifier = Modifier
                 .testTag(WELCOME_ACTION_LABEL_TEST_TAG)
                 .then(if (silent) Modifier.clearAndSetSemantics {} else Modifier)
-                .then(if (holdLabel != null) Modifier.alpha(1f - progress) else Modifier),
+                .then(if (holdLabel != null) Modifier.graphicsLayer { alpha = 1f - progress() } else Modifier),
         )
         if (holdLabel != null) {
             // Seen, never read: TalkBack offers it as the long-press action's name instead.
@@ -1084,7 +1091,7 @@ private fun SquareLabel(label: String, holdLabel: String?, style: TextStyle, sil
                 modifier = Modifier
                     .testTag(WELCOME_HOLD_LABEL_TEST_TAG)
                     .clearAndSetSemantics {}
-                    .alpha(progress),
+                    .graphicsLayer { alpha = progress() },
             )
         }
     }
