@@ -381,7 +381,7 @@ private fun PdfExportActionIcon(onClick: () -> Unit, enabled: Boolean = true) {
  * and Compose's default for a popup is "Pop-Up Window".
  */
 @Composable
-private fun PopupWindowTitle(title: String) {
+internal fun PopupWindowTitle(title: String) {
     val view = LocalView.current
     LaunchedEffect(title) {
         val root = view.rootView

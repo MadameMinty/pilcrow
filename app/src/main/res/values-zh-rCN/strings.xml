@@ -150,6 +150,10 @@
     <string name="welcome_browse_all">浏览全部</string>
     <string name="welcome_from_template">从模板</string>
     <string name="welcome_from_template_description">从模板新建</string>
+    <string name="welcome_open_more_description">更多打开方式</string>
+    <string name="welcome_open_markdown">Markdown 和文本</string>
+    <string name="welcome_new_more_description">更多新建方式</string>
+    <string name="welcome_new_file">新建文件</string>
     <string name="welcome_settings_description">设置</string>
     <string name="welcome_clear_recents_title">要清除最近的文件吗？</string>
     <string name="welcome_clear_recents_message">此操作会移除“最近”列表中的所有条目。您的文件不会被删除。</string>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Folder
@@ -48,6 +51,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -609,20 +614,10 @@ fun WelcomeScreen(
                                     onClick = onOpenAnnotations,
                                 )
                                 // The primary action: the picker filtered to text/Markdown.
-                                ActionSquare(
-                                    icon = Icons.Outlined.FileOpen,
-                                    label = stringResource(R.string.welcome_open),
+                                OpenSquare(
                                     enabled = !isLoading,
-                                    fill = ActionFill.CREAM,
-                                    onClick = onOpenFile,
-                                    // The picker unfiltered: some providers report .md as a generic binary,
-                                    // which the tap's filter greys out. Read-only until allowed, like any open.
-                                    hold = HoldVariant(
-                                        label = stringResource(R.string.welcome_browse_all),
-                                        icon = Icons.AutoMirrored.Outlined.InsertDriveFile,
-                                        spokenLabel = stringResource(R.string.welcome_browse_description),
-                                        onClick = onOpenAnyFile,
-                                    ),
+                                    onOpenFile = onOpenFile,
+                                    onOpenAnyFile = onOpenAnyFile,
                                     hint = openHint,
                                 )
                                 // M-162b: the Files screen, the folders of notes the user added.
@@ -635,21 +630,10 @@ fun WelcomeScreen(
                                     hint = vaultsHint,
                                 )
                                 // M-91: start from nothing, a blank document in the editor.
-                                ActionSquare(
-                                    icon = Icons.AutoMirrored.Outlined.NoteAdd,
-                                    label = stringResource(R.string.welcome_new),
+                                NewSquare(
                                     enabled = !isLoading,
-                                    onClick = onCreateFile,
-                                    hold = if (NEW_FROM_TEMPLATE_READY) {
-                                        HoldVariant(
-                                            label = stringResource(R.string.welcome_from_template),
-                                            icon = Icons.Outlined.FileCopy,
-                                            spokenLabel = stringResource(R.string.welcome_from_template_description),
-                                            onClick = onCreateFromTemplate,
-                                        )
-                                    } else {
-                                        null
-                                    },
+                                    onCreateFile = onCreateFile,
+                                    onCreateFromTemplate = onCreateFromTemplate,
                                 )
                             }
                         }
@@ -939,6 +923,88 @@ private fun BrandAndActions(
     }
 }
 
+/** The Open square: the filtered picker on a tap, every file on a long press or from its corner menu. */
+@Composable
+private fun OpenSquare(
+    enabled: Boolean,
+    onOpenFile: () -> Unit,
+    onOpenAnyFile: () -> Unit,
+    hint: (@Composable () -> Unit)?,
+) {
+    ActionSquare(
+        icon = Icons.Outlined.FileOpen,
+        label = stringResource(R.string.welcome_open),
+        enabled = enabled,
+        fill = ActionFill.CREAM,
+        onClick = onOpenFile,
+        // The picker unfiltered: some providers report .md as a generic binary,
+        // which the tap's filter greys out. Read-only until allowed, like any open.
+        hold = HoldVariant(
+            label = stringResource(R.string.welcome_browse_all),
+            icon = Icons.AutoMirrored.Outlined.InsertDriveFile,
+            spokenLabel = stringResource(R.string.welcome_browse_description),
+            onClick = onOpenAnyFile,
+        ),
+        hint = hint,
+        // The tap and the long press again, named, for whoever does not guess the hold.
+        menu = CornerMenu(
+            spokenLabel = stringResource(R.string.welcome_open_more_description),
+            items = listOf(
+                CornerMenuItem(
+                    label = stringResource(R.string.welcome_open_markdown),
+                    icon = Icons.Outlined.FileOpen,
+                    onClick = onOpenFile,
+                ),
+                CornerMenuItem(
+                    label = stringResource(R.string.welcome_browse_all),
+                    icon = Icons.AutoMirrored.Outlined.InsertDriveFile,
+                    onClick = onOpenAnyFile,
+                ),
+            ),
+        ),
+    )
+}
+
+/** The New square: a blank document; "From template" on a long press and in a corner menu once ready. */
+@Composable
+private fun NewSquare(enabled: Boolean, onCreateFile: () -> Unit, onCreateFromTemplate: () -> Unit) {
+    ActionSquare(
+        icon = Icons.AutoMirrored.Outlined.NoteAdd,
+        label = stringResource(R.string.welcome_new),
+        enabled = enabled,
+        onClick = onCreateFile,
+        hold = if (NEW_FROM_TEMPLATE_READY) {
+            HoldVariant(
+                label = stringResource(R.string.welcome_from_template),
+                icon = Icons.Outlined.FileCopy,
+                spokenLabel = stringResource(R.string.welcome_from_template_description),
+                onClick = onCreateFromTemplate,
+            )
+        } else {
+            null
+        },
+        menu = if (NEW_FROM_TEMPLATE_READY) {
+            CornerMenu(
+                spokenLabel = stringResource(R.string.welcome_new_more_description),
+                items = listOf(
+                    CornerMenuItem(
+                        label = stringResource(R.string.welcome_new_file),
+                        icon = Icons.AutoMirrored.Outlined.NoteAdd,
+                        onClick = onCreateFile,
+                    ),
+                    CornerMenuItem(
+                        label = stringResource(R.string.welcome_from_template),
+                        icon = Icons.Outlined.FileCopy,
+                        onClick = onCreateFromTemplate,
+                    ),
+                ),
+            )
+        } else {
+            null
+        },
+    )
+}
+
 /** The largest square side with two squares per row across [width] and two rows within [height]. */
 private fun squareSide(width: Int, height: Int, gap: Int): Int = minOf(width - gap, height - gap) / 2
 
@@ -955,8 +1021,8 @@ private enum class ActionFill { OUTLINE, CREAM, ACCENT }
  * [spokenName], when set, is what TalkBack reads instead of [label], for a label too short to be clear.
  * [hint], when set, is a [HintPopup] shown under the square. [hold], when set, is a second action on a
  * long press: while the press is held, the label and icon cross-fade into [hold]'s ([rememberHoldMorph]).
+ * [menu], when set, puts a [MenuCorner] over the square's top-end corner; TalkBack reads it after the square.
  */
-@OptIn(ExperimentalFoundationApi::class) // combinedClickable, for the long press
 @Composable
 @Suppress("LongParameterList") // A leaf composable: its look, its label and its action.
 private fun ActionSquare(
@@ -968,6 +1034,7 @@ private fun ActionSquare(
     spokenName: String? = null,
     hint: (@Composable () -> Unit)? = null,
     hold: HoldVariant? = null,
+    menu: CornerMenu? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val morph = rememberHoldMorph(interactions, active = enabled && hold != null)
@@ -989,6 +1056,50 @@ private fun ActionSquare(
     } else {
         Modifier.dimmedWhen(!enabled).clip(shape).border(1.dp, c.border, shape)
     }
+    Box(propagateMinConstraints = true, modifier = Modifier.semantics { isTraversalGroup = true }) {
+        SquareFace(look, interactions, enabled, onClick, morph, hold, spokenName) {
+            // Drawn under the square by the screen's hint host: it takes no room here.
+            hint?.invoke()
+            SquareIcon(icon, hold?.icon, content, progress)
+            Spacer(Modifier.height(10.dp))
+            val style = LocalTextStyle.current.merge(
+                TextStyle(
+                    color = content,
+                    fontWeight = if (colors != null) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center,
+                ),
+            )
+            SquareLabel(label, hold?.label, style, silent = spokenName != null, progress)
+        }
+        if (menu != null) {
+            Box(Modifier.matchParentSize()) {
+                // An outlined square dims with alpha (see above), and so does its corner.
+                MenuCorner(
+                    menu = menu,
+                    enabled = enabled,
+                    tint = content,
+                    modifier = Modifier.align(Alignment.TopEnd).dimmedWhen(!enabled && colors == null),
+                )
+            }
+        }
+    }
+}
+
+/** A square's button: [look], its tap and, with [hold], its long press, around [content]. */
+@OptIn(ExperimentalFoundationApi::class) // combinedClickable, for the long press
+@Composable
+@Suppress("LongParameterList") // The square's state, passed down from ActionSquare.
+private fun SquareFace(
+    look: Modifier,
+    interactions: MutableInteractionSource,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    morph: MutableFloatState,
+    hold: HoldVariant?,
+    spokenName: String?,
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = look
             .combinedClickable(
@@ -1010,20 +1121,78 @@ private fun ActionSquare(
             .padding(8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content() }
+}
+
+/** One item of a [CornerMenu]: its label, its icon and what it runs. */
+private class CornerMenuItem(val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
+/** A square's corner menu. [spokenLabel] names the corner button for TalkBack and titles the popup. */
+private class CornerMenu(val spokenLabel: String, val items: List<CornerMenuItem>)
+
+/** The corner button's touch target: the minimum, whatever the square's size (88 to 180dp). */
+private val CORNER_TARGET = 48.dp
+
+/** The corner glyph's distance from the square's top and end edges: the square's own padding. */
+private val CORNER_GLYPH_INSET = 8.dp
+
+private val CORNER_GLYPH = 20.dp
+
+/** Room around the glyph for its round ripple. */
+private val CORNER_RIPPLE_PAD = 6.dp
+
+/**
+ * A square's split-button corner: a small ▾ that opens [menu] under it, tinted [tint]. The touch target
+ * is [CORNER_TARGET] at the top-end corner; the glyph sits in that corner, clear of the square's icon
+ * even at the smallest square. Under a 124dp square the target reaches over the icon's end side (at
+ * 88dp, 18 of its 28dp), where a tap opens the menu rather than the square's action: kept, a smaller
+ * target being worse. Laid over the square, so a touch here never reaches the square's tap, ripple or
+ * hold morph; a long press here is a tap.
+ */
+@Composable
+private fun MenuCorner(menu: CornerMenu, enabled: Boolean, tint: Color, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    // A load starting closes the menu for good, rather than hiding it until the load ends.
+    LaunchedEffect(enabled) { if (!enabled) expanded = false }
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .size(CORNER_TARGET)
+            .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button) {
+                expanded = true
+            }
+            .semantics { contentDescription = menu.spokenLabel },
+        contentAlignment = Alignment.TopEnd,
     ) {
-        // Drawn under the square by the screen's hint host: it takes no room here.
-        hint?.invoke()
-        SquareIcon(icon, hold?.icon, content, progress)
-        Spacer(Modifier.height(10.dp))
-        val style = LocalTextStyle.current.merge(
-            TextStyle(
-                color = content,
-                fontWeight = if (colors != null) FontWeight.SemiBold else FontWeight.Medium,
-                fontSize = 16.sp,
-                textAlign = TextAlign.Center,
-            ),
+        Icon(
+            imageVector = Icons.Outlined.ExpandMore,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .padding(CORNER_GLYPH_INSET - CORNER_RIPPLE_PAD)
+                .clip(CircleShape)
+                .indication(interactions, LocalIndication.current)
+                .padding(CORNER_RIPPLE_PAD)
+                .size(CORNER_GLYPH),
         )
-        SquareLabel(label, hold?.label, style, silent = spokenName != null, progress)
+        // Styled as the toolbar's ⋮ menu (M-308: the popup window is named, not "Pop-Up Window").
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.semantics { paneTitle = menu.spokenLabel },
+        ) {
+            PopupWindowTitle(menu.spokenLabel)
+            menu.items.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(item.label) },
+                    leadingIcon = { Icon(item.icon, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        item.onClick()
+                    },
+                )
+            }
+        }
     }
 }
 

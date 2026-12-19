@@ -167,6 +167,10 @@
     <string name="welcome_browse_all">Przeglądaj wszystko</string>
     <string name="welcome_from_template">Z szablonu</string>
     <string name="welcome_from_template_description">Utwórz z szablonu</string>
+    <string name="welcome_open_more_description">Więcej sposobów otwierania</string>
+    <string name="welcome_open_markdown">Markdown i tekst</string>
+    <string name="welcome_new_more_description">Więcej sposobów tworzenia</string>
+    <string name="welcome_new_file">Nowy plik</string>
     <string name="welcome_settings_description">Ustawienia</string>
     <string name="welcome_clear_recents_title">Wyczyścić listę ostatnich plików?</string>
     <string name="welcome_clear_recents_message">Wszystkie pozycje znikną z listy „Ostatnie”. Same pliki nie zostaną usunięte.</string>
