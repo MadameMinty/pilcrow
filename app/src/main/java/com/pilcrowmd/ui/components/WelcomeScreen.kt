@@ -35,13 +35,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
@@ -616,7 +616,7 @@ fun WelcomeScreen(
                                     // which the tap's filter greys out. Read-only until allowed, like any open.
                                     hold = HoldVariant(
                                         label = stringResource(R.string.welcome_browse_all),
-                                        icon = Icons.Outlined.FolderOpen,
+                                        icon = Icons.AutoMirrored.Outlined.InsertDriveFile,
                                         spokenLabel = stringResource(R.string.welcome_browse_description),
                                         onClick = onOpenAnyFile,
                                     ),
