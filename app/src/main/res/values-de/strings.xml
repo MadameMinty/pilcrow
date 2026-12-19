@@ -152,7 +152,7 @@
     <string name="welcome_open">Öffnen</string>
     <string name="welcome_new">Neu</string>
     <string name="welcome_browse_description">Beliebige Datei öffnen</string>
-    <string name="welcome_browse_all">Alle durchsuchen</string>
+    <string name="welcome_browse_all">Alle Dateien</string>
     <string name="welcome_from_template">Aus Vorlage</string>
     <string name="welcome_from_template_description">Aus einer Vorlage erstellen</string>
     <string name="welcome_settings_description">Einstellungen</string>
