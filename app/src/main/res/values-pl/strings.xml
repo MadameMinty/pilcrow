@@ -268,8 +268,6 @@
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Jasny</string>
-    <string name="settings_theme_system">Systemowy</string>
-    <string name="settings_theme_system_with">%1$s (%2$s)</string>
     <string name="settings_theme_follow_system">Dopasuj do systemu</string>
     <string name="settings_theme_at_night">Motyw nocny</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>

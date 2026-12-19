@@ -254,8 +254,6 @@
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Hell</string>
-    <string name="settings_theme_system">System</string>
-    <string name="settings_theme_system_with">%1$s (%2$s)</string>
     <string name="settings_theme_follow_system">System folgen</string>
     <string name="settings_theme_at_night">Design bei Nacht</string>
     <string name="settings_smaller_text">Kleinerer Text</string>
