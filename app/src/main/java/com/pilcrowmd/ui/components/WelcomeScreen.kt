@@ -1098,7 +1098,8 @@ private class HoldVariant(val label: String, val icon: ImageVector?, val spokenL
  * screen's scroll the clickable reports a press only once it outlasts a tap, so a quick tap never
  * moves this. From that press the value rises linearly to 1 at the long-press timeout. A release or
  * a cancel (finger off, scroll, the picker taking the window) puts it back to 0 at once. With
- * animations off (a system setting) it goes straight to 1. Stays 0 while not [active].
+ * animations off (a system setting) it stays 0 until the long press sets it to 1, so the label never
+ * names the long-press action while a release would still run the tap. Stays 0 while not [active].
  */
 @Composable
 private fun rememberHoldMorph(interactions: InteractionSource, active: Boolean): MutableFloatState {
@@ -1124,12 +1125,9 @@ private fun rememberHoldMorph(interactions: InteractionSource, active: Boolean):
     return morph
 }
 
-/** Raises this from 0 to 1 over [spanMillis] of frame time; at once when animations are off. */
+/** Raises this from 0 to 1 over [spanMillis] of frame time; not at all when animations are off. */
 private suspend fun MutableFloatState.riseOver(spanMillis: Long) {
-    if (spanMillis <= 0 || !ValueAnimator.areAnimatorsEnabled()) {
-        floatValue = 1f
-        return
-    }
+    if (spanMillis <= 0 || !ValueAnimator.areAnimatorsEnabled()) return
     val start = withFrameMillis { it }
     while (floatValue < 1f) {
         val now = withFrameMillis { it }

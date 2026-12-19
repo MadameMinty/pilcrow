@@ -152,12 +152,26 @@ class WelcomeHoldMorphTest {
     }
 
     @Test
-    fun withAnimationsOffTheLabelSwitchesWithoutAFade() {
+    fun withAnimationsOffAnEarlyReleaseNeverShowsBrowseAll() {
         setAnimatorDurationScale(0f)
         show()
         press()
-        advance(tapTimeout + 2 * FRAME_MS)
-        assertEquals(1f, progress())
+        advance(tapTimeout + (longPressTimeout - tapTimeout) / 2)
+        assertEquals("still Open while a release would open", 0f, progress())
+        release()
+        advance(FRAME_MS)
+        assertEquals(0f, progress())
+        assertEquals(listOf("open"), calls)
+    }
+
+    @Test
+    fun withAnimationsOffTheLabelSwitchesAtTheLongPress() {
+        setAnimatorDurationScale(0f)
+        show()
+        press()
+        advance(longPressTimeout + FRAME_MS)
+        assertEquals("Browse all when the long press fires", 1f, progress())
+        assertEquals(listOf("any file"), calls)
         release()
         advance(FRAME_MS)
         assertEquals(0f, progress())
