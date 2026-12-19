@@ -42,10 +42,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.HistoryEdu
@@ -71,10 +71,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -249,18 +246,35 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            ThemeRow(
-                selected = if (followSystemTheme) ThemeChoice.system(nightTheme) else ThemeChoice.of(themeMode),
-                onSelected = { choice ->
-                    val night = choice.night
-                    if (night == null) {
-                        onThemeSelected(choice.mode)
-                    } else {
-                        onNightThemeSelected(night)
-                        onFollowSystemThemeSelected()
-                    }
-                },
-            )
+            SettingsCardTitle(stringResource(R.string.settings_theme))
+            Spacer(Modifier.height(8.dp))
+            // S8-A116: Follow system sits above the fixed themes; one radio group for TalkBack.
+            Column(modifier = Modifier.selectableGroup()) {
+                ThemeOption(
+                    icon = Icons.Outlined.BrightnessAuto,
+                    label = stringResource(R.string.settings_theme_follow_system),
+                    selected = followSystemTheme,
+                    onClick = onFollowSystemThemeSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                OptionGroup(
+                    choices = THEME_CHOICES,
+                    selected = themeMode.takeUnless { followSystemTheme },
+                    onSelected = onThemeSelected,
+                )
+            }
+            if (followSystemTheme) {
+                Spacer(Modifier.height(14.dp))
+                SettingsCardTitle(stringResource(R.string.settings_theme_at_night))
+                Spacer(Modifier.height(8.dp))
+                OptionGroup(
+                    choices = NIGHT_THEME_CHOICES,
+                    selected = nightTheme,
+                    onSelected = onNightThemeSelected,
+                    modifier = Modifier.selectableGroup(),
+                )
+            }
         }
 
         CardGap()
@@ -377,6 +391,7 @@ fun SettingsScreen(
                 choices = OPENING_MODE_CHOICES,
                 selected = openingMode,
                 onSelected = onOpeningModeSelected,
+                modifier = Modifier.selectableGroup(),
             )
         }
 
@@ -745,47 +760,15 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 /** One option of a radio-style card row: an icon, a label and the value it stands for. */
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)
 
-/**
- * The Theme dialog's choices. The two "System" ones follow the phone, Light by day and [night] in the
- * dark; the others are [mode] itself. Icons carry no letter, so they read the same in every language:
- * a half-filled circle for System with Dark, a three-quarter one for System with AMOLED, a solid
- * disc of the same diameter for AMOLED.
- */
-private enum class ThemeChoice(val mode: ThemeMode, val night: ThemeMode?, val icon: ImageVector) {
-    SYSTEM_DARK(ThemeMode.DARK, ThemeMode.DARK, Icons.Outlined.Contrast),
-    SYSTEM_AMOLED(ThemeMode.AMOLED, ThemeMode.AMOLED, ThreeQuarterCircle),
-    DARK(ThemeMode.DARK, null, Icons.Outlined.DarkMode),
-    AMOLED(ThemeMode.AMOLED, null, Icons.Filled.Circle),
-    LIGHT(ThemeMode.LIGHT, null, Icons.Outlined.LightMode),
-    ;
+// AMOLED's solid disc tells it from Dark's crescent without a letter, so it reads the same in every language.
+private val THEME_CHOICES = listOf(
+    Choice(Icons.Outlined.DarkMode, R.string.settings_theme_dark, ThemeMode.DARK),
+    Choice(Icons.Filled.Circle, R.string.settings_theme_amoled, ThemeMode.AMOLED),
+    Choice(Icons.Outlined.LightMode, R.string.settings_theme_light, ThemeMode.LIGHT),
+)
 
-    companion object {
-        fun of(mode: ThemeMode) = entries.first { it.night == null && it.mode == mode }
-        fun system(night: ThemeMode) = if (night == ThemeMode.AMOLED) SYSTEM_AMOLED else SYSTEM_DARK
-    }
-}
-
-/** A circle filled but for its upper left quarter, drawn to match the outlined Contrast icon. */
-private val ThreeQuarterCircle: ImageVector by lazy {
-    ImageVector.Builder("ThreeQuarterCircle", 24.dp, 24.dp, 24f, 24f)
-        .path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
-            moveTo(12f, 2f)
-            arcToRelative(10f, 10f, 0f, true, false, 0f, 20f)
-            arcToRelative(10f, 10f, 0f, true, false, 0f, -20f)
-            close()
-            moveTo(12f, 4f)
-            arcToRelative(8f, 8f, 0f, true, true, 0f, 16f)
-            arcToRelative(8f, 8f, 0f, true, true, 0f, -16f)
-            close()
-        }
-        .path(fill = SolidColor(Color.Black)) {
-            moveTo(12f, 12f)
-            lineTo(12f, 4f)
-            arcTo(8f, 8f, 0f, true, true, 4f, 12f)
-            close()
-        }
-        .build()
-}
+/** S8-A116: the themes Follow system can use at night. */
+private val NIGHT_THEME_CHOICES = THEME_CHOICES.filter { it.value != ThemeMode.LIGHT }
 
 // The same words and icons as the toolbar's mode button, so the setting and the button match.
 private val OPENING_MODE_CHOICES = listOf(
@@ -793,36 +776,6 @@ private val OPENING_MODE_CHOICES = listOf(
     Choice(Icons.Outlined.EditNote, R.string.toolbar_edit, ViewMode.EDITOR),
     Choice(Icons.Outlined.HistoryEdu, R.string.toolbar_hybrid, ViewMode.HYBRID),
 )
-
-/** The Theme card: the current choice, and a dialog to change it. */
-@Composable
-private fun ThemeRow(selected: ThemeChoice, onSelected: (ThemeChoice) -> Unit) {
-    val system = stringResource(R.string.settings_theme_system)
-    val choices = ThemeChoice.entries.map { choice ->
-        val name = stringResource(choice.mode.labelRes())
-        val label = if (choice.night ==
-            null
-        ) {
-            name
-        } else {
-            stringResource(R.string.settings_theme_system_with, system, name)
-        }
-        DialogChoice(choice, label, icon = choice.icon)
-    }
-    ChoiceRow(
-        title = stringResource(R.string.settings_theme),
-        choices = choices,
-        selected = selected,
-        onSelected = onSelected,
-    )
-}
-
-@StringRes
-private fun ThemeMode.labelRes(): Int = when (this) {
-    ThemeMode.DARK -> R.string.settings_theme_dark
-    ThemeMode.AMOLED -> R.string.settings_theme_amoled
-    ThemeMode.LIGHT -> R.string.settings_theme_light
-}
 
 /** Brings the one-time hints back: each shows once more, where it did the first time. */
 @Composable
@@ -894,14 +847,23 @@ private fun <T> ChoiceRow(
 /**
  * M-92: the options sit in one row. When a label would not fit beside its
  * icon in its share of the row (large system font, narrow screen), the icons go and the labels stay;
- * a label still too wide shrinks to fit rather than break mid-word.
+ * a label still too wide shrinks to fit rather than break mid-word. A null [selected] selects none.
+ *
+ * The group does not make a radio group of its own: the caller passes `Modifier.selectableGroup()` in
+ * [modifier], or wraps it in a group that holds more options (the Theme card's Follow system), so
+ * TalkBack never sees a group nested in a group.
  */
 @Composable
-private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (T) -> Unit) {
+private fun <T> OptionGroup(
+    choices: List<Choice<T>>,
+    selected: T?,
+    onSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val measurer = rememberTextMeasurer()
     val labelStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium))
     val density = LocalDensity.current
-    BoxWithConstraints {
+    BoxWithConstraints(modifier) {
         val labels = choices.map { stringResource(it.labelRes) }
         val widestLabelPx = labels.maxOf { measurer.measure(it, labelStyle).size.width }
         // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
@@ -914,7 +876,7 @@ private fun <T> OptionGroup(choices: List<Choice<T>>, selected: T, onSelected: (
         val labelScale = if (iconsFit) 1f else ((sharePx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
         // The options share the tallest one's height, so a label that wraps does not leave one taller.
         Row(
-            modifier = Modifier.height(IntrinsicSize.Min).selectableGroup(),
+            modifier = Modifier.height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             choices.forEach { choice ->

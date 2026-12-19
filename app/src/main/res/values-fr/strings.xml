@@ -260,8 +260,6 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Clair</string>
-    <string name="settings_theme_system">Système</string>
-    <string name="settings_theme_system_with">%1$s (%2$s)</string>
     <string name="settings_theme_follow_system">Suivre le système</string>
     <string name="settings_theme_at_night">Thème la nuit</string>
     <string name="settings_smaller_text">Texte plus petit</string>
