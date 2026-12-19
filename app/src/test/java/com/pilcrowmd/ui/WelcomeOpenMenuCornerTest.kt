@@ -3,6 +3,11 @@
 
 package com.pilcrowmd.ui
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -10,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -38,7 +42,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Open's split-button corner: a ▾ over the square's top-end corner opens a menu with the tap's
@@ -189,8 +195,15 @@ class WelcomeOpenMenuCornerTest {
         markdownItem().assertDoesNotExist()
     }
 
+    /**
+     * The order as TalkBack receives it: Compose's traversal links, read from the accessibility node
+     * provider with an accessibility service reported as running (see JumpControlsTalkBackTest), not
+     * the semantics tree's declaration order.
+     */
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // Compose's on-screen check needs real Region arithmetic
     fun talkBackReadsTheCornerAsItsOwnButtonAfterOpen() {
+        startTalkBack()
         show()
         val square = open().fetchSemanticsNode()
         assertEquals(listOf("Open"), square.config[SemanticsProperties.Text].map { it.text })
@@ -200,15 +213,39 @@ class WelcomeOpenMenuCornerTest {
             square.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { OPEN_MORE in it },
         )
         val target = corner().fetchSemanticsNode()
-        val group: SemanticsNode = target.parent!!
-        assertEquals("one traversal group: the square, then its corner", group.id, square.parent?.id)
-        assertEquals(true, group.config.getOrNull(SemanticsProperties.IsTraversalGroup))
-        val order = group.children.map { it.id }
-        assertTrue("the corner reads after the square", order.indexOf(square.id) < order.indexOf(target.id))
+        assertEquals("one traversal group: the square and its corner", target.parent?.id, square.parent?.id)
+        assertEquals(true, target.parent?.config?.getOrNull(SemanticsProperties.IsTraversalGroup))
+        assertEquals("the corner reads right after Open", target.id, nodeInfo(square.id).extras.getInt(BEFORE, NONE))
+        assertEquals(OPEN_MORE, nodeInfo(target.id).contentDescription?.toString())
+    }
+
+    private fun startTalkBack() {
+        val accessibility = composeRule.activity.getSystemService(AccessibilityManager::class.java)
+        shadowOf(accessibility).setEnabled(true)
+        shadowOf(accessibility).setTouchExplorationEnabled(true)
+        shadowOf(accessibility).setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+    }
+
+    /** The node TalkBack would get for the Compose node [id], from the Compose view's provider. */
+    private fun nodeInfo(id: Int): AccessibilityNodeInfo {
+        val composeView = checkNotNull(findComposeView(composeRule.activity.window.decorView))
+        return checkNotNull(composeView.accessibilityNodeProvider?.createAccessibilityNodeInfo(id)) {
+            "no accessibility node for semantics id $id"
+        }
+    }
+
+    private fun findComposeView(view: View): View? {
+        if (view.javaClass.simpleName == "AndroidComposeView") return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) findComposeView(view.getChildAt(i))?.let { return it }
+        }
+        return null
     }
 
     private companion object {
         const val OPEN_MORE = "More ways to open"
+        const val BEFORE = "android.view.accessibility.extra.EXTRA_DATA_TEST_TRAVERSALBEFORE_VAL"
+        const val NONE = -1
 
         /** Bounds are in px; rounding moves them by under one. */
         const val PX = 1f
