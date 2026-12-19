@@ -333,7 +333,7 @@ fun WelcomeScreen(
     onRatingRate: () -> Unit = {},
     // M-162b: the Files screen, for the notes folders the user added.
     onOpenFiles: () -> Unit = {},
-    /** New's long press; unused while [NEW_FROM_TEMPLATE_READY] is false. */
+    // New's long press; unused while NEW_FROM_TEMPLATE_READY is false.
     onCreateFromTemplate: () -> Unit = {},
 ) {
     val c = mdColors()
