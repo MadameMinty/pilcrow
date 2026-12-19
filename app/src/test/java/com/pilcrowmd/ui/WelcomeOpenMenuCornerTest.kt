@@ -48,7 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Open's split-button corner: a ▾ over the square's top-end corner opens a menu with the tap's
- * picker ("Markdown & text") and the long press's ("Any file"). A touch on the ▾ never reaches the
+ * picker ("Markdown & text") and the long press's ("Browse all"). A touch on the ▾ never reaches the
  * square. New has no corner while "From template" is off.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -78,7 +78,7 @@ class WelcomeOpenMenuCornerTest {
     private fun open() = composeRule.onNode(hasText("Open") and hasClickAction())
     private fun corner() = composeRule.onNode(hasContentDescription(OPEN_MORE) and hasClickAction())
     private fun markdownItem() = composeRule.onNodeWithText("Markdown & text")
-    private fun anyFileItem() = composeRule.onNodeWithText("Any file")
+    private fun anyFileItem() = composeRule.onNodeWithText("Browse all")
 
     private fun progress(): Float? = open().fetchSemanticsNode().config.getOrNull(HoldMorphProgress)
 
@@ -132,7 +132,7 @@ class WelcomeOpenMenuCornerTest {
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
         assertEquals("Open never morphed", 0f, most)
-        assertTrue("neither Open nor Any file ran", calls.isEmpty())
+        assertTrue("neither Open nor Browse all ran", calls.isEmpty())
         markdownItem().assertExists()
     }
 

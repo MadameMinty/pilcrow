@@ -321,8 +321,6 @@
     <string name="welcome_open_more_description">More ways to open</string>
     <!-- Item of the Open square's corner menu on the start screen: the file picker showing only Markdown and text files. Short; it sits in a narrow menu. -->
     <string name="welcome_open_markdown">Markdown &amp; text</string>
-    <!-- Item of the Open square's corner menu on the start screen: the file picker showing every file. Short; it sits in a narrow menu. -->
-    <string name="welcome_open_any_file">Any file</string>
     <!-- TalkBack name of the small arrow button in the corner of the New square on the start screen: opens a menu with the ways to create a document. Noun phrase. -->
     <string name="welcome_new_more_description">More ways to create</string>
     <!-- Item of the New square's corner menu on the start screen: creates a new, empty Markdown file. Short; it sits in a narrow menu. -->

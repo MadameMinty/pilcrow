@@ -956,7 +956,7 @@ private fun OpenSquare(
                     onClick = onOpenFile,
                 ),
                 CornerMenuItem(
-                    label = stringResource(R.string.welcome_open_any_file),
+                    label = stringResource(R.string.welcome_browse_all),
                     icon = Icons.AutoMirrored.Outlined.InsertDriveFile,
                     onClick = onOpenAnyFile,
                 ),
