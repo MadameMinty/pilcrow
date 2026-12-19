@@ -244,6 +244,11 @@ fun SettingsScreen(
         SettingsSectionLabel(stringResource(R.string.settings_section_appearance))
 
         SettingsCard {
+            LanguageRow(appLanguage = appLanguage, onAppLanguageSelected = onAppLanguageSelected)
+        }
+
+        CardGap()
+        SettingsCard {
             ThemeRow(
                 selected = if (followSystemTheme) ThemeChoice.system(nightTheme) else ThemeChoice.of(themeMode),
                 onSelected = { choice ->
@@ -256,11 +261,6 @@ fun SettingsScreen(
                     }
                 },
             )
-        }
-
-        CardGap()
-        SettingsCard {
-            LanguageRow(appLanguage = appLanguage, onAppLanguageSelected = onAppLanguageSelected)
         }
 
         CardGap()
