@@ -105,13 +105,17 @@ class SettingsFontPickersTest {
     @Test
     fun `each reading font selects the reading font only`() {
         show()
-        mapOf("Merriweather" to "book", "Atkinson Hyperlegible Next" to "modern", "Source Serif 4" to "source")
-            .forEach { (name, id) ->
-                pick("Reading font", name)
-                assertEquals(id, fontSetId)
-                assertEquals("the code font stays", "jetbrains_mono", codeFontId)
-                row("Reading font").assertTextContains(name)
-            }
+        mapOf(
+            "Merriweather" to "book",
+            "Atkinson Hyperlegible Next" to "modern",
+            "Roboto" to "roboto",
+            "Source Serif 4" to "source",
+        ).forEach { (name, id) ->
+            pick("Reading font", name)
+            assertEquals(id, fontSetId)
+            assertEquals("the code font stays", "jetbrains_mono", codeFontId)
+            row("Reading font").assertTextContains(name)
+        }
     }
 
     @Test

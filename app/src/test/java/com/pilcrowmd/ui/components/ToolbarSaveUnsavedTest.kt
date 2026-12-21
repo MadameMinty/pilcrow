@@ -56,6 +56,9 @@ class ToolbarSaveUnsavedTest {
     private var saving by mutableStateOf(false)
     private var shown = false
 
+    /** The mode the toolbar is shown in: Edit, or Hedera's Hybrid, which edits too. */
+    private var mode = ViewMode.EDITOR
+
     /** Sets the content once per test; later calls only change the state on the same composition. */
     private fun show(
         scheme: PilcrowColorScheme,
@@ -71,7 +74,7 @@ class ToolbarSaveUnsavedTest {
             composeRule.setContent {
                 CompositionLocalProvider(LocalMDColors provides scheme) {
                     PilcrowToolbar(
-                        currentMode = ViewMode.EDITOR,
+                        currentMode = mode,
                         saveEnabled = this.saveEnabled,
                         unsaved = this.unsaved,
                         isSaving = this.saving,
@@ -136,6 +139,12 @@ class ToolbarSaveUnsavedTest {
 
     @Test
     fun lightThemeSaveTurnsAccentWithUnsavedEdits() = assertAccentOnlyWhenUnsaved(LightColorScheme)
+
+    @Test
+    fun hybridSaveTurnsAccentWithUnsavedEdits() {
+        mode = ViewMode.HYBRID
+        assertAccentOnlyWhenUnsaved(DarkColorScheme)
+    }
 
     @Test
     fun cleanSaveKeepsItsOldLabel() {
