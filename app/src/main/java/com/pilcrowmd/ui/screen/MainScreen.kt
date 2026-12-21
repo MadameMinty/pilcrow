@@ -1132,21 +1132,6 @@ fun MainScreen(
             } else {
                 null
             }
-            val vaultsHint: (@Composable () -> Unit)? = if (shownHint == Hint.VAULTS) {
-                { HintPopup(stringResource(R.string.hint_vaults), dismissHint) }
-            } else {
-                null
-            }
-            val openHint: (@Composable () -> Unit)? = if (shownHint == Hint.OPEN_LONG_PRESS) {
-                {
-                    HintPopup(
-                        stringResource(R.string.hint_open_long_press, stringResource(R.string.welcome_open)),
-                        dismissHint,
-                    )
-                }
-            } else {
-                null
-            }
             val annotationsHint: (@Composable () -> Unit)? = if (shownHint == Hint.HOW_TO_ANNOTATE) {
                 {
                     HintPopup(

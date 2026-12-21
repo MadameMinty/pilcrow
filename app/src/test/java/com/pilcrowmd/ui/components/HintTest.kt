@@ -75,20 +75,9 @@ class HintTest {
     }
 
     @Test
-    fun `the start screen shows the Vaults hint, then the Open hint, each once`() {
+    fun `the start screen shows the Vaults hint once`() {
         assertEquals(Hint.VAULTS, due(startScreenShown = true, modeButtonShown = false))
-        assertEquals(
-            "then the Open hint, at the next touch",
-            Hint.OPEN_LONG_PRESS,
-            due(startScreenShown = true, modeButtonShown = false, seen = setOf(Hint.VAULTS.id)),
-        )
-        assertNull(
-            due(
-                startScreenShown = true,
-                modeButtonShown = false,
-                seen = setOf(Hint.VAULTS.id, Hint.OPEN_LONG_PRESS.id),
-            ),
-        )
+        assertNull(due(startScreenShown = true, modeButtonShown = false, seen = setOf(Hint.VAULTS.id)))
     }
 
     @Test

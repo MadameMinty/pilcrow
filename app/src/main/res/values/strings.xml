@@ -302,31 +302,6 @@
     <string name="welcome_last_file_not_reopened">Your last file was not reopened because it did not open cleanly.</string>
     <!-- Subtitle under the wordmark. -->
     <string name="welcome_tagline">Where ideas take root.</string>
-    <!-- Four more subtitles: one of the five is picked at random each time the app starts. Translate each freely, keeping its image. The blue link is a hyperlink. -->
-    <string name="welcome_tagline_2">Read. Reflect. Flourish.</string>
-    <string name="welcome_tagline_3">Where thoughts intertwine.</string>
-    <string name="welcome_tagline_4">Grow endlessly.</string>
-    <string name="welcome_tagline_5">Follow the blue link.</string>
-    <!-- Label of the primary square button on the start screen: opens the file picker for a Markdown file. One short imperative verb; the square is small. -->
-    <string name="welcome_open">Open</string>
-    <!-- Label of a square button on the start screen: creates a new, empty Markdown file. One short word; the square is small. -->
-    <string name="welcome_new">New</string>
-    <!-- The long-press action of the Open square on the start screen, as TalkBack names it: opens the file picker showing every file, for a Markdown file that the Open tap's picker hides. Imperative verb phrase. -->
-    <string name="welcome_browse_description">Open any file</string>
-    <!-- Label the Open square on the start screen fades into while held: the long press opens the file picker showing every file. Short; the square can be as small as 88dp, and the label shrinks rather than wraps. -->
-    <string name="welcome_browse_all">Browse all</string>
-    <!-- Label the New square on the start screen fades into while held: the long press creates a document from a template. Short; the square can be as small as 88dp, and the label shrinks rather than wraps. -->
-    <string name="welcome_from_template">From template</string>
-    <!-- The long-press action of the New square on the start screen, as TalkBack names it: creates a document from a template. Imperative verb phrase. -->
-    <string name="welcome_from_template_description">Create from a template</string>
-    <!-- TalkBack name of the small arrow button in the corner of the Open square on the start screen: opens a menu with the ways to open a file. Noun phrase. -->
-    <string name="welcome_open_more_description">More ways to open</string>
-    <!-- Item of the Open square's corner menu on the start screen: the file picker showing only Markdown and text files. Short; it sits in a narrow menu. -->
-    <string name="welcome_open_markdown">Markdown &amp; text</string>
-    <!-- TalkBack name of the small arrow button in the corner of the New square on the start screen: opens a menu with the ways to create a document. Noun phrase. -->
-    <string name="welcome_new_more_description">More ways to create</string>
-    <!-- Item of the New square's corner menu on the start screen: creates a new, empty Markdown file. Short; it sits in a narrow menu. -->
-    <string name="welcome_new_file">New file</string>
     <!-- Content description (spoken by TalkBack) of the gear icon that opens app Settings. Noun. -->
     <string name="welcome_settings_description">Settings</string>
 
@@ -955,14 +930,12 @@
     <string name="settings_reset_hints_done">Hints will show again</string>
     <!-- Hint under the greyed-out annotations button in Read mode, when it is tapped. %1$s is the Annotate action of the text selection menu, as named there. -->
     <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
-    <!-- Hint under the Vaults square on the start screen, the first time it shows. Use the same word for vault as files_add_folder. -->
+    <!-- Hint under the Vaults tab on the start screen, the first time it shows. Use the same word for vault as files_add_folder. -->
     <string name="hint_vaults">Add a folder of Markdown files as a vault to keep it one tap away</string>
     <!-- Annotations screen with no annotations yet: how to make one. %1$s is the Annotate action of the text selection menu. Full sentence. -->
     <string name="annotations_how_to">To make one, open a document in Read mode, select text and tap %1$s.</string>
     <!-- Annotations screen: under the name of a document the app may no longer open. Tapping the row opens the file picker. -->
     <string name="annotations_access_lost">Access lost. Tap to pick the file again</string>
-    <!-- One-time hint under the Open square of the start screen. %1$s is that square's label (welcome_open). -->
-    <string name="hint_open_long_press">Long-press %1$s to pick from every file, not only text</string>
     <!-- S8-A120: Settings section heading over app-wide behaviour (adjective used as a noun). -->
     <string name="settings_section_general">General</string>
     <!-- S8-A120: switch title; on = Back must be pressed twice on the start screen to leave the app (verb phrase). -->
