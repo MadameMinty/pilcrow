@@ -115,6 +115,11 @@ class FilePanelViewModel(
         viewModelScope.launch { hints.markSwipeHintShown() }
     }
 
+    /** Hedera: Settings' Reset hints. */
+    fun resetHints() {
+        viewModelScope.launch { hints.resetHints() }
+    }
+
     private val _providerLabels = MutableStateFlow<Map<String, String>>(emptyMap())
 
     /** S8-A152: each row's provider name by authority, for a row whose URI does not name its folder. */

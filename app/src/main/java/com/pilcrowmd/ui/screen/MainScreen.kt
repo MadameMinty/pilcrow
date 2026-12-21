@@ -1613,6 +1613,7 @@ fun MainScreen(
                                 customCodeFont = customCodeFont.value,
                                 onResetHints = {
                                     viewModel.resetHints()
+                                    filePanelViewModel?.resetHints()
                                     android.widget.Toast.makeText(
                                         context,
                                         R.string.settings_reset_hints_done,

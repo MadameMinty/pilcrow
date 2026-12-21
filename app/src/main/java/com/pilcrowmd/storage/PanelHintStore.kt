@@ -25,6 +25,9 @@ interface PanelHintStore {
 
     suspend fun markSwipeHintShown()
 
+    /** Hedera: Settings' Reset hints shows the panel's hints again too. */
+    suspend fun resetHints() = Unit
+
     companion object {
         /** No store: the hint counts as shown, so nothing ever shows it. */
         val NONE: PanelHintStore = object : PanelHintStore {
@@ -61,6 +64,14 @@ class LocalPanelHintStore(
             dataStore.edit { it[swipeHintKey] = true }
         } catch (_: IOException) {
             // Not written: the hint may show once more on a later start. Nothing else depends on it.
+        }
+    }
+
+    override suspend fun resetHints() {
+        try {
+            dataStore.edit { it.remove(swipeHintKey) }
+        } catch (_: IOException) {
+            // Not written: the hint stays shown. Nothing else depends on it.
         }
     }
 }
