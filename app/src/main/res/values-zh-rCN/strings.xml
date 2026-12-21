@@ -156,7 +156,7 @@
     <string name="welcome_create_file">新建文件</string>
     <string name="welcome_browse_all_files">找不到您的文件？浏览所有文件</string>
     <string name="welcome_supports_md">支持 .md 文件</string>
-    <string name="welcome_browse_folders">我的文件夹</string>
+    <string name="welcome_browse_folders">仓库</string>
     <string name="update_note_dismiss_description">关闭更新提示</string>
     <string name="update_note_text">此版本已发布超过 2 个月。您安装此应用的来源可能已提供包含修复的较新版本。</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -414,7 +414,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">收藏</string>
     <string name="file_panel_tab_recent">最近</string>
-    <string name="file_panel_tab_folders">我的文件夹</string>
+    <string name="file_panel_tab_folders">仓库</string>
     <string name="file_panel_empty_favorites">为文件加星标，即可将其保留在这里。</string>
     <string name="file_panel_empty_recent">您打开的文件会显示在这里。</string>
     <string name="file_panel_empty_folders">添加您最常用的文件夹，一点即达。</string>
@@ -442,7 +442,7 @@
     <string name="file_panel_add_hint_recent">打开 Markdown 文件或新建文件</string>
     <string name="file_panel_add_hint_folders">添加文件夹以查看其中所有 Markdown 文件</string>
     <string name="file_panel_removed_favorite">已从收藏中移除</string>
-    <string name="file_panel_removed_folder">已从“我的文件夹”中移除</string>
+    <string name="file_panel_removed_folder">已从“仓库”中移除</string>
     <string name="reading_pane_empty_title">安静、私密的 Markdown 阅读器。</string>
     <string name="reading_pane_empty_start">在左侧打开文件即可开始阅读。</string>
     <string name="reading_pane_empty_promise">无需帐号。没有广告。可离线使用。</string>
@@ -453,8 +453,8 @@
         <item quantity="other">%d 个文件</item>
     </plurals>
     <string name="file_panel_folder_unavailable">无法打开此文件夹</string>
-    <string name="file_panel_remove_folder">从“我的文件夹”中移除</string>
-    <string name="file_panel_remove_folder_title">要从“我的文件夹”中移除 %1$s 吗？</string>
+    <string name="file_panel_remove_folder">从“仓库”中移除</string>
+    <string name="file_panel_remove_folder_title">要从“仓库”中移除 %1$s 吗？</string>
     <string name="file_panel_remove_folder_note">这只会将其从列表中移除。文件夹及其文件仍保留在您的设备上。</string>
     <string name="file_panel_up">上一级</string>
     <string name="file_panel_marked">新增或已更改</string>

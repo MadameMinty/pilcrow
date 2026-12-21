@@ -283,8 +283,8 @@ class MainScreenTwoPaneTest {
         assertEquals("the panel", 1, count("Favorites"))
         compose.onNodeWithContentDescription("More actions").performClick()
         compose.waitForIdle()
-        // The panel's tab is the only "My folders": the reader's menu has no Files entry beside it.
-        assertEquals(1, count("My folders"))
+        // The panel's tab is the only "Vaults": the reader's menu has no Files entry beside it.
+        assertEquals(1, count("Vaults"))
     }
 
     @Test
@@ -297,7 +297,7 @@ class MainScreenTwoPaneTest {
         assertEquals(0, count("Favorites"))
         compose.onNodeWithContentDescription("More actions").performClick()
         compose.waitForIdle()
-        assertEquals("the menu's own entry", 1, count("My folders"))
+        assertEquals("the menu's own entry", 1, count("Vaults"))
     }
 
     @Test
@@ -307,7 +307,7 @@ class MainScreenTwoPaneTest {
 
         assertEquals(1, count("Favorites"))
         // S8-A157: the panel has its own Open file button now, so Welcome is told by its tagline.
-        assertEquals(0, count("Beautiful Markdown Reading"))
+        assertEquals(0, count("Where ideas take root."))
         assertEquals(0, countDescribed("Close file"))
     }
 
@@ -346,8 +346,8 @@ class MainScreenTwoPaneTest {
         showMainScreen(vm)
         openNote(vm)
         compose.onNodeWithContentDescription("More actions").performClick()
-        compose.onNodeWithText("My folders").performClick()
-        awaitTrue("the Files screen never showed") { countDescribed("Add folder") > 0 }
+        compose.onNodeWithText("Vaults").performClick()
+        awaitTrue("the Files screen never showed") { countDescribed("Add vault") > 0 }
 
         // A tablet turned to landscape (the activity is not recreated here: the window is told).
         compose.runOnUiThread {
@@ -357,7 +357,7 @@ class MainScreenTwoPaneTest {
                 smallestScreenWidthDp = 800
             }
         }
-        awaitTrue("the Files screen never closed") { countDescribed("Add folder") == 0 }
+        awaitTrue("the Files screen never closed") { countDescribed("Add vault") == 0 }
         compose.waitForIdle()
 
         assertEquals("the panel stands beside the document", 1, count("Favorites"))

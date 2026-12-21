@@ -166,7 +166,7 @@
     <string name="welcome_create_file">Nouveau fichier</string>
     <string name="welcome_browse_all_files">Vous ne voyez pas votre fichier ? Parcourir tous les fichiers</string>
     <string name="welcome_supports_md">Prend en charge les fichiers .md</string>
-    <string name="welcome_browse_folders">Mes dossiers</string>
+    <string name="welcome_browse_folders">Coffres</string>
     <string name="update_note_dismiss_description">Ignorer la note de mise à jour</string>
     <string name="update_note_text">Cette version a plus de 2 mois. Une version plus récente avec des correctifs est probablement disponible là où vous avez installé l\'application.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -442,7 +442,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoris</string>
     <string name="file_panel_tab_recent">Récents</string>
-    <string name="file_panel_tab_folders">Mes dossiers</string>
+    <string name="file_panel_tab_folders">Coffres</string>
     <string name="file_panel_empty_favorites">Ajoutez une étoile à un fichier pour le garder ici.</string>
     <string name="file_panel_empty_recent">Les fichiers que vous ouvrez apparaissent ici.</string>
     <string name="file_panel_empty_folders">Ajoutez les dossiers que vous utilisez le plus. Ils restent à portée de main.</string>
@@ -470,7 +470,7 @@
     <string name="file_panel_add_hint_recent">Ouvrez un fichier Markdown ou créez-en un</string>
     <string name="file_panel_add_hint_folders">Ajoutez un dossier pour voir tous ses fichiers Markdown</string>
     <string name="file_panel_removed_favorite">Retiré des Favoris</string>
-    <string name="file_panel_removed_folder">Retiré de Mes dossiers</string>
+    <string name="file_panel_removed_folder">Retiré des Coffres</string>
     <string name="reading_pane_empty_title">Un lecteur Markdown calme et privé.</string>
     <string name="reading_pane_empty_start">Ouvrez un fichier à gauche pour commencer à lire.</string>
     <string name="reading_pane_empty_promise">Sans compte. Sans publicité. Fonctionne hors connexion.</string>
@@ -483,8 +483,8 @@
         <item quantity="other">%d fichiers</item>
     </plurals>
     <string name="file_panel_folder_unavailable">Impossible d\'ouvrir ce dossier</string>
-    <string name="file_panel_remove_folder">Supprimer de Mes dossiers</string>
-    <string name="file_panel_remove_folder_title">Supprimer %1$s de Mes dossiers ?</string>
+    <string name="file_panel_remove_folder">Retirer des Coffres</string>
+    <string name="file_panel_remove_folder_title">Retirer %1$s des Coffres ?</string>
     <string name="file_panel_remove_folder_note">Seule l\'entrée de la liste est supprimée. Le dossier et ses fichiers restent sur votre appareil.</string>
     <string name="file_panel_up">Niveau supérieur</string>
     <string name="file_panel_marked">Nouveau ou modifié</string>

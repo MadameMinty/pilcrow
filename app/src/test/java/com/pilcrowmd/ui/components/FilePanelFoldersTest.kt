@@ -100,12 +100,12 @@ class FilePanelFoldersTest {
         show(listOf(row()))
         composeRule.onNodeWithText("Notes").performTouchInput { longClick() }
         composeRule.onNodeWithText("Find again").assertDoesNotExist()
-        composeRule.onNodeWithText("Remove from My folders").performClick()
-        composeRule.onNodeWithText("Remove Notes from My folders?").assertExists()
+        composeRule.onNodeWithText("Remove from Vaults").performClick()
+        composeRule.onNodeWithText("Remove Notes from Vaults?").assertExists()
         composeRule.onNodeWithText("This only removes it from the list. The folder and its files stay on your device.")
             .assertExists()
         assertEquals(emptyList<String>(), calls)
-        composeRule.onNode(hasText("Remove from My folders")).performClick()
+        composeRule.onNode(hasText("Remove from Vaults")).performClick()
         composeRule.waitForIdle()
         assertEquals(listOf("remove $notes"), calls)
     }
@@ -125,7 +125,7 @@ class FilePanelFoldersTest {
         composeRule.onNodeWithText("Notes").performTouchInput { swipeLeft() }
         composeRule.mainClock.advanceTimeBy(SETTLE_MS)
         composeRule.onNodeWithText("Notes").assertDoesNotExist()
-        composeRule.onNodeWithText("Removed from My folders").assertExists()
+        composeRule.onNodeWithText("Removed from Vaults").assertExists()
         assertEquals(emptyList<String>(), calls)
         composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
         assertEquals(listOf("remove $notes"), calls)
@@ -159,7 +159,7 @@ class FilePanelFoldersTest {
         composeRule.onNodeWithText("Add the folders you use most. They stay one tap away.").assertExists()
         composeRule.onNodeWithText("Swipe left to clear it from this list. Nothing is deleted.").assertExists()
         composeRule.onNodeWithText("Add a folder to see all its Markdown files").assertExists()
-        composeRule.onNodeWithText("Add folder").performClick()
+        composeRule.onNodeWithText("Add vault").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf("add"), calls)
     }
@@ -167,13 +167,13 @@ class FilePanelFoldersTest {
     @Test
     fun aRefusedPickIsSaid() {
         show(listOf(row()), message = FolderMessage.ALREADY_LISTED)
-        composeRule.onNodeWithText("That folder is already in the list.").assertExists()
+        composeRule.onNodeWithText("That folder is already a vault.").assertExists()
     }
 
     @Test
     fun otherTabsHaveNoAddFolder() {
         show(listOf(row()), tab = FilePanelTab.FAVORITES)
-        composeRule.onNodeWithText("Add folder").assertDoesNotExist()
+        composeRule.onNodeWithText("Add vault").assertDoesNotExist()
     }
 
     private companion object {

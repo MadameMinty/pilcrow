@@ -312,8 +312,8 @@
     <string name="file_panel_tab_favorites">Favorites</string>
     <!-- File panel, bottom navigation tab: the files opened lately. Adjective used as a noun, short. -->
     <string name="file_panel_tab_recent">Recent</string>
-    <!-- File panel, bottom navigation tab: the folders the reader added. Plural noun phrase, short. -->
-    <string name="file_panel_tab_folders">My folders</string>
+    <!-- File panel, bottom navigation tab: the vaults, folders the reader added. The same word as files_title. -->
+    <string name="file_panel_tab_folders">Vaults</string>
     <!-- File panel, Favorites tab with nothing in it yet. A statement. -->
     <string name="file_panel_empty_favorites">Star a file to keep it here.</string>
     <!-- File panel, Recent tab with nothing in it yet. A statement. -->
@@ -370,8 +370,8 @@
     <string name="file_panel_add_hint_folders">Add a folder to see all its Markdown files</string>
     <!-- S8-A154: snackbar after a swipe removed a file from Favorites; its action is Undo. -->
     <string name="file_panel_removed_favorite">Removed from Favorites</string>
-    <!-- S8-A154: snackbar after a swipe removed a folder from My folders; its action is Undo. -->
-    <string name="file_panel_removed_folder">Removed from My folders</string>
+    <!-- S8-A154: snackbar after a swipe removed a folder from Vaults (the tab, files_title); its action is Undo. -->
+    <string name="file_panel_removed_folder">Removed from Vaults</string>
     <!-- S8-A154: tablet, the reading pane while no file is open: the large serif line under the pilcrow mark. -->
     <string name="reading_pane_empty_title">A calm, private Markdown reader.</string>
     <!-- S8-A154: tablet, empty reading pane: how to start. The file panel is on the left. -->
@@ -392,10 +392,10 @@
     </plurals>
     <!-- File panel My folders row, second line, for a folder the app can no longer read (moved, or its permission was removed). Its menu offers Find again. -->
     <string name="file_panel_folder_unavailable">Can\'t open this folder</string>
-    <!-- Menu item on a My folders row, and the button of its sheet: take the folder off the list. Imperative. Spec word list. -->
-    <string name="file_panel_remove_folder">Remove from My folders</string>
-    <!-- Title of the sheet that asks before a folder leaves My folders. %1$s is the folder name. A question. -->
-    <string name="file_panel_remove_folder_title">Remove %1$s from My folders?</string>
+    <!-- Menu item on a Vaults row, and the button of its sheet: take the folder off the list. Imperative. Vaults is the tab, files_title. -->
+    <string name="file_panel_remove_folder">Remove from Vaults</string>
+    <!-- Title of the sheet that asks before a folder leaves Vaults (the tab, files_title). %1$s is the folder name. A question. -->
+    <string name="file_panel_remove_folder_title">Remove %1$s from Vaults?</string>
     <!-- Body of that sheet: removing only takes the folder off the list. -->
     <string name="file_panel_remove_folder_note">This only removes it from the list. The folder and its files stay on your device.</string>
     <!-- S8-A143 T8: inside a folder of My folders. -->
@@ -450,8 +450,8 @@
     <string name="welcome_browse_all_files">Can\'t see your file? Browse all files</string>
     <!-- Footer line under the divider; ".md" is a file extension and stays as written. -->
     <string name="welcome_supports_md">Supports .md files</string>
-    <!-- The Welcome screen's way into the Files screen, and the reader menu's. -->
-    <string name="welcome_browse_folders">My folders</string>
+    <!-- The Welcome screen's way into the Files screen. The same word as files_title. -->
+    <string name="welcome_browse_folders">Vaults</string>
 
     <!-- Update note (M-174), shown in the prompt slot. Store-neutral on purpose. -->
     <!-- Content description of the × on the update note (verb phrase, imperative): dismisses it for a while. -->

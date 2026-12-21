@@ -161,7 +161,7 @@
     <string name="welcome_create_file">नई फ़ाइल</string>
     <string name="welcome_browse_all_files">फ़ाइल नहीं दिख रही? सभी फ़ाइलें देखें</string>
     <string name="welcome_supports_md">.md फ़ाइलें समर्थित हैं</string>
-    <string name="welcome_browse_folders">मेरे फ़ोल्डर</string>
+    <string name="welcome_browse_folders">तिजोरियाँ</string>
     <string name="update_note_dismiss_description">अपडेट नोट बंद करें</string>
     <string name="update_note_text">यह वर्शन 2 महीने से ज़्यादा पुराना है. जहां से आपने ऐप इंस्टॉल किया था, वहां संभवतः सुधारों वाला नया वर्शन उपलब्ध है.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -428,7 +428,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">पसंदीदा</string>
     <string name="file_panel_tab_recent">हाल के</string>
-    <string name="file_panel_tab_folders">मेरे फ़ोल्डर</string>
+    <string name="file_panel_tab_folders">तिजोरियाँ</string>
     <string name="file_panel_empty_favorites">किसी फ़ाइल को यहां रखने के लिए उस पर तारा लगाएं.</string>
     <string name="file_panel_empty_recent">आपकी खोली गई फ़ाइलें यहां दिखेंगी.</string>
     <string name="file_panel_empty_folders">जिन फ़ोल्डर का आप सबसे ज़्यादा इस्तेमाल करते हैं, उन्हें जोड़ें. वे बस एक टैप दूर रहेंगे.</string>
@@ -456,7 +456,7 @@
     <string name="file_panel_add_hint_recent">Markdown फ़ाइल खोलें या नई बनाएं</string>
     <string name="file_panel_add_hint_folders">फ़ोल्डर जोड़ें और उसकी सभी Markdown फ़ाइलें देखें</string>
     <string name="file_panel_removed_favorite">पसंदीदा से हटाया गया</string>
-    <string name="file_panel_removed_folder">मेरे फ़ोल्डर से हटाया गया</string>
+    <string name="file_panel_removed_folder">तिजोरी सूची से हटाया गया</string>
     <string name="reading_pane_empty_title">एक शांत, निजी Markdown रीडर.</string>
     <string name="reading_pane_empty_start">पढ़ना शुरू करने के लिए बाईं ओर कोई फ़ाइल खोलें.</string>
     <string name="reading_pane_empty_promise">कोई खाता नहीं. कोई विज्ञापन नहीं. ऑफ़लाइन काम करता है.</string>
@@ -468,8 +468,8 @@
         <item quantity="other">%d फ़ाइलें</item>
     </plurals>
     <string name="file_panel_folder_unavailable">यह फ़ोल्डर नहीं खुल रहा</string>
-    <string name="file_panel_remove_folder">मेरे फ़ोल्डर से हटाएं</string>
-    <string name="file_panel_remove_folder_title">%1$s को मेरे फ़ोल्डर से हटाएं?</string>
+    <string name="file_panel_remove_folder">तिजोरी सूची से हटाएं</string>
+    <string name="file_panel_remove_folder_title">%1$s को तिजोरी सूची से हटाएं?</string>
     <string name="file_panel_remove_folder_note">इससे यह केवल सूची से हटेगा. फ़ोल्डर और उसकी फ़ाइलें आपके डिवाइस पर बनी रहेंगी.</string>
     <string name="file_panel_up">एक स्तर ऊपर</string>
     <string name="file_panel_marked">नई या बदली हुई</string>

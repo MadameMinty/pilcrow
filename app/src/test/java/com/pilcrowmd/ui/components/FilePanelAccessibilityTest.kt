@@ -100,7 +100,7 @@ class FilePanelAccessibilityTest {
         showRecent()
         composeRule.onNodeWithText("Recent").assert(role(Role.Tab)).assertIsSelected()
         composeRule.onNodeWithText("Favorites").assert(role(Role.Tab)).assertIsNotSelected()
-        composeRule.onNodeWithText("My folders").assert(role(Role.Tab)).assertIsNotSelected()
+        composeRule.onNodeWithText("Vaults").assert(role(Role.Tab)).assertIsNotSelected()
     }
 
     @Test
@@ -214,8 +214,8 @@ class FilePanelAccessibilityTest {
                 )
             }
         }
-        assertEquals(listOf("Remove from My folders"), customActionLabels(row("Notes")))
-        assertEquals(listOf("Find again", "Remove from My folders"), customActionLabels(row("Old")))
+        assertEquals(listOf("Remove from Vaults"), customActionLabels(row("Notes")))
+        assertEquals(listOf("Find again", "Remove from Vaults"), customActionLabels(row("Old")))
         runCustomAction(row("Old"), "Find again")
         assertEquals(listOf(old), calls)
     }

@@ -63,7 +63,7 @@ class FilePanelTest {
         show()
         composeRule.onNodeWithText("Recent").assertIsSelected()
         composeRule.onNodeWithText("Favorites").assertIsNotSelected()
-        composeRule.onNodeWithText("My folders").assertIsNotSelected()
+        composeRule.onNodeWithText("Vaults").assertIsNotSelected()
     }
 
     @Test
@@ -119,9 +119,9 @@ class FilePanelTest {
         // No buttons on Favorites, so no label for them.
         composeRule.onAllNodesWithText("Open a Markdown file or start a new one").assertCountEquals(0)
 
-        composeRule.onNodeWithText("My folders").performClick()
+        composeRule.onNodeWithText("Vaults").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("My folders").assertIsSelected()
+        composeRule.onNodeWithText("Vaults").assertIsSelected()
         composeRule.onNodeWithText("Add the folders you use most. They stay one tap away.").assertExists()
     }
 

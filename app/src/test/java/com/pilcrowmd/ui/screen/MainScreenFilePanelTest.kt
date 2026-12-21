@@ -126,16 +126,16 @@ class MainScreenFilePanelTest {
     fun flagOnShowsThePanelAndNotWelcome() {
         composeMainScreen(filePanelEnabled = true)
         compose.onAllNodesWithText("Favorites").assertCountEquals(1)
-        compose.onAllNodesWithText("My folders").assertCountEquals(1)
+        compose.onAllNodesWithText("Vaults").assertCountEquals(1)
         // S8-A157: the panel has its own Open file button now, so Welcome is told by its tagline.
-        compose.onAllNodesWithText("Beautiful Markdown Reading").assertCountEquals(0)
+        compose.onAllNodesWithText("Where ideas take root.").assertCountEquals(0)
     }
 
     @Test
     fun flagOffShowsWelcomeAndNotThePanel() {
         composeMainScreen(filePanelEnabled = false)
         compose.onAllNodesWithText("Open file").assertCountEquals(1)
-        compose.onAllNodesWithText("Beautiful Markdown Reading").assertCountEquals(1)
+        compose.onAllNodesWithText("Where ideas take root.").assertCountEquals(1)
         compose.onAllNodesWithText("Favorites").assertCountEquals(0)
     }
 

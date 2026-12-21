@@ -166,7 +166,7 @@
     <string name="welcome_create_file">Nuovo file</string>
     <string name="welcome_browse_all_files">Non vedi il tuo file? Sfoglia tutti i file</string>
     <string name="welcome_supports_md">Supporta i file .md</string>
-    <string name="welcome_browse_folders">Le mie cartelle</string>
+    <string name="welcome_browse_folders">Vault</string>
     <string name="update_note_dismiss_description">Chiudi avviso di aggiornamento</string>
     <string name="update_note_text">Questa versione ha più di 2 mesi. Probabilmente ne è disponibile una più recente, con correzioni, dove hai installato l\'app.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -442,7 +442,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Preferiti</string>
     <string name="file_panel_tab_recent">Recenti</string>
-    <string name="file_panel_tab_folders">Le mie cartelle</string>
+    <string name="file_panel_tab_folders">Vault</string>
     <string name="file_panel_empty_favorites">Aggiungi la stella a un file per tenerlo qui.</string>
     <string name="file_panel_empty_recent">I file che apri compaiono qui.</string>
     <string name="file_panel_empty_folders">Aggiungi le cartelle che usi di più. Restano a un tocco di distanza.</string>
@@ -470,7 +470,7 @@
     <string name="file_panel_add_hint_recent">Apri un file Markdown o creane uno nuovo</string>
     <string name="file_panel_add_hint_folders">Aggiungi una cartella per vedere tutti i suoi file Markdown</string>
     <string name="file_panel_removed_favorite">Rimosso da Preferiti</string>
-    <string name="file_panel_removed_folder">Rimossa da Le mie cartelle</string>
+    <string name="file_panel_removed_folder">Rimossa dai Vault</string>
     <string name="reading_pane_empty_title">Un lettore Markdown tranquillo e privato.</string>
     <string name="reading_pane_empty_start">Apri un file a sinistra per iniziare a leggere.</string>
     <string name="reading_pane_empty_promise">Nessun account. Nessuna pubblicità. Funziona offline.</string>
@@ -483,8 +483,8 @@
         <item quantity="other">%d file</item>
     </plurals>
     <string name="file_panel_folder_unavailable">Impossibile aprire questa cartella</string>
-    <string name="file_panel_remove_folder">Rimuovi da Le mie cartelle</string>
-    <string name="file_panel_remove_folder_title">Rimuovere %1$s da Le mie cartelle?</string>
+    <string name="file_panel_remove_folder">Rimuovi dai Vault</string>
+    <string name="file_panel_remove_folder_title">Rimuovere %1$s dai Vault?</string>
     <string name="file_panel_remove_folder_note">Viene rimossa solo dall\'elenco. La cartella e i suoi file restano sul tuo dispositivo.</string>
     <string name="file_panel_up">Livello superiore</string>
     <string name="file_panel_marked">Nuovo o modificato</string>

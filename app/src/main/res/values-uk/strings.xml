@@ -171,7 +171,7 @@
     <string name="welcome_create_file">Новий файл</string>
     <string name="welcome_browse_all_files">Не бачите свій файл? Переглянути всі файли</string>
     <string name="welcome_supports_md">Підтримує файли .md</string>
-    <string name="welcome_browse_folders">Мої теки</string>
+    <string name="welcome_browse_folders">Сховища</string>
     <string name="update_note_dismiss_description">Закрити примітку про оновлення</string>
     <string name="update_note_text">Цій версії понад 2 місяці. Новіша версія з виправленнями, імовірно, доступна там, де ви встановили застосунок.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -456,7 +456,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Обране</string>
     <string name="file_panel_tab_recent">Останні</string>
-    <string name="file_panel_tab_folders">Мої теки</string>
+    <string name="file_panel_tab_folders">Сховища</string>
     <string name="file_panel_empty_favorites">Позначте файл зірочкою, щоб він був тут.</string>
     <string name="file_panel_empty_recent">Відкриті вами файли показано тут.</string>
     <string name="file_panel_empty_folders">Додайте теки, якими користуєтеся найчастіше. Вони будуть за один дотик.</string>
@@ -484,7 +484,7 @@
     <string name="file_panel_add_hint_recent">Відкрийте файл Markdown або створіть новий</string>
     <string name="file_panel_add_hint_folders">Додайте теку, щоб побачити всі її файли Markdown</string>
     <string name="file_panel_removed_favorite">Вилучено з обраного</string>
-    <string name="file_panel_removed_folder">Вилучено з моїх тек</string>
+    <string name="file_panel_removed_folder">Вилучено зі сховищ</string>
     <string name="reading_pane_empty_title">Спокійна, приватна програма для читання Markdown.</string>
     <string name="reading_pane_empty_start">Відкрийте файл ліворуч, щоб почати читати.</string>
     <string name="reading_pane_empty_promise">Без облікового запису. Без реклами. Працює офлайн.</string>
@@ -498,8 +498,8 @@
         <item quantity="other">%d файлу</item>
     </plurals>
     <string name="file_panel_folder_unavailable">Не вдається відкрити цю теку</string>
-    <string name="file_panel_remove_folder">Вилучити з моїх тек</string>
-    <string name="file_panel_remove_folder_title">Вилучити %1$s з моїх тек?</string>
+    <string name="file_panel_remove_folder">Вилучити зі сховищ</string>
+    <string name="file_panel_remove_folder_title">Вилучити %1$s зі сховищ?</string>
     <string name="file_panel_remove_folder_note">Тека лише вилучається зі списку. Вона і її файли залишаються на вашому пристрої.</string>
     <string name="file_panel_up">На рівень вище</string>
     <string name="file_panel_marked">Нове або змінене</string>

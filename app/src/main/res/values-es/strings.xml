@@ -166,7 +166,7 @@
     <string name="welcome_create_file">Nuevo archivo</string>
     <string name="welcome_browse_all_files">¿No ves tu archivo? Explora todos los archivos</string>
     <string name="welcome_supports_md">Compatible con archivos .md</string>
-    <string name="welcome_browse_folders">Mis carpetas</string>
+    <string name="welcome_browse_folders">Bóvedas</string>
     <string name="update_note_dismiss_description">Descartar aviso de actualización</string>
     <string name="update_note_text">Esta versión tiene más de 2 meses. Probablemente haya una más reciente con correcciones donde instalaste la app.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -442,7 +442,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoritos</string>
     <string name="file_panel_tab_recent">Recientes</string>
-    <string name="file_panel_tab_folders">Mis carpetas</string>
+    <string name="file_panel_tab_folders">Bóvedas</string>
     <string name="file_panel_empty_favorites">Marca un archivo con la estrella para tenerlo aquí.</string>
     <string name="file_panel_empty_recent">Los archivos que abras aparecerán aquí.</string>
     <string name="file_panel_empty_folders">Añade las carpetas que más usas. Estarán a un toque.</string>
@@ -470,7 +470,7 @@
     <string name="file_panel_add_hint_recent">Abre un archivo Markdown o crea uno nuevo</string>
     <string name="file_panel_add_hint_folders">Añade una carpeta para ver todos sus archivos Markdown</string>
     <string name="file_panel_removed_favorite">Quitado de Favoritos</string>
-    <string name="file_panel_removed_folder">Quitada de Mis carpetas</string>
+    <string name="file_panel_removed_folder">Quitada de Bóvedas</string>
     <string name="reading_pane_empty_title">Un lector de Markdown tranquilo y privado.</string>
     <string name="reading_pane_empty_start">Abre un archivo a la izquierda para empezar a leer.</string>
     <string name="reading_pane_empty_promise">Sin cuenta. Sin anuncios. Funciona sin conexión.</string>
@@ -483,8 +483,8 @@
         <item quantity="other">%d archivos</item>
     </plurals>
     <string name="file_panel_folder_unavailable">No se puede abrir esta carpeta</string>
-    <string name="file_panel_remove_folder">Quitar de Mis carpetas</string>
-    <string name="file_panel_remove_folder_title">¿Quitar %1$s de Mis carpetas?</string>
+    <string name="file_panel_remove_folder">Quitar de Bóvedas</string>
+    <string name="file_panel_remove_folder_title">¿Quitar %1$s de Bóvedas?</string>
     <string name="file_panel_remove_folder_note">Solo se quita de la lista. La carpeta y sus archivos siguen en tu dispositivo.</string>
     <string name="file_panel_up">Subir un nivel</string>
     <string name="file_panel_marked">Nuevo o modificado</string>

@@ -161,7 +161,7 @@
     <string name="welcome_create_file">Neue Datei</string>
     <string name="welcome_browse_all_files">Ihre Datei fehlt? Alle Dateien durchsuchen</string>
     <string name="welcome_supports_md">Unterstützt .md-Dateien</string>
-    <string name="welcome_browse_folders">Meine Ordner</string>
+    <string name="welcome_browse_folders">Vaults</string>
     <string name="update_note_dismiss_description">Update-Hinweis schließen</string>
     <string name="update_note_text">Diese Version ist über 2 Monate alt. Eine neuere mit Korrekturen ist dort, wo Sie die App installiert haben, wahrscheinlich verfügbar.</string>
     <plurals name="banner_note_pictures_in_folder">
@@ -428,7 +428,7 @@
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoriten</string>
     <string name="file_panel_tab_recent">Kürzlich geöffnet</string>
-    <string name="file_panel_tab_folders">Meine Ordner</string>
+    <string name="file_panel_tab_folders">Vaults</string>
     <string name="file_panel_empty_favorites">Markieren Sie eine Datei mit dem Stern, um sie hier zu behalten.</string>
     <string name="file_panel_empty_recent">Geöffnete Dateien erscheinen hier.</string>
     <string name="file_panel_empty_folders">Fügen Sie die Ordner hinzu, die Sie am häufigsten nutzen. Sie sind dann nur einen Tipp entfernt.</string>
@@ -456,7 +456,7 @@
     <string name="file_panel_add_hint_recent">Öffnen Sie eine Markdown-Datei oder legen Sie eine neue an</string>
     <string name="file_panel_add_hint_folders">Fügen Sie einen Ordner hinzu, um alle seine Markdown-Dateien zu sehen</string>
     <string name="file_panel_removed_favorite">Aus Favoriten entfernt</string>
-    <string name="file_panel_removed_folder">Aus „Meine Ordner“ entfernt</string>
+    <string name="file_panel_removed_folder">Aus Vaults entfernt</string>
     <string name="reading_pane_empty_title">Ein ruhiger, privater Markdown-Reader.</string>
     <string name="reading_pane_empty_start">Öffnen Sie links eine Datei, um mit dem Lesen zu beginnen.</string>
     <string name="reading_pane_empty_promise">Kein Konto. Keine Werbung. Funktioniert offline.</string>
@@ -468,8 +468,8 @@
         <item quantity="other">%d Dateien</item>
     </plurals>
     <string name="file_panel_folder_unavailable">Ordner lässt sich nicht öffnen</string>
-    <string name="file_panel_remove_folder">Aus „Meine Ordner“ entfernen</string>
-    <string name="file_panel_remove_folder_title">%1$s aus „Meine Ordner“ entfernen?</string>
+    <string name="file_panel_remove_folder">Aus Vaults entfernen</string>
+    <string name="file_panel_remove_folder_title">%1$s aus Vaults entfernen?</string>
     <string name="file_panel_remove_folder_note">Er wird nur aus der Liste entfernt. Der Ordner und seine Dateien bleiben auf Ihrem Gerät.</string>
     <string name="file_panel_up">Eine Ebene nach oben</string>
     <string name="file_panel_marked">Neu oder geändert</string>

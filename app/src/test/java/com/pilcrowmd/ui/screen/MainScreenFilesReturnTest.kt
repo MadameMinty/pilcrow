@@ -292,7 +292,7 @@ class MainScreenFilesReturnTest {
 
     /** S8-A143 T8: the file panel's My folders tab, then the folder Notes in it. */
     private fun openNotesInThePanel() {
-        compose.onNodeWithText("My folders").performClick() // the bottom bar's tab
+        compose.onNodeWithText("Vaults").performClick() // the bottom bar's tab
         compose.waitForIdle()
         compose.onNodeWithText("Notes").performClick()
         awaitTrue("the folder's notes never showed in the panel") {

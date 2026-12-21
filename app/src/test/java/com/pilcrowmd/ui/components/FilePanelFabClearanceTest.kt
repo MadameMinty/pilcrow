@@ -106,7 +106,7 @@ class FilePanelFabClearanceTest {
     private fun folders() {
         val rows = List(count) { FolderRowUi(Uri.parse("content://p/tree/$it"), "note$it.md", null, true, false) }
         show(FilePanelTab.MY_FOLDERS, FilePanelState(folderRows = rows, nowMillis = now))
-        assertLastRowClearOfButtons("My folders", listOf(text(R.string.files_add_folder)))
+        assertLastRowClearOfButtons("Vaults", listOf(text(R.string.files_add_folder)))
     }
 
     private fun insideAFolder() {
