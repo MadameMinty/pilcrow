@@ -5,7 +5,6 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.view.WindowManager
-import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.automirrored.outlined.ViewSidebar
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
@@ -80,7 +78,7 @@ import com.pilcrowmd.ui.theme.mdColors
  * Home screen: the folder icon was removed so the remaining actions can hit a 42dp touch target
  * within phone width; Close returns to Home, where Open lives.
  */
-@Suppress("LongParameterList") // one callback per toolbar action
+@Suppress("LongParameterList", "CyclomaticComplexMethod") // one callback per toolbar action, each optional
 @Composable
 fun PilcrowToolbar(
     modifier: Modifier = Modifier,
@@ -328,25 +326,6 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
         )
     }
 }
-
-@StringRes
-private fun ViewMode.labelRes(): Int = when (this) {
-    ViewMode.READER -> R.string.toolbar_read
-    ViewMode.EDITOR -> R.string.toolbar_edit
-    ViewMode.HYBRID -> R.string.toolbar_hybrid
-}
-
-private fun ViewMode.icon(): ImageVector = when (this) {
-    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
-    ViewMode.EDITOR -> Icons.Outlined.EditNote
-    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
-}
-
-/** The mode a tap on the toolbar's button goes to from [mode]: Edit from Read, Read from the other two. */
-internal fun tapViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER
-
-/** The mode a long press on the toolbar's button goes to from [mode]: the one a tap does not reach. */
-internal fun holdViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.HYBRID) ViewMode.EDITOR else ViewMode.HYBRID
 
 /**
  * S8-A142 T6: the star that keeps the open file in Favorites (tap again removes it). A toggle for
