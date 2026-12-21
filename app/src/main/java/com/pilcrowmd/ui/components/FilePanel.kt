@@ -170,19 +170,20 @@ fun FilePanel(
     }
 }
 
-/** S8-A152: the app name, "MD" in the accent as the + button; the panel's one heading (T12). */
+/** Hedera's wordmark, bold, its initial in the accent; the panel's one heading (T12). */
 @Composable
 private fun PanelTitle(title: String, modifier: Modifier) {
     val c = mdColors()
-    val split = if (title.endsWith(TITLE_ACCENT)) title.length - TITLE_ACCENT.length else title.length
+    val split = if (title.isEmpty()) 0 else title.offsetByCodePoints(0, 1)
     Text(
         text = buildAnnotatedString {
-            append(title.substring(0, split))
-            withStyle(SpanStyle(color = c.accent)) { append(title.substring(split)) }
+            withStyle(SpanStyle(color = c.accent)) { append(title.substring(0, split)) }
+            append(title.substring(split))
         },
         modifier = modifier.semantics { heading() },
         color = c.primaryText,
         fontFamily = sourceSerif4Family,
+        fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
     )
 }
@@ -202,8 +203,6 @@ private fun SectionLabel(tab: FilePanelTab) {
             .clearAndSetSemantics {},
     )
 }
-
-private const val TITLE_ACCENT = "MD"
 
 /** S8-A152: the selected tab's label on the bottom bar: primary text, as the accent read 3.7:1 there. */
 internal fun navSelectedLabelColor(c: PilcrowColorScheme): Color = c.primaryText
