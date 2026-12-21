@@ -529,6 +529,7 @@ fun loadDependencies(context: Context): List<License> {
         License(name = "Iosevka (subset)", license = "OFL-1.1", textAsset = "licenses/OFL-Iosevka.txt"),
         License(name = "Merriweather", license = "OFL-1.1"),
         License(name = "Atkinson Hyperlegible Next", license = "OFL-1.1"),
+        License(name = "Roboto", license = "OFL-1.1"),
         // M-197: the Greek and Cyrillic letters inside \text{} in formulas. A renamed subset, so its
         // notice carries the original copyright lines and Reserved Font Name.
         License(

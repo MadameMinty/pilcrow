@@ -131,7 +131,7 @@ class SettingsFontPickersTest {
         show()
         row("Reading font").performScrollTo().performClick()
         FontSets.ALL.forEach { set ->
-            val name = composeRule.activity.getString(set.readingNameRes)
+            val name = composeRule.activity.getString(set.displayNameRes)
             assertEquals(name, set.readingFamily, familyOf(name))
         }
         option("Source Serif 4").assertIsSelected()

@@ -13,6 +13,7 @@ import com.pilcrowmd.domain.folders.SeenRecord
 import com.pilcrowmd.repository.AddFolderResult
 import com.pilcrowmd.repository.DocumentStats
 import com.pilcrowmd.repository.FolderListing
+import com.pilcrowmd.repository.NewNoteResult
 import com.pilcrowmd.repository.NotesFolder
 import com.pilcrowmd.repository.NotesFolderRepository
 import com.pilcrowmd.storage.NoteMarksStore
@@ -43,6 +44,8 @@ class NotesFoldersSearchTest {
         override suspend fun add(treeUri: Uri): AddFolderResult = AddFolderResult.NotAFolder
         override suspend fun remove(treeUri: Uri) = Unit
         override suspend fun findAgain(old: Uri, picked: Uri): AddFolderResult = AddFolderResult.NotAFolder
+        override fun recheckGrants() = Unit
+        override suspend fun createNote(treeUri: Uri, folderId: String, fileName: String) = NewNoteResult.Failed
         override suspend fun list(treeUri: Uri): FolderListing = withContext(Dispatchers.IO) {
             listings[treeUri]?.let { FolderListing.Listed(it) } ?: FolderListing.Unavailable
         }

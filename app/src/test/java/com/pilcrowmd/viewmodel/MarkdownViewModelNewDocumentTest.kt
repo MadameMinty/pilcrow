@@ -218,6 +218,19 @@ class MarkdownViewModelNewDocumentTest {
         awaitValue(ViewMode.READER, "document opens in the reader when the setting says Read") { vm.mode.value }
     }
 
+    /**
+     * S8-A143 T9: a note just made with New file here is empty, so it opens in the editor even with
+     * the setting off (the default). Same terminal barrier as the test above, for the same reason.
+     */
+    @Test
+    fun aNoteJustMadeOpensInTheEditorWithTheSettingOff() {
+        val vm = vmWith()
+        vm.openNewNote(mdUri)
+        vm.awaitSettled("load")
+        assertEquals("a new note opens ready to type", ViewMode.EDITOR, vm.mode.value)
+        assertEquals(mdUri, vm.currentDocument.value?.uri)
+    }
+
     @Test
     fun settingOnOpensTheDocumentInTheEditor() {
         val vm = vmWith()

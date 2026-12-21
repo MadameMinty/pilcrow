@@ -17,7 +17,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  * plurals block has exactly the quantities the language needs, every text keeps the English
  * placeholders (`%1$s`, `%d`, `%%`, `\n`), no text is left in English unless it is in
  * [IDENTICAL_OK], and no text contains an em or en dash (house style). Parsing the file is the
- * XML validity check.
+ * XML validity check. A key marked `tools:ignore="MissingTranslation"` may be absent (it falls back to
+ * English until the next word list); when present it is checked like any other.
  */
 class TranslationsTest {
 
@@ -61,7 +62,8 @@ class TranslationsTest {
         if (!file.isFile) return listOf("$folder: file missing")
         val translated = read(file)
         val problems = mutableListOf<String>()
-        (english.keys - translated.keys).forEach { problems += "$folder: missing key $it" }
+        (english.filterValues { !it.englishOnlyForNow }.keys - translated.keys)
+            .forEach { problems += "$folder: missing key $it" }
         (translated.keys - english.keys).forEach { problems += "$folder: unknown key $it" }
         for ((key, entry) in translated) {
             val source = english[key] ?: continue
@@ -90,7 +92,12 @@ class TranslationsTest {
             if (key in LETTERS && text != letter) add("$folder: $key must stay '$letter' (D4), is '$text'")
         }
 
-    private class Entry(val texts: List<String>, val quantities: List<String>?, val untranslatable: Boolean)
+    private class Entry(
+        val texts: List<String>,
+        val quantities: List<String>?,
+        val untranslatable: Boolean,
+        val englishOnlyForNow: Boolean = false,
+    )
 
     private fun read(file: File): Map<String, Entry> {
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
@@ -102,13 +109,15 @@ class TranslationsTest {
             when (node.tagName) {
                 "string" -> {
                     val untranslatable = node.getAttribute("translatable") == "false"
-                    out[name] = Entry(listOf(node.textContent), null, untranslatable)
+                    val englishOnly = node.getAttribute("tools:ignore") == "MissingTranslation"
+                    out[name] = Entry(listOf(node.textContent), null, untranslatable, englishOnly)
                 }
                 "plurals" -> {
                     val items = node.getElementsByTagName("item")
                     val quantities = (0 until items.length).map { (items.item(it) as Element).getAttribute("quantity") }
                     val texts = (0 until items.length).map { items.item(it).textContent }
-                    out[name] = Entry(texts, quantities, false)
+                    val englishOnly = node.getAttribute("tools:ignore") == "MissingTranslation"
+                    out[name] = Entry(texts, quantities, false, englishOnly)
                 }
             }
         }
@@ -181,6 +190,7 @@ class TranslationsTest {
             "toolbar_annotations" to setOf("values-fr"), "annotations_title" to setOf("values-fr"),
             "settings_section_annotations" to setOf("values-fr"),
             "annotation_row_number" to setOf(ALL), "annotation_row_quote" to setOf(ALL),
+            "file_panel_new_file_name" to setOf("values-de"), "file_panel_folder_files" to setOf("values-it"),
         )
 
         /**

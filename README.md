@@ -28,6 +28,32 @@ Hedera is a fork of [PilcrowMD](https://github.com/pilcrowmd/pilcrow), built on 
 
 **Looking for a Mac app?** PilcrowMD has one in beta: [pilcrowmd.com/mac](https://pilcrowmd.com/mac). A Mac version of Hedera is not planned.
 
+## Tablets
+
+PilcrowMD 1.1.7 makes room for a tablet screen:
+
+- **Files beside the note.** In landscape, the file panel stays next to the open note, so you can
+  pick the next file without closing the one you are reading.
+- **Files button in portrait.** In portrait, the note uses the full width, and a toolbar button
+  shows the file panel.
+- **Reading width.** Settings > Reading width offers Narrow, Medium and Wide (Medium is the
+  default). The text column keeps its width when you change Reading text size, so a smaller size
+  fits more words on a line. Phones are unchanged.
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/tablet-two-pane-dark.png" width="400" alt="Tablet in landscape: the file panel beside the open note"><br><sub>Landscape: the file panel beside the open note</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/tablet-reading-width-wide.png" width="400" alt="The same note with Reading width set to Wide"><br><sub>The same note with Reading width set to Wide</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/tablet-portrait-files-open.png" width="300" alt="Tablet in portrait with the file panel open"><br><sub>Portrait: the file panel opened from the toolbar</sub></td>
+  </tr>
+</table>
+
+</div>
+
 ## Features
 
 - **Three ways to view a file.** Read for a polished page, Hybrid for editing the styled text, Edit for the source.
@@ -38,9 +64,10 @@ Hedera is a fork of [PilcrowMD](https://github.com/pilcrowmd/pilcrow), built on 
 - **Mermaid diagrams**, drawn on the phone, offline.
 - **Tappable links**, including addresses written out in the text (`https://…`, `www.…`, e-mail, `tel:`, `geo:`, `obsidian://` and more).
 - **Tick task boxes** with a tap, in Read and Hybrid.
+- **Favorites and Recent.** Star a file from the reader or any row; swipe a recent file away, with Undo.
 - **Vaults.** Add a folder of notes and browse it; links between notes open the other note, Back returns.
 - **Search** with highlighted matches, and a **Contents** panel built from the headings.
-- **Reading comfort.** Three reading fonts and three code fonts, or your own font file; separate text sizes for reading and editing; first-line indents as in a book; full-screen reading.
+- **Reading comfort.** Four reading fonts and three code fonts, or your own font file; separate text sizes for reading and editing; first-line indents as in a book; full-screen reading.
 - **Themes.** Dark, true-black AMOLED and warm-cream Light, or follow the phone.
 - **Export to PDF**, paginated and print-styled.
 - **Safe saving.** A save never leaves a half-written file, and unsaved edits survive a crash.
