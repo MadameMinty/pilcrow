@@ -97,6 +97,8 @@ internal fun layoutHeightFor(drawn: Dp): Dp {
 /** The tab's list shot: real S24+ crops of the filled list, one row swiped to its red Remove. */
 @DrawableRes
 private fun FilePanelTab.picture(dark: Boolean): Int = when (this) {
+    // Hedera: the Annotations tab has its own empty state (AnnotationsTab) and never reaches here.
+    FilePanelTab.ANNOTATIONS -> FilePanelTab.FAVORITES.picture(dark)
     FilePanelTab.FAVORITES -> if (dark) R.drawable.empty_pic_favorites_dark else R.drawable.empty_pic_favorites_light
     FilePanelTab.RECENT -> if (dark) R.drawable.empty_pic_recent_dark else R.drawable.empty_pic_recent_light
     FilePanelTab.MY_FOLDERS -> if (dark) R.drawable.empty_pic_folders_dark else R.drawable.empty_pic_folders_light

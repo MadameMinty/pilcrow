@@ -70,6 +70,7 @@ internal enum class FilePanelButtons { RECENT, ADD_FOLDER, NEW_FILE_HERE }
  * Recent's room, so its picture sits where Recent's does (S8-A156, 18 Dec).
  */
 internal fun buttonRoomOf(tab: FilePanelTab, state: FilePanelState): FilePanelButtons? = when (tab) {
+    FilePanelTab.ANNOTATIONS -> null // Hedera
     FilePanelTab.RECENT -> FilePanelButtons.RECENT
     FilePanelTab.FAVORITES -> if (state.favoriteRows.isEmpty()) FilePanelButtons.RECENT else null
     FilePanelTab.MY_FOLDERS -> when (state.openFolder) {
@@ -81,7 +82,7 @@ internal fun buttonRoomOf(tab: FilePanelTab, state: FilePanelState): FilePanelBu
 
 /** The buttons [tab] shows now: none while a restore runs (M-115), nor before a folder's level is shown. */
 internal fun shownButtonsOf(tab: FilePanelTab, state: FilePanelState): FilePanelButtons? = when (tab) {
-    FilePanelTab.FAVORITES -> null
+    FilePanelTab.ANNOTATIONS, FilePanelTab.FAVORITES -> null
     FilePanelTab.RECENT -> if (state.isLoading) null else FilePanelButtons.RECENT
     FilePanelTab.MY_FOLDERS -> when {
         state.openFolder == null -> FilePanelButtons.ADD_FOLDER

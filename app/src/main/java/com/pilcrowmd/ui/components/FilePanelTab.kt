@@ -5,6 +5,8 @@ package com.pilcrowmd.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
+import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
@@ -17,6 +19,7 @@ import com.pilcrowmd.R
 /**
  * The three lists of the file panel, in bottom-bar order (spec cofounder/file-panel.md). S8-A154: an
  * empty list says [emptyText] with [emptyHint] under it, and [addHint] by the + where the tab has one.
+ * Hedera: a fourth, [ANNOTATIONS], first; FilePanel's annotations slot draws it, empty state included.
  */
 enum class FilePanelTab(
     @StringRes val label: Int,
@@ -26,6 +29,14 @@ enum class FilePanelTab(
     val icon: ImageVector,
     val selectedIcon: ImageVector,
 ) {
+    ANNOTATIONS(
+        R.string.annotations_title,
+        R.string.annotations_empty,
+        R.string.annotations_empty,
+        null,
+        Icons.AutoMirrored.Outlined.Comment,
+        Icons.AutoMirrored.Filled.Comment,
+    ),
     FAVORITES(
         R.string.file_panel_tab_favorites,
         R.string.file_panel_empty_favorites,

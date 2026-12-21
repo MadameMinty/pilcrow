@@ -28,7 +28,7 @@ import java.time.LocalDateTime
 
 /**
  * The Annotations section of Settings: the file name pattern for exports. The kept annotations
- * themselves are on their own screen ([KeptAnnotationsScreen]).
+ * themselves are on the file panel's Annotations tab ([AnnotationsTab]).
  */
 @Composable
 fun AnnotationsSettings(filePattern: String, onFilePatternChanged: (String) -> Unit) {

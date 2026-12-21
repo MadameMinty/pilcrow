@@ -59,6 +59,7 @@ import java.util.Locale
  * The selected tab is owned by the caller ([selected], [onSelect]): the panel leaves composition when
  * Settings opens over it, and state kept here would reset to Recent on return.
  */
+@Suppress("LongParameterList") // Hedera: upstream's five, and Hedera's slots in one more
 @Composable
 fun FilePanel(
     selected: FilePanelTab,
@@ -66,6 +67,7 @@ fun FilePanel(
     modifier: Modifier = Modifier,
     state: FilePanelState = FilePanelState(),
     actions: FilePanelActions = FilePanelActions(),
+    hedera: FilePanelHedera = FilePanelHedera(),
 ) {
     val c = mdColors()
 
@@ -129,7 +131,11 @@ fun FilePanel(
             // S8-A157: labelled buttons on Recent, My folders and inside a folder, none on Favorites.
             // Leaving the tab drops them and any dialog they opened.
             PanelBody(selected = selected, state = state, actions = actions) { room ->
-                TabList(selected = selected, state = state, actions = actions, room = room)
+                if (selected == FilePanelTab.ANNOTATIONS) {
+                    hedera.annotationsTab(Modifier.fillMaxSize())
+                } else {
+                    TabList(selected = selected, state = state, actions = actions, room = room)
+                }
             }
             // T9: New file here's dialog, while its button is there and on (not during a restore, M-115).
             val newFileHereShown = shownButtonsOf(selected, state) == FilePanelButtons.NEW_FILE_HERE

@@ -47,6 +47,9 @@ class EmptyTabPictureTest {
     private var selected by mutableStateOf<FilePanelTab?>(null)
     private var colors = DarkColorScheme
 
+    /** Upstream's three list tabs; Hedera's Annotations tab has its own empty state, with no picture. */
+    private val listTabs = FilePanelTab.entries - FilePanelTab.ANNOTATIONS
+
     /** Sets the content once, then switches tabs by state (a rule takes one setContent). */
     private fun show(tab: FilePanelTab) {
         if (selected == null) {
@@ -78,7 +81,7 @@ class EmptyTabPictureTest {
      * and the label sits beside the buttons, left of them (S8-A157).
      */
     private fun assertPictureBetweenTextAndLabel() {
-        FilePanelTab.entries.forEach { tab ->
+        listTabs.forEach { tab ->
             show(tab)
             val picture = composeRule.onNodeWithTag(EMPTY_PICTURE_TAG, useUnmergedTree = true).fetchSemanticsNode()
             val described = picture.config.getOrElseNullable(SemanticsProperties.ContentDescription) { null }
@@ -117,7 +120,7 @@ class EmptyTabPictureTest {
     @Test
     @Config(qualifiers = SHORT_PORTRAIT)
     fun aShortPhoneNeverDrawsThePictureOverTheTextTheLabelOrTheButtons() {
-        FilePanelTab.entries.forEach { tab ->
+        listTabs.forEach { tab ->
             show(tab)
             val picture = composeRule.onAllNodesWithTag(EMPTY_PICTURE_TAG, useUnmergedTree = true)
                 .fetchSemanticsNodes().singleOrNull()?.boundsInRoot
@@ -257,7 +260,7 @@ class EmptyTabPictureTest {
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun landscapeLeavesThePictureOut() {
-        FilePanelTab.entries.forEach { tab ->
+        listTabs.forEach { tab ->
             show(tab)
             composeRule.onNodeWithTag(EMPTY_PICTURE_TAG, useUnmergedTree = true).assertDoesNotExist()
         }

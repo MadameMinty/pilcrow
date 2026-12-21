@@ -105,12 +105,14 @@ import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.storage.FavoriteSet
 import com.pilcrowmd.ui.components.AccessibleCodeEditor
 import com.pilcrowmd.ui.components.AnnotationsDrawer
+import com.pilcrowmd.ui.components.AnnotationsTab
 import com.pilcrowmd.ui.components.AppLanguage
 import com.pilcrowmd.ui.components.CountedStatisticsDialog
 import com.pilcrowmd.ui.components.EditorController
 import com.pilcrowmd.ui.components.FileNameText
 import com.pilcrowmd.ui.components.FilePanel
 import com.pilcrowmd.ui.components.FilePanelActions
+import com.pilcrowmd.ui.components.FilePanelHedera
 import com.pilcrowmd.ui.components.FilePanelState
 import com.pilcrowmd.ui.components.FilePanelTab
 import com.pilcrowmd.ui.components.HeadingsDrawer
@@ -420,8 +422,6 @@ fun MainScreen(
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
 
-    // The Annotations screen: every document with kept annotations.
-    var showAnnotations by rememberSaveable { mutableStateOf(false) }
     // S8-A144 T11: the reader's Files button has the panel shown beside the document (tablet portrait).
     var panelShown by rememberPanelShown()
     // Reset only when an open document closes. The previous state is plain `remember`, not saved: a cold
@@ -606,7 +606,6 @@ fun MainScreen(
         val intent = resolveBackIntent(
             BackNavState(
                 showFiles = showFiles,
-                showAnnotations = showAnnotations,
                 // S8-A144 T10: a search bar hidden under Settings or Licenses is not what Back closes.
                 searchVisible = searchVisible.value && !fullScreenModal,
                 drawerOpen = drawerState.isOpen,
@@ -636,7 +635,6 @@ fun MainScreen(
         returnAfterClose = returnAfterCloseFor(intent, isHandedOver(), returnAfterClose)
         when (intent) {
             BackIntent.CloseFiles -> showFiles = false
-            BackIntent.CloseAnnotations -> showAnnotations = false
             BackIntent.CloseSearch -> viewModel.setSearchVisible(false)
             BackIntent.CloseDrawer -> scope.launch { drawerState.close() }
             BackIntent.LicensesToSettings -> {
@@ -883,10 +881,9 @@ fun MainScreen(
             annotationsUi?.movedTo(from, uri)
             readOnOpen = uri.toString()
             viewModel.openPickedFile(uri)
-            showAnnotations = false
         }
     }
-    // A document opened from the Annotations screen shows in Read mode, where its annotations are.
+    // A document opened from the Annotations tab shows in Read mode, where its annotations are.
     androidx.compose.runtime.LaunchedEffect(readOnOpen, currentDocument.value?.uri, fileLoadState.value) {
         val wanted = readOnOpen ?: return@LaunchedEffect
         if (currentDocument.value?.uri?.toString() == wanted && fileLoadState.value !is FileLoadState.Loading) {
@@ -1031,7 +1028,6 @@ fun MainScreen(
         overlayOpen = showSettings ||
             showLicenses ||
             showFiles ||
-            showAnnotations ||
             searchVisible.value ||
             drawerState.isOpen ||
             showCloseConfirm ||
@@ -1042,7 +1038,7 @@ fun MainScreen(
     // One-time hints: at most one shows, and any touch anywhere marks it seen.
     val seenHints = viewModel.seenHints.collectAsStateWithLifecycle()
     val documentCoveredForHint =
-        showFiles || showAnnotations || showSettings || showLicenses || searchVisible.value
+        showFiles || showSettings || showLicenses || searchVisible.value
     // The answer to a tap on the greyed-out annotations button: shown until the next touch, never stored.
     var annotateHintAsked by remember { mutableStateOf(false) }
     val shownHint = if (annotateHintAsked) {
@@ -1448,6 +1444,26 @@ fun MainScreen(
                             panelFolder = null
                         },
                     ),
+                    hedera = FilePanelHedera(
+                        // The Annotations tab. A document opens in Read, where its annotations are.
+                        annotationsTab = { tabModifier ->
+                            if (annotationsUi == null) {
+                                AnnotationsTab(emptyList(), tabModifier)
+                            } else {
+                                annotationsUi.Tab(
+                                    modifier = tabModifier,
+                                    onOpen = { uri ->
+                                        readOnOpen = uri
+                                        viewModel.loadFile(Uri.parse(uri))
+                                    },
+                                    onPickAgain = { uri ->
+                                        pickAgainFor = uri
+                                        pickAgainLauncher.launch(Unit)
+                                    },
+                                )
+                            }
+                        },
+                    ),
                 )
             }
 
@@ -1490,7 +1506,7 @@ fun MainScreen(
                         // Toolbar only when a file is open — the welcome screen has its own Open
                         // action, so toggle/save/close would be no-ops there. Files (M-162b), Settings and
                         // Licenses cover it.
-                        val documentCovered = showFiles || showAnnotations || showSettings || showLicenses
+                        val documentCovered = showFiles || showSettings || showLicenses
                         if (currentDocument.value != null && !documentCovered) {
                             if (!readingBarsOn) toolbar()
 
@@ -1687,20 +1703,6 @@ fun MainScreen(
                                     showLicenses = false
                                     showSettings = true
                                 },
-                            )
-                        } else if (showAnnotations && annotationsUi != null) {
-                            annotationsUi.Screen(
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                onOpen = { uri ->
-                                    readOnOpen = uri
-                                    viewModel.loadFile(Uri.parse(uri))
-                                    showAnnotations = false
-                                },
-                                onPickAgain = { uri ->
-                                    pickAgainFor = uri
-                                    pickAgainLauncher.launch(Unit)
-                                },
-                                onBack = { showAnnotations = false },
                             )
                         } else if (showFiles && !panelBeside && notesFoldersViewModel != null) {
                             FilesRoute(
