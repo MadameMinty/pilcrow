@@ -219,16 +219,27 @@ class MarkdownViewModelNewDocumentTest {
     }
 
     /**
-     * S8-A143 T9: a note just made with New file here is empty, so it opens in the editor even with
-     * the setting off (the default). Same terminal barrier as the test above, for the same reason.
+     * S8-A143 T9: a note just made with New file here is empty, so it opens ready to type: in Hybrid
+     * when that is the Opening mode (the default), in Edit when the setting says Read. Same terminal
+     * barrier as the test above, for the same reason.
      */
     @Test
-    fun aNoteJustMadeOpensInTheEditorWithTheSettingOff() {
+    fun aNoteJustMadeOpensInHybridByDefault() {
         val vm = vmWith()
         vm.openNewNote(mdUri)
         vm.awaitSettled("load")
-        assertEquals("a new note opens ready to type", ViewMode.EDITOR, vm.mode.value)
+        assertEquals("a new note opens ready to type", ViewMode.HYBRID, vm.mode.value)
         assertEquals(mdUri, vm.currentDocument.value?.uri)
+    }
+
+    @Test
+    fun aNoteJustMadeOpensInTheEditorWhenTheSettingSaysRead() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        assertEquals(ViewMode.READER, runBlocking { storage.openingMode.first() })
+        vm.openNewNote(mdUri)
+        vm.awaitSettled("load")
+        assertEquals("a new note opens ready to type", ViewMode.EDITOR, vm.mode.value)
     }
 
     @Test
