@@ -9,6 +9,7 @@ import android.provider.DocumentsContract
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -53,7 +54,8 @@ import java.io.IOException
 /**
  * Hedera's tabs on the file panel, with the real [MainScreen] and the panel on: the Annotations tab
  * lists the documents whose annotations are kept, and a tap on one opens it in Read, where they are,
- * whatever the Opening mode says.
+ * whatever the Opening mode says; the one-time Vaults hint shows over the Vaults tab and, once
+ * touched, never again.
  */
 @RunWith(RobolectricTestRunner::class)
 class MainScreenPanelTabsTest {
@@ -175,7 +177,36 @@ class MainScreenPanelTabsTest {
         awaitTrue({ "plan.md opened in ${vm.mode.value}, not Read" }) { vm.mode.value == ViewMode.READER }
     }
 
+    @Test
+    fun theVaultsHintShowsOverTheVaultsTabOnceAndATouchMarksItSeen() {
+        val vm = viewModel()
+        compose.setContent {
+            MaterialTheme {
+                MainScreen(
+                    viewModel = vm,
+                    prompts = remember { prompts() },
+                    context = compose.activity,
+                    renderer = MarkwonRenderer(compose.activity),
+                    mermaidRenderer = NullMermaidRenderer,
+                    showHints = true,
+                    filePanelEnabled = true,
+                )
+            }
+        }
+        awaitTrue("the Vaults hint never showed") {
+            compose.onAllNodesWithText(VAULTS_HINT).fetchSemanticsNodes().isNotEmpty()
+        }
+        val bubble = compose.onNodeWithText(VAULTS_HINT).fetchSemanticsNode().boundsInRoot
+        val tab = compose.onNodeWithText("Vaults").fetchSemanticsNode().boundsInRoot
+        assertTrue("over the tab: $bubble vs $tab", bubble.top < tab.top && bubble.bottom < tab.center.y)
+
+        compose.onNodeWithText("Recent").performClick() // any touch closes it
+        awaitTrue("the hint was never marked seen") { vm.seenHints.value?.contains("vaults") == true }
+        compose.onAllNodesWithText(VAULTS_HINT).assertCountEquals(0)
+    }
+
     private companion object {
+        const val VAULTS_HINT = "Add a folder of Markdown files as a vault to keep it one tap away"
         const val AWAIT_TIMEOUT_MS = 10_000L
         const val POLL_MS = 20L
     }

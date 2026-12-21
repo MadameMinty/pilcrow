@@ -119,6 +119,7 @@ import com.pilcrowmd.ui.components.HeadingsDrawer
 import com.pilcrowmd.ui.components.Hint
 import com.pilcrowmd.ui.components.HintHost
 import com.pilcrowmd.ui.components.HintPopup
+import com.pilcrowmd.ui.components.HintPopupAbove
 import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
@@ -1047,7 +1048,9 @@ fun MainScreen(
         hintToShow(
             enabled = showHints,
             seen = seenHints.value,
-            startScreenShown = currentDocument.value == null &&
+            // Hedera: the Vaults hint points at the panel's Vaults tab, so it needs the panel.
+            startScreenShown = filePanelEnabled &&
+                currentDocument.value == null &&
                 !documentCoveredForHint &&
                 fileLoadState.value !is FileLoadState.Loading,
             annotationsPanelOpen = drawerState.isOpen && drawerShowsAnnotations,
@@ -1461,6 +1464,12 @@ fun MainScreen(
                                         pickAgainLauncher.launch(Unit)
                                     },
                                 )
+                            }
+                        },
+                        // The Vaults hint, over the Vaults tab.
+                        onTabIcon = { tab ->
+                            if (tab == FilePanelTab.MY_FOLDERS && shownHint == Hint.VAULTS) {
+                                HintPopupAbove(stringResource(R.string.hint_vaults), dismissHint)
                             }
                         },
                     ),

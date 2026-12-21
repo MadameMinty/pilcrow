@@ -50,7 +50,7 @@ enum class Hint(val id: String) {
     /** Under the toolbar's mode button, the first time a document shows in Read or Edit. */
     HYBRID_LONG_PRESS("hybrid_long_press"),
 
-    /** Under the Vaults tab, the first time the start screen shows. */
+    /** Over the file panel's Vaults tab, the first time the start screen shows. */
     VAULTS("vaults"),
 
     /** Under the Save and Share buttons, the first time the annotations panel opens. */
@@ -71,11 +71,18 @@ private val ARROW_INSET = 22.dp
 
 /**
  * A bubble with an arrow on its top edge, pointing at the control above it: at the start of that
- * edge, or at its end with [arrowAtEnd]. [onDismiss] runs on a tap on the bubble; whoever shows it
- * also closes it on a tap anywhere else. TalkBack reads [text] when the bubble appears.
+ * edge, or at its end with [arrowAtEnd]. With [above], the arrow is on its bottom edge instead, for a
+ * control under it (a bottom bar). [onDismiss] runs on a tap on the bubble; whoever shows it also
+ * closes it on a tap anywhere else. TalkBack reads [text] when the bubble appears.
  */
 @Composable
-fun HintBubble(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, arrowAtEnd: Boolean = false) {
+fun HintBubble(
+    text: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    arrowAtEnd: Boolean = false,
+    above: Boolean = false,
+) {
     val c = mdColors()
     Column(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -83,14 +90,17 @@ fun HintBubble(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifie
     ) {
         Box(
             modifier = Modifier
-                .padding(top = ARROW_HEIGHT)
+                .padding(top = if (above) 0.dp else ARROW_HEIGHT, bottom = if (above) ARROW_HEIGHT else 0.dp)
                 .drawBehind {
                     val tipX = if (arrowAtEnd) size.width - ARROW_INSET.toPx() else ARROW_INSET.toPx()
                     val half = ARROW_HALF_WIDTH.toPx()
+                    // The base 1 px inside the bubble's edge, the tip ARROW_HEIGHT outside it.
+                    val base = if (above) size.height - 1f else 1f
+                    val tip = if (above) size.height + ARROW_HEIGHT.toPx() else -ARROW_HEIGHT.toPx()
                     val arrow = Path().apply {
-                        moveTo(tipX - half, 1f)
-                        lineTo(tipX, -ARROW_HEIGHT.toPx())
-                        lineTo(tipX + half, 1f)
+                        moveTo(tipX - half, base)
+                        lineTo(tipX, tip)
+                        lineTo(tipX + half, base)
                         close()
                     }
                     drawPath(arrow, c.accent)
@@ -108,9 +118,19 @@ fun HintBubble(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-/** A hint a [HintPopup] asked for: the bounds of the control it points at, in the root, and its text. */
-internal class ShownHint(val anchor: Rect, val text: String, val onDismiss: () -> Unit, val owner: Any) {
-    fun sameAs(other: ShownHint) = owner === other.owner && anchor == other.anchor && text == other.text
+/**
+ * A hint a [HintPopup] asked for: the bounds of the control it points at, in the root, and its text;
+ * [above]: drawn over the control rather than under it.
+ */
+internal class ShownHint(
+    val anchor: Rect,
+    val text: String,
+    val onDismiss: () -> Unit,
+    val owner: Any,
+    val above: Boolean = false,
+) {
+    fun sameAs(other: ShownHint) =
+        owner === other.owner && anchor == other.anchor && text == other.text && above == other.above
 }
 
 /** Where [HintPopup]s hand their hint over to be drawn. At most one shows: the last one asked for. */
@@ -146,25 +166,28 @@ fun HintHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** [hint]'s bubble right under its control, the arrow at the control's middle. */
+/** [hint]'s bubble right under its control (over it, if [ShownHint.above]), the arrow at the control's middle. */
 @Composable
 private fun BoxScope.HintOverlay(hint: ShownHint, origin: Offset) {
     val inset = with(LocalDensity.current) { ARROW_INSET.roundToPx() }
     BoxWithConstraints(Modifier.matchParentSize()) {
         val width = constraints.maxWidth
         val middle = (hint.anchor.center.x - origin.x).roundToInt()
-        val top = (hint.anchor.bottom - origin.y).roundToInt()
+        val under = (hint.anchor.bottom - origin.y).roundToInt()
+        val over = (hint.anchor.top - origin.y).roundToInt()
         // From the bubble's start, or from its end for a control in the far half: it opens toward the middle.
         val atEnd = middle > width / 2
         HintBubble(
             text = hint.text,
             onDismiss = hint.onDismiss,
             arrowAtEnd = atEnd,
+            above = hint.above,
             modifier = Modifier.layout { measurable, constraints ->
                 val bubble = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
                 val x = if (atEnd) middle + inset - bubble.width else middle - inset
+                val y = if (hint.above) over - bubble.height else under
                 layout(constraints.maxWidth, constraints.maxHeight) {
-                    bubble.place(x.coerceIn(0, (width - bubble.width).coerceAtLeast(0)), top)
+                    bubble.place(x.coerceIn(0, (width - bubble.width).coerceAtLeast(0)), y)
                 }
             },
         )
@@ -176,7 +199,14 @@ private fun BoxScope.HintOverlay(hint: ShownHint, origin: Offset) {
  * [HintHost] draws the [HintBubble] there. Takes no room. Without a host nothing shows.
  */
 @Composable
-fun HintPopup(text: String, onDismiss: () -> Unit) {
+fun HintPopup(text: String, onDismiss: () -> Unit) = HintAnchor(text, onDismiss, above = false)
+
+/** As [HintPopup], over the control instead of under it: for one at the foot of the screen (a bottom bar). */
+@Composable
+fun HintPopupAbove(text: String, onDismiss: () -> Unit) = HintAnchor(text, onDismiss, above = true)
+
+@Composable
+private fun HintAnchor(text: String, onDismiss: () -> Unit, above: Boolean) {
     val host = LocalHintHost.current ?: return
     val owner = remember { Any() }
     val dismiss by rememberUpdatedState(onDismiss)
@@ -184,7 +214,7 @@ fun HintPopup(text: String, onDismiss: () -> Unit) {
     Spacer(
         Modifier.size(0.dp).onGloballyPositioned { coordinates ->
             coordinates.parentLayoutCoordinates?.let { parent ->
-                host.show(ShownHint(parent.boundsInRoot(), text, { dismiss() }, owner))
+                host.show(ShownHint(parent.boundsInRoot(), text, { dismiss() }, owner, above))
             }
         },
     )

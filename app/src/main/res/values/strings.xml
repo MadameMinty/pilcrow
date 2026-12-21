@@ -930,7 +930,7 @@
     <string name="settings_reset_hints_done">Hints will show again</string>
     <!-- Hint under the greyed-out annotations button in Read mode, when it is tapped. %1$s is the Annotate action of the text selection menu, as named there. -->
     <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
-    <!-- Hint under the Vaults tab on the start screen, the first time it shows. Use the same word for vault as files_add_folder. -->
+    <!-- Hint over the file panel's Vaults tab, the first time the start screen shows. Use the same word for vault as files_add_folder. -->
     <string name="hint_vaults">Add a folder of Markdown files as a vault to keep it one tap away</string>
     <!-- Annotations screen with no annotations yet: how to make one. %1$s is the Annotate action of the text selection menu. Full sentence. -->
     <string name="annotations_how_to">To make one, open a document in Read mode, select text and tap %1$s.</string>

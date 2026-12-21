@@ -157,10 +157,13 @@ fun FilePanel(
                     selected = isSelected,
                     onClick = { onSelect(tab) },
                     icon = {
-                        Icon(
-                            imageVector = if (isSelected) tab.selectedIcon else tab.icon,
-                            contentDescription = null,
-                        )
+                        Box {
+                            Icon(
+                                imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+                                contentDescription = null,
+                            )
+                            hedera.onTabIcon(tab)
+                        }
                     },
                     label = { Text(stringResource(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     colors = NavigationBarItemDefaults.colors(
