@@ -7,7 +7,6 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -21,7 +20,6 @@ import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.RecentFileUi
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +28,7 @@ import org.robolectric.annotation.Config
 
 /**
  * M-268: under TalkBack every tappable control on the Welcome screen announces itself as a button,
- * and the decorative sparkle in the divider is not read at all. Before the fix the controls were
+ * and the decorative sparkle in the divider is not read at all. Before the fix the six controls were
  * bare `clickable`s with no role, so TalkBack read their text and nothing to say they act, and the
  * divider was read as "four-pointed star".
  */
@@ -60,33 +58,19 @@ class WelcomeAccessibilityTest {
     @Test
     fun openMdFileIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("Open") and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("Open file") and hasClickAction()))
     }
 
     @Test
     fun createMdFileIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("New") and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("New file") and hasClickAction()))
     }
 
     @Test
-    fun annotationsIsAButton() {
+    fun browseAllFilesIsAButton() {
         show()
-        assertButton(composeRule.onNode(hasText("Annotations") and hasClickAction()))
-    }
-
-    /** Open's long press, the picker with every file, is an action TalkBack offers by name. */
-    @Test
-    fun openOffersAnyFileOnALongPress() {
-        show()
-        val open = composeRule.onNode(hasText("Open") and hasClickAction()).fetchSemanticsNode()
-        assertEquals("Open any file", open.config[SemanticsActions.OnLongClick].label)
-    }
-
-    @Test
-    fun vaultsIsAButton() {
-        show()
-        assertButton(composeRule.onNode(hasText("Vaults") and hasClickAction()))
+        assertButton(composeRule.onNode(hasText("Browse all files", substring = true) and hasClickAction()))
     }
 
     @Test
@@ -108,15 +92,9 @@ class WelcomeAccessibilityTest {
     }
 
     @Test
-    fun theFooterHasNoText() {
-        show()
-        composeRule.onNodeWithText("Supports", substring = true, useUnmergedTree = true).assertDoesNotExist()
-    }
-
-    @Test
     fun decorativeSparkleIsNotRead() {
         show()
-        composeRule.onNodeWithText("Where ideas take root.").assertExists()
+        composeRule.onNodeWithText("Beautiful Markdown Reading").assertExists()
         composeRule.onNodeWithText("✦", useUnmergedTree = true).assertDoesNotExist()
     }
 }

@@ -126,7 +126,7 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
         captureWelcome(suffix = themeSuffix() + "_loading_recents", recentFiles = sampleRecents(), isLoading = true)
 
     /**
-     * M-177: the one-time rating card, between the action squares and Recent, with the recents
+     * M-177: the one-time rating card, between "Browse all files" and Recent, with the recents
      * list full. New goldens; every existing one must stay byte-identical, because the card
      * defaults to hidden. The row asks what the card costs Recent on screen — this is the picture.
      */
@@ -144,6 +144,26 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
         suffix = themeSuffix() + "_landscape_rating_recents",
         recentFiles = sampleRecents(),
         showRatingCard = true,
+    )
+
+    /**
+     * M-174: the update note in the rating card's slot, with the recents list full. New goldens;
+     * every existing one must stay byte-identical, because the note defaults to hidden.
+     */
+    @Test
+    fun goldenUpdateNoteWithRecents() = captureWelcome(
+        suffix = themeSuffix() + "_update_note_recents",
+        recentFiles = sampleRecents(),
+        showUpdateNote = true,
+    )
+
+    /** M-174 in the S24+'s landscape viewport. */
+    @Test
+    @Config(qualifiers = LANDSCAPE_S24_PLUS)
+    fun goldenLandscapeUpdateNoteWithRecents() = captureWelcome(
+        suffix = themeSuffix() + "_landscape_update_note_recents",
+        recentFiles = sampleRecents(),
+        showUpdateNote = true,
     )
 
     /**
@@ -189,6 +209,7 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
         recentFiles: List<RecentFileUi> = emptyList(),
         isLoading: Boolean = false,
         showRatingCard: Boolean = false,
+        showUpdateNote: Boolean = false,
     ) {
         val colorScheme = when (themeMode) {
             ThemeMode.DARK -> DarkColorScheme
@@ -207,6 +228,7 @@ class WelcomeScreenshotTest(private val themeMode: ThemeMode) {
                         recentFiles = recentFiles,
                         isLoading = isLoading,
                         showRatingCard = showRatingCard,
+                        showUpdateNote = showUpdateNote,
                     )
                 }
             }

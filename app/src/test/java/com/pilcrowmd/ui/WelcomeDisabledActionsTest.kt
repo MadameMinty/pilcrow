@@ -41,7 +41,7 @@ import kotlin.math.abs
  * indistinguishable from an enabled one.
  *
  * **Why pixels and not the goldens.** The welcome goldens compare at `changeThreshold = 0.05`, so
- * a change to under 5% of the screen passes them. Dimming the action squares and a few text rows can
+ * a change to under 5% of the screen passes them. Dimming three buttons and a few text rows can
  * come in under that, so a golden could stay green with the dimming deleted. This test measures
  * each action's own pixels instead: its mean distance from the background, idle against loading.
  * At the token's 0.5 opacity that distance halves, and nothing else on the screen can change it,
@@ -138,16 +138,14 @@ class WelcomeDisabledActionsTest {
     }
 
     @Test
-    fun openMdFileDimsWhileLoading() = assertDimmed("Open") { composeRule.onNodeWithText("Open") }
+    fun openMdFileDimsWhileLoading() = assertDimmed("Open file") { composeRule.onNodeWithText("Open file") }
 
     @Test
-    fun createMdFileDimsWhileLoading() = assertDimmed("New") { composeRule.onNodeWithText("New") }
+    fun createMdFileDimsWhileLoading() = assertDimmed("New file") { composeRule.onNodeWithText("New file") }
 
     @Test
-    fun annotationsDimsWhileLoading() = assertDimmed("Annotations") { composeRule.onNodeWithText("Annotations") }
-
-    @Test
-    fun vaultsDimsWhileLoading() = assertDimmed("Vaults") { composeRule.onNodeWithText("Vaults") }
+    fun browseAllFilesDimsWhileLoading() =
+        assertDimmed("Browse all files") { composeRule.onNodeWithText("Can't see your file? Browse all files") }
 
     @Test
     fun aRecentFileDimsWhileLoading() =
@@ -176,13 +174,14 @@ class WelcomeDisabledActionsTest {
      * hide. The contrast test above still pins that the button is dimmed at all.
      */
     @Test
-    // The S24+'s portrait viewport: the Open square's top edge sits in the mark's lower lobe.
-    @Config(qualifiers = "w384dp-h832dp-night-450dpi")
+    // M-196: in portrait the block now sits at one height, below the ¶, so the precondition below
+    // cannot be met there. On the S24+'s landscape viewport the block still sits in the watermark.
+    @Config(qualifiers = "w832dp-h384dp-night-450dpi")
     fun theDisabledOpenButtonHidesTheWatermarkBehindIt() {
         show()
         loading = true
         composeRule.waitForIdle()
-        val button = composeRule.onNodeWithText("Open").fetchSemanticsNode().boundsInRoot
+        val button = composeRule.onNodeWithText("Open file").fetchSemanticsNode().boundsInRoot
         val image = drawContent()
         val px = composeRule.density.density
         val left = (button.left + CORNER_CLEARANCE_DP * px).toInt()
