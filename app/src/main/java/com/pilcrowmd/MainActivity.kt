@@ -20,7 +20,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.ui.screen.MainScreen
-import com.pilcrowmd.ui.theme.HederaMaterialColors
 import com.pilcrowmd.ui.theme.hederaMaterialColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
@@ -192,6 +191,16 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/** Material's defaults (menus, pull-to-refresh, selection), turned with Settings > Theme > Hue. */
+@Composable
+private fun HederaMaterialTheme(context: android.content.Context, content: @Composable () -> Unit) {
+    val container = (context.applicationContext as PilcrowApplication).container
+    // The same instance PilcrowApp gets: viewModel() keys by class within one owner.
+    val viewModel: MarkdownViewModel = viewModel(factory = MarkdownViewModel.provideFactory(container))
+    val accentHue = viewModel.accentHue.collectAsStateWithLifecycle().value
+    MaterialTheme(colorScheme = remember(accentHue) { hederaMaterialColors(accentHue) }, content = content)
+}
+
 /**
  * Root composable for Pilcrow app.
  * Constructs ViewModel with repository and storage implementations.
@@ -206,7 +215,7 @@ fun PilcrowApp(
     launchedToOpenFile: Boolean = false,
     sharedText: androidx.compose.runtime.State<String?> = androidx.compose.runtime.mutableStateOf(null),
 ) {
-    MaterialTheme(colorScheme = HederaMaterialColors) {
+    HederaMaterialTheme(context) {
         // Obtain the composition root (AppContainer) from the Application instance.
         // applicationContext is always available and never destroyed until process death,
         // so this is safe for retained ViewModels (Safeguard: ViewModel never holds
@@ -253,23 +262,19 @@ fun PilcrowApp(
 
         // Main screen: toolbar + welcome/preview/editor content.
         // Thread the MarkwonRenderer to MainScreen so it doesn't construct one in the UI layer.
-        // Material's defaults (menus, pull-to-refresh, selection) turn with Settings > Theme > Hue.
-        val accentHue = viewModel.accentHue.collectAsStateWithLifecycle().value
-        MaterialTheme(colorScheme = remember(accentHue) { hederaMaterialColors(accentHue) }) {
-            MainScreen(
-                viewModel = viewModel,
-                prompts = prompts,
-                context = context,
-                renderer = container.markwonRenderer,
-                mermaidRenderer = container.mermaidRenderer,
-                // M-93: the banner and folder picker for a note's pictures.
-                imageFolderViewModel = viewModel(factory = ImageFolderViewModel.provideFactory(container)),
-                // M-162b: the Files screen and its New and Updated marks.
-                notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
-                noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
-                annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
-                showHints = true,
-            )
-        }
+        MainScreen(
+            viewModel = viewModel,
+            prompts = prompts,
+            context = context,
+            renderer = container.markwonRenderer,
+            mermaidRenderer = container.mermaidRenderer,
+            // M-93: the banner and folder picker for a note's pictures.
+            imageFolderViewModel = viewModel(factory = ImageFolderViewModel.provideFactory(container)),
+            // M-162b: the Files screen and its New and Updated marks.
+            notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
+            noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
+            annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
+            showHints = true,
+        )
     }
 }
