@@ -50,6 +50,16 @@ class AccentHueTest {
     }
 
     @Test
+    fun `a neutral onAccent stays, a green one turns`() {
+        (1 until HUE_TURN).forEach { offset ->
+            val light = LightColorScheme.withAccentHue(offset)
+            assertEquals("Light +$offset", LightColorScheme.secondarySurface, light.onAccent)
+            assertEquals("AMOLED +$offset", Color.Black, AmoledColorScheme.withAccentHue(offset).onAccent)
+        }
+        assertNotEquals(DarkColorScheme.onAccent, DarkColorScheme.withAccentHue(180).onAccent)
+    }
+
+    @Test
     fun `a negative offset is the same as its positive turn`() {
         assertEquals(DarkColorScheme.withAccentHue(270), DarkColorScheme.withAccentHue(-90))
     }
