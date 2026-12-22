@@ -56,38 +56,51 @@ internal fun Color.underAccentRule(): Color {
  * Material's baseline light colors under the accent rule. They paint what the app leaves at
  * Material's defaults: the ⋮ menus, the pull-to-refresh indicator, the search field's selection.
  */
-val HederaMaterialColors: ColorScheme = lightColorScheme().run {
+val HederaMaterialColors: ColorScheme = materialColors { it.underAccentRule() }
+
+/**
+ * [HederaMaterialColors] with the colors the accent rule turned green also turned [degrees] round the
+ * OKLCH hue circle, as [withAccentHue] turns the app's accent. A whole turn returns [HederaMaterialColors].
+ */
+fun hederaMaterialColors(degrees: Int): ColorScheme {
+    val turn = degrees.mod(HUE_TURN)
+    if (turn == 0) return HederaMaterialColors
+    return materialColors { color -> color.underAccentRule().let { if (it != color) it.rotateHueOklch(turn) else it } }
+}
+
+/** Material's baseline light colors, each passed through [recolor]. */
+private fun materialColors(recolor: (Color) -> Color): ColorScheme = lightColorScheme().run {
     copy(
-        primary = primary.underAccentRule(),
-        onPrimary = onPrimary.underAccentRule(),
-        primaryContainer = primaryContainer.underAccentRule(),
-        onPrimaryContainer = onPrimaryContainer.underAccentRule(),
-        inversePrimary = inversePrimary.underAccentRule(),
-        secondary = secondary.underAccentRule(),
-        onSecondary = onSecondary.underAccentRule(),
-        secondaryContainer = secondaryContainer.underAccentRule(),
-        onSecondaryContainer = onSecondaryContainer.underAccentRule(),
-        tertiary = tertiary.underAccentRule(),
-        onTertiary = onTertiary.underAccentRule(),
-        tertiaryContainer = tertiaryContainer.underAccentRule(),
-        onTertiaryContainer = onTertiaryContainer.underAccentRule(),
-        background = background.underAccentRule(),
-        onBackground = onBackground.underAccentRule(),
-        surface = surface.underAccentRule(),
-        onSurface = onSurface.underAccentRule(),
-        surfaceVariant = surfaceVariant.underAccentRule(),
-        onSurfaceVariant = onSurfaceVariant.underAccentRule(),
-        surfaceTint = surfaceTint.underAccentRule(),
-        inverseSurface = inverseSurface.underAccentRule(),
-        inverseOnSurface = inverseOnSurface.underAccentRule(),
-        outline = outline.underAccentRule(),
-        outlineVariant = outlineVariant.underAccentRule(),
-        surfaceBright = surfaceBright.underAccentRule(),
-        surfaceContainer = surfaceContainer.underAccentRule(),
-        surfaceContainerHigh = surfaceContainerHigh.underAccentRule(),
-        surfaceContainerHighest = surfaceContainerHighest.underAccentRule(),
-        surfaceContainerLow = surfaceContainerLow.underAccentRule(),
-        surfaceContainerLowest = surfaceContainerLowest.underAccentRule(),
-        surfaceDim = surfaceDim.underAccentRule(),
+        primary = recolor(primary),
+        onPrimary = recolor(onPrimary),
+        primaryContainer = recolor(primaryContainer),
+        onPrimaryContainer = recolor(onPrimaryContainer),
+        inversePrimary = recolor(inversePrimary),
+        secondary = recolor(secondary),
+        onSecondary = recolor(onSecondary),
+        secondaryContainer = recolor(secondaryContainer),
+        onSecondaryContainer = recolor(onSecondaryContainer),
+        tertiary = recolor(tertiary),
+        onTertiary = recolor(onTertiary),
+        tertiaryContainer = recolor(tertiaryContainer),
+        onTertiaryContainer = recolor(onTertiaryContainer),
+        background = recolor(background),
+        onBackground = recolor(onBackground),
+        surface = recolor(surface),
+        onSurface = recolor(onSurface),
+        surfaceVariant = recolor(surfaceVariant),
+        onSurfaceVariant = recolor(onSurfaceVariant),
+        surfaceTint = recolor(surfaceTint),
+        inverseSurface = recolor(inverseSurface),
+        inverseOnSurface = recolor(inverseOnSurface),
+        outline = recolor(outline),
+        outlineVariant = recolor(outlineVariant),
+        surfaceBright = recolor(surfaceBright),
+        surfaceContainer = recolor(surfaceContainer),
+        surfaceContainerHigh = recolor(surfaceContainerHigh),
+        surfaceContainerHighest = recolor(surfaceContainerHighest),
+        surfaceContainerLow = recolor(surfaceContainerLow),
+        surfaceContainerLowest = recolor(surfaceContainerLowest),
+        surfaceDim = recolor(surfaceDim),
     )
 }

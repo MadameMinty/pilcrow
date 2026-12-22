@@ -78,6 +78,9 @@ data class PilcrowColorScheme(
 
     // GitHub-style callouts (M-161): bar, icon and title colour per type; the tint is derived.
     val callouts: CalloutColors,
+
+    // Degrees the accent family is turned from the scheme as defined (Settings > Theme > Hue); see withAccentHue.
+    val accentHue: Int = 0,
 )
 
 /**
