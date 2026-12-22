@@ -15,13 +15,16 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -106,5 +109,21 @@ class SettingsHueRowTest {
         assertEquals(listOf(0), stored)
         composeRule.onAllNodes(reset).assertCountEquals(0)
         composeRule.onNode(slider).assertIsFocused()
+    }
+
+    @Test
+    fun `Default is named with its setting`() {
+        show(120)
+        composeRule.onNode(reset).performScrollTo().assert(hasContentDescription("Hue, Default"))
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w411dp-h891dp-night-xxhdpi")
+    fun `a short Default is still a full touch target`() {
+        show(120)
+        composeRule.onNode(hasText("默认") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performScrollTo()
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 }

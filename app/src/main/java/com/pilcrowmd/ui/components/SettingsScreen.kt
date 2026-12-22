@@ -800,18 +800,22 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
     ) {
         Box(Modifier.weight(1f)) { SettingsCardTitle(label) }
         if (hue != 0) {
+            val reset = stringResource(R.string.settings_theme_hue_default)
             Text(
-                text = stringResource(R.string.settings_theme_hue_default),
+                text = reset,
                 color = c.accent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button) {
                         sliderFocus.requestFocus()
                         onSelected(0)
                     }
+                    .semantics { contentDescription = "$label, $reset" } // the title is a node of its own
                     .wrapContentHeight()
                     .padding(horizontal = 8.dp),
             )
