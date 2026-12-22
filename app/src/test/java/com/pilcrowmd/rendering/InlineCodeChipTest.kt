@@ -7,6 +7,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.text.Layout
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -36,6 +39,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Read mode's inline code chip stands on the code font's own box, from its ascent to its descent, so it
@@ -253,6 +258,96 @@ class InlineCodeChipTest {
         assertEquals("no chip shows under the mark", null, drawn.of(chip, 0))
     }
 
+    /**
+     * Where the layout draws the characters of [from, to) that sit on [line], cut to the line's text: each
+     * character measured alone, so no selection path reaches past the line.
+     */
+    private fun runExtent(layout: Layout, from: Int, to: Int, line: Int): ClosedFloatingPointRange<Float> {
+        val path = Path()
+        val one = RectF()
+        var left = Float.MAX_VALUE
+        var right = -Float.MAX_VALUE
+        val lineEnd = layout.getLineEnd(line)
+        for (i in max(from, layout.getLineStart(line)) until min(to, lineEnd)) {
+            if (i + 1 == lineEnd) {
+                // The break's own space: past the line's text, so no box there.
+                if (layout.text[i].isWhitespace()) continue
+                // A word broken here: its last character runs to the line's edge. Its selection path
+                // would take in the next line too.
+                val x = layout.getPrimaryHorizontal(i)
+                val edge = if (layout.getParagraphDirection(line) == Layout.DIR_LEFT_TO_RIGHT) {
+                    layout.getLineRight(line)
+                } else {
+                    layout.getLineLeft(line)
+                }
+                one.set(min(x, edge), 0f, max(x, edge), 0f)
+            } else {
+                layout.getSelectionPath(i, i + 1, path)
+                path.computeBounds(one, true)
+            }
+            left = min(left, one.left)
+            right = max(right, one.right)
+        }
+        val lineLeft = min(layout.getLineLeft(line), layout.getLineRight(line))
+        val lineRight = max(layout.getLineLeft(line), layout.getLineRight(line))
+        return max(left, lineLeft)..min(right, lineRight)
+    }
+
+    /** A code run that wraps in [markdown] has, on each of its lines, a rounded chip over its own columns only. */
+    private fun assertWrappedChips(what: String, markdown: String, rtl: Boolean = false) {
+        val tv = view(markdown)
+        val layout = tv.layout
+        val text = tv.text as Spanned
+        val code = text.getSpans(0, text.length, InlineCodeSpan::class.java).single()
+        val from = text.getSpanStart(code)
+        val to = text.getSpanEnd(code)
+        val first = layout.getLineForOffset(from)
+        val last = layout.getLineForOffset(to - 1)
+        assertTrue("$what fixture: the code wraps onto three lines, got ${first..last}", last - first >= 2)
+        val direction = if (rtl) Layout.DIR_RIGHT_TO_LEFT else Layout.DIR_LEFT_TO_RIGHT
+        assertEquals("$what fixture: paragraph direction", direction, layout.getParagraphDirection(first))
+        val drawn = draw(tv)
+        for (line in first..last) {
+            val extent = runExtent(layout, from, to, line)
+            val painted = drawn.of(chip, line)
+            assertNotNull("$what line $line: no chip", painted)
+            assertEquals("$what line $line: chip left", extent.start.toDouble(), painted!!.left.toDouble(), EDGE)
+            assertEquals("$what line $line: chip right", extent.endInclusive.toDouble(), painted.right + 1.0, EDGE)
+            val bitmap = drawn.bitmap
+            for ((x, y) in listOf(
+                painted.left to painted.top,
+                painted.right to painted.top,
+                painted.left to painted.bottom,
+                painted.right to painted.bottom,
+            )) {
+                assertNotEquals("$what line $line: corner ($x, $y) is cut", chip, bitmap.getPixel(x, y))
+            }
+        }
+    }
+
+    @Test
+    fun `a wrapped code run gets a rounded chip per line over its own columns`() {
+        assertWrappedChips("plain", "Lead words $LONG_CODE tail words")
+    }
+
+    @Test
+    fun `a wrapped code run in a list item keeps to the item's indent`() {
+        assertWrappedChips("list item", "- Lead words $LONG_CODE tail words")
+    }
+
+    // No space to break at: the line ends inside the run with no trailing space, so the painter's run
+    // reaches the line's end offset, where a selection path takes in slivers of the next line.
+    @Test
+    fun `a code run broken mid-word keeps each piece to its own line`() {
+        assertWrappedChips("plain", "Lead words $LONG_TOKEN tail words")
+        assertWrappedChips("list item", "- Lead words $LONG_TOKEN tail words")
+    }
+
+    @Test
+    fun `a wrapped code run in a right-to-left paragraph keeps to its own columns`() {
+        assertWrappedChips("rtl", "$HEBREW $LONG_CODE $HEBREW", rtl = true)
+    }
+
     /** The text colour the spans over [word] draw it in. */
     private fun textColourOf(tv: TextView, word: String): Int {
         val text = tv.text as Spanned
@@ -285,9 +380,20 @@ class InlineCodeChipTest {
         const val TEXT_SP = 18f
         const val MIN_GAP = 3
         const val MIN_PIXELS = 20
+        const val EDGE = 1.5
 
         // Opaque and distinct from every colour under test, so an exact match is a box.
         const val PAGE = 0xFF102030.toInt()
+
+        // "Shalom olam": right-to-left words around the code.
+        const val HEBREW = "\u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd"
+
+        // Three lines of code at this width.
+        const val LONG_CODE = "`alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi`"
+
+        // One word over three lines of code.
+        const val LONG_TOKEN = "`abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" +
+            "abcdefghijklmnopqrstuvwxyzabcdefghijklmn`"
 
         // `alpha` on a middle line and `omega` at the end of the last; each starts with capitals.
         const val PARAGRAPH = "Some plain words that run on across the view so that the code sits on a middle " +
