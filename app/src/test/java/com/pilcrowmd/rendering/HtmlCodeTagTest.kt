@@ -49,12 +49,13 @@ class HtmlCodeTagTest {
             .sorted()
     }
 
-    /** The background the spans over [word] paint, as Markwon applies them when drawing. */
+    /** The chip under [word]: its box's colour. The spans over it must leave no line-box fill. */
     private fun backgroundOver(word: String): Int {
         val start = spanned.toString().indexOf(word)
         val paint = TextPaint()
         spanned.getSpans(start, start + word.length, CharacterStyle::class.java).forEach { it.updateDrawState(paint) }
-        return paint.bgColor
+        assertEquals("'$word': no line-box fill", 0, paint.bgColor)
+        return spanned.getSpans(start, start + word.length, TextBoxSpan::class.java).single().backgroundColor
     }
 
     @Test
@@ -81,13 +82,21 @@ class HtmlCodeTagTest {
         assertEquals(1, sub.getSpans(0, sub.length, SubScriptSpan::class.java).size)
     }
 
-    /** An HTML `<pre><code>` block still renders, both lines kept, as one inline-code run (no crash). */
+    /**
+     * An HTML `<pre><code>` block still renders, both lines kept, as one inline-code run (no crash): the
+     * code span and its chip over the whole text, and a chip painter per line.
+     */
     @Test
     fun `an html pre code block renders its text as inline code`() {
         val block = markwon.render(markwon.parse("<pre><code>val a = 1\nval b = 2</code></pre>")) as Spanned
         assertEquals("val a = 1\nval b = 2", block.toString())
-        val spans = block.getSpans(0, block.length, Any::class.java)
-        assertEquals(listOf(CodeSpan::class.java), spans.map { it.javaClass })
-        assertEquals(0 to block.length, block.getSpanStart(spans[0]) to block.getSpanEnd(spans[0]))
+        val whole = 0 to block.length
+        for (kind in listOf(CodeSpan::class.java, TextBoxSpan::class.java)) {
+            val span = block.getSpans(0, block.length, kind).single()
+            assertEquals(kind.simpleName, whole, block.getSpanStart(span) to block.getSpanEnd(span))
+        }
+        val painters = block.getSpans(0, block.length, TextBoxPainterSpan::class.java)
+        assertEquals("a painter per line", listOf(0, 10), painters.map { block.getSpanStart(it) }.sorted())
+        assertEquals("nothing else", 4, block.getSpans(0, block.length, Any::class.java).size)
     }
 }

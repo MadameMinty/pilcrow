@@ -18,7 +18,8 @@ import org.robolectric.RobolectricTestRunner
 /**
  * The split must change where a paragraph is cut, never what is drawn (M-328): rendered through the
  * real Markwon, the pieces of a split paragraph add up to the whole paragraph's text and to its
- * spans, class by class.
+ * spans, class by class. Box painters are the exception: one per rendered paragraph that holds a box,
+ * so one per piece.
  */
 @RunWith(RobolectricTestRunner::class)
 class SplitParagraphRenderingTest {
@@ -27,6 +28,7 @@ class SplitParagraphRenderingTest {
 
     private fun spanCounts(rendered: CharSequence): Map<String, Int> =
         (rendered as Spanned).getSpans(0, rendered.length, Any::class.java)
+            .filter { it !is TextBoxPainterSpan }
             .groupingBy { it.javaClass.name }
             .eachCount()
 
@@ -49,5 +51,11 @@ class SplitParagraphRenderingTest {
             }
         assertEquals(spanCounts(whole), summed)
         assertTrue("spans were counted", spanCounts(whole).values.sum() > 100)
+        for ((i, piece) in rendered.withIndex()) {
+            val spanned = piece as Spanned
+            val boxes = spanned.getSpans(0, spanned.length, TextBoxSpan::class.java).size
+            val painters = spanned.getSpans(0, spanned.length, TextBoxPainterSpan::class.java).size
+            assertEquals("piece $i: one painter for its boxes", if (boxes > 0) 1 else 0, painters)
+        }
     }
 }
