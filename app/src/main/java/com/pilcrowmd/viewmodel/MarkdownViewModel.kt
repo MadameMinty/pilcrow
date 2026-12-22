@@ -577,6 +577,10 @@ constructor(
     val nightTheme: StateFlow<ThemeMode> = storage.nightTheme
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
+    // Settings > Theme > Hue: degrees the accent family is turned, in every theme.
+    val accentHue: StateFlow<Int> = storage.accentHue
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
     // S8-A120 (#20): Confirm before exit (double Back at the root).
     val confirmExit: StateFlow<Boolean> = storage.confirmExit
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -2593,6 +2597,10 @@ constructor(
 
     fun setNightTheme(mode: ThemeMode) {
         viewModelScope.launch { storage.setNightTheme(mode) }
+    }
+
+    fun setAccentHue(degrees: Int) {
+        viewModelScope.launch { storage.setAccentHue(degrees) }
     }
 
     /**
