@@ -72,6 +72,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -788,6 +790,8 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
     }
     // The last value moved to, stored when the slider is let go; a recomposition may not have run in between.
     var moved by remember { mutableStateOf<Int?>(null) }
+    // "Default" goes away once tapped; focus moves to the slider first, so TalkBack keeps its place.
+    val sliderFocus = remember { FocusRequester() }
     val label = stringResource(R.string.settings_theme_hue)
     val degrees = "$hue°"
     Row(
@@ -804,7 +808,10 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Button) { onSelected(0) }
+                    .clickable(role = Role.Button) {
+                        sliderFocus.requestFocus()
+                        onSelected(0)
+                    }
                     .wrapContentHeight()
                     .padding(horizontal = 8.dp),
             )
@@ -825,6 +832,7 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .height(36.dp)
+            .focusRequester(sliderFocus)
             .semantics {
                 contentDescription = label
                 stateDescription = degrees

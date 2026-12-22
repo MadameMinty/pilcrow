@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -97,12 +98,13 @@ class SettingsHueRowTest {
     }
 
     @Test
-    fun `off 0, Default stores 0 and goes away`() {
+    fun `off 0, Default stores 0 and goes away, handing focus to the slider`() {
         show(120)
         composeRule.onNode(reset).performScrollTo().performClick()
         composeRule.waitForIdle()
 
         assertEquals(listOf(0), stored)
         composeRule.onAllNodes(reset).assertCountEquals(0)
+        composeRule.onNode(slider).assertIsFocused()
     }
 }
