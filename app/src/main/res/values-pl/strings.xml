@@ -252,7 +252,7 @@
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_light">Jasny</string>
-    <string name="settings_theme_follow_system">Dopasuj do systemu</string>
+    <string name="settings_theme_follow_system">Zgodnie z systemem</string>
     <string name="settings_theme_at_night">Motyw w nocy</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>
     <string name="settings_larger_text">Większy tekst</string>
@@ -437,7 +437,7 @@
     <string name="annotations_how_to">Aby ją dodać, otwórz dokument w trybie czytania, zaznacz tekst i dotknij „%1$s”.</string>
     <string name="annotations_access_lost">Brak dostępu. Dotknij, aby ponownie wybrać plik</string>
     <string name="settings_section_general">Ogólne</string>
-    <string name="settings_confirm_exit">Potwierdzenie wyjścia</string>
+    <string name="settings_confirm_exit">Potwierdzaj wyjście</string>
     <string name="settings_confirm_exit_summary">Na ekranie startowym naciśnij „Wstecz” dwa razy, aby zamknąć aplikację</string>
     <string name="file_panel_tab_favorites">Ulubione</string>
     <string name="file_panel_tab_recent">Ostatnie</string>
