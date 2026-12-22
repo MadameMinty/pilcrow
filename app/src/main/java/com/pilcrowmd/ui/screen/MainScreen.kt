@@ -872,7 +872,6 @@ fun MainScreen(
     // picker starts at the old address; the file picked opens for reading, and the annotations go
     // with it if its address differs.
     var pickAgainFor by rememberSaveable { mutableStateOf<String?>(null) }
-    var readOnOpen by rememberSaveable { mutableStateOf<String?>(null) }
     val pickAgainLauncher = rememberLauncherForActivityResult(
         contract = remember { OpenAnyDocument { pickAgainFor?.let(Uri::parse) } },
     ) { uri ->
@@ -880,16 +879,7 @@ fun MainScreen(
         pickAgainFor = null
         if (uri != null && from != null) {
             annotationsUi?.movedTo(from, uri)
-            readOnOpen = uri.toString()
-            viewModel.openPickedFile(uri)
-        }
-    }
-    // A document opened from the Annotations tab shows in Read mode, where its annotations are.
-    androidx.compose.runtime.LaunchedEffect(readOnOpen, currentDocument.value?.uri, fileLoadState.value) {
-        val wanted = readOnOpen ?: return@LaunchedEffect
-        if (currentDocument.value?.uri?.toString() == wanted && fileLoadState.value !is FileLoadState.Loading) {
-            viewModel.setMode(ViewMode.READER)
-            readOnOpen = null
+            viewModel.openForReading(uri, picked = true)
         }
     }
 
@@ -1455,10 +1445,7 @@ fun MainScreen(
                             } else {
                                 annotationsUi.Tab(
                                     modifier = tabModifier,
-                                    onOpen = { uri ->
-                                        readOnOpen = uri
-                                        viewModel.loadFile(Uri.parse(uri))
-                                    },
+                                    onOpen = { uri -> viewModel.openForReading(Uri.parse(uri)) },
                                     onPickAgain = { uri ->
                                         pickAgainFor = uri
                                         pickAgainLauncher.launch(Unit)

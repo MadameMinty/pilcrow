@@ -463,6 +463,9 @@ constructor(
     // Whether the pending open came from another app, so its load hands the file over (S8-A128).
     private var pendingOpenHandsOver = false
 
+    // Hedera: whether the pending open came from the Annotations tab, so its load opens in Read.
+    private var pendingOpenInReader = false
+
     // M-126: a load failure earns a PERSISTENT message only when it leaves the user with nothing
     // on screen. That is decided at the instant the load fails, because only then is it known
     // whether a document was open (a message stored while a document was open would surface, stale,
@@ -723,16 +726,22 @@ constructor(
      */
     fun openPickedFile(uri: Uri) = open(uri, ReplacePolicy.IF_CLEAN, takePermission = true)
 
+    /** Hedera: open [uri] in Read, where its annotations are; [picked] as [openPickedFile]. */
+    fun openForReading(uri: Uri, picked: Boolean = false) =
+        open(uri, ReplacePolicy.IF_CLEAN, takePermission = picked, inReader = true)
+
     /**
      * Every explicit open. The claim is taken HERE, before anything suspends, so the order of claims
      * is the order the user asked (M-109).
      */
+    @Suppress("LongParameterList") // the open, and four flags of who asked
     private fun open(
         uri: Uri,
         policy: ReplacePolicy,
         takePermission: Boolean = false,
         handOver: Boolean = false,
         inEditor: Boolean = false,
+        inReader: Boolean = false,
     ) {
         val claim = slot.claim()
         _lastFileNotReopened.value = false
@@ -740,7 +749,15 @@ constructor(
         viewModelScope.launch {
             restoreJob.cancel()
             if (takePermission) repository.takePersistableUriPermission(uri)
-            loadDocument(uri, claim, policy, countsAsOpen = true, handOver = handOver, inEditor = inEditor)
+            loadDocument(
+                uri,
+                claim,
+                policy,
+                countsAsOpen = true,
+                handOver = handOver,
+                inEditor = inEditor,
+                inReader = inReader,
+            )
         }
     }
 
@@ -801,9 +818,10 @@ constructor(
         discardsDraft: Boolean = false,
         handOver: Boolean = false,
         inEditor: Boolean = false,
+        inReader: Boolean = false,
     ) {
         try {
-            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver, inEditor)
+            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver, inEditor, inReader)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (_fileLoadState.value is FileLoadState.Loading) finishLoad(claim, FileLoadState.Idle)
             throw e
@@ -831,6 +849,7 @@ constructor(
         discardsDraft: Boolean,
         handOver: Boolean,
         inEditor: Boolean = false,
+        inReader: Boolean = false,
     ) {
         // A new attempt retires the last failure's message (M-126) — one place, because this is
         // the single point every load passes through.
@@ -868,7 +887,7 @@ constructor(
         // unsaved edits. Text typed while this load ran is never replaced silently (M-180): the
         // load stands down and the existing Save/Discard prompt asks instead.
         // Who decides the mode, S8-A90 and S8-A143 T9: see [withEditorChoice].
-        val publication = prepareLoad(uri, content, notUtf8 = !file.isUtf8).withEditorChoice(uri, inEditor)
+        val publication = prepareLoad(uri, content, notUtf8 = !file.isUtf8).withEditorChoice(uri, inEditor, inReader)
         when (slot.publish(claim, publication, policy)) {
             PublishOutcome.PUBLISHED -> {
                 if (handOver) _handedOverUri.value = uri
@@ -910,6 +929,7 @@ constructor(
             PublishOutcome.SUPERSEDED -> finishLoad(claim, FileLoadState.Idle)
             PublishOutcome.REFUSED_DIRTY -> {
                 pendingOpenHandsOver = handOver
+                pendingOpenInReader = inReader
                 _pendingOpenUri.value = uri
                 finishLoad(claim, FileLoadState.Idle)
             }
@@ -919,10 +939,12 @@ constructor(
     /**
      * S8-A90: a reload by itself never changes the mode (the Opening mode setting).
      * S8-A143 T9: a note just made by New file here ([inEditor]) always opens to be written: in Hybrid if
-     * that is the Opening mode, else in Edit.
+     * that is the Opening mode, else in Edit. Hedera: a document opened from the Annotations tab
+     * ([inReader]) opens in Read.
      */
-    private fun Publication.withEditorChoice(uri: Uri, inEditor: Boolean): Publication = when {
+    private fun Publication.withEditorChoice(uri: Uri, inEditor: Boolean, inReader: Boolean): Publication = when {
         inEditor -> copy(openIn = openIn?.takeIf { it.isEditing } ?: ViewMode.EDITOR)
+        inReader -> copy(openIn = ViewMode.READER)
         uri == reloadingByItself -> copy(openIn = null)
         else -> this
     }
@@ -1106,6 +1128,7 @@ constructor(
             current?.uri == uri -> _handedOverUri.value = uri // already viewing this file: handed over now
             current?.dirty == true -> { // confirm before discarding; the hand-over waits for the load
                 pendingOpenHandsOver = true
+                pendingOpenInReader = false
                 _pendingOpenUri.value = uri
             }
             // IF_CLEAN: typing during the load still reaches the prompt (M-180).
@@ -1122,7 +1145,7 @@ constructor(
     fun discardAndOpenPending() {
         val uri = _pendingOpenUri.value ?: return
         _pendingOpenUri.value = null
-        open(uri, ReplacePolicy.DISCARD, handOver = pendingOpenHandsOver)
+        open(uri, ReplacePolicy.DISCARD, handOver = pendingOpenHandsOver, inReader = pendingOpenInReader)
     }
 
     /**
@@ -1139,6 +1162,7 @@ constructor(
         val uri = _pendingOpenUri.value ?: return
         if (asksOverwrite(OverwriteFor.OPEN_PENDING, overwriteConfirmed)) return
         val handOver = pendingOpenHandsOver
+        val inReader = pendingOpenInReader
         viewModelScope.launch {
             withWriteClaim {
                 val doc = slot.document.value
@@ -1160,7 +1184,7 @@ constructor(
                     slot.markSaved(doc.id, doc.content)
                 }
                 _pendingOpenUri.value = null
-                open(uri, ReplacePolicy.IF_CLEAN, handOver = handOver)
+                open(uri, ReplacePolicy.IF_CLEAN, handOver = handOver, inReader = inReader)
             }
         }
     }
