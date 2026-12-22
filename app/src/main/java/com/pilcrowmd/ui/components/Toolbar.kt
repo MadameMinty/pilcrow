@@ -192,7 +192,7 @@ fun PilcrowToolbar(
                         },
                     )
                 }
-                // PDF export button (preview mode only) — custom PDF icon with brand-green badge.
+                // PDF export button (preview mode only) — custom PDF icon with accent badge.
                 if (currentMode == ViewMode.READER) {
                     PdfExportActionIcon(
                         onClick = onExportPdf,
@@ -347,7 +347,7 @@ private fun ActionIcon(
 /**
  * Export-PDF toolbar button. The custom PDF line-art (ic_pdf_export) is rendered as a
  * tinted [Icon] so its page/fold/"PDF" strokes follow the in-app theme exactly like the neighbouring
- * outlined icons; the brand-green download badge (ic_pdf_export_badge_disc and _arrow) is overlaid as
+ * outlined icons; the accent download badge (ic_pdf_export_badge_disc and _arrow) is overlaid as
  * two [Image]s of their own, tinted Dark's accent and onAccent in every theme. 42dp target / 24dp glyph (2dp larger
  * than the 22dp neighbours so the "PDF" lettering stays legible). Two layers are required
  * because the app themes via Compose mdColors(), not Android
