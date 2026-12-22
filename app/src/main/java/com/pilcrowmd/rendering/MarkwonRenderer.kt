@@ -118,8 +118,9 @@ class MarkwonRenderer(
 
     /**
      * A screen instance: its code colors from [scheme], math at [mathScale], code in [codeFont] with its
-     * ligatures on or off.
+     * ligatures on or off, inline code text in [inlineCodeColor].
      */
+    @Suppress("LongParameterList") // The scheme, the maths size, the code font's three inputs and the tint.
     private fun screenMarkwon(
         scheme: PilcrowColorScheme,
         mathScale: Float = 1f,
@@ -127,6 +128,7 @@ class MarkwonRenderer(
         codeFeatures: String? = null,
         // The user's own code font file, drawn instead of [codeFont].
         codeFontFile: String? = null,
+        inlineCodeColor: Int = scheme.inlineCodeTint.toArgb(),
     ): Markwon = buildPilcrowMarkwon(
         context,
         scheme,
@@ -137,6 +139,7 @@ class MarkwonRenderer(
         codeFont = codeFont,
         codeFeatures = codeFeatures,
         codeFontFile = codeFontFile,
+        inlineCodeColor = inlineCodeColor,
     )
 
     // M-93: one image loader for every screen instance, so its memory cap covers them all. The PDF
@@ -217,6 +220,7 @@ class MarkwonRenderer(
      * once, when the plugin is built, so an equation can only follow the reading size from an
      * instance built for that size; the code spans take their typeface the same way. Every other block
      * sizes itself from the adapter's font scale and is unaffected by which instance renders it.
+     * A turned accent hue's instances are kept here too, so a sweep of the Hue slider keeps only a few.
      * Access-ordered, so the sizes in use stay cached.
      */
     private val scaledInstances = object : LinkedHashMap<InstanceKey, Markwon>(8, 0.75f, true) {
@@ -229,6 +233,7 @@ class MarkwonRenderer(
 
     private data class InstanceKey(
         val scheme: PilcrowColorScheme,
+        val accentHue: Int,
         val fontScale: Float,
         @FontRes val codeFont: Int,
         val codeFeatures: String?,
@@ -242,8 +247,9 @@ class MarkwonRenderer(
     /**
      * The instance whose code colors match [colorScheme], whose math is sized for [fontScale] and whose
      * code is drawn in [codeFont], with the font features [codeFeatures] — the reader's entry point. At 100%
-     * with the default code font and ligatures it is the same instance as before M-121. A scheme that is
-     * not one of the three screen schemes, or a hue of one, gets Dark's, as it always has.
+     * with the default code font and ligatures it is the same instance as before M-121. A hue of a screen
+     * scheme gets its base's colors, but for inline code in its own tint. Any other scheme gets Dark's, as it
+     * always has.
      */
     fun markwonFor(
         colorScheme: PilcrowColorScheme,
@@ -253,12 +259,18 @@ class MarkwonRenderer(
         // The user's own code font file, drawn instead of [codeFont].
         codeFontFile: String? = null,
     ): Markwon {
-        // A hue-turned scheme (Settings > Theme > Hue) takes its base's instance: Markwon draws no accent.
-        val scheme = colorScheme.screenBase() ?: DarkColorScheme
-        val key = InstanceKey(scheme, fontScale, codeFont, codeFeatures, codeFontFile)
+        // A hue-turned scheme (Settings > Theme > Hue) draws in its base's colors; the accent shows only in
+        // the inline code's tint, taken from the turned scheme itself.
+        val base = colorScheme.screenBase()
+        val scheme = base ?: DarkColorScheme
+        val hue = if (base != null) colorScheme.accentHue else 0
+        val key = InstanceKey(scheme, hue, fontScale, codeFont, codeFeatures, codeFontFile)
         return when {
-            fontScale != 1f -> synchronized(scaledInstances) {
-                scaledInstances.getOrPut(key) { screenMarkwon(scheme, fontScale, codeFont, codeFeatures, codeFontFile) }
+            fontScale != 1f || hue != 0 -> synchronized(scaledInstances) {
+                scaledInstances.getOrPut(key) {
+                    val tint = (if (hue != 0) colorScheme else scheme).inlineCodeTint.toArgb()
+                    screenMarkwon(scheme, fontScale, codeFont, codeFeatures, codeFontFile, tint)
+                }
             }
             codeFont != CodeFonts.DEFAULT.regular || codeFeatures != null || codeFontFile != null -> synchronized(
                 fullSizeInstances,
