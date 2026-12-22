@@ -237,8 +237,6 @@
     <string name="settings_indent_first_line_summary">Zaczynaj akapity z wcięciem, jak w książce</string>
     <string name="settings_full_screen_reading">Czytanie na pełnym ekranie</string>
     <string name="settings_full_screen_reading_summary">Ukrywaj górny pasek i pasek nawigacji podczas czytania</string>
-    <string name="settings_full_screen_hybrid">Tryb hybrydowy na pełnym ekranie</string>
-    <string name="settings_full_screen_hybrid_summary">Ukrywaj górny pasek i pasek nawigacji w trybie hybrydowym</string>
     <string name="settings_full_screen_reading_hint">Przesuń palcem od górnej lub dolnej krawędzi, aby przywrócić je na kilka sekund.</string>
     <string name="settings_language">Język</string>
     <string name="settings_language_system">Język systemu</string>
