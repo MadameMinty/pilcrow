@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
+import com.pilcrowmd.ui.theme.accentText
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 
@@ -201,7 +202,7 @@ private fun AddHint(text: String, buttonsWidth: Dp, modifier: Modifier) {
         Text(
             text = text,
             // The purple of text, not the accent fill: the accent reads 4.0:1 on Dark (EmptyFadeContrastTest).
-            color = c.footnoteMarker,
+            color = c.accentText(), // Hedera: the marker green, darkened to read on Light
             fontFamily = sourceSerif4Family,
             fontSize = 15.sp,
             lineHeight = 20.sp,

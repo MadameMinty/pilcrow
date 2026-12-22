@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
+import com.pilcrowmd.ui.theme.accentText
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 
@@ -50,7 +51,7 @@ fun ReadingPaneEmpty(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.reading_pane_settings_hint),
-                color = c.footnoteMarker,
+                color = c.accentText(), // Hedera: the marker green, darkened to read on Light
                 fontFamily = sourceSerif4Family,
                 fontSize = 15.sp,
                 lineHeight = 20.sp,

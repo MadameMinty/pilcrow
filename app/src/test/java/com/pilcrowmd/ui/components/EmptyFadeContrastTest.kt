@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.luminance
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LightColorScheme
+import com.pilcrowmd.ui.theme.accentText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,7 +70,7 @@ class EmptyFadeContrastTest {
     @Test
     fun thePurpleTextReadsAtLeast4p5To1OnEveryTheme() {
         themes.forEach { (theme, c) ->
-            val r = ratio(c.footnoteMarker, c.primaryBackground)
+            val r = ratio(c.accentText(), c.primaryBackground) // Hedera: the marker green as text
             assertTrue("$theme purple text reads ${"%.2f".format(r)}:1", r >= MIN_BODY)
         }
     }
