@@ -135,6 +135,7 @@ import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.ui.theme.withAccentHue
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ExportState
 import com.pilcrowmd.viewmodel.FileLoadState
@@ -254,6 +255,7 @@ fun MainScreen(
     // theme follows at once. A PDF that matches the app theme is handed it at export time.
     val followSystemTheme = viewModel.followSystemTheme.collectAsStateWithLifecycle()
     val nightTheme = viewModel.nightTheme.collectAsStateWithLifecycle()
+    val accentHue = viewModel.accentHue.collectAsStateWithLifecycle()
     val confirmExit = viewModel.confirmExit.collectAsStateWithLifecycle()
     val systemDark = isSystemInDarkTheme()
     val shownTheme = effectiveTheme(themeMode.value, followSystemTheme.value, nightTheme.value, systemDark)
@@ -487,10 +489,13 @@ fun MainScreen(
     // bars get the same colour the old setters gave them at every API level. A fixed light/dark
     // style leaves the 3-button nav-bar contrast scrim off, as Play 1.0.11 showed; re-enabling it
     // painted a light band over the TOC drawer's scrim (NEW-37a).
-    val activeColorScheme = when (shownTheme) {
-        ThemeMode.DARK -> DarkColorScheme
-        ThemeMode.AMOLED -> AmoledColorScheme
-        ThemeMode.LIGHT -> LightColorScheme
+    // Settings > Theme > Hue turns the accent family; 0 keeps the base scheme itself.
+    val activeColorScheme = remember(shownTheme, accentHue.value) {
+        when (shownTheme) {
+            ThemeMode.DARK -> DarkColorScheme
+            ThemeMode.AMOLED -> AmoledColorScheme
+            ThemeMode.LIGHT -> LightColorScheme
+        }.withAccentHue(accentHue.value)
     }
     // Dark icons only on Light's pale bars; Dark and AMOLED (M-92) keep light icons.
     val lightSystemBars = shownTheme == ThemeMode.LIGHT

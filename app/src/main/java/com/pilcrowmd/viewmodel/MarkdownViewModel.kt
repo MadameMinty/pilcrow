@@ -45,6 +45,7 @@ import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.HUE_TURN
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -577,9 +578,19 @@ constructor(
     val nightTheme: StateFlow<ThemeMode> = storage.nightTheme
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
-    // Settings > Theme > Hue: degrees the accent family is turned, in every theme.
-    val accentHue: StateFlow<Int> = storage.accentHue
+    // Settings > Theme > Hue: degrees the accent family is turned, in every theme. While the slider moves,
+    // the held value shows at once; it is let go when storage catches up, so the old hue never flashes back.
+    private val storedAccentHue: StateFlow<Int> = storage.accentHue
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    private val heldAccentHue = MutableStateFlow<Int?>(null)
+    val accentHue: StateFlow<Int> = combine(storedAccentHue, heldAccentHue) { stored, held -> held ?: stored }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    init {
+        viewModelScope.launch {
+            storedAccentHue.collect { stored -> heldAccentHue.compareAndSet(stored, null) }
+        }
+    }
 
     // S8-A120 (#20): Confirm before exit (double Back at the root).
     val confirmExit: StateFlow<Boolean> = storage.confirmExit
@@ -2599,8 +2610,16 @@ constructor(
         viewModelScope.launch { storage.setNightTheme(mode) }
     }
 
+    /** Show [degrees] as the hue now, without storing it: the Hue slider while it moves. */
+    fun previewAccentHue(degrees: Int) {
+        heldAccentHue.value = degrees.mod(HUE_TURN)
+    }
+
     fun setAccentHue(degrees: Int) {
-        viewModelScope.launch { storage.setAccentHue(degrees) }
+        val turn = degrees.mod(HUE_TURN)
+        // Already stored, storage will not emit it again to let go of the held value.
+        heldAccentHue.value = turn.takeUnless { it == storedAccentHue.value }
+        viewModelScope.launch { storage.setAccentHue(turn) }
     }
 
     /**

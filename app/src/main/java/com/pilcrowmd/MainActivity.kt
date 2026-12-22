@@ -14,11 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.ui.screen.MainScreen
 import com.pilcrowmd.ui.theme.HederaMaterialColors
+import com.pilcrowmd.ui.theme.hederaMaterialColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -250,19 +253,23 @@ fun PilcrowApp(
 
         // Main screen: toolbar + welcome/preview/editor content.
         // Thread the MarkwonRenderer to MainScreen so it doesn't construct one in the UI layer.
-        MainScreen(
-            viewModel = viewModel,
-            prompts = prompts,
-            context = context,
-            renderer = container.markwonRenderer,
-            mermaidRenderer = container.mermaidRenderer,
-            // M-93: the banner and folder picker for a note's pictures.
-            imageFolderViewModel = viewModel(factory = ImageFolderViewModel.provideFactory(container)),
-            // M-162b: the Files screen and its New and Updated marks.
-            notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
-            noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
-            annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
-            showHints = true,
-        )
+        // Material's defaults (menus, pull-to-refresh, selection) turn with Settings > Theme > Hue.
+        val accentHue = viewModel.accentHue.collectAsStateWithLifecycle().value
+        MaterialTheme(colorScheme = remember(accentHue) { hederaMaterialColors(accentHue) }) {
+            MainScreen(
+                viewModel = viewModel,
+                prompts = prompts,
+                context = context,
+                renderer = container.markwonRenderer,
+                mermaidRenderer = container.mermaidRenderer,
+                // M-93: the banner and folder picker for a note's pictures.
+                imageFolderViewModel = viewModel(factory = ImageFolderViewModel.provideFactory(container)),
+                // M-162b: the Files screen and its New and Updated marks.
+                notesFoldersViewModel = viewModel(factory = NotesFoldersViewModel.provideFactory(container)),
+                noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
+                annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
+                showHints = true,
+            )
+        }
     }
 }
