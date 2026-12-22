@@ -262,6 +262,8 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_follow_system">Suivre le système</string>
     <string name="settings_theme_at_night">Thème la nuit</string>
+    <string name="settings_theme_hue">Teinte</string>
+    <string name="settings_theme_hue_default">Par défaut</string>
     <string name="settings_smaller_text">Texte plus petit</string>
     <string name="settings_larger_text">Texte plus grand</string>
     <string name="settings_percent">%1$d%%</string>

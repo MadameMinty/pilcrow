@@ -262,6 +262,8 @@
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_follow_system">Segui il sistema</string>
     <string name="settings_theme_at_night">Tema di notte</string>
+    <string name="settings_theme_hue">Tonalità</string>
+    <string name="settings_theme_hue_default">Predefinita</string>
     <string name="settings_smaller_text">Testo più piccolo</string>
     <string name="settings_larger_text">Testo più grande</string>
     <string name="settings_percent">%1$d%%</string>

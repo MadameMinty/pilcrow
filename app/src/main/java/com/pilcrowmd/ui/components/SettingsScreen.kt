@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -53,6 +54,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Slider
@@ -70,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -107,10 +110,13 @@ import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
 import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.HUE_TURN
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.ui.theme.screenBase
+import com.pilcrowmd.ui.theme.withAccentHue
 import kotlin.math.roundToInt
 
 /**
@@ -160,6 +166,12 @@ fun SettingsScreen(
     onFollowSystemThemeSelected: () -> Unit = {},
     nightTheme: ThemeMode = ThemeMode.DARK,
     onNightThemeSelected: (ThemeMode) -> Unit = {},
+    /** Settings > Theme > Hue, in degrees. Null shows no Hue row, as every golden before it has. */
+    accentHue: Int? = null,
+    /** The Hue slider moved: show the hue, do not store it yet. */
+    onAccentHueChange: (Int) -> Unit = {},
+    /** The Hue slider let go, or Default tapped: store the hue. */
+    onAccentHueSelected: (Int) -> Unit = {},
     confirmExit: Boolean = true,
     onConfirmExitChanged: (Boolean) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
@@ -274,6 +286,10 @@ fun SettingsScreen(
                     onSelected = onNightThemeSelected,
                     modifier = Modifier.selectableGroup(),
                 )
+            }
+            if (accentHue != null) {
+                Spacer(Modifier.height(6.dp))
+                HueRow(hue = accentHue, onChange = onAccentHueChange, onSelected = onAccentHueSelected)
             }
         }
 
@@ -756,6 +772,86 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
         )
     }
 }
+
+/**
+ * Settings > Theme > Hue: a slider whose track is the theme's accent at every hue round the circle, and
+ * whose thumb is the accent now. "Default", shown only off 0, puts the theme's own color back. The hue
+ * shows while the slider moves ([onChange]) and is stored when it is let go ([onSelected]).
+ */
+@OptIn(ExperimentalMaterial3Api::class) // Slider's thumb and track slots
+@Composable
+private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit) {
+    val c = mdColors()
+    val base = c.screenBase() ?: c
+    val track = remember(base) {
+        Brush.horizontalGradient((0..HUE_TURN step HUE_TRACK_STEP).map { base.withAccentHue(it).accent })
+    }
+    // The last value moved to, stored when the slider is let go; a recomposition may not have run in between.
+    var moved by remember { mutableStateOf<Int?>(null) }
+    val label = stringResource(R.string.settings_theme_hue)
+    val degrees = "$hue°"
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) { SettingsCardTitle(label) }
+        if (hue != 0) {
+            Text(
+                text = stringResource(R.string.settings_theme_hue_default),
+                color = c.accent,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button) { onSelected(0) }
+                    .wrapContentHeight()
+                    .padding(horizontal = 8.dp),
+            )
+        }
+    }
+    Slider(
+        value = hue.toFloat(),
+        onValueChange = { value ->
+            val degreesNow = value.roundToInt() % HUE_TURN
+            moved = degreesNow
+            onChange(degreesNow)
+        },
+        onValueChangeFinished = {
+            moved?.let(onSelected)
+            moved = null
+        },
+        valueRange = 0f..(HUE_TURN - 1).toFloat(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .semantics {
+                contentDescription = label
+                stateDescription = degrees
+            },
+        thumb = {
+            Box(
+                Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(c.accent)
+                    .border(2.dp, c.primaryText, CircleShape),
+            )
+        },
+        track = {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(track),
+            )
+        },
+    )
+}
+
+/** Degrees between two stops of the Hue slider's track; the stops run from 0 to a whole turn. */
+private const val HUE_TRACK_STEP = 15
 
 /** One option of a radio-style card row: an icon, a label and the value it stands for. */
 private class Choice<T>(val icon: ImageVector, @StringRes val labelRes: Int, val value: T)

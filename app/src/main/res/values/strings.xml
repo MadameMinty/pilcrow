@@ -535,6 +535,10 @@
     <string name="settings_theme_follow_system">Follow system</string>
     <!-- S8-A116: heading over the Dark / AMOLED choice used at night while the theme follows the system (noun phrase). -->
     <string name="settings_theme_at_night">Theme at night</string>
+    <!-- Settings > Theme: label of the slider that turns the hue of the app's accent color (noun: color hue, as in hue/saturation). -->
+    <string name="settings_theme_hue">Hue</string>
+    <!-- Settings > Theme: button that puts the Hue slider back to the theme's own color (adjective used alone: the default hue). -->
+    <string name="settings_theme_hue_default">Default</string>
 
     <!-- SettingsScreen: content description of the small-A button that shrinks the text (adjective phrase, read aloud by TalkBack). -->
     <string name="settings_smaller_text">Smaller text</string>
