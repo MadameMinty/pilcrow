@@ -545,8 +545,8 @@ fun MarkdownPreview(
                 val configKey =
                     "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
                         "${fontSet.readingFile}|${fontSet.monoFile}|" +
-                        "${fontSet.codeFeatures}|$wrapCodeLines|$indentFirstLine|${c.primaryBackground}|${c.accent}|" +
-                        imageAccessKey
+                        "${fontSet.codeFeatures}|$wrapCodeLines|$indentFirstLine|" +
+                        "${c.primaryBackground}|${c.accentHue}|$imageAccessKey"
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the
