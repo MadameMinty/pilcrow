@@ -23,12 +23,15 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Marks a run of text to stand on a box of [backgroundColor], for `==marked==` and search hits (S8-A103).
+ * Marks a run of text to stand on a box of [backgroundColor], for `==marked==`, search hits (S8-A103) and
+ * inline code chips.
  * The box itself is drawn by [TextBoxPainterSpan]. The stock `BackgroundColorSpan` fills the whole line
  * box, and the reader's lines carry extra leading, so colour showed under the text. [cornerRadius] rounds
- * the box's corners on each line, in pixels.
+ * the box's corners on each line, in pixels. A box [beneath] is drawn before the others, whatever the span
+ * order: Markwon sets a node's spans after its children's but hands them over last-set first, so an inline
+ * code chip would otherwise cover the `==mark==` around it.
  */
-internal class TextBoxSpan(val backgroundColor: Int, val cornerRadius: Float = 0f) :
+internal class TextBoxSpan(val backgroundColor: Int, val cornerRadius: Float = 0f, val beneath: Boolean = false) :
     CharacterStyle(),
     UpdateAppearance {
 
@@ -38,7 +41,7 @@ internal class TextBoxSpan(val backgroundColor: Int, val cornerRadius: Float = 0
     internal var ascent = 0f
     internal var descent = 0f
 
-    // An earlier span's line-box fill (an inline-code chip) is drawn in the glyph pass, over the box:
+    // An earlier span's line-box fill (Markwon's stock code span sets one) is drawn in the glyph pass, over the box:
     // there the chip takes the colour, whole. Everywhere else the painter draws the box.
     override fun updateDrawState(tp: TextPaint) {
         if (tp.bgColor != 0) tp.bgColor = backgroundColor
@@ -91,6 +94,8 @@ internal class TextBoxPainterSpan : LeadingMarginSpan {
         // Span order: a later span, a search hit over a `==mark==`, paints on top.
         val marks = spanned.getSpans(start, end, TextBoxSpan::class.java)
         if (marks.isEmpty()) return
+        // Stable: the order among the boxes beneath, and among the others, stays the span order.
+        if (marks.any { it.beneath }) marks.sortBy { !it.beneath }
         val line = layout.getLineForOffset(start)
         val lineLeft = min(layout.getLineLeft(line), layout.getLineRight(line))
         val lineRight = max(layout.getLineLeft(line), layout.getLineRight(line))

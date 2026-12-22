@@ -551,10 +551,12 @@ internal fun buildPilcrowMarkwon(
         // S8-A48: bold in the scheme's strong-text colour (Dark and AMOLED only; Light and the PDF add nothing).
         .usePlugin(StrongTextColourPlugin(colorScheme))
         .apply { if (printPictures != null) usePlugin(PrintPicturePlugin(printPictures)) }
-        // After CorePlugin, whose code span factories it replaces.
+        // After CorePlugin, whose code span factories they replace.
         .apply {
-            (codeFontFile?.let(FontFiles::typeface) ?: codeFont?.let { ResourcesCompat.getFont(context, it) })
-                ?.let { usePlugin(CodeTypefacePlugin(it, codeFeatures)) }
+            val face = codeFontFile?.let(FontFiles::typeface) ?: codeFont?.let { ResourcesCompat.getFont(context, it) }
+            face?.let { usePlugin(CodeTypefacePlugin(it, codeFeatures)) }
+            val radius = InlineCodePlugin.CORNER_RADIUS_DP * context.resources.displayMetrics.density
+            usePlugin(InlineCodePlugin(colorScheme.inlineCodeBg.toArgb(), radius, face, codeFeatures))
         }
         // Limited HTML (<br>, <sub>, <sup> and the like). `<details>` is NOT handled here: this plugin
         // would only strip its tags. The reader draws it as a collapsible section (M-161, DetailsState).

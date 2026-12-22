@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.R
+import com.pilcrowmd.rendering.TextBoxSpan
 import com.pilcrowmd.rendering.buildPrintMarkwon
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PrintColorScheme
@@ -73,13 +74,15 @@ class PdfLightCodeTest {
         val text = descendants(pdfBlock("Para `code` here.")).filterIsInstance<TextView>().first()
         val spanned = text.text as Spanned
         val span = spanned.getSpans(0, spanned.length, CodeSpan::class.java).single()
-        // What CodeSpan does to the paint the TextView draws the chip with.
+        // What CodeSpan does to the paint the TextView draws the code with; the chip is a box under it.
         val paint = TextPaint().apply { color = text.currentTextColor }
         span.updateDrawState(paint)
+        val chip = spanned.getSpans(0, spanned.length, TextBoxSpan::class.java).single().backgroundColor
 
-        assertEquals("chip", LightColorScheme.inlineCodeBg.toArgb(), paint.bgColor)
+        assertEquals("no line-box fill", 0, paint.bgColor)
+        assertEquals("chip", LightColorScheme.inlineCodeBg.toArgb(), chip)
         assertEquals("inline code text", LightColorScheme.editorText.toArgb(), paint.color)
-        val ratio = contrast(paint.color, paint.bgColor)
+        val ratio = contrast(paint.color, chip)
         assertTrue("inline code is %.2f:1 on its chip, below 4.5:1".format(ratio), ratio >= 4.5)
     }
 
