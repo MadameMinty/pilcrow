@@ -223,6 +223,10 @@ class TranslationsTest {
             "file_panel_removed_folder",
             "file_panel_remove_folder",
             "file_panel_remove_folder_title",
+            "file_panel_empty_folders",
+            "file_panel_add_hint_folders",
+            "file_panel_folder_unavailable",
+            "hint_vaults",
         )
 
         /** The strings that name the vaults' screen or tab: each is the plural word itself. */

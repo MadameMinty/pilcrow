@@ -431,7 +431,7 @@
     <string name="file_panel_tab_folders">तिजोरियाँ</string>
     <string name="file_panel_empty_favorites">किसी फ़ाइल को यहां रखने के लिए उस पर तारा लगाएं.</string>
     <string name="file_panel_empty_recent">आपकी खोली गई फ़ाइलें यहां दिखेंगी.</string>
-    <string name="file_panel_empty_folders">जिन फ़ोल्डर का आप सबसे ज़्यादा इस्तेमाल करते हैं, उन्हें जोड़ें. वे बस एक टैप दूर रहेंगे.</string>
+    <string name="file_panel_empty_folders">सबसे ज़्यादा इस्तेमाल होने वाले फ़ोल्डर तिजोरी के रूप में जोड़ें. वे बस एक टैप दूर रहेंगे.</string>
     <string name="file_panel_recent_line_folder">%1$s · %2$s खोली गई</string>
     <string name="file_panel_recent_line">%1$s खोली गई</string>
     <string name="file_panel_row_more">%1$s के लिए अधिक कार्यवाहियां</string>
@@ -454,7 +454,7 @@
     <string name="file_panel_empty_recent_hint">इस सूची से हटाने के लिए बाईं ओर स्वाइप करें. फ़ाइल मिटाई नहीं जाती.</string>
     <string name="file_panel_empty_folders_hint">इस सूची से हटाने के लिए बाईं ओर स्वाइप करें. कुछ भी मिटाया नहीं जाता.</string>
     <string name="file_panel_add_hint_recent">Markdown फ़ाइल खोलें या नई बनाएं</string>
-    <string name="file_panel_add_hint_folders">फ़ोल्डर जोड़ें और उसकी सभी Markdown फ़ाइलें देखें</string>
+    <string name="file_panel_add_hint_folders">तिजोरी जोड़ें और उसकी सभी Markdown फ़ाइलें देखें</string>
     <string name="file_panel_removed_favorite">पसंदीदा से हटाया गया</string>
     <string name="file_panel_removed_folder">तिजोरी सूची से हटाया गया</string>
     <string name="reading_pane_empty_title">एक शांत, निजी Markdown रीडर.</string>
@@ -467,7 +467,7 @@
         <item quantity="one">%d फ़ाइल</item>
         <item quantity="other">%d फ़ाइलें</item>
     </plurals>
-    <string name="file_panel_folder_unavailable">यह फ़ोल्डर नहीं खुल रहा</string>
+    <string name="file_panel_folder_unavailable">यह तिजोरी नहीं खुल रही</string>
     <string name="file_panel_remove_folder">तिजोरी सूची से हटाएं</string>
     <string name="file_panel_remove_folder_title">%1$s को तिजोरी सूची से हटाएं?</string>
     <string name="file_panel_remove_folder_note">इससे यह केवल सूची से हटेगा. फ़ोल्डर और उसकी फ़ाइलें आपके डिवाइस पर बनी रहेंगी.</string>

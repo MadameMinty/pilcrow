@@ -431,7 +431,7 @@
     <string name="file_panel_tab_folders">Vaults</string>
     <string name="file_panel_empty_favorites">Markieren Sie eine Datei mit dem Stern, um sie hier zu behalten.</string>
     <string name="file_panel_empty_recent">Geöffnete Dateien erscheinen hier.</string>
-    <string name="file_panel_empty_folders">Fügen Sie die Ordner hinzu, die Sie am häufigsten nutzen. Sie sind dann nur einen Tipp entfernt.</string>
+    <string name="file_panel_empty_folders">Fügen Sie die Vaults hinzu, die Sie am häufigsten nutzen. Sie sind dann nur einen Tipp entfernt.</string>
     <string name="file_panel_recent_line_folder">%1$s · geöffnet %2$s</string>
     <string name="file_panel_recent_line">Geöffnet %1$s</string>
     <string name="file_panel_row_more">Weitere Aktionen für %1$s</string>
@@ -454,7 +454,7 @@
     <string name="file_panel_empty_recent_hint">Nach links wischen, um sie aus dieser Liste zu entfernen. Die Datei wird nicht gelöscht.</string>
     <string name="file_panel_empty_folders_hint">Nach links wischen, um ihn aus dieser Liste zu entfernen. Nichts wird gelöscht.</string>
     <string name="file_panel_add_hint_recent">Öffnen Sie eine Markdown-Datei oder legen Sie eine neue an</string>
-    <string name="file_panel_add_hint_folders">Fügen Sie einen Ordner hinzu, um alle seine Markdown-Dateien zu sehen</string>
+    <string name="file_panel_add_hint_folders">Fügen Sie einen Vault hinzu, um alle seine Markdown-Dateien zu sehen</string>
     <string name="file_panel_removed_favorite">Aus Favoriten entfernt</string>
     <string name="file_panel_removed_folder">Aus Vaults entfernt</string>
     <string name="reading_pane_empty_title">Ein ruhiger, privater Markdown-Reader.</string>
@@ -467,7 +467,7 @@
         <item quantity="one">%d Datei</item>
         <item quantity="other">%d Dateien</item>
     </plurals>
-    <string name="file_panel_folder_unavailable">Ordner lässt sich nicht öffnen</string>
+    <string name="file_panel_folder_unavailable">Vault lässt sich nicht öffnen</string>
     <string name="file_panel_remove_folder">Aus Vaults entfernen</string>
     <string name="file_panel_remove_folder_title">%1$s aus Vaults entfernen?</string>
     <string name="file_panel_remove_folder_note">Er wird nur aus der Liste entfernt. Der Ordner und seine Dateien bleiben auf Ihrem Gerät.</string>

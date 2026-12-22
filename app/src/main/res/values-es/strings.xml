@@ -445,7 +445,7 @@
     <string name="file_panel_tab_folders">Bóvedas</string>
     <string name="file_panel_empty_favorites">Marca un archivo con la estrella para tenerlo aquí.</string>
     <string name="file_panel_empty_recent">Los archivos que abras aparecerán aquí.</string>
-    <string name="file_panel_empty_folders">Añade las carpetas que más usas. Estarán a un toque.</string>
+    <string name="file_panel_empty_folders">Añade las bóvedas que más usas. Estarán a un toque.</string>
     <string name="file_panel_recent_line_folder">%1$s · abierto %2$s</string>
     <string name="file_panel_recent_line">Abierto %1$s</string>
     <string name="file_panel_row_more">Más acciones para %1$s</string>
@@ -468,7 +468,7 @@
     <string name="file_panel_empty_recent_hint">Desliza a la izquierda para quitarlo de esta lista. El archivo no se elimina.</string>
     <string name="file_panel_empty_folders_hint">Desliza a la izquierda para quitarla de esta lista. No se elimina nada.</string>
     <string name="file_panel_add_hint_recent">Abre un archivo Markdown o crea uno nuevo</string>
-    <string name="file_panel_add_hint_folders">Añade una carpeta para ver todos sus archivos Markdown</string>
+    <string name="file_panel_add_hint_folders">Añade una bóveda para ver todos sus archivos Markdown</string>
     <string name="file_panel_removed_favorite">Quitado de Favoritos</string>
     <string name="file_panel_removed_folder">Quitada de Bóvedas</string>
     <string name="reading_pane_empty_title">Un lector de Markdown tranquilo y privado.</string>
@@ -482,7 +482,7 @@
         <item quantity="many">%d de archivos</item>
         <item quantity="other">%d archivos</item>
     </plurals>
-    <string name="file_panel_folder_unavailable">No se puede abrir esta carpeta</string>
+    <string name="file_panel_folder_unavailable">No se puede abrir esta bóveda</string>
     <string name="file_panel_remove_folder">Quitar de Bóvedas</string>
     <string name="file_panel_remove_folder_title">¿Quitar %1$s de Bóvedas?</string>
     <string name="file_panel_remove_folder_note">Solo se quita de la lista. La carpeta y sus archivos siguen en tu dispositivo.</string>

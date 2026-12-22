@@ -459,7 +459,7 @@
     <string name="file_panel_tab_folders">Сховища</string>
     <string name="file_panel_empty_favorites">Позначте файл зірочкою, щоб він був тут.</string>
     <string name="file_panel_empty_recent">Відкриті вами файли показано тут.</string>
-    <string name="file_panel_empty_folders">Додайте теки, якими користуєтеся найчастіше. Вони будуть за один дотик.</string>
+    <string name="file_panel_empty_folders">Додайте сховища, якими користуєтеся найчастіше. Вони будуть за один дотик.</string>
     <string name="file_panel_recent_line_folder">%1$s · відкрито %2$s</string>
     <string name="file_panel_recent_line">Відкрито %1$s</string>
     <string name="file_panel_row_more">Більше дій для %1$s</string>
@@ -480,9 +480,9 @@
     <string name="file_panel_removed_recent">Вилучено з останніх</string>
     <string name="file_panel_empty_favorites_hint">Проведіть ліворуч або торкніться зірочки, щоб вилучити.</string>
     <string name="file_panel_empty_recent_hint">Проведіть ліворуч, щоб вилучити файл із цього списку. Сам файл не видаляється.</string>
-    <string name="file_panel_empty_folders_hint">Проведіть ліворуч, щоб вилучити теку з цього списку. Нічого не видаляється.</string>
+    <string name="file_panel_empty_folders_hint">Проведіть ліворуч, щоб вилучити сховище з цього списку. Нічого не видаляється.</string>
     <string name="file_panel_add_hint_recent">Відкрийте файл Markdown або створіть новий</string>
-    <string name="file_panel_add_hint_folders">Додайте теку, щоб побачити всі її файли Markdown</string>
+    <string name="file_panel_add_hint_folders">Додайте сховище, щоб побачити всі його файли Markdown</string>
     <string name="file_panel_removed_favorite">Вилучено з обраного</string>
     <string name="file_panel_removed_folder">Вилучено зі сховищ</string>
     <string name="reading_pane_empty_title">Спокійна, приватна програма для читання Markdown.</string>
@@ -497,7 +497,7 @@
         <item quantity="many">%d файлів</item>
         <item quantity="other">%d файлу</item>
     </plurals>
-    <string name="file_panel_folder_unavailable">Не вдається відкрити цю теку</string>
+    <string name="file_panel_folder_unavailable">Не вдається відкрити це сховище</string>
     <string name="file_panel_remove_folder">Вилучити зі сховищ</string>
     <string name="file_panel_remove_folder_title">Вилучити %1$s зі сховищ?</string>
     <string name="file_panel_remove_folder_note">Тека лише вилучається зі списку. Вона і її файли залишаються на вашому пристрої.</string>

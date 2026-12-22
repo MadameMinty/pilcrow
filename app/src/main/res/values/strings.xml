@@ -318,8 +318,8 @@
     <string name="file_panel_empty_favorites">Star a file to keep it here.</string>
     <!-- File panel, Recent tab with nothing in it yet. A statement. -->
     <string name="file_panel_empty_recent">Files you open show up here.</string>
-    <!-- File panel, My folders tab with nothing in it yet. A statement. -->
-    <string name="file_panel_empty_folders">Add the folders you use most. They stay one tap away.</string>
+    <!-- File panel, Vaults tab with nothing in it yet. Use the same word for vault as files_add_folder. A statement. -->
+    <string name="file_panel_empty_folders">Add the vaults you use most. They stay one tap away.</string>
     <!-- S8-A142 T4: the Recent tab's rows, menus and sheets. -->
     <!-- File panel row, second line. %1$s is the folder the file is in, %2$s how long ago it was opened, already worded by Android (for example "2 hr. ago"). Keep the middle dot. -->
     <string name="file_panel_recent_line_folder">%1$s · opened %2$s</string>
@@ -362,12 +362,12 @@
     <string name="file_panel_empty_favorites_hint">Swipe left or tap the star to remove.</string>
     <!-- S8-A154: File panel, empty Recent tab, smaller second line. "it" is a file in the list. A statement. -->
     <string name="file_panel_empty_recent_hint">Swipe left to clear it from this list. The file is not deleted.</string>
-    <!-- S8-A154: File panel, empty My folders tab, smaller second line. "it" is a folder in the list. A statement. -->
+    <!-- S8-A154: File panel, empty Vaults tab, smaller second line. "it" is a vault in the list. A statement. -->
     <string name="file_panel_empty_folders_hint">Swipe left to clear it from this list. Nothing is deleted.</string>
     <!-- S8-A157: File panel, empty Recent tab: short label beside the Open file and New file buttons, with an arrow into them. About three short lines. No final full stop. -->
     <string name="file_panel_add_hint_recent">Open a Markdown file or start a new one</string>
-    <!-- S8-A157: File panel, empty My folders tab: short label beside the Add folder button, with an arrow into it. About three short lines. No final full stop. -->
-    <string name="file_panel_add_hint_folders">Add a folder to see all its Markdown files</string>
+    <!-- S8-A157: File panel, empty Vaults tab: short label beside the Add vault button, with an arrow into it. Use the same word for vault as files_add_folder. About three short lines. No final full stop. -->
+    <string name="file_panel_add_hint_folders">Add a vault to see all its Markdown files</string>
     <!-- S8-A154: snackbar after a swipe removed a file from Favorites; its action is Undo. -->
     <string name="file_panel_removed_favorite">Removed from Favorites</string>
     <!-- S8-A154: snackbar after a swipe removed a folder from Vaults (the tab, files_title); its action is Undo. -->
@@ -390,8 +390,8 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
-    <!-- File panel My folders row, second line, for a folder the app can no longer read (moved, or its permission was removed). Its menu offers Find again. -->
-    <string name="file_panel_folder_unavailable">Can\'t open this folder</string>
+    <!-- File panel Vaults row, second line, for a vault the app can no longer read (moved, or its permission was removed). Its menu offers Find again. Use the same word for vault as files_add_folder. -->
+    <string name="file_panel_folder_unavailable">Can\'t open this vault</string>
     <!-- Menu item on a Vaults row, and the button of its sheet: take the folder off the list. Imperative. Vaults is the tab, files_title. -->
     <string name="file_panel_remove_folder">Remove from Vaults</string>
     <!-- Title of the sheet that asks before a folder leaves Vaults (the tab, files_title). %1$s is the folder name. A question. -->

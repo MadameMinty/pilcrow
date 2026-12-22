@@ -73,7 +73,7 @@ class FilePanelTest {
         composeRule.onNodeWithText("Swipe left to clear it from this list. The file is not deleted.").assertExists()
         composeRule.onNodeWithText("Open a Markdown file or start a new one").assertExists()
         composeRule.onAllNodesWithText("Star a file to keep it here.").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Add the folders you use most. They stay one tap away.").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Add the vaults you use most. They stay one tap away.").assertCountEquals(0)
     }
 
     // S8-A154: on a phone in landscape the empty text and the label above the buttons must not draw
@@ -122,7 +122,7 @@ class FilePanelTest {
         composeRule.onNodeWithText("Vaults").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Vaults").assertIsSelected()
-        composeRule.onNodeWithText("Add the folders you use most. They stay one tap away.").assertExists()
+        composeRule.onNodeWithText("Add the vaults you use most. They stay one tap away.").assertExists()
     }
 
     @Test

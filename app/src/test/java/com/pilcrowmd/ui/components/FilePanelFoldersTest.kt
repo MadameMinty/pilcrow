@@ -146,7 +146,7 @@ class FilePanelFoldersTest {
     @Test
     fun aLostFolderSaysSoAndATapOffersFindAgain() {
         show(listOf(row(available = false)), counts = mapOf(notes to 3))
-        composeRule.onNodeWithText("Internal storage · Can't open this folder").assertExists()
+        composeRule.onNodeWithText("Internal storage · Can't open this vault").assertExists()
         composeRule.onNodeWithText("Notes").performClick()
         composeRule.onNodeWithText("Find again").performClick()
         composeRule.waitForIdle()
@@ -156,9 +156,9 @@ class FilePanelFoldersTest {
     @Test
     fun theEmptyTabTeachesTheButtonAndAddFolderAddsAFolder() {
         show(emptyList())
-        composeRule.onNodeWithText("Add the folders you use most. They stay one tap away.").assertExists()
+        composeRule.onNodeWithText("Add the vaults you use most. They stay one tap away.").assertExists()
         composeRule.onNodeWithText("Swipe left to clear it from this list. Nothing is deleted.").assertExists()
-        composeRule.onNodeWithText("Add a folder to see all its Markdown files").assertExists()
+        composeRule.onNodeWithText("Add a vault to see all its Markdown files").assertExists()
         composeRule.onNodeWithText("Add vault").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf("add"), calls)

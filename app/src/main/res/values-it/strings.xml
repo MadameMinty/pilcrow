@@ -445,7 +445,7 @@
     <string name="file_panel_tab_folders">Vault</string>
     <string name="file_panel_empty_favorites">Aggiungi la stella a un file per tenerlo qui.</string>
     <string name="file_panel_empty_recent">I file che apri compaiono qui.</string>
-    <string name="file_panel_empty_folders">Aggiungi le cartelle che usi di più. Restano a un tocco di distanza.</string>
+    <string name="file_panel_empty_folders">Aggiungi i vault che usi di più. Restano a un tocco di distanza.</string>
     <string name="file_panel_recent_line_folder">%1$s · aperto %2$s</string>
     <string name="file_panel_recent_line">Aperto %1$s</string>
     <string name="file_panel_row_more">Altre azioni per %1$s</string>
@@ -466,9 +466,9 @@
     <string name="file_panel_removed_recent">Rimosso da Recenti</string>
     <string name="file_panel_empty_favorites_hint">Scorri verso sinistra o tocca la stella per rimuoverlo.</string>
     <string name="file_panel_empty_recent_hint">Scorri verso sinistra per toglierlo da questo elenco. Il file non viene eliminato.</string>
-    <string name="file_panel_empty_folders_hint">Scorri verso sinistra per toglierla da questo elenco. Non viene eliminato nulla.</string>
+    <string name="file_panel_empty_folders_hint">Scorri verso sinistra per toglierlo da questo elenco. Non viene eliminato nulla.</string>
     <string name="file_panel_add_hint_recent">Apri un file Markdown o creane uno nuovo</string>
-    <string name="file_panel_add_hint_folders">Aggiungi una cartella per vedere tutti i suoi file Markdown</string>
+    <string name="file_panel_add_hint_folders">Aggiungi un vault per vedere tutti i suoi file Markdown</string>
     <string name="file_panel_removed_favorite">Rimosso da Preferiti</string>
     <string name="file_panel_removed_folder">Rimossa dai Vault</string>
     <string name="reading_pane_empty_title">Un lettore Markdown tranquillo e privato.</string>
@@ -482,7 +482,7 @@
         <item quantity="many">%d file</item>
         <item quantity="other">%d file</item>
     </plurals>
-    <string name="file_panel_folder_unavailable">Impossibile aprire questa cartella</string>
+    <string name="file_panel_folder_unavailable">Impossibile aprire questo vault</string>
     <string name="file_panel_remove_folder">Rimuovi dai Vault</string>
     <string name="file_panel_remove_folder_title">Rimuovere %1$s dai Vault?</string>
     <string name="file_panel_remove_folder_note">Viene rimossa solo dall\'elenco. La cartella e i suoi file restano sul tuo dispositivo.</string>
