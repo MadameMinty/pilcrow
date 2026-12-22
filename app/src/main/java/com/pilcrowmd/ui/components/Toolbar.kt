@@ -72,7 +72,8 @@ import com.pilcrowmd.ui.theme.mdColors
  * Top toolbar (49dp: a 48dp row plus a 1px bottom border, toolbarBorder token). The row is 48dp so the
  * Read/Edit switch's 48dp touch area lies inside the bar; Compose does not route a tap outside a parent.
  *
- * Left: one mode button showing the action (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode).
+ * Left: one mode button: a tap goes to Edit from Read and to Read from Edit or Hybrid; a long press to the
+ * mode a tap does not reach (Hybrid from Read or Edit, Edit from Hybrid).
  * Right: Search, Contents, then explicit Save (Edit and Hybrid; no auto-save) or PDF export (Read mode
  * only), Undo/Redo (Edit and Hybrid), overflow and Close. Opening/switching a file is done from the
  * Home screen: the folder icon was removed so the remaining actions can hit a 42dp touch target
