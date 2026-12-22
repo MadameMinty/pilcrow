@@ -26,6 +26,7 @@ import com.pilcrowmd.ui.components.FilePanelState
 import com.pilcrowmd.ui.components.FilePanelTab
 import com.pilcrowmd.ui.components.NewFileForm
 import com.pilcrowmd.ui.components.PilcrowToolbar
+import com.pilcrowmd.ui.components.hasVerticalScroll
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
@@ -334,7 +335,9 @@ class FilePanelScreenshotTest(private val themeMode: ThemeMode) {
                 )
             }
         }
-        scrollToIndex?.let { composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(it) }
+        scrollToIndex?.let {
+            composeRule.onNode(hasScrollToIndexAction() and hasVerticalScroll()).performScrollToIndex(it)
+        }
         composeRule.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
         composeRule.onRoot().captureRoboImage(

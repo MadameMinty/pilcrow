@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.FolderMessage
@@ -112,35 +111,9 @@ class FilePanelFoldersTest {
 
     @Test
     fun aRowHasNoMoreButton() {
-        // S8-A154: Remove was the ⋮'s only item; the swipe took its place.
+        // S8-A154: Remove was the ⋮'s only item; it is on long-press.
         show(listOf(row()))
         composeRule.onNodeWithContentDescription("More options for Notes").assertDoesNotExist()
-    }
-
-    // S8-A154: the swipe, as on Recent; the clock is driven by hand.
-    @Test
-    fun swipingAFolderLeftHidesItWithUndoAndRemovesItOnlyWhenTheSnackbarEnds() {
-        composeRule.mainClock.autoAdvance = false
-        show(listOf(row()))
-        composeRule.onNodeWithText("Notes").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeRule.onNodeWithText("Notes").assertDoesNotExist()
-        composeRule.onNodeWithText("Removed from Vaults").assertExists()
-        assertEquals(emptyList<String>(), calls)
-        composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
-        assertEquals(listOf("remove $notes"), calls)
-    }
-
-    @Test
-    fun undoBringsTheFolderBackAndNeverRemovesIt() {
-        composeRule.mainClock.autoAdvance = false
-        show(listOf(row()))
-        composeRule.onNodeWithText("Notes").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeRule.onNodeWithText("Undo").performClick()
-        composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
-        composeRule.onNodeWithText("Notes").assertExists()
-        assertEquals(emptyList<String>(), calls)
     }
 
     @Test
@@ -157,7 +130,7 @@ class FilePanelFoldersTest {
     fun theEmptyTabTeachesTheButtonAndAddFolderAddsAFolder() {
         show(emptyList())
         composeRule.onNodeWithText("Add the vaults you use most. They stay one tap away.").assertExists()
-        composeRule.onNodeWithText("Swipe left to clear it from this list. Nothing is deleted.").assertExists()
+        composeRule.onNodeWithText("Long-press one to remove it from this list. Nothing is deleted.").assertExists()
         composeRule.onNodeWithText("Add a vault to see all its Markdown files").assertExists()
         composeRule.onNodeWithText("Add vault").performClick()
         composeRule.waitForIdle()
@@ -174,13 +147,5 @@ class FilePanelFoldersTest {
     fun otherTabsHaveNoAddFolder() {
         show(listOf(row()), tab = FilePanelTab.FAVORITES)
         composeRule.onNodeWithText("Add vault").assertDoesNotExist()
-    }
-
-    private companion object {
-        /** Long enough for a swipe's slide to end. */
-        const val SETTLE_MS = 1_000L
-
-        /** Longer than a short snackbar (4 s). */
-        const val SNACKBAR_MS = 5_000L
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -58,6 +59,8 @@ import java.util.Locale
  *
  * The selected tab is owned by the caller ([selected], [onSelect]): the panel leaves composition when
  * Settings opens over it, and state kept here would reset to Recent on return.
+ *
+ * Hedera: a swipe left or right changes the tab too ([rememberTabPager]).
  */
 @Suppress("LongParameterList") // Hedera: upstream's five, and Hedera's slots in one more
 @Composable
@@ -70,6 +73,7 @@ fun FilePanel(
     hedera: FilePanelHedera = FilePanelHedera(),
 ) {
     val c = mdColors()
+    val pager = rememberTabPager(selected, onSelect)
 
     val title = stringResource(R.string.file_panel_title)
     Column(
@@ -87,7 +91,7 @@ fun FilePanel(
             // spec), so a TalkBack heading jump lands just above the list; inside a folder the path is
             // the next heading.
             PanelTitle(title, Modifier.weight(1f))
-            hedera.topBarAction(selected)
+            hedera.topBarAction(pager.shown)
             val settingsLabel = stringResource(R.string.welcome_settings_description)
             // Hedera: glyph-only buttons show their word on a long press.
             Tooltip(settingsLabel) {
@@ -128,19 +132,9 @@ fun FilePanel(
             }
         }
 
-        // S8-A152: the tab's name as a small caps label above its list; inside a folder it stays, above
-        // the path. The bottom bar names the tab for TalkBack already, so the label is not read twice.
-        SectionLabel(selected)
-
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            // S8-A157: labelled buttons on Recent, My folders and inside a folder, none on Favorites.
-            // Leaving the tab drops them and any dialog they opened.
-            PanelBody(selected = selected, state = state, actions = actions) { room ->
-                if (selected == FilePanelTab.ANNOTATIONS) {
-                    hedera.annotationsTab(Modifier.fillMaxSize())
-                } else {
-                    TabList(selected = selected, state = state, actions = actions, room = room)
-                }
+            HorizontalPager(state = pager.state, modifier = Modifier.fillMaxSize()) { page ->
+                TabPage(FilePanelTab.entries[page], state, actions, hedera)
             }
             // T9: New file here's dialog, while its button is there and on (not during a restore, M-115).
             val newFileHereShown = shownButtonsOf(selected, state) == FilePanelButtons.NEW_FILE_HERE
@@ -157,7 +151,7 @@ fun FilePanel(
 
         NavigationBar(containerColor = navBarColor(c), contentColor = c.secondaryText) {
             FilePanelTab.entries.forEach { tab ->
-                val isSelected = tab == selected
+                val isSelected = tab == pager.shown
                 NavigationBarItem(
                     selected = isSelected,
                     onClick = { onSelect(tab) },
@@ -179,6 +173,26 @@ fun FilePanel(
                         unselectedTextColor = c.secondaryText,
                     ),
                 )
+            }
+        }
+    }
+}
+
+/** One tab's page: its label, its list or empty state, and its buttons. */
+@Composable
+private fun TabPage(tab: FilePanelTab, state: FilePanelState, actions: FilePanelActions, hedera: FilePanelHedera) {
+    Column(Modifier.fillMaxSize()) {
+        // S8-A152: the tab's name as a small caps label above its list; inside a folder it stays, above
+        // the path. The bottom bar names the tab for TalkBack already, so the label is not read twice.
+        SectionLabel(tab)
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // S8-A157: labelled buttons on Recent, My folders and inside a folder, none on Favorites.
+            PanelBody(selected = tab, state = state, actions = actions) { room ->
+                if (tab == FilePanelTab.ANNOTATIONS) {
+                    hedera.annotationsTab(Modifier.fillMaxSize())
+                } else {
+                    TabList(selected = tab, state = state, actions = actions, room = room)
+                }
             }
         }
     }

@@ -355,23 +355,21 @@
     <!-- TalkBack state of the reader star when the open file is not in Favorites. -->
     <string name="file_panel_star_off">Not in Favorites</string>
     <!-- S8-A152: one-time tip above a list of the file panel (S8-A154: whichever tab first has a row), shown once ever; a tap closes it. -->
-    <string name="file_panel_swipe_hint">Swipe a row left to remove it from this list.</string>
-    <!-- S8-A152: snackbar after a swipe removed a file from the Recent list; its action is Undo. -->
+    <string name="file_panel_swipe_hint">Swipe left or right to change tabs. Long-press a row to remove it.</string>
+    <!-- S8-A152: snackbar after a file was removed from the Recent list; its action is Undo. -->
     <string name="file_panel_removed_recent">Removed from Recent</string>
     <!-- S8-A154: File panel, empty Favorites tab, smaller second line under the main line. A statement. -->
-    <string name="file_panel_empty_favorites_hint">Swipe left or tap the star to remove.</string>
-    <!-- S8-A154: File panel, empty Recent tab, smaller second line. "it" is a file in the list. A statement. -->
-    <string name="file_panel_empty_recent_hint">Swipe left to clear it from this list. The file is not deleted.</string>
-    <!-- S8-A154: File panel, empty Vaults tab, smaller second line. "it" is a vault in the list. A statement. -->
-    <string name="file_panel_empty_folders_hint">Swipe left to clear it from this list. Nothing is deleted.</string>
+    <string name="file_panel_empty_favorites_hint">Tap the star or long-press to remove.</string>
+    <!-- S8-A154: File panel, empty Recent tab, smaller second line. "one" is a file in the list. A statement. -->
+    <string name="file_panel_empty_recent_hint">Long-press one to remove it from this list. The file is not deleted.</string>
+    <!-- S8-A154: File panel, empty Vaults tab, smaller second line. "one" is a vault in the list. A statement. -->
+    <string name="file_panel_empty_folders_hint">Long-press one to remove it from this list. Nothing is deleted.</string>
     <!-- S8-A157: File panel, empty Recent tab: short label beside the Open file and New file buttons, with an arrow into them. About three short lines. No final full stop. -->
     <string name="file_panel_add_hint_recent">Open a Markdown file or start a new one</string>
     <!-- S8-A157: File panel, empty Vaults tab: short label beside the Add vault button, with an arrow into it. Use the same word for vault as files_add_folder. About three short lines. No final full stop. -->
     <string name="file_panel_add_hint_folders">Add a vault to see all its Markdown files</string>
-    <!-- S8-A154: snackbar after a swipe removed a file from Favorites; its action is Undo. -->
+    <!-- S8-A154: snackbar after a file was removed from Favorites; its action is Undo. -->
     <string name="file_panel_removed_favorite">Removed from Favorites</string>
-    <!-- S8-A154: snackbar after a swipe removed a folder from Vaults (the tab, files_title); its action is Undo. -->
-    <string name="file_panel_removed_folder">Removed from Vaults</string>
     <!-- S8-A154: tablet, the reading pane while no file is open: the large serif line under the Hedera mark. -->
     <string name="reading_pane_empty_title">A calm, private Markdown reader.</string>
     <!-- S8-A154: tablet, empty reading pane: how to start. The file panel is on the left. -->

@@ -20,7 +20,7 @@ import java.io.IOException
 
 /** S8-A152: the file panel's one-time hints. */
 interface PanelHintStore {
-    /** The swipe hint (S8-A154: on any tab) has been shown once; it never shows again. */
+    /** The hint that a swipe changes the tab has been shown once; it never shows again. */
     val swipeHintShown: Flow<Boolean>
 
     suspend fun markSwipeHintShown()
@@ -50,7 +50,7 @@ class LocalPanelHintStore(
     // Injected for tests (an ephemeral store per test); production uses the process singleton.
     private val dataStore: DataStore<Preferences> = context.applicationContext.panelHintsDataStore,
 ) : PanelHintStore {
-    private val swipeHintKey = booleanPreferencesKey("recent_swipe_hint_shown")
+    private val swipeHintKey = booleanPreferencesKey("tab_swipe_hint_shown")
 
     override val swipeHintShown: Flow<Boolean> =
         dataStore.data

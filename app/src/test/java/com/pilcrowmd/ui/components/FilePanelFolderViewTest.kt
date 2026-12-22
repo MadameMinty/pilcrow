@@ -223,7 +223,7 @@ class FilePanelFolderViewTest {
                 )
             }
         }
-        composeRule.onNode(hasScrollAction()).performScrollToIndex(39)
+        composeRule.onNode(hasScrollAction() and hasVerticalScroll()).performScrollToIndex(39)
         composeRule.onNodeWithText("a39.md").assertIsDisplayed()
 
         folder = shown("Notes", "Work", rows = notes("b"))

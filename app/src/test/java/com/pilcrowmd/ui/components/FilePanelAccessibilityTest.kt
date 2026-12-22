@@ -147,11 +147,12 @@ class FilePanelAccessibilityTest {
     }
 
     @Test
-    fun theRemoveCustomActionAsksFirstAsTheMenuDoes() {
+    fun theRemoveCustomActionRemovesWithUndoAsTheMenuDoes() {
         showRecent()
+        composeRule.mainClock.autoAdvance = false
         runCustomAction(row("trip.md"), "Remove from Recent")
-        // The same confirm sheet as the ⋮ menu; nothing is removed until it is confirmed.
-        composeRule.onNodeWithText("Remove trip.md from Recent?").assertExists()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.onNodeWithText("Undo").assertExists()
         assertEquals(emptyList<String>(), calls)
     }
 
@@ -164,7 +165,6 @@ class FilePanelAccessibilityTest {
                 nowMillis = now,
             ),
         )
-        // S8-A154: the swipe's counterpart for TalkBack.
         assertEquals(listOf("Remove from Favorites"), customActionLabels(row("trip.md")))
         composeRule.onNodeWithContentDescription("Remove from Favorites").assert(role(Role.Button))
     }

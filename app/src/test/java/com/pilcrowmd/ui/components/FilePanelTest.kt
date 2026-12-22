@@ -70,7 +70,9 @@ class FilePanelTest {
     fun theFirstTabShowsTheRecentEmptyStateOnly() {
         show()
         composeRule.onNodeWithText("Files you open show up here.").assertExists()
-        composeRule.onNodeWithText("Swipe left to clear it from this list. The file is not deleted.").assertExists()
+        composeRule.onNodeWithText(
+            "Long-press one to remove it from this list. The file is not deleted.",
+        ).assertExists()
         composeRule.onNodeWithText("Open a Markdown file or start a new one").assertExists()
         composeRule.onAllNodesWithText("Star a file to keep it here.").assertCountEquals(0)
         composeRule.onAllNodesWithText("Add the vaults you use most. They stay one tap away.").assertCountEquals(0)
@@ -86,7 +88,7 @@ class FilePanelTest {
     fun inAShortWindowTheLabelIsLeftOutAndTheTextShowsAboveTheButtons() {
         show()
         composeRule.onNodeWithText("Open a Markdown file or start a new one").assertDoesNotExist()
-        val slot = composeRule.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot
+        val slot = composeRule.onNode(hasScrollAction() and hasVerticalScroll()).fetchSemanticsNode().boundsInRoot
         val main = composeRule.onNodeWithText("Files you open show up here.").assertIsDisplayed()
             .fetchSemanticsNode().boundsInRoot
         val buttons = composeRule.onNodeWithText("New file").fetchSemanticsNode().boundsInRoot

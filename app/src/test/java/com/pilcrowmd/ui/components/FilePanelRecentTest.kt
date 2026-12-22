@@ -33,7 +33,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
 import com.pilcrowmd.storage.FavoriteSet
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
@@ -147,22 +146,9 @@ class FilePanelRecentTest {
     }
 
     @Test
-    fun removeAsksFirstAndSaysTheFileStays() {
-        show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Remove from Recent").performClick()
-        composeRule.onNodeWithText("This only removes it from the list. The file stays on your device.").assertExists()
-        assertEquals(emptyList<String>(), calls)
-        composeRule.onNode(hasText("Remove from Recent")).performClick()
-        composeRule.waitForIdle()
-        assertEquals(listOf("remove $trip"), calls)
-    }
-
-    @Test
-    fun cancelRemovesNothing() {
-        show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { longClick() }
-        composeRule.onNodeWithText("Remove from Recent").performClick()
+    fun cancellingAMissingFilesSheetRemovesNothing() {
+        show(listOf(row(missing = true)))
+        composeRule.onNodeWithText("trip.md").performClick()
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.waitForIdle()
         assertEquals(emptyList<String>(), calls)
@@ -203,9 +189,10 @@ class FilePanelRecentTest {
         composeRule.onAllNodesWithContentDescription("Add to Favorites").assertCountEquals(0)
         // A tap on a row that cannot open shows its menu; long-press does the same.
         composeRule.onNodeWithText("trip.md").performClick()
-        composeRule.onNodeWithText("Remove from Recent").performClick()
-        composeRule.onNode(hasText("Remove from Recent")).performClick()
         composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithText("Remove from Recent").performClick()
+        composeRule.mainClock.advanceTimeBy(SETTLE_MS + SNACKBAR_MS)
         assertEquals(listOf("remove $trip"), calls)
     }
 
@@ -263,7 +250,7 @@ class FilePanelRecentTest {
     @Test
     fun browseAllFilesIsReachableAtTheFootOfTheList() {
         show(List(30) { row(Uri.parse("content://p/$it"), "note$it.md") })
-        composeRule.onNode(hasScrollToIndexAction())
+        composeRule.onNode(hasScrollToIndexAction() and hasVerticalScroll())
             .performScrollToNode(hasText("Can't see your file? Browse all files"))
         val last = composeRule.onNodeWithText("note29.md").fetchSemanticsNode().boundsInRoot
         val line = composeRule.onNodeWithText("Can't see your file? Browse all files")
@@ -406,14 +393,21 @@ class FilePanelRecentTest {
         assertEquals(listOf("unfav $trip"), calls)
     }
 
-    // S8-A152: the swipe. The clock is driven by hand: the snackbar's 4 s are only a delay, so the test
-    // decides when they have passed. Each assertion reads state the swipe actually publishes.
+    /** Long-press > Remove from Recent, with the clock driven by hand. */
+    private fun removeByMenu(name: String) {
+        composeRule.onNodeWithText(name).performTouchInput { longClick() }
+        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        composeRule.onNodeWithText("Remove from Recent").performClick()
+        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+    }
+
+    // The clock is driven by hand: the snackbar's 4 s are only a delay, so the test
+    // decides when they have passed. Each assertion reads state the removal actually publishes.
     @Test
-    fun swipingARowLeftHidesItWithAnUndoSnackbarAndRemovesNothingYet() {
+    fun removeHidesTheRowWithAnUndoSnackbarAndRemovesNothingYet() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row(), row(gone, "plan.md", folder = null)))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu("trip.md")
         composeRule.onNodeWithText("trip.md").assertDoesNotExist()
         composeRule.onNodeWithText("plan.md").assertExists()
         composeRule.onNodeWithText("Removed from Recent").assertExists()
@@ -422,18 +416,10 @@ class FilePanelRecentTest {
     }
 
     @Test
-    fun nothingSitsBehindARowAtRestForTalkBackOrTheEye() {
-        // "Remove" under a row is drawn (and reachable) only while the row moves.
-        show(listOf(row()))
-        composeRule.onNodeWithText("Remove", useUnmergedTree = true).assertDoesNotExist()
-    }
-
-    @Test
     fun undoBringsTheRowBackAndNeverRemovesIt() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu("trip.md")
         composeRule.onNodeWithText("Undo").performClick()
         composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
         composeRule.onNodeWithText("trip.md").assertExists()
@@ -442,11 +428,10 @@ class FilePanelRecentTest {
     }
 
     @Test
-    fun aSwipedRowIsRemovedOnceTheSnackbarEndsWithoutUndo() {
+    fun aRowIsRemovedOnceTheSnackbarEndsWithoutUndo() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu("trip.md")
         assertEquals(emptyList<String>(), calls)
         composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
         assertEquals(listOf("remove $trip"), calls)
@@ -454,15 +439,13 @@ class FilePanelRecentTest {
     }
 
     @Test
-    fun aSecondSwipeRemovesTheFirstForGoodAndUndoRestoresOnlyTheSecond() {
+    fun aSecondRemovalRemovesTheFirstForGoodAndUndoRestoresOnlyTheSecond() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row(), row(gone, "plan.md", folder = null)))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu("trip.md")
         assertEquals(emptyList<String>(), calls)
-        composeRule.onNodeWithText("plan.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        // The first row is removed for good the moment the second is swiped; the second waits.
+        removeByMenu("plan.md")
+        // The first row is removed for good the moment the second goes; the second waits.
         assertEquals(listOf("remove $trip"), calls)
         composeRule.onNodeWithText("trip.md").assertDoesNotExist()
         composeRule.onNodeWithText("plan.md").assertDoesNotExist()
@@ -474,7 +457,7 @@ class FilePanelRecentTest {
     }
 
     @Test
-    fun leavingTheListWhileASwipedRowWaitsRemovesItOnce() {
+    fun leavingTheListWhileARemovedRowWaitsRemovesItOnce() {
         composeRule.mainClock.autoAdvance = false
         var tab by mutableStateOf(FilePanelTab.RECENT)
         composeRule.setContent {
@@ -487,8 +470,7 @@ class FilePanelRecentTest {
                 )
             }
         }
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu("trip.md")
         composeRule.onNodeWithText("Undo").assertExists()
         assertEquals(emptyList<String>(), calls)
         composeRule.runOnUiThread {
@@ -517,7 +499,7 @@ class FilePanelRecentTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(SWIPE_TIP).assertExists()
+        composeRule.onNodeWithText(SWIPE_TIP).assertIsDisplayed()
         assertEquals(listOf("hint"), calls)
         // The ViewModel flips the flag once told; the tip stays until closed and nothing is told twice.
         pending = false
@@ -537,21 +519,11 @@ class FilePanelRecentTest {
         assertEquals(emptyList<String>(), calls)
     }
 
-    @Test
-    fun aSwipeClosesTheHint() {
-        show(listOf(row(), row(gone, "plan.md", folder = null)), swipeHintPending = true)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(SWIPE_TIP).assertExists()
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(SWIPE_TIP).assertDoesNotExist()
-    }
-
     private companion object {
         const val HOUR = 3_600_000L
-        const val SWIPE_TIP = "Swipe a row left to remove it from this list."
+        const val SWIPE_TIP = "Swipe left or right to change tabs. Long-press a row to remove it."
 
-        /** The swipe's settling and the snackbar showing, in main-clock ms. */
+        /** The menu's opening or closing, a tab's slide, and the snackbar showing, in main-clock ms. */
         const val SETTLE_MS = 1_000L
 
         /** Past SnackbarDuration.Short (4 s) from the settle point, with margin. */
