@@ -128,7 +128,9 @@ class WelcomeOpenButtonPositionTest {
 
     private companion object {
         const val SIX_RECENTS_OPEN_TOP_DP = 307.6f
-        const val LARGE_TEXT_OPEN_TOP_DP = 309.7f
+
+        // Hedera: 309.7 upstream; Hedera's tagline fits one line at 2.0, so Open sits one 38.4 dp line higher.
+        const val LARGE_TEXT_OPEN_TOP_DP = 271.3f
 
         // Half a dp at 450 dpi (2.8125 px per dp): rounding of the gap, not a real overlap.
         const val HALF_DP_TOLERANCE_PX = 1.5f
