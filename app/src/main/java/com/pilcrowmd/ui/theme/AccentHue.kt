@@ -3,7 +3,6 @@
 package com.pilcrowmd.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import kotlin.math.abs
 
 /** Degrees in one turn of the hue circle; a hue offset is kept in `0 until HUE_TURN`. */
 const val HUE_TURN = 360
@@ -20,7 +19,11 @@ private const val LIGHTNESS_STEP = 0.005
 private const val TINT_CHROMA = 0.02
 private const val TINT_HUE_SPAN = 45.0
 
-private fun hueDistance(a: Double, b: Double): Double = abs((a - b + 540.0).mod(360.0) - 180.0)
+private fun hueDistance(a: Double, b: Double): Double {
+    val turn = HUE_TURN.toDouble()
+    val apart = (a - b).mod(turn)
+    return minOf(apart, turn - apart)
+}
 
 private fun Color.isTintOf(accent: Color): Boolean {
     val lch = toOklch()
