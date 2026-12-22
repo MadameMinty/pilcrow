@@ -11,16 +11,20 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
+import android.text.style.CharacterStyle
 import android.text.style.MetricAffectingSpan
 import android.util.TypedValue
 import android.view.View
 import android.widget.TextView
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
+import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
+import com.pilcrowmd.ui.theme.inlineCodeTint
 import io.noties.markwon.Markwon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -249,10 +253,38 @@ class InlineCodeChipTest {
         assertEquals("no chip shows under the mark", null, drawn.of(chip, 0))
     }
 
+    /** The text colour the spans over [word] draw it in. */
+    private fun textColourOf(tv: TextView, word: String): Int {
+        val text = tv.text as Spanned
+        val start = text.toString().indexOf(word)
+        val paint = TextPaint(tv.paint).apply { color = tv.currentTextColor }
+        text.getSpans(start, start + 1, CharacterStyle::class.java).forEach { it.updateDrawState(paint) }
+        return paint.color
+    }
+
+    @Test
+    fun `inline code text takes the theme's tint`() {
+        val schemes = mapOf("Dark" to DarkColorScheme, "Light" to LightColorScheme, "AMOLED" to AmoledColorScheme)
+        for ((name, scheme) in schemes) {
+            val tint = scheme.inlineCodeTint.toArgb()
+            val tv = view("one `HHHH` line\n\n```\nblock\n```", markwon(scheme))
+            assertEquals("$name: the inline code's colour", tint, textColourOf(tv, "HHHH"))
+            val blockColour = textColourOf(tv, "block")
+            assertEquals("$name: a code block keeps the code text", scheme.editorText.toArgb(), blockColour)
+            val cols = columns(tv, "HHHH")
+            val drawn = draw(tv)
+            val stems = (0 until tv.layout.getLineBottom(0)).sumOf { y ->
+                (cols.first until cols.last).count { x -> drawn.bitmap.getPixel(x, y) == tint }
+            }
+            assertTrue("$name: the tint is drawn, $stems pixels", stems > MIN_PIXELS)
+        }
+    }
+
     private companion object {
         const val WIDTH = 600
         const val TEXT_SP = 18f
         const val MIN_GAP = 3
+        const val MIN_PIXELS = 20
 
         // Opaque and distinct from every colour under test, so an exact match is a box.
         const val PAGE = 0xFF102030.toInt()

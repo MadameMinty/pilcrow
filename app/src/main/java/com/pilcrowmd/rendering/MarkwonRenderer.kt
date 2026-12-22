@@ -21,6 +21,7 @@ import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PrintCodeColorScheme
+import com.pilcrowmd.ui.theme.inlineCodeTint
 import com.pilcrowmd.ui.theme.screenBase
 import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
@@ -390,6 +391,8 @@ internal fun buildPrintMarkwon(
     codeFont = codeFont,
     codeFeatures = codeFeatures,
     codeFontFile = codeFontFile,
+    // "Light for printing" keeps code text neutral; "Match app theme" tints it as the screen does.
+    inlineCodeColor = codeColors.run { if (this === PrintCodeColorScheme) editorText else inlineCodeTint }.toArgb(),
 )
 
 /**
@@ -435,6 +438,8 @@ internal fun buildPilcrowMarkwon(
     codeFeatures: String? = null,
     // The user's own code font file, drawn instead of [codeFont].
     codeFontFile: String? = null,
+    // Inline code's text colour; code blocks keep the scheme's code text.
+    inlineCodeColor: Int = colorScheme.inlineCodeTint.toArgb(),
 ): Markwon {
     // Prism4j over the kapt-generated grammars, plus the diff/patch aliases unless told otherwise
     val prism4j = Prism4j(grammarLocator)
@@ -556,7 +561,7 @@ internal fun buildPilcrowMarkwon(
             val face = codeFontFile?.let(FontFiles::typeface) ?: codeFont?.let { ResourcesCompat.getFont(context, it) }
             face?.let { usePlugin(CodeTypefacePlugin(it, codeFeatures)) }
             val radius = InlineCodePlugin.CORNER_RADIUS_DP * context.resources.displayMetrics.density
-            usePlugin(InlineCodePlugin(colorScheme.inlineCodeBg.toArgb(), radius, face, codeFeatures))
+            usePlugin(InlineCodePlugin(colorScheme.inlineCodeBg.toArgb(), inlineCodeColor, radius, face, codeFeatures))
         }
         // Limited HTML (<br>, <sub>, <sup> and the like). `<details>` is NOT handled here: this plugin
         // would only strip its tags. The reader draws it as a collapsible section (M-161, DetailsState).
