@@ -117,7 +117,7 @@ class SettingsHueRowTest {
     @Test
     fun `Default is named with its setting`() {
         show(120)
-        composeRule.onNode(reset).performScrollTo().assert(hasContentDescription("Hue, Default"))
+        composeRule.onNode(reset).performScrollTo().assert(hasContentDescription("Reset hue to default"))
     }
 
     @Test

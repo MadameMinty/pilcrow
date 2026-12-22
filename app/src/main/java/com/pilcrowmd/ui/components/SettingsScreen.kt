@@ -806,9 +806,9 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
     ) {
         Box(Modifier.weight(1f)) { SettingsCardTitle(label) }
         if (hue != 0) {
-            val reset = stringResource(R.string.settings_theme_hue_default)
+            val resetDescription = stringResource(R.string.settings_theme_hue_reset_description)
             Text(
-                text = reset,
+                text = stringResource(R.string.settings_theme_hue_default),
                 color = c.accent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -821,7 +821,7 @@ private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit)
                         sliderFocus.requestFocus()
                         onSelected(0)
                     }
-                    .semantics { contentDescription = "$label, $reset" } // the title is a node of its own
+                    .semantics { contentDescription = resetDescription } // the Hue title is a node of its own
                     .wrapContentHeight()
                     .padding(horizontal = 8.dp),
             )

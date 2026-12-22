@@ -264,6 +264,7 @@
     <string name="settings_theme_at_night">Tema de noche</string>
     <string name="settings_theme_hue">Tono</string>
     <string name="settings_theme_hue_default">Predeterminado</string>
+    <string name="settings_theme_hue_reset_description">Restablecer el tono predeterminado</string>
     <string name="settings_smaller_text">Texto más pequeño</string>
     <string name="settings_larger_text">Texto más grande</string>
     <string name="settings_percent">%1$d%%</string>

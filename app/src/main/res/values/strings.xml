@@ -539,6 +539,7 @@
     <string name="settings_theme_hue">Hue</string>
     <!-- Settings > Theme: button that puts the Hue slider back to the theme's own color (adjective used alone: the default hue). -->
     <string name="settings_theme_hue_default">Default</string>
+    <string name="settings_theme_hue_reset_description">Reset hue to default</string>
 
     <!-- SettingsScreen: content description of the small-A button that shrinks the text (adjective phrase, read aloud by TalkBack). -->
     <string name="settings_smaller_text">Smaller text</string>

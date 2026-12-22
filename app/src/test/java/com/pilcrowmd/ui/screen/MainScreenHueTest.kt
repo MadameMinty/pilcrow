@@ -193,7 +193,7 @@ class MainScreenHueTest {
         compose.onNode(slider).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "$HUE°"))
         assertTrue("the screen's accent did not turn", sliderPixelsOf(turned) >= THUMB_PIXELS)
 
-        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Hue, Default")))
+        compose.onNode(hasContentDescription("Reset hue to default"))
             .performScrollTo()
             .performClick()
         awaitTrue("Default never stored 0") { runBlocking { storage.accentHue.first() } == 0 }
