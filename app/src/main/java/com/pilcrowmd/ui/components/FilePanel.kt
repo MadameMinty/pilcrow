@@ -87,13 +87,17 @@ fun FilePanel(
             // spec), so a TalkBack heading jump lands just above the list; inside a folder the path is
             // the next heading.
             PanelTitle(title, Modifier.weight(1f))
-            IconButton(onClick = actions.onOpenSettings) {
-                Icon(
-                    imageVector = Icons.Outlined.Settings,
-                    contentDescription = stringResource(R.string.welcome_settings_description),
-                    tint = c.secondaryText,
-                    modifier = Modifier.size(22.dp),
-                )
+            val settingsLabel = stringResource(R.string.welcome_settings_description)
+            // Hedera: glyph-only buttons show their word on a long press.
+            Tooltip(settingsLabel) {
+                IconButton(onClick = actions.onOpenSettings) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = settingsLabel,
+                        tint = c.secondaryText,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
         }
 
