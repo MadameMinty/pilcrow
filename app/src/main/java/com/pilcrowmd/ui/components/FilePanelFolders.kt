@@ -23,7 +23,7 @@ import com.pilcrowmd.viewmodel.FolderRowUi
 /**
  * S8-A143 T7: the My folders tab's list, in the order the folders were added. Each row reads
  * "<storage> · <N> files"; the count shows once it is known and the row never waits for it. A tap
- * opens the folder. Long-press (S8-A154: no ⋮ any more; a swipe left removes, with Undo) offers
+ * opens the folder. Long-press (S8-A154: no ⋮ any more) offers
  * Remove from My folders, which asks in the shared sheet
  * that says the folder and its files stay. A folder that lost its grant (the lost-folder row of the
  * Files screen) is dimmed and reads "Can't open this folder"; a tap opens its menu, which offers
@@ -38,13 +38,9 @@ internal fun FoldersList(
 ) {
     var removing by remember { mutableStateOf<FolderRowUi?>(null) }
     val c = mdColors()
-    // S8-A154: a swipe left removes the folder from My folders, with Undo, as on Recent. The folder's
-    // permission is let go only when the snackbar ends without Undo, so Undo needs no new grant.
-    SwipeRemoveList(
+    PanelList(
         rows = state.folderRows,
         key = { it.treeUri },
-        removedText = R.string.file_panel_removed_folder,
-        onRemove = actions.onRemoveFolder,
         state = state,
         actions = actions,
         modifier = modifier,
@@ -66,8 +62,8 @@ internal fun FoldersList(
                 },
                 PanelMenuAction(stringResource(R.string.file_panel_remove_folder)) { removing = row },
             ),
-            // S8-A154: no ⋮; Remove is the swipe, and the menu stays on long-press (a lost folder's tap
-            // opens it too) and in TalkBack's actions.
+            // S8-A154: no ⋮; the menu is on long-press (a lost folder's tap opens it too) and in
+            // TalkBack's actions.
             moreButton = false,
             modifier = Modifier.background(c.primaryBackground),
         )

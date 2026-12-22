@@ -220,7 +220,6 @@ class TranslationsTest {
             "files_no_notes",
             "files_message_already_listed",
             "files_message_not_a_folder",
-            "file_panel_removed_folder",
             "file_panel_remove_folder",
             "file_panel_remove_folder_title",
             "file_panel_empty_folders",

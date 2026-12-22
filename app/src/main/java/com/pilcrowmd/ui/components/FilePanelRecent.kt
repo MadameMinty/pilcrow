@@ -37,16 +37,15 @@ import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.PanelRecentRow
 
 /**
- * S8-A142 T4: the Recent tab's list, newest first. Long-press offers Remove from Recent, which asks
- * first, in a sheet that says the file stays on the device. A row that lost its grant is dimmed and
+ * S8-A142 T4: the Recent tab's list, newest first. Long-press offers Remove from Recent, which hides the
+ * row at once, with Undo in a snackbar; the removal is written only when the snackbar goes without Undo
+ * (or the list leaves the screen), so Undo needs nothing stored back. A row that lost its grant is dimmed and
  * says "needs reopening", as on Welcome; it cannot be opened or starred, only removed (a tap opens its
  * menu). T5: a row whose file the provider says is gone reads "Can't find this file" (a different
- * cause from the lost grant, so a different text), and a tap on it offers Remove.
+ * cause from the lost grant, so a different text), and a tap on it offers Remove, in a sheet that says
+ * the file stays on the device.
  *
- * S8-A152: the star at the row's end adds or removes the file from Favorites in one tap. A swipe left
- * removes the row at once, with Undo in a snackbar; the removal is written only when the snackbar
- * goes without Undo (or the list leaves the screen), so Undo needs nothing stored back. The first
- * time ever the list has a row, the top row nudges left and back and a tip says the swipe exists.
+ * S8-A152: the star at the row's end adds or removes the file from Favorites in one tap.
  * [clearance] keeps the last row and the Browse all files line clear of the tab's buttons.
  */
 @Composable
@@ -57,11 +56,15 @@ internal fun RecentList(
     modifier: Modifier = Modifier,
 ) {
     var removing by remember { mutableStateOf<PanelRecentRow?>(null) }
-    SwipeRemoveList(
-        rows = state.recentRows,
-        key = { it.uri },
+    val removal = rememberRowRemoval(
+        rows = state.recentRows.map { it.uri },
         removedText = R.string.file_panel_removed_recent,
         onRemove = actions.onRemoveRecent,
+    )
+    PanelList(
+        rows = state.recentRows,
+        key = { it.uri },
+        removal = removal,
         state = state,
         actions = actions,
         modifier = modifier,
@@ -70,7 +73,7 @@ internal fun RecentList(
         // restore runs, as the rows are.
         footer = if (state.isLoading) null else ({ BrowseAllFiles(actions.onOpenAnyFile, TextAlign.Start) }),
     ) { row ->
-        RecentRow(row, state, actions, onAskRemove = { removing = row })
+        RecentRow(row, state, actions, onRemove = { removal.remove(row.uri) }, onAskRemove = { removing = row })
     }
     removing?.let { row ->
         RemoveSheet(
@@ -86,7 +89,13 @@ internal fun RecentList(
 }
 
 @Composable
-private fun RecentRow(row: PanelRecentRow, state: FilePanelState, actions: FilePanelActions, onAskRemove: () -> Unit) {
+private fun RecentRow(
+    row: PanelRecentRow,
+    state: FilePanelState,
+    actions: FilePanelActions,
+    onRemove: () -> Unit,
+    onAskRemove: () -> Unit,
+) {
     val c = mdColors()
     val starred = row.uri in state.favoriteUris
     PanelRow(
@@ -105,7 +114,7 @@ private fun RecentRow(row: PanelRecentRow, state: FilePanelState, actions: FileP
             else -> null
         },
         dimmed = !row.available || row.missing,
-        menu = listOf(PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onAskRemove)),
+        menu = listOf(PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onRemove)),
         // A row that lost its grant, or whose file is gone, cannot be starred: Favorites relies on the
         // grant (FavoritesStore) and a missing file has nothing to star. Already starred, it can be un-starred.
         star = if (starred || (row.available && !row.missing)) {

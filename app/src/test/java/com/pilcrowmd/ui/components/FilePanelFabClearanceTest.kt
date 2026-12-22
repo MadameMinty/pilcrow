@@ -58,11 +58,11 @@ class FilePanelFabClearanceTest {
         labels.minOf { composeRule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top }
 
     private fun scrollToEnd(lastIndex: Int) {
-        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(lastIndex)
+        composeRule.onNode(hasScrollToIndexAction() and hasVerticalScroll()).performScrollToIndex(lastIndex)
         composeRule.waitForIdle()
     }
 
-    /** S8-A154: a My folders row has no ⋮ (a swipe removes it); the last row itself ends above the buttons. */
+    /** S8-A154: a My folders row has no ⋮; the last row itself ends above the buttons. */
     private fun assertLastRowClearOfButtons(case: String, labels: List<String>) {
         scrollToEnd(count - 1)
         val row = composeRule.onNodeWithText(lastName).fetchSemanticsNode().boundsInRoot

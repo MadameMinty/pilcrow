@@ -24,19 +24,22 @@ import com.pilcrowmd.viewmodel.PanelFavoriteRow
  * a file icon, "<folder> · opened <time>" (when the file is in Recent; otherwise "<folder> · edited
  * <time>" as before), and the filled star at the end, which removes it from Favorites in one tap. A
  * missing file reads "Can't find this file" and a tap offers Remove, in the shared sheet that says the
- * file stays; a lost grant reads "needs reopening", as on Recent. S8-A154: a swipe left removes it,
+ * file stays; a lost grant reads "needs reopening", as on Recent. Long-press removes it,
  * with Undo, as on Recent.
  */
 @Composable
 internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, modifier: Modifier = Modifier) {
     var removing by remember { mutableStateOf<PanelFavoriteRow?>(null) }
     val c = mdColors()
-    // S8-A154: a swipe left removes the row from Favorites, with Undo, as on Recent; the file stays.
-    SwipeRemoveList(
-        rows = state.favoriteRows,
-        key = { it.uri },
+    val removal = rememberRowRemoval(
+        rows = state.favoriteRows.map { it.uri },
         removedText = R.string.file_panel_removed_favorite,
         onRemove = actions.onRemoveFavorite,
+    )
+    PanelList(
+        rows = state.favoriteRows,
+        key = { it.uri },
+        removal = removal,
         state = state,
         actions = actions,
         // No buttons on Favorites: nothing to keep the last row or the snackbar clear of.
@@ -60,9 +63,10 @@ internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, mod
                 else -> null
             },
             dimmed = !row.available || row.missing,
-            // S8-A154: Remove from Favorites on long-press and in TalkBack's actions, as the swipe's
-            // counterpart (the star has the ⋮'s place, so no ⋮).
-            menu = listOf(PanelMenuAction(stringResource(R.string.file_panel_remove_favorite)) { removing = row }),
+            // On long-press and in TalkBack's actions; the star has the ⋮'s place, so no ⋮.
+            menu = listOf(
+                PanelMenuAction(stringResource(R.string.file_panel_remove_favorite)) { removal.remove(row.uri) },
+            ),
             star = PanelStar(starred = true) { actions.onRemoveFavorite(row.uri) },
             modifier = Modifier.background(c.primaryBackground),
         )

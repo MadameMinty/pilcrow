@@ -34,8 +34,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * S8-A156 (design C): a real shot of the filled list, one row swiped to its red Remove, tilted away like
- * a film's opening crawl: turned back about its bottom edge, its far end fading out. The dark shot on a
+ * S8-A156 (design C): a real shot of the filled list, tilted away like a film's opening
+ * crawl: turned back about its bottom edge, its far end fading out. The dark shot on a
  * dark page, the light one on a light page. It fills at most [PICTURE_WIDTH] of the pane and never more
  * than its slot's height once tilted; when that leaves it under [PICTURE_MIN_HEIGHT] (short window, landscape,
  * large font scale) it is left out. Decoration: no description, never focused.
@@ -94,7 +94,7 @@ internal fun layoutHeightFor(drawn: Dp): Dp {
     return if (denominator > 0f) drawn / denominator else Dp.Infinity
 }
 
-/** The tab's list shot: real S24+ crops of the filled list, one row swiped to its red Remove. */
+/** The tab's list shot: the filled list, drawn from the real rows. */
 @DrawableRes
 private fun FilePanelTab.picture(dark: Boolean): Int = when (this) {
     // Hedera: the Annotations tab draws its own empty state (AnnotationsTab).

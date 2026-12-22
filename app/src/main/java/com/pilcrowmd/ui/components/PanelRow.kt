@@ -60,7 +60,7 @@ import com.pilcrowmd.ui.theme.mdColors
  * actions list on the row itself, not only behind the ⋮. S8-A152: [star], when given, is a one-tap
  * favourite toggle at the row's end (outline: add, filled accent: remove) and takes the ⋮'s place; the
  * row's other [menu] items stay on long-press and in TalkBack's actions. S8-A154: without [moreButton]
- * (a My folders row, removed by a swipe) there is no ⋮ either; the menu stays the same way.
+ * (a My folders row) there is no ⋮ either; the menu stays the same way.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Suppress("LongParameterList") // the spec's row parts, each a plain value; a holder would only rename them

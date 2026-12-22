@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import com.pilcrowmd.viewmodel.PanelFavoriteRow
@@ -98,24 +97,20 @@ class FilePanelFavoritesTest {
             .assertDoesNotExist()
     }
 
-    @Test
-    fun longPressOnARowOffersRemoveFromFavorites() {
-        // S8-A154: the swipe's counterpart, also TalkBack's action; it asks first, as on Recent.
-        show(listOf(row()))
+    /** Long-press > Remove from Favorites, with the clock driven by hand. */
+    private fun removeByMenu() {
         composeRule.onNodeWithText("trip.md").performTouchInput { longClick() }
+        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
         composeRule.onNodeWithText("Remove from Favorites").performClick()
-        composeRule.onNodeWithText("Remove trip.md from Favorites?").assertExists()
-        assertEquals(emptyList<String>(), calls)
+        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
     }
 
-    // S8-A154: the swipe, as on Recent. The clock is driven by hand so the test decides when the
-    // snackbar's time has passed; each assertion reads state the swipe actually publishes.
+    // The clock is driven by hand so the test decides when the snackbar's time has passed.
     @Test
-    fun swipingAFavoriteLeftHidesItWithUndoAndRemovesItOnlyWhenTheSnackbarEnds() {
+    fun removeHidesTheFavoriteWithUndoAndRemovesItOnlyWhenTheSnackbarEnds() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu()
         composeRule.onNodeWithText("trip.md").assertDoesNotExist()
         composeRule.onNodeWithText("Removed from Favorites").assertExists()
         assertEquals(emptyList<String>(), calls)
@@ -127,8 +122,7 @@ class FilePanelFavoritesTest {
     fun undoBringsTheFavoriteBackAndNeverRemovesIt() {
         composeRule.mainClock.autoAdvance = false
         show(listOf(row()))
-        composeRule.onNodeWithText("trip.md").performTouchInput { swipeLeft() }
-        composeRule.mainClock.advanceTimeBy(SETTLE_MS)
+        removeByMenu()
         composeRule.onNodeWithText("Undo").performClick()
         composeRule.mainClock.advanceTimeBy(SNACKBAR_MS)
         composeRule.onNodeWithText("trip.md").assertExists()
@@ -166,7 +160,7 @@ class FilePanelFavoritesTest {
     fun theEmptyTabTeachesTheStarAndHasNoButtons() {
         show(emptyList())
         composeRule.onNodeWithText("Star a file to keep it here.").assertExists()
-        composeRule.onNodeWithText("Swipe left or tap the star to remove.").assertExists()
+        composeRule.onNodeWithText("Tap the star or long-press to remove.").assertExists()
         // S8-A157: Recent's buttons and its Browse all files line are only measured or laid out here
         // for their room; TalkBack (which reads the merged tree) must find none of them.
         listOf("Open file", "New file", "Can't see your file? Browse all files").forEach {
@@ -177,7 +171,7 @@ class FilePanelFavoritesTest {
     private companion object {
         const val HOUR = 3_600_000L
 
-        /** Long enough for a swipe's slide to end. */
+        /** Long enough for the menu to open or close. */
         const val SETTLE_MS = 1_000L
 
         /** Longer than a short snackbar (4 s). */
