@@ -64,7 +64,7 @@ PilcrowMD 1.1.7 makes room for a tablet screen:
 - **Mermaid diagrams**, drawn on the phone, offline.
 - **Tappable links**, including addresses written out in the text (`https://…`, `www.…`, e-mail, `tel:`, `geo:`, `obsidian://` and more).
 - **Tick task boxes** with a tap, in Read and Hybrid.
-- **Favorites and Recent.** Star a file from the reader or any row; swipe a recent file away, with Undo.
+- **Favorites and Recent.** Star a file from the reader or any row; swipe left or right between the lists.
 - **Vaults.** Add a folder of notes and browse it; links between notes open the other note, Back returns.
 - **Search** with highlighted matches, and a **Contents** panel built from the headings.
 - **Reading comfort.** Four reading fonts and three code fonts, or your own font file; separate text sizes for reading and editing; first-line indents as in a book; full-screen reading.
