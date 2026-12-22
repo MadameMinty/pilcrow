@@ -117,6 +117,7 @@ import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.ui.theme.rotateHueOklch
 import com.pilcrowmd.ui.theme.screenBase
 import com.pilcrowmd.ui.theme.withAccentHue
 import kotlin.math.roundToInt
@@ -784,9 +785,14 @@ private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) 
 @Composable
 private fun HueRow(hue: Int, onChange: (Int) -> Unit, onSelected: (Int) -> Unit) {
     val c = mdColors()
-    val base = c.screenBase() ?: c
-    val track = remember(base) {
-        Brush.horizontalGradient((0..HUE_TURN step HUE_TRACK_STEP).map { base.withAccentHue(it).accent })
+    // A scheme that is no screen theme's turn cannot be turned again: its accent alone turns instead.
+    val base = c.screenBase()
+    val track = remember(base ?: c) {
+        Brush.horizontalGradient(
+            (0..HUE_TURN step HUE_TRACK_STEP).map { stop ->
+                base?.withAccentHue(stop)?.accent ?: c.accent.rotateHueOklch(stop - c.accentHue)
+            },
+        )
     }
     // The last value moved to, stored when the slider is let go; a recomposition may not have run in between.
     var moved by remember { mutableStateOf<Int?>(null) }

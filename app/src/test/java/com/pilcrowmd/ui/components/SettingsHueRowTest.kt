@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -27,6 +28,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
+import com.pilcrowmd.ui.theme.PilcrowColorScheme
+import com.pilcrowmd.ui.theme.withAccentHue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -49,11 +52,11 @@ class SettingsHueRowTest {
     private val moved = mutableListOf<Int>()
     private val stored = mutableListOf<Int>()
 
-    private fun show(initial: Int?) {
+    private fun show(initial: Int?, scheme: PilcrowColorScheme = DarkColorScheme) {
         hue.value = initial
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(DarkColorScheme.primaryBackground)) {
-                CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                CompositionLocalProvider(LocalMDColors provides scheme) {
                     SettingsScreen(
                         appVersion = "1.0.0",
                         accentHue = hue.value,
@@ -125,5 +128,11 @@ class SettingsHueRowTest {
             .performScrollTo()
             .assertWidthIsAtLeast(48.dp)
             .assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `a turned scheme no theme matches still draws its track`() {
+        show(120, DarkColorScheme.withAccentHue(120).copy(primaryText = Color.Red))
+        composeRule.onNode(slider).performScrollTo().assertExists()
     }
 }
