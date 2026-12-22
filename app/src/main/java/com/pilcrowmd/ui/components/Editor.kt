@@ -33,9 +33,11 @@ import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.ui.theme.screenBase
 import com.pilcrowmd.viewmodel.DocumentId
 import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.event.SelectionChangeEvent
@@ -443,6 +445,11 @@ internal fun setupTextMateHighlighting(
         val textMateColorScheme = io.github.rosemoe.sora.langs.textmate.TextMateColorScheme.create(themeRegistry)
         applyEditorTokenColors(textMateColorScheme, colorScheme)
         editor.colorScheme = textMateColorScheme
+        // Light's cursor is its accent (md-light.json's editorCursor), set from the token so it follows the
+        // hue; Dark's and AMOLED's are blue and stay. A theme key: set after attaching, which applies the theme.
+        if (colorScheme.screenBase() === LightColorScheme) {
+            textMateColorScheme.setColor(EditorColorScheme.SELECTION_INSERT, colorScheme.accent.toArgb())
+        }
         editor.dividerWidth = context.resources.displayMetrics.density // ~1dp gutter divider
         editor.setEditorLanguage(
             if (plainText) {
