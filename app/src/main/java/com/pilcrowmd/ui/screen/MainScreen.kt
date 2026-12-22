@@ -1982,6 +1982,12 @@ fun MainScreen(
                                                     formattingBarEnabled = formattingBarEnabled.value,
                                                     onFontScaleChange = { viewModel.setPreviewFontScale(it) },
                                                     indentFirstLine = indentFirstLine.value,
+                                                    // S8-A159: the reader's column, so Read and Hybrid wrap alike.
+                                                    maxTextWidthDp = readerTextWidthDpFor(
+                                                        filePanelEnabled,
+                                                        configuration.smallestScreenWidthDp,
+                                                        readingWidth.value,
+                                                    ),
                                                     openFile = openFileLine(
                                                         currentDocument.value?.displayName.orEmpty(),
                                                         currentDocument.value?.uri,

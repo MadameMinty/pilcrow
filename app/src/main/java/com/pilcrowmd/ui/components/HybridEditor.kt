@@ -80,6 +80,8 @@ fun HybridEditor(
     onFontScaleChange: (Float) -> Unit = {},
     // F51: a paragraph's first line indented, as in Read mode.
     indentFirstLine: Boolean = false,
+    // S8-A159: the reader's text column on a tablet, in dp; null for the full width.
+    maxTextWidthDp: Int? = null,
 ) {
     val context = LocalContext.current
     val c = mdColors()
@@ -133,6 +135,8 @@ fun HybridEditor(
                 // scroller for the caret the way every form does.
                 val shownScale = fontScale
                 HybridScroller(ctx, editor).apply {
+                    pageMarginPx = (PAGE_MARGIN_DP * ctx.resources.displayMetrics.density).toInt()
+                    textWidthPx = maxTextWidthDp?.let { (it * ctx.resources.displayMetrics.density).roundToInt() }
                     this.fontScale = shownScale
                     this.onFontScaleChange = { currentOnFontScaleChange(it) }
                     setBackgroundColor(c.primaryBackground.toArgb())
@@ -146,7 +150,10 @@ fun HybridEditor(
             update = {
                 editor.look = look
                 editor.setBodySize(PilcrowTypography.PROSE_BODY_FONT_SIZE_SP * fontScale)
-                (it as? HybridScroller)?.showScale(fontScale)
+                (it as? HybridScroller)?.apply {
+                    showScale(fontScale)
+                    textWidthPx = maxTextWidthDp?.let { dp -> (dp * resources.displayMetrics.density).roundToInt() }
+                }
                 if (!editor.holdsFileText(content)) {
                     history?.show(documentId, content)
                     editor.setFileText(content)
