@@ -11,12 +11,14 @@ import androidx.activity.ComponentDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
@@ -63,6 +65,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
 import java.io.IOException
@@ -487,6 +490,55 @@ class MainScreenFilesReturnTest {
         compose.onNodeWithContentDescription("Close file").performClick()
         awaitNoteClosed(vm)
         assertVaultsShown(false)
+    }
+
+    /** F60, Hedera: inside a vault in the panel, its loupe opens the vault search; closing it returns. */
+    private fun searchFromThePanel() {
+        openNotesInThePanel()
+        compose.onNodeWithContentDescription("Search files").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Search Notes").assertExists()
+    }
+
+    @Test
+    fun filePanelSearchInsideAVaultOpensAndClosesBackToThePanel() {
+        val vm = viewModel()
+        showMainScreen(vm, filePanel = true)
+        searchFromThePanel()
+
+        compose.onNodeWithContentDescription("Close search").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Search Notes").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Up a level").assertExists() // the panel, inside Notes
+        assertVaultsShown(false)
+    }
+
+    @Test
+    fun filePanelSearchOpensTheNotePicked() {
+        val vm = viewModel()
+        showMainScreen(vm, filePanel = true)
+        searchFromThePanel()
+
+        compose.onNode(hasSetTextAction()).performTextInput("other")
+        pickInList("other.md")
+        awaitNoteOpen(vm, other)
+    }
+
+    /** Two panes: the search shows beside the panel, which stays. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun filePanelSearchShowsBesideThePanelOnATablet() {
+        val vm = viewModel()
+        showMainScreen(vm, filePanel = true)
+        vm.loadFile(note)
+        awaitNoteOpen(vm)
+        searchFromThePanel()
+        compose.onNodeWithText("Recent").assertExists() // the panel's bottom bar
+
+        compose.onNode(hasSetTextAction()).performTextInput("other")
+        pickInList("other.md")
+        awaitNoteOpen(vm, other)
+        compose.onNodeWithText("Search Notes").assertDoesNotExist()
     }
 
     private companion object {

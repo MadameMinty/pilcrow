@@ -131,6 +131,7 @@ import com.pilcrowmd.ui.components.ReadingPaneEmpty
 import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
 import com.pilcrowmd.ui.components.Tooltip
+import com.pilcrowmd.ui.components.VaultSearchButton
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.hintToShow
 import com.pilcrowmd.ui.components.openEmailUs
@@ -422,6 +423,9 @@ fun MainScreen(
 
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
+    // F60: the Files screen opened by the panel's vault search. It may stand beside the panel, and closes
+    // with its search.
+    var filesForSearch by rememberSaveable { mutableStateOf(false) }
 
     // S8-A144 T11: the reader's Files button has the panel shown beside the document (tablet portrait).
     var panelShown by rememberPanelShown()
@@ -447,7 +451,14 @@ fun MainScreen(
     ) == PanelLayout.TWO_PANE
     val panelBesideNow = rememberUpdatedState(panelBeside)
     androidx.compose.runtime.LaunchedEffect(panelBeside, showFiles) {
-        if (panelBeside && showFiles) showFiles = false
+        if (panelBeside && showFiles && !filesForSearch) showFiles = false
+        if (!showFiles) filesForSearch = false
+    }
+    // The Files screen shows where the panel is not beside, or for the panel's vault search.
+    val filesFit = !panelBeside || filesForSearch
+    val vaultSearchOpen = notesFoldersViewModel?.search?.collectAsStateWithLifecycle()?.value != null
+    androidx.compose.runtime.LaunchedEffect(filesForSearch, vaultSearchOpen) {
+        if (filesForSearch && !vaultSearchOpen) showFiles = false
     }
     // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { if (!panelBesideNow.value) showFiles = true }
@@ -1453,6 +1464,17 @@ fun MainScreen(
                                 )
                             }
                         },
+                        // F60: inside a vault, its search, on the Vaults screen.
+                        topBarAction = { tab ->
+                            val searchable = openFolder != null && folderListing?.listing is ListingUi.Loaded
+                            if (tab == FilePanelTab.MY_FOLDERS && searchable && notesFoldersViewModel != null) {
+                                VaultSearchButton {
+                                    notesFoldersViewModel.openSearch()
+                                    filesForSearch = true
+                                    showFiles = true
+                                }
+                            }
+                        },
                         // The Vaults hint, over the Vaults tab.
                         onTabIcon = { tab ->
                             if (tab == FilePanelTab.MY_FOLDERS && shownHint == Hint.VAULTS) {
@@ -1700,7 +1722,7 @@ fun MainScreen(
                                     showSettings = true
                                 },
                             )
-                        } else if (showFiles && !panelBeside && notesFoldersViewModel != null) {
+                        } else if (showFiles && filesFit && notesFoldersViewModel != null) {
                             FilesRoute(
                                 viewModel = notesFoldersViewModel,
                                 openDocumentUri = currentDocument.value?.uri,
