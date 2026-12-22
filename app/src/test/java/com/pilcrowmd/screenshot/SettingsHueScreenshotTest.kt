@@ -28,14 +28,15 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Settings > Theme > Hue at 180 degrees, in Dark and Light: the Hue row (rainbow track of the theme's
- * accent, thumb in the turned accent, Default shown) and every accent on the screen turned with it.
+ * Settings > Theme > Hue in Dark and Light. At 0, as most users see it: the theme's own green thumb and
+ * no Default. At 180: the thumb in the turned accent, Default shown, and every accent on the screen
+ * turned with it. Both show the rainbow track of the theme's accent.
  * PIXEL goldens: look at the PNGs after a re-record (see [SettingsScreenshotTest]).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w411dp-h891dp-night-xhdpi")
-class SettingsHueScreenshotTest(private val themeMode: ThemeMode) {
+class SettingsHueScreenshotTest(private val themeMode: ThemeMode, private val hue: Int) {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -46,19 +47,19 @@ class SettingsHueScreenshotTest(private val themeMode: ThemeMode) {
     )
 
     @Test
-    fun settingsHue180() {
+    fun settingsHue() {
         val base = if (themeMode == ThemeMode.LIGHT) LightColorScheme else DarkColorScheme
-        val scheme = base.withAccentHue(HUE)
+        val scheme = base.withAccentHue(hue)
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(scheme.primaryBackground)) {
                 CompositionLocalProvider(LocalMDColors provides scheme) {
-                    SettingsScreen(themeMode = themeMode, appVersion = "1.0.0", accentHue = HUE)
+                    SettingsScreen(themeMode = themeMode, appVersion = "1.0.0", accentHue = hue)
                 }
             }
         }
         drainMainLooper()
         composeRule.onRoot().captureRoboImage(
-            filePath = "src/test/screenshots/settings_hue_180_${themeMode.name.lowercase()}.png",
+            filePath = "src/test/screenshots/settings_hue_${hue}_${themeMode.name.lowercase()}.png",
             roborazziOptions = roborazziOptions,
         )
     }
@@ -74,11 +75,12 @@ class SettingsHueScreenshotTest(private val themeMode: ThemeMode) {
     }
 
     companion object {
-        private const val HUE = 180
         private const val MAX_DRAIN_PASSES = 50
 
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun themes(): List<ThemeMode> = listOf(ThemeMode.DARK, ThemeMode.LIGHT)
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
+        fun cases(): List<Array<Any>> = listOf(ThemeMode.DARK, ThemeMode.LIGHT).flatMap { theme ->
+            listOf(0, 180).map { hue -> arrayOf(theme, hue) }
+        }
     }
 }
