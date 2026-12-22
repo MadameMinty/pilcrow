@@ -9,7 +9,7 @@ import kotlin.math.abs
 const val HUE_TURN = 360
 
 // Contrast each turned accent keeps on its scheme's surfaces, or the base's own contrast if lower.
-private const val DARK_FLOOR = 4.5 // WCAG AA text: the accent labels buttons
+private const val DARK_FLOOR = Double.POSITIVE_INFINITY // Dark keeps its base's own contrast: 6.28:1 on the page
 private const val AMOLED_FLOOR = 7.0 // AAA, as AmoledContrastTest holds the base to
 private const val LIGHT_FLOOR = 3.0 // WCAG UI parts; Light's own accent is 3.10:1
 

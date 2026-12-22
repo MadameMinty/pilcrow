@@ -111,14 +111,18 @@ class AccentHueTest {
     }
 
     @Test
-    fun `Dark's turned accent keeps at least 5_5 to 1 and its text 4_5 to 1 at every degree`() {
+    fun `Dark's turned accent family keeps its own contrast at every degree`() {
+        val d = DarkColorScheme
+        val surfaces = listOf(d.primaryBackground, d.secondarySurface, d.codeBlockBg)
         val failures = (1 until HUE_TURN).flatMap { offset ->
             val s = DarkColorScheme.withAccentHue(offset)
-            listOfNotNull(
-                failure("+$offset accent on page", s.accent, s.primaryBackground, 5.5),
-                failure("+$offset accent on card", s.accent, s.secondarySurface, 4.5),
-                failure("+$offset footnoteMarker on page", s.footnoteMarker, s.primaryBackground, 4.5),
-                failure("+$offset onAccent on accent", s.onAccent, s.accent, 4.5),
+            surfaces.flatMap { bg ->
+                listOfNotNull(
+                    failure("+$offset accent", s.accent, bg, wcagContrast(d.accent, bg) - ROUNDING),
+                    failure("+$offset marker", s.footnoteMarker, bg, wcagContrast(d.footnoteMarker, bg) - ROUNDING),
+                )
+            } + listOfNotNull(
+                failure("+$offset onAccent", s.onAccent, s.accent, wcagContrast(d.onAccent, d.accent) - ROUNDING),
             )
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
@@ -174,6 +178,10 @@ class AccentHueTest {
         assertEquals(HederaMaterialColors.primary.rotateHueOklch(180), turned.primary)
         // A neutral the rule left alone stays as it is.
         assertEquals(HederaMaterialColors.onSurface, turned.onSurface)
+    }
+
+    private companion object {
+        const val ROUNDING = 0.01 // 8-bit channels
     }
 
     private fun failure(name: String, fg: Color, bg: Color, floor: Double): String? {
