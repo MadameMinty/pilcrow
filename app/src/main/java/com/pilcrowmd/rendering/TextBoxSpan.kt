@@ -6,6 +6,7 @@ package com.pilcrowmd.rendering
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.Spannable
@@ -17,15 +18,17 @@ import android.text.style.LeadingMarginSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.UpdateAppearance
 import java.util.TreeMap
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Marks a run of text to stand on a box of [backgroundColor], for `==marked==` and search hits (S8-A103).
  * The box itself is drawn by [TextBoxPainterSpan]. The stock `BackgroundColorSpan` fills the whole line
- * box, and the reader's lines carry extra leading, so colour showed under the text.
+ * box, and the reader's lines carry extra leading, so colour showed under the text. [cornerRadius] rounds
+ * the box's corners on each line, in pixels.
  */
-internal class TextBoxSpan(val backgroundColor: Int) :
+internal class TextBoxSpan(val backgroundColor: Int, val cornerRadius: Float = 0f) :
     CharacterStyle(),
     UpdateAppearance {
 
@@ -62,6 +65,8 @@ internal class TextBoxPainterSpan : LeadingMarginSpan {
     // Made on the first draw: a long code block full of hits has a painter on every line, few on screen.
     private val fill by lazy(LazyThreadSafetyMode.NONE) { Paint() }
     private val path by lazy(LazyThreadSafetyMode.NONE) { Path() }
+    private val run by lazy(LazyThreadSafetyMode.NONE) { Path() }
+    private val bounds by lazy(LazyThreadSafetyMode.NONE) { RectF() }
     private val work by lazy(LazyThreadSafetyMode.NONE) { TextPaint() }
     private val metrics by lazy(LazyThreadSafetyMode.NONE) { Paint.FontMetrics() }
 
@@ -104,10 +109,32 @@ internal class TextBoxPainterSpan : LeadingMarginSpan {
             val saved = canvas.save()
             canvas.clipRect(lineLeft, top.toFloat(), lineRight, bottom.toFloat())
             canvas.clipPath(path)
-            canvas.drawRect(lineLeft, baseline + mark.ascent, lineRight, baseline + mark.descent, fill)
+            val boxTop = baseline + mark.ascent
+            val boxBottom = baseline + mark.descent
+            if (mark.cornerRadius > 0f) {
+                // Rounded at the run's own ends on this line. The path also holds slivers of the
+                // neighbouring lines, so it is cut to this line before it is measured.
+                run.reset()
+                run.addRect(lineLeft, top.toFloat(), lineRight, bottom.toFloat(), Path.Direction.CW)
+                run.op(path, Path.Op.INTERSECT)
+                run.computeBounds(bounds, true)
+                val radius = mark.cornerRadius
+                fill.isAntiAlias = true
+                // The rows a square box fills, whole: anti-aliasing softens only the corners, and no faint
+                // row shows past a mark or a search hit drawn over the box.
+                val rowTop = wholeRow(boxTop)
+                val rowBottom = wholeRow(boxBottom)
+                canvas.drawRoundRect(bounds.left, rowTop, bounds.right, rowBottom, radius, radius, fill)
+            } else {
+                fill.isAntiAlias = false
+                canvas.drawRect(lineLeft, boxTop, lineRight, boxBottom, fill)
+            }
             canvas.restoreToCount(saved)
         }
     }
+
+    // Where a square box's unsmoothed edge falls: a row is filled when its centre is inside.
+    private fun wholeRow(y: Float): Float = floor(y + HALF_PIXEL)
 
     /**
      * Gives [mark] the band of the tallest font in its run: a heading or inline code inside it is not
@@ -138,6 +165,8 @@ internal class TextBoxPainterSpan : LeadingMarginSpan {
     }
 
     companion object {
+        private const val HALF_PIXEL = 0.5f
+
         /**
          * Sets the painters [text]'s marks need, after every span it has now, in place of any it had.
          * Call it again after adding an opaque leading margin to a text that may hold marks.
