@@ -29,7 +29,7 @@ internal val PANEL_PANE_WIDTH = 360.dp
 /**
  * S8-A144 T11: the narrowest the document may get beside the shown panel: what the widest reader toolbar
  * with the Files button needs, the editor's: 16 padding + 42 Files + 48 mode + 7 x 42 actions = 400 dp
- * (the reader's with the star is 358). Below it the Files button is not offered.
+ * (the reader's with the star is 358, 400 with Hedera's Annotations). Below it the Files button is not offered.
  */
 internal val MIN_DOCUMENT_PANE_WIDTH = 400.dp
 

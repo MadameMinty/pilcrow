@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  * enough for the widest reader toolbar with the panel button: every action keeps its full 42 dp width and
  * Close file ends inside the bar. The bar is laid out at exactly that width in a wider window, so only the
  * constant decides. Editor: Read, Files, Save, Undo, Redo, Search, Contents, More, Close. Reader: Edit,
- * Files, Favorite, Search, Contents, Export, More, Close.
+ * Files, Favorite, Annotations (Hedera), Search, Contents, Export, More, Close.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1000dp-h1280dp-night-xxhdpi")
@@ -50,6 +50,9 @@ class ToolbarPanelFitTest {
                         onRedo = if (editing) ({}) else null,
                         starred = starred,
                         onTogglePanel = {},
+                        // Hedera: Read mode's Annotations button.
+                        onAnnotations = {},
+                        annotationsEnabled = true,
                     )
                 }
             }
@@ -76,8 +79,8 @@ class ToolbarPanelFitTest {
     fun theReaderBarWithTheStarAndTheFilesButtonFits() {
         show(ViewMode.READER, starred = false)
         assertEveryActionFits(
-            listOf("Edit", "Show files", "Favorite", "Search", "Contents", "Export as PDF", "More actions") +
-                "Close file",
+            listOf("Edit", "Show files", "Favorite", "Annotations", "Search", "Contents", "Export as PDF") +
+                listOf("More actions", "Close file"),
         )
     }
 }
