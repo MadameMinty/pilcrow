@@ -534,7 +534,7 @@ fun MarkdownPreview(
                     liveFontScale.value = fontScale
                 }
 
-                // (0) Rebuild the adapter if the font set, scale, wrap toggle, or theme changed since it
+                // (0) Rebuild the adapter if the font set, scale, wrap toggle, theme or hue changed since it
                 // was built (e.g. after file open, user toggled theme, or a pinch moved the live scale).
                 // Font size is baked into each holder at createHolder, so a scale change needs new holders
                 // — i.e. a fresh adapter. To do that WITHOUT a flicker during a live pinch: hand the
@@ -545,7 +545,8 @@ fun MarkdownPreview(
                 val configKey =
                     "${liveFontScale.value}|${fontSet.id}|${fontSet.monoRegular}|" +
                         "${fontSet.readingFile}|${fontSet.monoFile}|" +
-                        "${fontSet.codeFeatures}|$wrapCodeLines|$indentFirstLine|${c.primaryBackground}|$imageAccessKey"
+                        "${fontSet.codeFeatures}|$wrapCodeLines|$indentFirstLine|${c.primaryBackground}|${c.accent}|" +
+                        imageAccessKey
                 if (configKey != lastConfig.value) {
                     // Keep the user's place across the rebuild: the live anchor mid-reading (e.g. the
                     // commit at the end of a pinch lands where the live reflow left the viewport), or the

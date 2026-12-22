@@ -21,6 +21,7 @@ import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PrintCodeColorScheme
+import com.pilcrowmd.ui.theme.screenBase
 import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
 import io.noties.markwon.RenderProps
@@ -241,7 +242,7 @@ class MarkwonRenderer(
      * The instance whose code colors match [colorScheme], whose math is sized for [fontScale] and whose
      * code is drawn in [codeFont], with the font features [codeFeatures] — the reader's entry point. At 100%
      * with the default code font and ligatures it is the same instance as before M-121. A scheme that is
-     * not one of the three screen schemes gets Dark's, as it always has.
+     * not one of the three screen schemes, or a hue of one, gets Dark's, as it always has.
      */
     fun markwonFor(
         colorScheme: PilcrowColorScheme,
@@ -251,11 +252,8 @@ class MarkwonRenderer(
         // The user's own code font file, drawn instead of [codeFont].
         codeFontFile: String? = null,
     ): Markwon {
-        val scheme = when {
-            colorScheme === LightColorScheme -> LightColorScheme
-            colorScheme === AmoledColorScheme -> AmoledColorScheme
-            else -> DarkColorScheme
-        }
+        // A hue-turned scheme (Settings > Theme > Hue) takes its base's instance: Markwon draws no accent.
+        val scheme = colorScheme.screenBase() ?: DarkColorScheme
         val key = InstanceKey(scheme, fontScale, codeFont, codeFeatures, codeFontFile)
         return when {
             fontScale != 1f -> synchronized(scaledInstances) {
