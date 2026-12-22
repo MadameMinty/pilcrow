@@ -127,6 +127,21 @@ class MarkdownViewModelAccentHueTest {
     }
 
     @Test
+    fun `two hues chosen before the first is stored show only those two`() {
+        val vm = vm()
+        val seen = mutableListOf<Int>()
+        val watcher = CoroutineScope(Dispatchers.Main.immediate + Job())
+        vm.setAccentHue(100)
+        watcher.launch { vm.accentHue.collect { seen += it } }
+        vm.setAccentHue(0) // back to the old stored hue while 100's write may still be pending
+        awaitValue(0, "stored") { runBlocking { storage.accentHue.first() } }
+        repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
+        watcher.cancel()
+        assertEquals("never 100 again after 0", 0, seen.last())
+        assertEquals("no step back to 100", emptyList<Int>(), seen.dropWhile { it != 0 }.filter { it != 0 })
+    }
+
+    @Test
     fun `the PDF export gets the stored hue`() {
         val vm = vm()
         val note = Uri.parse("content://t/note.md")

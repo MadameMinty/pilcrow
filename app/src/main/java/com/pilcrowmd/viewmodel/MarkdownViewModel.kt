@@ -578,19 +578,12 @@ constructor(
     val nightTheme: StateFlow<ThemeMode> = storage.nightTheme
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
-    // Settings > Theme > Hue: degrees the accent family is turned, in every theme. While the slider moves,
-    // the held value shows at once; it is let go when storage catches up, so the old hue never flashes back.
-    private val storedAccentHue: StateFlow<Int> = storage.accentHue
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    // Settings > Theme > Hue: degrees the accent family is turned, in every theme. The hue last moved to
+    // shows over the stored one: this ViewModel is the store's only writer, so the store only catches up
+    // to it, and an older hue never flashes back while a write is pending.
     private val heldAccentHue = MutableStateFlow<Int?>(null)
-    val accentHue: StateFlow<Int> = combine(storedAccentHue, heldAccentHue) { stored, held -> held ?: stored }
+    val accentHue: StateFlow<Int> = combine(storage.accentHue, heldAccentHue) { stored, held -> held ?: stored }
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-
-    init {
-        viewModelScope.launch {
-            storedAccentHue.collect { stored -> heldAccentHue.compareAndSet(stored, null) }
-        }
-    }
 
     // S8-A120 (#20): Confirm before exit (double Back at the root).
     val confirmExit: StateFlow<Boolean> = storage.confirmExit
@@ -2617,8 +2610,7 @@ constructor(
 
     fun setAccentHue(degrees: Int) {
         val turn = degrees.mod(HUE_TURN)
-        // Already stored, storage will not emit it again to let go of the held value.
-        heldAccentHue.value = turn.takeUnless { it == storedAccentHue.value }
+        heldAccentHue.value = turn
         viewModelScope.launch { storage.setAccentHue(turn) }
     }
 
