@@ -14,13 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,7 +31,7 @@ import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
 
 /**
- * S8-A154: the reading pane of two panes (tablet) while no file is open, which was blank: the pilcrow
+ * S8-A154: the reading pane of two panes (tablet) while no file is open, which was blank: the Hedera
  * mark in the accent (decoration, not read), the app's promise in the serif, how to start, and what
  * it does not do, in the serif and in falling shades ([EmptyFade]). A line at its top-left, in the
  * accent with the chalk arrow, points up-left at Settings, whose gear is at the panel's top bar.
@@ -59,12 +60,12 @@ fun ReadingPaneEmpty(modifier: Modifier = Modifier) {
             )
         }
         CenteredScroll(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp)) {
-            Text(
-                text = PILCROW,
-                modifier = Modifier.clearAndSetSemantics {},
-                color = c.accent,
-                fontFamily = sourceSerif4Family,
-                fontSize = 56.sp,
+            // Hedera: the hedera mark in place of the pilcrow.
+            Icon(
+                painter = painterResource(R.drawable.ic_hedera),
+                contentDescription = null,
+                tint = c.accent,
+                modifier = Modifier.size(width = HEDERA_MARK_WIDTH, height = HEDERA_MARK_HEIGHT),
             )
             Spacer(Modifier.height(16.dp))
             Text(
@@ -100,5 +101,6 @@ fun ReadingPaneEmpty(modifier: Modifier = Modifier) {
     }
 }
 
-private const val PILCROW = "¶"
+private val HEDERA_MARK_HEIGHT = 56.dp
+private val HEDERA_MARK_WIDTH = HEDERA_MARK_HEIGHT * 0.8277f // the glyph's ink box, ic_hedera
 private const val HALF_TURN = 180f

@@ -372,7 +372,7 @@
     <string name="file_panel_removed_favorite">Removed from Favorites</string>
     <!-- S8-A154: snackbar after a swipe removed a folder from Vaults (the tab, files_title); its action is Undo. -->
     <string name="file_panel_removed_folder">Removed from Vaults</string>
-    <!-- S8-A154: tablet, the reading pane while no file is open: the large serif line under the pilcrow mark. -->
+    <!-- S8-A154: tablet, the reading pane while no file is open: the large serif line under the Hedera mark. -->
     <string name="reading_pane_empty_title">A calm, private Markdown reader.</string>
     <!-- S8-A154: tablet, empty reading pane: how to start. The file panel is on the left. -->
     <string name="reading_pane_empty_start">Open a file on the left to start reading.</string>
