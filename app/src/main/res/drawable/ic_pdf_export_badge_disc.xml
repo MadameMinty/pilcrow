@@ -1,0 +1,11 @@
+<!-- Disc of the PDF-export download badge, white so Compose tints it with the accent (Settings > Theme > Hue).
+     The arrow on it is ic_pdf_export_badge_arrow.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M13.3 18.2 a4.1 4.1 0 1 0 8.2 0 a4.1 4.1 0 1 0 -8.2 0 Z"
+        android:fillColor="#FFFFFF" />
+</vector>

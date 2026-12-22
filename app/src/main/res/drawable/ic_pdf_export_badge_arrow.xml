@@ -1,0 +1,19 @@
+<!-- Down-arrow of the PDF-export download badge, white so Compose tints it with onAccent. Drawn over
+     ic_pdf_export_badge_disc.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M17.4 16.2 V20.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M15.8 18.5 L17.4 20.3 L19 18.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -23,6 +23,7 @@ import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.FontFiles
 import com.pilcrowmd.ui.theme.FontKind
+import com.pilcrowmd.ui.theme.HUE_TURN
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -160,6 +161,7 @@ class LocalStorageManager(
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val followSystemThemeKey = booleanPreferencesKey("follow_system_theme")
     private val nightThemeKey = stringPreferencesKey("night_theme")
+    private val accentHueKey = intPreferencesKey("accent_hue")
 
     // Hedera's names for the two keys above before upstream had the setting: read, never written.
     private val legacyFollowSystemThemeKey = booleanPreferencesKey("theme_follows_system")
@@ -321,6 +323,10 @@ class LocalStorageManager(
         val stored = prefs[nightThemeKey] ?: prefs[legacyNightThemeKey] ?: "DARK"
         val mode = runCatching { ThemeMode.valueOf(stored) }.getOrDefault(ThemeMode.DARK)
         if (mode == ThemeMode.LIGHT) ThemeMode.DARK else mode
+    }.distinctUntilChanged()
+
+    override val accentHue: Flow<Int> = dataStore.data.map { prefs ->
+        (prefs[accentHueKey] ?: 0).mod(HUE_TURN) // unset: the theme's own green
     }.distinctUntilChanged()
 
     override val confirmExit: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -502,6 +508,10 @@ class LocalStorageManager(
 
     override suspend fun setConfirmExit(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[confirmExitKey] = enabled }
+    }
+
+    override suspend fun setAccentHue(degrees: Int) {
+        dataStore.edit { prefs -> prefs[accentHueKey] = degrees.mod(HUE_TURN) }
     }
 
     override suspend fun setNightTheme(mode: ThemeMode) {

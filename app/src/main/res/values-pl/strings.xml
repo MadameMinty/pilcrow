@@ -255,6 +255,9 @@
     <string name="settings_theme_follow_system">Zgodnie z systemem</string>
     <string name="settings_theme_at_night">Motyw w nocy</string>
     <string name="settings_smaller_text">Mniejszy tekst</string>
+    <string name="settings_theme_hue">Odcień</string>
+    <string name="settings_theme_hue_default">Domyślny</string>
+    <string name="settings_theme_hue_reset_description">Przywróć domyślny odcień</string>
     <string name="settings_larger_text">Większy tekst</string>
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_about_title">O aplikacji Hedera</string>

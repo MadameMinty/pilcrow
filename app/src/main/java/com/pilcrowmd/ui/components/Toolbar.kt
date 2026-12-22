@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -65,8 +66,10 @@ import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
+import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.PilcrowSpacing
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.ui.theme.withAccentHue
 
 /**
  * Top toolbar (49dp: a 48dp row plus a 1px bottom border, toolbarBorder token). The row is 48dp so the
@@ -210,7 +213,7 @@ fun PilcrowToolbar(
                         },
                     )
                 }
-                // PDF export button (preview mode only) — custom PDF icon with brand-green badge.
+                // PDF export button (preview mode only) — custom PDF icon with accent badge.
                 if (currentMode == ViewMode.READER) {
                     PdfExportActionIcon(
                         onClick = onExportPdf,
@@ -389,8 +392,8 @@ private fun ActionIcon(
 /**
  * Export-PDF toolbar button. The custom PDF line-art (ic_pdf_export) is rendered as a
  * tinted [Icon] so its page/fold/"PDF" strokes follow the in-app theme exactly like the neighbouring
- * outlined icons; the fixed brand-green download badge (ic_pdf_export_badge) is overlaid as an
- * untinted [Image] so a blanket tint can't flatten its colour. 42dp target / 24dp glyph (2dp larger
+ * outlined icons; the accent download badge (ic_pdf_export_badge_disc and _arrow) is overlaid as
+ * two [Image]s of their own, tinted Dark's accent and onAccent in every theme. 42dp target / 24dp glyph (2dp larger
  * than the 22dp neighbours so the "PDF" lettering stays legible). Two layers are required
  * because the app themes via Compose mdColors(), not Android
  * night mode, so a single untinted asset cannot theme its strokes.
@@ -411,9 +414,19 @@ private fun PdfExportActionIcon(onClick: () -> Unit, enabled: Boolean = true) {
                     tint = mdColors().primaryText,
                     modifier = Modifier.size(24.dp),
                 )
+                // Dark's accent in every theme, turned by Settings > Theme > Hue.
+                val hue = mdColors().accentHue
+                val badge = remember(hue) { DarkColorScheme.withAccentHue(hue) }
                 Image(
-                    painter = painterResource(R.drawable.ic_pdf_export_badge),
+                    painter = painterResource(R.drawable.ic_pdf_export_badge_disc),
                     contentDescription = null,
+                    colorFilter = ColorFilter.tint(badge.accent),
+                    modifier = Modifier.size(24.dp),
+                )
+                Image(
+                    painter = painterResource(R.drawable.ic_pdf_export_badge_arrow),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(badge.onAccent),
                     modifier = Modifier.size(24.dp),
                 )
             }

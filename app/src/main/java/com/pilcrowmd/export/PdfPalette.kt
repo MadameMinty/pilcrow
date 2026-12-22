@@ -12,6 +12,7 @@ import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PrintCodeColorScheme
 import com.pilcrowmd.ui.theme.PrintColorScheme
+import com.pilcrowmd.ui.theme.withAccentHue
 
 /**
  * Every colour one export draws with: [page] for the page and its prose, tables and cards, [code] for
@@ -24,14 +25,15 @@ internal data class PdfPalette(val page: PilcrowColorScheme, val code: PilcrowCo
 
         fun of(scheme: PilcrowColorScheme) = PdfPalette(scheme, scheme, scheme.primaryText)
 
-        fun of(colors: PdfColors, theme: ThemeMode): PdfPalette = when (colors) {
+        /** "Match app theme" follows Settings > Theme > Hue ([accentHue]); "Light for printing" stays green. */
+        fun of(colors: PdfColors, theme: ThemeMode, accentHue: Int = 0): PdfPalette = when (colors) {
             PdfColors.LIGHT_FOR_PRINTING -> PRINT
             PdfColors.MATCH_APP_THEME -> of(
                 when (theme) {
                     ThemeMode.DARK -> DarkColorScheme
                     ThemeMode.AMOLED -> AmoledColorScheme
                     ThemeMode.LIGHT -> LightColorScheme
-                },
+                }.withAccentHue(accentHue),
             )
         }
     }

@@ -46,6 +46,7 @@ import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.HUE_TURN
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -580,6 +581,13 @@ constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val nightTheme: StateFlow<ThemeMode> = storage.nightTheme
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
+
+    // Settings > Theme > Hue: degrees the accent family is turned, in every theme. The hue last moved to
+    // shows over the stored one: this ViewModel is the store's only writer, so the store only catches up
+    // to it, and an older hue never flashes back while a write is pending.
+    private val heldAccentHue = MutableStateFlow<Int?>(null)
+    val accentHue: StateFlow<Int> = combine(storage.accentHue, heldAccentHue) { stored, held -> held ?: stored }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     // S8-A120 (#20): Confirm before exit (double Back at the root).
     val confirmExit: StateFlow<Boolean> = storage.confirmExit
@@ -2649,6 +2657,17 @@ constructor(
         viewModelScope.launch { storage.setNightTheme(mode) }
     }
 
+    /** Show [degrees] as the hue now, without storing it: the Hue slider while it moves. */
+    fun previewAccentHue(degrees: Int) {
+        heldAccentHue.value = degrees.mod(HUE_TURN)
+    }
+
+    fun setAccentHue(degrees: Int) {
+        val turn = degrees.mod(HUE_TURN)
+        heldAccentHue.value = turn
+        viewModelScope.launch { storage.setAccentHue(turn) }
+    }
+
     /**
      * Detect the dominant line-ending format in the file.
      * Counts \r\n vs. \n occurrences and returns "CRLF" if CRLF is more common, "LF" otherwise.
@@ -2781,6 +2800,7 @@ constructor(
                         storage.customFont(FontKind.CODE).first(),
                     ),
                     storage.indentFirstLine.first(),
+                    storage.accentHue.first(),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()

@@ -262,6 +262,12 @@ interface StorageManager {
     /** Persist the night theme; only Dark or AMOLED. */
     suspend fun setNightTheme(mode: ThemeMode)
 
+    /** Settings > Theme > Hue: degrees the accent family is turned, 0 until 360, in every theme. Default: 0. */
+    val accentHue: Flow<Int>
+
+    /** Persist the hue offset, taken modulo one turn. */
+    suspend fun setAccentHue(degrees: Int)
+
     /** S8-A120 (#20): at the root, Back must be pressed twice to exit. Default: true (no change). */
     val confirmExit: Flow<Boolean>
 

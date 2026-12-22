@@ -14,12 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pilcrowmd.BuildConfig
 import com.pilcrowmd.ui.screen.MainScreen
-import com.pilcrowmd.ui.theme.HederaMaterialColors
+import com.pilcrowmd.ui.theme.hederaMaterialColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.FilePanelViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
@@ -191,6 +193,16 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/** Material's defaults (menus, pull-to-refresh, selection), turned with Settings > Theme > Hue. */
+@Composable
+private fun HederaMaterialTheme(context: android.content.Context, content: @Composable () -> Unit) {
+    val container = (context.applicationContext as PilcrowApplication).container
+    // The same instance PilcrowApp gets: viewModel() keys by class within one owner.
+    val viewModel: MarkdownViewModel = viewModel(factory = MarkdownViewModel.provideFactory(container))
+    val accentHue = viewModel.accentHue.collectAsStateWithLifecycle().value
+    MaterialTheme(colorScheme = remember(accentHue) { hederaMaterialColors(accentHue) }, content = content)
+}
+
 /**
  * Root composable for Pilcrow app.
  * Constructs ViewModel with repository and storage implementations.
@@ -205,7 +217,7 @@ fun PilcrowApp(
     launchedToOpenFile: Boolean = false,
     sharedText: androidx.compose.runtime.State<String?> = androidx.compose.runtime.mutableStateOf(null),
 ) {
-    MaterialTheme(colorScheme = HederaMaterialColors) {
+    HederaMaterialTheme(context) {
         // Obtain the composition root (AppContainer) from the Application instance.
         // applicationContext is always available and never destroyed until process death,
         // so this is safe for retained ViewModels (Safeguard: ViewModel never holds

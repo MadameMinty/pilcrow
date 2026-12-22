@@ -251,6 +251,9 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_follow_system">System folgen</string>
     <string name="settings_theme_at_night">Design bei Nacht</string>
+    <string name="settings_theme_hue">Farbton</string>
+    <string name="settings_theme_hue_default">Standard</string>
+    <string name="settings_theme_hue_reset_description">Farbton auf Standard zurücksetzen</string>
     <string name="settings_smaller_text">Kleinerer Text</string>
     <string name="settings_larger_text">Größerer Text</string>
     <string name="settings_percent">%1$d%%</string>
