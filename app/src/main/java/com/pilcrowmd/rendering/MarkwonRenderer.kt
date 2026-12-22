@@ -560,6 +560,8 @@ internal fun buildPilcrowMarkwon(
         // would only strip its tags. The reader draws it as a collapsible section (M-161, DetailsState).
         // M-226: wrapped so a `<table>` block paints its caption and rows on lines of their own.
         .usePlugin(HtmlTablePlugin(htmlPlugin()))
+        // Last: paints the boxes every plugin above set, the HTML plugin's `<code>` chips included.
+        .usePlugin(TextBoxPainterPlugin())
         .build()
 }
 
