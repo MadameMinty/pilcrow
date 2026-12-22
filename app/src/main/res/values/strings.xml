@@ -880,7 +880,7 @@
     <string name="annotation_unanchored">Text not found</string>
     <!-- Toolbar button (top bar, Read mode): opens the list of annotations. Icon button TalkBack label. -->
     <string name="toolbar_annotations">Annotations</string>
-    <!-- Title of the side panel listing the annotations, and of the dialog shown when closing a file that has some. -->
+    <!-- Title of the side panel listing the annotations, and of the dialog shown when closing a file that has some; also the file panel's bottom tab label, so keep it short. -->
     <string name="annotations_title">Annotations</string>
     <!-- Shown in the annotations panel when the document has none. -->
     <string name="annotations_empty">No annotations</string>
@@ -932,9 +932,9 @@
     <string name="hint_how_to_annotate">Select text, then tap %1$s</string>
     <!-- Hint over the file panel's Vaults tab, the first time the start screen shows. Use the same word for vault as files_add_folder. -->
     <string name="hint_vaults">Add a folder of Markdown files as a vault to keep it one tap away</string>
-    <!-- Annotations screen with no annotations yet: how to make one. %1$s is the Annotate action of the text selection menu. Full sentence. -->
+    <!-- Annotations tab of the file panel with no annotations yet: how to make one. %1$s is the Annotate action of the text selection menu. Full sentence. -->
     <string name="annotations_how_to">To make one, open a document in Read mode, select text and tap %1$s.</string>
-    <!-- Annotations screen: under the name of a document the app may no longer open. Tapping the row opens the file picker. -->
+    <!-- Annotations tab of the file panel: under the name of a document the app may no longer open. Tapping the row opens the file picker. -->
     <string name="annotations_access_lost">Access lost. Tap to pick the file again</string>
     <!-- S8-A120: Settings section heading over app-wide behaviour (adjective used as a noun). -->
     <string name="settings_section_general">General</string>
