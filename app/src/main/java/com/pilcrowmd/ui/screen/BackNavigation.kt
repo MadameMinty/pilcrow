@@ -15,7 +15,10 @@ import androidx.compose.runtime.saveable.Saver
  * double-back guard while Settings > Confirm before exit is on, at the first press when it is off.
  *
  * Precedence (most specific first) mirrors the visible z-order in [MainScreen]:
- * Files → search bar → TOC drawer → Licenses → Settings → open document → root.
+ * Files → search bar → TOC drawer → Licenses → Settings → the panel beside the document (S8-A144 T11)
+ * → open document → a folder open in the
+ * file panel (S8-A143 T8) → root. Since S8-A148 T13 the root is the file panel (the Welcome screen
+ * only in a build with -Ppilcrow.filePanel=false); the order is the same for both.
  * Files (M-162b) comes first because it covers everything else, the reader's search bar included.
  * (Compose [androidx.compose.material3.AlertDialog]s consume Back in their own window, so the
  * unsaved-close / stranded-slot dialogs are handled by the framework before this runs.)
@@ -27,9 +30,6 @@ sealed interface BackIntent {
     /** Close the Files screen (M-162b), back to whatever it was opened over. */
     data object CloseFiles : BackIntent
 
-    /** The Annotations screen is shown: close it. */
-    data object CloseAnnotations : BackIntent
-
     /** Close the in-document search bar. */
     data object CloseSearch : BackIntent
 
@@ -39,7 +39,7 @@ sealed interface BackIntent {
     /** Leave the Licenses sub-screen back to Settings (where it was opened from). */
     data object LicensesToSettings : BackIntent
 
-    /** Leave Settings back to the home/Welcome screen. */
+    /** Leave Settings back to the home screen (the file panel since S8-A148; Welcome with the flag off). */
     data object CloseSettings : BackIntent
 
     /**
@@ -62,6 +62,18 @@ sealed interface BackIntent {
 
     /** S8-A115 (#21): the clean document came from another app — finish, so Back lands in that app. */
     data object ReturnToCaller : BackIntent
+
+    /**
+     * S8-A143 T8: the file panel is inside a folder of My folders: up one level, and from the folder
+     * itself back to the list of folders.
+     */
+    data object PanelFolderUp : BackIntent
+
+    /**
+     * S8-A144 T11: a tablet in portrait shows the file panel beside the document because its button
+     * asked for it: hide it again.
+     */
+    data object HidePanel : BackIntent
 
     /** Root screen, first back press — arm the "press back again to exit" window. */
     data object ArmExit : BackIntent
@@ -92,12 +104,14 @@ data class BackNavState(
     val exitArmed: Boolean,
     /** K10 (M-160): the open note was opened by a followed link, and Back returns to the note it was in. */
     val canGoBackLink: Boolean = false,
-    /** The Annotations screen (kept annotations) is shown. */
-    val showAnnotations: Boolean = false,
     /** S8-A115 (#21): the open document was handed over by another app (VIEW/SEND/EDIT intent). */
     val openedFromOtherApp: Boolean = false,
     /** S8-A120 (#20): Settings > Confirm before exit. Off: one Back at the root exits. */
     val confirmExit: Boolean = true,
+    /** S8-A143 T8: no document, and the file panel shows a folder inside My folders. */
+    val panelFolderOpen: Boolean = false,
+    /** S8-A144 T11: the panel stands beside the open document only because the toolbar button showed it. */
+    val panelShownBeside: Boolean = false,
 )
 
 /** Resolve the single [BackIntent] for a Back press given the current [state]. */
@@ -106,11 +120,12 @@ fun resolveBackIntent(state: BackNavState): BackIntent = overlayIntent(state) ?:
 /** The surfaces drawn over the document or home screen, most specific first; null when none is open. */
 private fun overlayIntent(state: BackNavState): BackIntent? = when {
     state.showFiles -> BackIntent.CloseFiles
-    state.showAnnotations -> BackIntent.CloseAnnotations
     state.searchVisible -> BackIntent.CloseSearch
     state.drawerOpen -> BackIntent.CloseDrawer
     state.showLicenses -> BackIntent.LicensesToSettings
     state.showSettings -> BackIntent.CloseSettings
+    // S8-A144 T11: the panel beside the document goes before the document does.
+    state.panelShownBeside -> BackIntent.HidePanel
     else -> null
 }
 
@@ -124,6 +139,8 @@ private fun documentIntent(state: BackNavState): BackIntent = when {
     state.hasDocument && state.documentDirty -> BackIntent.PromptUnsavedClose
     state.hasDocument && state.openedFromOtherApp -> BackIntent.ReturnToCaller
     state.hasDocument -> BackIntent.CloseFile
+    // S8-A143 T8: inside a folder of the file panel, Back goes up before it may exit.
+    state.panelFolderOpen -> BackIntent.PanelFolderUp
     // S8-A120 (#20): with Confirm before exit off, the first Back at the root exits.
     state.exitArmed || !state.confirmExit -> BackIntent.Exit
     else -> BackIntent.ArmExit

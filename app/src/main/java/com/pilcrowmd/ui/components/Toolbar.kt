@@ -5,7 +5,6 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import android.view.WindowManager
-import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,16 +25,19 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Toc
 import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.automirrored.outlined.ViewSidebar
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -58,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.ViewMode
@@ -69,13 +72,14 @@ import com.pilcrowmd.ui.theme.mdColors
  * Top toolbar (49dp: a 48dp row plus a 1px bottom border, toolbarBorder token). The row is 48dp so the
  * Read/Edit switch's 48dp touch area lies inside the bar; Compose does not route a tap outside a parent.
  *
- * Left: one mode button showing the action (Edit in Read mode, Hybrid in Edit mode, Read in Hybrid mode).
+ * Left: one mode button: a tap goes to Edit from Read and to Read from Edit or Hybrid; a long press to the
+ * mode a tap does not reach (Hybrid from Read or Edit, Edit from Hybrid).
  * Right: Search, Contents, then explicit Save (Edit and Hybrid; no auto-save) or PDF export (Read mode
  * only), Undo/Redo (Edit and Hybrid), overflow and Close. Opening/switching a file is done from the
  * Home screen: the folder icon was removed so the remaining actions can hit a 42dp touch target
  * within phone width; Close returns to Home, where Open lives.
  */
-@Suppress("LongParameterList") // one callback per toolbar action
+@Suppress("LongParameterList", "CyclomaticComplexMethod") // one callback per toolbar action, each optional
 @Composable
 fun PilcrowToolbar(
     modifier: Modifier = Modifier,
@@ -98,6 +102,8 @@ fun PilcrowToolbar(
     isSaving: Boolean = false,
     // GitHub #19: Save is greyed out while there is nothing to save, Undo and Redo while there is no step.
     saveEnabled: Boolean = true,
+    // GitHub #12 (a): the open document has unsaved edits (the state that ends the file name in "*").
+    unsaved: Boolean = false,
     onUndo: (() -> Unit)? = null,
     onRedo: (() -> Unit)? = null,
     undoRedo: UndoRedoState = UndoRedoState(canUndo = true, canRedo = true),
@@ -114,6 +120,14 @@ fun PilcrowToolbar(
     onOpenSettings: (() -> Unit)? = null,
     // S8-A43: told when the ⋮ menu opens or closes, so full-screen reading keeps the bar while it is open.
     onMenuOpenChanged: (Boolean) -> Unit = {},
+    // S8-A142 T6: the Favorites star, Read mode only. Null: no star (file panel off, or a file with no
+    // place on the device yet). True: the open file is in Favorites.
+    starred: Boolean? = null,
+    onToggleStar: () -> Unit = {},
+    // S8-A144 T11: the Files button at the start of the bar, a tablet in portrait only. Null: no button.
+    // [panelShown] is whether the panel is beside the document now; the button then hides it.
+    panelShown: Boolean = false,
+    onTogglePanel: (() -> Unit)? = null,
 ) {
     val c = mdColors()
     Column(
@@ -132,9 +146,12 @@ fun PilcrowToolbar(
         ) {
             // One mode button (left): shows the action, not the state. Read offers Edit, Edit offers
             // Hybrid, Hybrid offers Read; long-press shows the same word.
-            Box {
-                ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
-                modeHint?.invoke()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PanelAction(panelShown = panelShown, onToggle = onTogglePanel)
+                Box {
+                    ModeButton(currentMode = currentMode, onModeSelected = onModeSelected)
+                    modeHint?.invoke()
+                }
             }
 
             // Actions (right): Search + Contents, then Save (Edit only) or PDF export (Read only), Undo + Redo,
@@ -145,6 +162,9 @@ fun PilcrowToolbar(
             // set fits on a phone width with a 42dp tap target and Close (X) is pinned at the far right.
             // Search and TOC now work in both READER and EDITOR modes.
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (starred != null && currentMode == ViewMode.READER) {
+                    StarAction(starred = starred, onToggle = onToggleStar, enabled = !isSaving)
+                }
                 ActionIcon(
                     icon = Icons.Outlined.Search,
                     contentDescription = stringResource(R.string.toolbar_search),
@@ -175,17 +195,18 @@ fun PilcrowToolbar(
                 if (currentMode.isEditing) {
                     ActionIcon(
                         icon = Icons.Outlined.Save,
-                        contentDescription = if (isSaving) {
-                            stringResource(R.string.toolbar_saving)
-                        } else {
-                            stringResource(R.string.toolbar_save)
+                        contentDescription = when {
+                            isSaving -> stringResource(R.string.toolbar_saving)
+                            unsaved -> stringResource(R.string.toolbar_save_unsaved)
+                            else -> stringResource(R.string.toolbar_save)
                         },
                         onClick = onSave,
                         enabled = !isSaving && saveEnabled,
-                        tint = if (isSaving) {
-                            c.secondaryText
-                        } else {
-                            c.primaryText
+                        // GitHub #12 (a): unsaved edits show in the accent, in every theme.
+                        tint = when {
+                            isSaving -> c.secondaryText
+                            unsaved -> c.accent
+                            else -> c.primaryText
                         },
                     )
                 }
@@ -248,6 +269,24 @@ fun PilcrowToolbar(
 }
 
 /**
+ * S8-A144 T11: the Files button at the start of the bar: shows the file panel beside the open file, or
+ * hides it again, and says which in its label. Nothing when [onToggle] is null. In the accent while the
+ * panel is shown. Never disabled, not even during a save: it touches no file, as Back's hide does not.
+ */
+@Composable
+private fun PanelAction(panelShown: Boolean, onToggle: (() -> Unit)?) {
+    if (onToggle == null) return
+    ActionIcon(
+        icon = Icons.AutoMirrored.Outlined.ViewSidebar,
+        contentDescription = stringResource(
+            if (panelShown) R.string.file_panel_hide_files else R.string.file_panel_show_files,
+        ),
+        onClick = onToggle,
+        tint = if (panelShown) mdColors().accent else mdColors().primaryText,
+    )
+}
+
+/**
  * The single mode switch: from any mode, a tap goes to one of the other two and a long press to the
  * third ([tapViewMode], [holdViewMode]). A tap goes between Read and Edit, and from Hybrid to Read; a
  * long press goes to Hybrid, and from Hybrid to Edit. The button shows the mode the tap goes to,
@@ -289,24 +328,30 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
     }
 }
 
-@StringRes
-private fun ViewMode.labelRes(): Int = when (this) {
-    ViewMode.READER -> R.string.toolbar_read
-    ViewMode.EDITOR -> R.string.toolbar_edit
-    ViewMode.HYBRID -> R.string.toolbar_hybrid
+/**
+ * S8-A142 T6: the star that keeps the open file in Favorites (tap again removes it). A toggle for
+ * TalkBack: it says "Favorite" and the state, "In Favorites" or "Not in Favorites". Filled in the
+ * accent when on, an outline in the toolbar colour when off.
+ */
+@Composable
+private fun StarAction(starred: Boolean, onToggle: () -> Unit, enabled: Boolean) {
+    val c = mdColors()
+    val state = stringResource(if (starred) R.string.file_panel_star_on else R.string.file_panel_star_off)
+    IconToggleButton(
+        checked = starred,
+        onCheckedChange = { onToggle() },
+        enabled = enabled,
+        modifier = Modifier.size(42.dp).semantics { stateDescription = state },
+    ) {
+        val tint = if (starred) c.accent else c.primaryText
+        Icon(
+            imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.StarOutline,
+            contentDescription = stringResource(R.string.toolbar_favorite),
+            tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
+            modifier = Modifier.size(22.dp),
+        )
+    }
 }
-
-private fun ViewMode.icon(): ImageVector = when (this) {
-    ViewMode.READER -> Icons.AutoMirrored.Outlined.MenuBook
-    ViewMode.EDITOR -> Icons.Outlined.EditNote
-    ViewMode.HYBRID -> Icons.Outlined.HistoryEdu
-}
-
-/** The mode a tap on the toolbar's button goes to from [mode]: Edit from Read, Read from the other two. */
-internal fun tapViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.READER) ViewMode.EDITOR else ViewMode.READER
-
-/** The mode a long press on the toolbar's button goes to from [mode]: the one a tap does not reach. */
-internal fun holdViewMode(mode: ViewMode): ViewMode = if (mode == ViewMode.HYBRID) ViewMode.EDITOR else ViewMode.HYBRID
 
 /**
  * A toolbar action button: a 42dp touch target (up from 36dp for reliable finger taps) with a 22dp

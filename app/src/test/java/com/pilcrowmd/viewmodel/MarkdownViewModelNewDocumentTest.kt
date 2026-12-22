@@ -218,6 +218,60 @@ class MarkdownViewModelNewDocumentTest {
         awaitValue(ViewMode.READER, "document opens in the reader when the setting says Read") { vm.mode.value }
     }
 
+    /**
+     * S8-A143 T9: a note just made with New file here is empty, so it opens ready to type: in Hybrid
+     * when that is the Opening mode (the default), in Edit when the setting says Read. Same terminal
+     * barrier as the test above, for the same reason.
+     */
+    @Test
+    fun aNoteJustMadeOpensInHybridByDefault() {
+        val vm = vmWith()
+        vm.openNewNote(mdUri)
+        vm.awaitSettled("load")
+        assertEquals("a new note opens ready to type", ViewMode.HYBRID, vm.mode.value)
+        assertEquals(mdUri, vm.currentDocument.value?.uri)
+    }
+
+    @Test
+    fun aNoteJustMadeOpensInTheEditorWhenTheSettingSaysRead() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
+        assertEquals(ViewMode.READER, runBlocking { storage.openingMode.first() })
+        vm.openNewNote(mdUri)
+        vm.awaitSettled("load")
+        assertEquals("a new note opens ready to type", ViewMode.EDITOR, vm.mode.value)
+    }
+
+    /** Hedera: a document opened from the Annotations tab opens in Read, whatever the Opening mode. */
+    @Test
+    fun openForReadingOpensTheReaderWhateverTheSetting() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
+        assertEquals(ViewMode.EDITOR, runBlocking { storage.openingMode.first() })
+        vm.openForReading(mdUri)
+        vm.awaitSettled("load")
+        assertEquals(ViewMode.READER, vm.mode.value)
+        assertEquals(mdUri, vm.currentDocument.value?.uri)
+    }
+
+    /** The unsaved-edits prompt in between keeps the Read choice. */
+    @Test
+    fun openForReadingKeepsReadThroughTheUnsavedPrompt() {
+        val vm = vmWith()
+        runBlocking { storage.setOpeningMode(ViewMode.EDITOR) }
+        assertEquals(ViewMode.EDITOR, runBlocking { storage.openingMode.first() })
+        vm.newDocument()
+        awaitValue(true, "new document open") { vm.mode.value.isEditing }
+        vm.updateContent(vm.currentDocument.value!!.id, "unsaved\n")
+        awaitValue(true, "dirty") { vm.currentDocument.value?.dirty }
+
+        vm.openForReading(mdUri)
+        awaitValue(mdUri, "the open waits behind the prompt") { vm.pendingOpenUri.value }
+        vm.discardAndOpenPending()
+        awaitValue(mdUri, "document loaded") { vm.currentDocument.value?.uri }
+        awaitValue(ViewMode.READER, "opens in Read after the prompt") { vm.mode.value }
+    }
+
     @Test
     fun settingOnOpensTheDocumentInTheEditor() {
         val vm = vmWith()

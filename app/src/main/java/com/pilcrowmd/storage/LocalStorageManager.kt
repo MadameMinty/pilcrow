@@ -14,6 +14,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
+import com.pilcrowmd.domain.model.ReadingWidth
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
@@ -103,6 +104,15 @@ internal fun mergeLegacyPreferences(legacy: Preferences, current: Preferences): 
         }
     }.toPreferences()
 
+/** The Recent cap of every build without the file panel (S8-A139 T3). */
+const val DEFAULT_MAX_RECENTS = 8
+
+/** The Recent cap with the file panel on (spec cofounder/file-panel.md: limit 30). */
+const val PANEL_MAX_RECENTS = 30
+
+/** The Recent cap for a build: [PANEL_MAX_RECENTS] with the file panel on, [DEFAULT_MAX_RECENTS] without. */
+fun recentCapFor(filePanel: Boolean): Int = if (filePanel) PANEL_MAX_RECENTS else DEFAULT_MAX_RECENTS
+
 /**
  * Local DataStore-based preferences manager.
  * Persists: last-opened file URI, line-numbers toggle, and recent files.
@@ -113,7 +123,14 @@ class LocalStorageManager(
     // Injected for testability: production uses the process-singleton above; tests pass an
     // ephemeral, per-test DataStore (temp file) for full isolation. Default keeps call sites simple.
     private val dataStore: DataStore<Preferences> = context.applicationContext.dataStore,
+    // How many recent files addRecent keeps (S8-A139 T3). The container passes it; the default is the
+    // long-standing cap of 8, which keeps every other call site as it was.
+    private val maxRecents: Int = DEFAULT_MAX_RECENTS,
 ) : StorageManager {
+
+    init {
+        require(maxRecents > 0) { "maxRecents must be positive, was $maxRecents" }
+    }
 
     private val lastFileUriKey = stringPreferencesKey("last_file_uri")
     private val restoreInProgressKey = booleanPreferencesKey("restore_in_progress")
@@ -150,11 +167,10 @@ class LocalStorageManager(
     private val confirmExitKey = booleanPreferencesKey("confirm_exit")
     private val seenHintsKey = stringSetPreferencesKey("seen_hints")
     private val pdfColorsKey = stringPreferencesKey("pdf_colors")
+    private val readingWidthKey = stringPreferencesKey("reading_width")
     private val dismissedImageFoldersKey = stringSetPreferencesKey("dismissed_image_folders")
     private val documentsOpenedKey = intPreferencesKey("documents_opened")
     private val ratingCardDismissedKey = booleanPreferencesKey("rating_card_dismissed")
-
-    private val maxRecents = 8
 
     // Tab separates fields, newline separates records — neither occurs in a content
     // URI or a typical file display name.
@@ -284,6 +300,11 @@ class LocalStorageManager(
             .getOrDefault(PdfColors.LIGHT_FOR_PRINTING) // unset, corrupt or unknown: the default
     }
 
+    override val readingWidth: Flow<ReadingWidth> = dataStore.data.map { prefs ->
+        runCatching { ReadingWidth.valueOf(prefs[readingWidthKey].orEmpty()) }
+            .getOrDefault(ReadingWidth.MEDIUM) // unset, corrupt or unknown: the default (S8-A159)
+    }.distinctUntilChanged()
+
     override val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
         val modeStr = prefs[themeModeKey] ?: "DARK"
         runCatching { ThemeMode.valueOf(modeStr) }
@@ -342,7 +363,7 @@ class LocalStorageManager(
         dataStore.edit { prefs ->
             val current = decodeRecents(prefs[recentFilesKey])
                 .filterNot { it.uri == file.uri } // de-dupe by uri
-            val updated = (listOf(file) + current).take(maxRecents) // newest first, cap 8
+            val updated = (listOf(file) + current).take(maxRecents) // newest first, capped at maxRecents
             prefs[recentFilesKey] = encodeRecents(updated)
         }
     }
@@ -461,6 +482,10 @@ class LocalStorageManager(
 
     override suspend fun setPdfColors(colors: PdfColors) {
         dataStore.edit { prefs -> prefs[pdfColorsKey] = colors.name }
+    }
+
+    override suspend fun setReadingWidth(width: ReadingWidth) {
+        dataStore.edit { prefs -> prefs[readingWidthKey] = width.name }
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {

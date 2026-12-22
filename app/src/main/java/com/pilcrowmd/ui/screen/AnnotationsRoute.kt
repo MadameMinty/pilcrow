@@ -55,8 +55,8 @@ import com.pilcrowmd.repository.AnnotationShares
 import com.pilcrowmd.repository.LocalAnnotationExporter
 import com.pilcrowmd.ui.components.AnnotationsDrawerActions
 import com.pilcrowmd.ui.components.AnnotationsSettings
+import com.pilcrowmd.ui.components.AnnotationsTab
 import com.pilcrowmd.ui.components.KeptAnnotationsActions
-import com.pilcrowmd.ui.components.KeptAnnotationsScreen
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -241,21 +241,16 @@ class AnnotationsUi internal constructor(
     }
 
     /**
-     * The Annotations screen: every document with kept annotations. [onOpen] opens one; [onPickAgain]
-     * asks for the file of one the app can no longer open.
+     * The file panel's Annotations tab: every document with kept annotations. [onOpen] opens one;
+     * [onPickAgain] asks for the file of one the app can no longer open.
      */
     @Composable
-    internal fun Screen(
-        modifier: Modifier,
-        onOpen: (String) -> Unit,
-        onPickAgain: (String) -> Unit,
-        onBack: () -> Unit,
-    ) {
+    internal fun Tab(modifier: Modifier, onOpen: (String) -> Unit, onPickAgain: (String) -> Unit) {
         val documents = annotations.all.collectAsStateWithLifecycle().value
         val withoutAccess = remember(documents) {
             documents.map { it.uri }.filterNot { viewModel.hasAccess(Uri.parse(it)) }.toSet()
         }
-        KeptAnnotationsScreen(
+        AnnotationsTab(
             documents = documents,
             modifier = modifier,
             withoutAccess = withoutAccess,
@@ -266,7 +261,6 @@ class AnnotationsUi internal constructor(
                 onShare = ::shareStored,
                 onDiscard = ::discard,
             ),
-            onBack = onBack,
         )
     }
 

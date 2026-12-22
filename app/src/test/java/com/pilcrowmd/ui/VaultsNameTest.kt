@@ -12,9 +12,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.pilcrowmd.screenshot.FilesSample
+import com.pilcrowmd.ui.components.FilePanel
+import com.pilcrowmd.ui.components.FilePanelTab
 import com.pilcrowmd.ui.components.FilesScreen
 import com.pilcrowmd.ui.components.PilcrowToolbar
-import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Rule
@@ -25,9 +26,9 @@ import org.robolectric.annotation.Config
 
 /**
  * The screen of added folders is called "Vaults" (Obsidian's term) everywhere the user meets its name:
- * the Welcome button that opens it, the reader menu item that opens it, and its own title. The old
- * names ("My folders", "Browse folders", "Files") must be gone from all three, or two names for one
- * screen is back.
+ * the file panel's tab, the reader menu item that opens the Vaults screen, and that screen's title. The
+ * old names ("My folders", "Browse folders", "Files") must be gone from all three, or two names for one
+ * place is back.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -44,9 +45,11 @@ class VaultsNameTest {
     }
 
     @Test
-    fun theWelcomeButtonIsVaults() {
+    fun theFilePanelTabIsVaults() {
         composeRule.setContent {
-            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) { WelcomeScreen() }
+            CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
+                FilePanel(selected = FilePanelTab.RECENT, onSelect = {})
+            }
         }
         assertNamedVaults()
     }

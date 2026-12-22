@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap
 data class FontSet(
     val id: String,
     /** The reading font's own name, a proper name. */
-    @StringRes val readingNameRes: Int,
+    @StringRes val displayNameRes: Int,
     @FontRes val readingRegular: Int,
     @FontRes val readingBold: Int,
     @FontRes val monoRegular: Int,
@@ -186,7 +186,7 @@ object FontSets {
     // Classic keeps the id "source" so an existing user's persisted selection survives the rename.
     val CLASSIC = FontSet(
         id = "source",
-        readingNameRes = R.string.render_reading_font_source_serif_4,
+        displayNameRes = R.string.render_reading_font_source_serif_4,
         readingRegular = R.font.source_serif_4_regular,
         readingBold = R.font.source_serif_4_bold,
         monoRegular = R.font.jetbrains_mono_regular,
@@ -195,7 +195,7 @@ object FontSets {
 
     val BOOK = FontSet(
         id = "book",
-        readingNameRes = R.string.render_reading_font_merriweather,
+        displayNameRes = R.string.render_reading_font_merriweather,
         readingRegular = R.font.merriweather_regular,
         readingBold = R.font.merriweather_bold,
         monoRegular = R.font.ibm_plex_mono_regular,
@@ -204,14 +204,25 @@ object FontSets {
 
     val MODERN = FontSet(
         id = "modern",
-        readingNameRes = R.string.render_reading_font_atkinson_hyperlegible,
+        displayNameRes = R.string.render_reading_font_atkinson_hyperlegible,
         readingRegular = R.font.atkinson_hyperlegible_next_regular,
         readingBold = R.font.atkinson_hyperlegible_next_bold,
         monoRegular = R.font.jetbrains_mono_regular,
         monoBold = R.font.jetbrains_mono_bold,
     )
 
-    val ALL = listOf(CLASSIC, BOOK, MODERN)
+    // GitHub #39: Roboto bundled (Roboto 3 static, OFL-1.1), not the system font: Samsung and other
+    // makers replace the system sans, so only the bundled file is the same on every phone.
+    val ROBOTO = FontSet(
+        id = "roboto",
+        displayNameRes = R.string.render_font_set_roboto,
+        readingRegular = R.font.roboto_regular,
+        readingBold = R.font.roboto_bold,
+        monoRegular = R.font.jetbrains_mono_regular,
+        monoBold = R.font.jetbrains_mono_bold,
+    )
+
+    val ALL = listOf(CLASSIC, BOOK, MODERN, ROBOTO)
     val DEFAULT = CLASSIC
 
     // Old ids ("literata", "inter") fall back to DEFAULT after the E1 lineup swap.

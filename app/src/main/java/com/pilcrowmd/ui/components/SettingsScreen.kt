@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -99,6 +100,7 @@ import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
+import com.pilcrowmd.domain.model.ReadingWidth
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
@@ -138,6 +140,10 @@ fun SettingsScreen(
     onChooseFontFile: (FontKind) -> Unit = {},
     previewFontScale: Float = 1.0f,
     onPreviewFontScaleChanged: (Float) -> Unit = {},
+    /** S8-A159: a tablet with the file panel; false by default, so every existing golden is unchanged. */
+    showReadingWidth: Boolean = false,
+    readingWidth: ReadingWidth = ReadingWidth.MEDIUM,
+    onReadingWidthSelected: (ReadingWidth) -> Unit = {},
     editorFontScale: Float = 1.0f,
     onEditorFontScaleChanged: (Float) -> Unit = {},
     lineNumbersEnabled: Boolean = true,
@@ -287,7 +293,7 @@ fun SettingsScreen(
             val ownReadingFont = customReadingFont?.let { DialogChoice(CUSTOM_FONT_ID, it.name, it.family) }
             FontRow(
                 title = stringResource(R.string.settings_reading_font),
-                fonts = FontSets.ALL.map { DialogChoice(it.id, stringResource(it.readingNameRes), it.readingFamily) } +
+                fonts = FontSets.ALL.map { DialogChoice(it.id, stringResource(it.displayNameRes), it.readingFamily) } +
                     listOfNotNull(ownReadingFont),
                 selectedId = fontSetId,
                 onSelected = onFontSetSelected,
@@ -316,6 +322,27 @@ fun SettingsScreen(
                 checked = indentFirstLine,
                 onCheckedChange = onIndentFirstLineChanged,
             )
+        }
+
+        // S8-A159: the tablet reader's text column. Hidden, not greyed, where it would change nothing.
+        if (showReadingWidth) {
+            CardGap()
+            SettingsCard {
+                SettingsCardTitle(stringResource(R.string.settings_reading_width))
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    READING_WIDTH_CHOICES.forEach { (width, labelRes) ->
+                        ChoicePill(
+                            label = stringResource(labelRes),
+                            selected = width == readingWidth,
+                            onClick = { onReadingWidthSelected(width) },
+                        )
+                    }
+                }
+            }
         }
 
         // Everything about code in one card: its font, its size with a sample, ligatures, line numbers.
@@ -947,6 +974,45 @@ private fun ThemeOption(
                 Text(text = subtitle, color = c.secondaryText.copy(alpha = 0.7f), fontSize = 10.sp)
             }
         }
+    }
+}
+
+/** S8-A159: the Reading width choices, in the order shown. */
+private val READING_WIDTH_CHOICES = listOf(
+    ReadingWidth.NARROW to R.string.settings_reading_width_narrow,
+    ReadingWidth.MEDIUM to R.string.settings_reading_width_medium,
+    ReadingWidth.WIDE to R.string.settings_reading_width_wide,
+)
+
+/** A selectable pill, one of a row that shares its width. */
+@Composable
+private fun RowScope.ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
+    val c = mdColors()
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            // A floor, not a fixed height: at large system font scales the label outgrows 34 dp
+            // and a fixed box cut it off at the bottom.
+            .heightIn(min = 34.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (selected) c.accent else c.primaryBackground)
+            .border(
+                1.dp,
+                if (selected) c.accent else c.border,
+                RoundedCornerShape(9.dp),
+            )
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            // Breathing room once the label outgrows the floor; inert at 1.0 (label is centred).
+            .padding(vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (selected) c.primaryBackground else c.primaryText,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 

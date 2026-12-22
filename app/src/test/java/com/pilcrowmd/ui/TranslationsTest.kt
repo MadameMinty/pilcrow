@@ -17,7 +17,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  * plurals block has exactly the quantities the language needs, every text keeps the English
  * placeholders (`%1$s`, `%d`, `%%`, `\n`), no text is left in English unless it is in
  * [IDENTICAL_OK], and no text contains an em or en dash (house style). Parsing the file is the
- * XML validity check.
+ * XML validity check. A key marked `tools:ignore="MissingTranslation"` may be absent (it falls back to
+ * English until the next word list); when present it is checked like any other.
  */
 class TranslationsTest {
 
@@ -35,7 +36,7 @@ class TranslationsTest {
     }
 
     /**
-     * Vaults is Obsidian's term, so each language uses Obsidian's own word: the screen title and the
+     * Vaults is Obsidian's term, so each language uses Obsidian's own word: the screen title, the panel tab and the
      * section header are its plural, and every string about an added folder names it with its singular.
      */
     @Test
@@ -45,7 +46,7 @@ class TranslationsTest {
             val (plural, singular) = terms
             val strings = read(File(res, "$folder/strings.xml"))
             fun text(key: String) = strings.getValue(key).texts.single()
-            listOf("files_title", "files_section_folders").mapNotNull { key ->
+            VAULT_NAME_KEYS.mapNotNull { key ->
                 "$folder: $key is '${text(key)}', not '$plural'".takeUnless { text(key) == plural }
             } + VAULT_KEYS.mapNotNull { key ->
                 "$folder: $key '${text(key)}' lacks '$singular'".takeUnless {
@@ -61,7 +62,8 @@ class TranslationsTest {
         if (!file.isFile) return listOf("$folder: file missing")
         val translated = read(file)
         val problems = mutableListOf<String>()
-        (english.keys - translated.keys).forEach { problems += "$folder: missing key $it" }
+        (english.filterValues { !it.englishOnlyForNow }.keys - translated.keys)
+            .forEach { problems += "$folder: missing key $it" }
         (translated.keys - english.keys).forEach { problems += "$folder: unknown key $it" }
         for ((key, entry) in translated) {
             val source = english[key] ?: continue
@@ -90,7 +92,12 @@ class TranslationsTest {
             if (key in LETTERS && text != letter) add("$folder: $key must stay '$letter' (D4), is '$text'")
         }
 
-    private class Entry(val texts: List<String>, val quantities: List<String>?, val untranslatable: Boolean)
+    private class Entry(
+        val texts: List<String>,
+        val quantities: List<String>?,
+        val untranslatable: Boolean,
+        val englishOnlyForNow: Boolean = false,
+    )
 
     private fun read(file: File): Map<String, Entry> {
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
@@ -102,13 +109,15 @@ class TranslationsTest {
             when (node.tagName) {
                 "string" -> {
                     val untranslatable = node.getAttribute("translatable") == "false"
-                    out[name] = Entry(listOf(node.textContent), null, untranslatable)
+                    val englishOnly = node.getAttribute("tools:ignore") == "MissingTranslation"
+                    out[name] = Entry(listOf(node.textContent), null, untranslatable, englishOnly)
                 }
                 "plurals" -> {
                     val items = node.getElementsByTagName("item")
                     val quantities = (0 until items.length).map { (items.item(it) as Element).getAttribute("quantity") }
                     val texts = (0 until items.length).map { items.item(it).textContent }
-                    out[name] = Entry(texts, quantities, false)
+                    val englishOnly = node.getAttribute("tools:ignore") == "MissingTranslation"
+                    out[name] = Entry(texts, quantities, false, englishOnly)
                 }
             }
         }
@@ -177,10 +186,12 @@ class TranslationsTest {
             "main_open_file_description_plain" to setOf("values-it"),
             "details_default_summary" to setOf("values-de"), "render_font_set_modern" to setOf("values-de"),
             "files_title" to setOf("values-de"), "files_section_folders" to setOf("values-de"),
+            "file_panel_tab_folders" to setOf("values-de"), "welcome_browse_folders" to setOf("values-de"),
             "annotation_dialog_edit_title" to setOf("values-fr"), "annotation_note_label" to setOf("values-fr"),
             "toolbar_annotations" to setOf("values-fr"), "annotations_title" to setOf("values-fr"),
             "settings_section_annotations" to setOf("values-fr"),
             "annotation_row_number" to setOf(ALL), "annotation_row_quote" to setOf(ALL),
+            "file_panel_new_file_name" to setOf("values-de"), "file_panel_folder_files" to setOf("values-it"),
         )
 
         /**
@@ -209,6 +220,21 @@ class TranslationsTest {
             "files_no_notes",
             "files_message_already_listed",
             "files_message_not_a_folder",
+            "file_panel_removed_folder",
+            "file_panel_remove_folder",
+            "file_panel_remove_folder_title",
+            "file_panel_empty_folders",
+            "file_panel_add_hint_folders",
+            "file_panel_folder_unavailable",
+            "hint_vaults",
+        )
+
+        /** The strings that name the vaults' screen or tab: each is the plural word itself. */
+        val VAULT_NAME_KEYS = listOf(
+            "files_title",
+            "files_section_folders",
+            "file_panel_tab_folders",
+            "welcome_browse_folders",
         )
     }
 }

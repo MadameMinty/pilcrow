@@ -3,7 +3,6 @@
 
 package com.pilcrowmd.ui.components
 
-import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -42,7 +41,6 @@ import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.screen.TransientBanner
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
-import com.pilcrowmd.viewmodel.RecentFileUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -150,11 +148,9 @@ class TooltipsTest {
     }
 
     @Test
-    fun removingARecentFileShowsItsWord() {
-        show {
-            RecentRow(RecentFileUi(Uri.parse("content://files/notes.md"), "notes.md", 0L, available = true), {}, {})
-        }
-        assertLongPressShows("Remove from Recent")
+    fun theStartScreenSettingsGearShowsItsWord() {
+        show { FilePanel(selected = FilePanelTab.RECENT, onSelect = {}) }
+        assertLongPressShows("Settings")
     }
 
     @Test

@@ -36,6 +36,28 @@ class HybridScroller(context: Context, private val box: HybridEditText) : Scroll
     // A pinch ended on a new size: the next layout of the box puts the focus line back.
     private var focusPending = false
 
+    /**
+     * S8-A159 in Hybrid: the width of the text in px, centred as the reader's column with the box's
+     * [pageMarginPx] on each side; null for the full width.
+     */
+    var textWidthPx: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    /** The box's own side padding, in px, kept around the text column. */
+    var pageMarginPx = 0
+
+    // Set from the width the scroller is about to be measured at, as the reader's list does.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val side = textWidthPx?.let { readerSidePaddingPx(width, it, pageMarginPx) } ?: 0
+        if (paddingLeft != side) setPadding(side, paddingTop, side, paddingBottom)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
     private val detector = ScaleGestureDetector(
         context,
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -115,7 +137,7 @@ class HybridScroller(context: Context, private val box: HybridEditText) : Scroll
     private fun offsetAt(x: Float, y: Float): Int {
         val layout = box.layout ?: return 0
         val line = layout.getLineForVertical((y + scrollY - box.top - box.totalPaddingTop).toInt())
-        return layout.getOffsetForHorizontal(line, x - box.totalPaddingLeft)
+        return layout.getOffsetForHorizontal(line, x - box.left - box.totalPaddingLeft)
     }
 
     /** The box drawn at [factor] of its size around the fingers at ([x], [y]) on the scroller. */

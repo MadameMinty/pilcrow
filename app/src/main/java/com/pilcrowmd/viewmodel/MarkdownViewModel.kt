@@ -19,6 +19,7 @@ import com.pilcrowmd.domain.model.EditorSupport
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.HeadingNode
 import com.pilcrowmd.domain.model.PdfColors
+import com.pilcrowmd.domain.model.ReadingWidth
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.domain.model.SearchMatches
 import com.pilcrowmd.domain.model.ThemeMode
@@ -462,6 +463,9 @@ constructor(
     // Whether the pending open came from another app, so its load hands the file over (S8-A128).
     private var pendingOpenHandsOver = false
 
+    // Hedera: whether the pending open came from the Annotations tab, so its load opens in Read.
+    private var pendingOpenInReader = false
+
     // M-126: a load failure earns a PERSISTENT message only when it leaves the user with nothing
     // on screen. That is decided at the instant the load fails, because only then is it known
     // whether a document was open (a message stored while a document was open would surface, stale,
@@ -605,6 +609,10 @@ constructor(
     val pdfColors: StateFlow<PdfColors> = storage.pdfColors
         .stateIn(viewModelScope, SharingStarted.Eagerly, PdfColors.LIGHT_FOR_PRINTING)
 
+    /** S8-A159: the tablet reader's text column. */
+    val readingWidth: StateFlow<ReadingWidth> = storage.readingWidth
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ReadingWidth.MEDIUM)
+
     /**
      * M-162a: where the Open and Save pickers start. The newest recent file that still has a
      * permission (recents are newest first), whose folder the system picker opens; null when no
@@ -706,6 +714,9 @@ constructor(
     /** Whether the app still holds the permission to open [uri]. */
     fun hasAccess(uri: Uri): Boolean = repository.hasPersistedPermission(uri)
 
+    /** S8-A143 T9: open the note New file here has just made, to be written (see [withEditorChoice]). */
+    fun openNewNote(uri: Uri) = open(uri, ReplacePolicy.IF_CLEAN, inEditor = true)
+
     /**
      * Open a file chosen via the SAF picker. Persists read/write **before** loading so the transient
      * check inside [loadDocument] reflects the just-granted write permission — a separate
@@ -715,18 +726,38 @@ constructor(
      */
     fun openPickedFile(uri: Uri) = open(uri, ReplacePolicy.IF_CLEAN, takePermission = true)
 
+    /** Hedera: open [uri] in Read, where its annotations are; [picked] as [openPickedFile]. */
+    fun openForReading(uri: Uri, picked: Boolean = false) =
+        open(uri, ReplacePolicy.IF_CLEAN, takePermission = picked, inReader = true)
+
     /**
      * Every explicit open. The claim is taken HERE, before anything suspends, so the order of claims
      * is the order the user asked (M-109).
      */
-    private fun open(uri: Uri, policy: ReplacePolicy, takePermission: Boolean = false, handOver: Boolean = false) {
+    @Suppress("LongParameterList") // the open, and four flags of who asked
+    private fun open(
+        uri: Uri,
+        policy: ReplacePolicy,
+        takePermission: Boolean = false,
+        handOver: Boolean = false,
+        inEditor: Boolean = false,
+        inReader: Boolean = false,
+    ) {
         val claim = slot.claim()
         _lastFileNotReopened.value = false
         reloadingByItself = null // an open the user started is never "updated by another app"
         viewModelScope.launch {
             restoreJob.cancel()
             if (takePermission) repository.takePersistableUriPermission(uri)
-            loadDocument(uri, claim, policy, countsAsOpen = true, handOver = handOver)
+            loadDocument(
+                uri,
+                claim,
+                policy,
+                countsAsOpen = true,
+                handOver = handOver,
+                inEditor = inEditor,
+                inReader = inReader,
+            )
         }
     }
 
@@ -778,7 +809,7 @@ constructor(
      * load did finish, so there is nothing to tell the user, but a swallowed throw with no trace at
      * all is how a persistence bug stays invisible.
      */
-    @Suppress("TooGenericExceptionCaught", "LongParameterList") // the load, and three flags of who asked
+    @Suppress("TooGenericExceptionCaught", "LongParameterList") // the load, and four flags of who asked
     private suspend fun loadDocument(
         uri: Uri,
         claim: Claim,
@@ -786,9 +817,11 @@ constructor(
         countsAsOpen: Boolean = false,
         discardsDraft: Boolean = false,
         handOver: Boolean = false,
+        inEditor: Boolean = false,
+        inReader: Boolean = false,
     ) {
         try {
-            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver)
+            loadDocumentOrThrow(uri, claim, policy, countsAsOpen, discardsDraft, handOver, inEditor, inReader)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (_fileLoadState.value is FileLoadState.Loading) finishLoad(claim, FileLoadState.Idle)
             throw e
@@ -807,7 +840,7 @@ constructor(
      * removed, not offered. [handOver]: another app handed this file over, so once it is on screen
      * Back returns to that app (S8-A115) — set only here, when the load has published (S8-A128).
      */
-    @Suppress("LongParameterList") // the load, and three flags of who asked
+    @Suppress("LongParameterList") // the load, and four flags of who asked
     private suspend fun loadDocumentOrThrow(
         uri: Uri,
         claim: Claim,
@@ -815,6 +848,8 @@ constructor(
         countsAsOpen: Boolean,
         discardsDraft: Boolean,
         handOver: Boolean,
+        inEditor: Boolean = false,
+        inReader: Boolean = false,
     ) {
         // A new attempt retires the last failure's message (M-126) — one place, because this is
         // the single point every load passes through.
@@ -851,9 +886,8 @@ constructor(
         // published, and — unless the user chose Discard — only if the document on screen has no
         // unsaved edits. Text typed while this load ran is never replaced silently (M-180): the
         // load stands down and the existing Save/Discard prompt asks instead.
-        // S8-A90: a reload by itself never changes the mode (the Opening mode setting).
-        val publication = prepareLoad(uri, content, notUtf8 = !file.isUtf8)
-            .let { if (uri == reloadingByItself) it.copy(openIn = null) else it }
+        // Who decides the mode, S8-A90 and S8-A143 T9: see [withEditorChoice].
+        val publication = prepareLoad(uri, content, notUtf8 = !file.isUtf8).withEditorChoice(uri, inEditor, inReader)
         when (slot.publish(claim, publication, policy)) {
             PublishOutcome.PUBLISHED -> {
                 if (handOver) _handedOverUri.value = uri
@@ -895,10 +929,24 @@ constructor(
             PublishOutcome.SUPERSEDED -> finishLoad(claim, FileLoadState.Idle)
             PublishOutcome.REFUSED_DIRTY -> {
                 pendingOpenHandsOver = handOver
+                pendingOpenInReader = inReader
                 _pendingOpenUri.value = uri
                 finishLoad(claim, FileLoadState.Idle)
             }
         }
+    }
+
+    /**
+     * S8-A90: a reload by itself never changes the mode (the Opening mode setting).
+     * S8-A143 T9: a note just made by New file here ([inEditor]) always opens to be written: in Hybrid if
+     * that is the Opening mode, else in Edit. Hedera: a document opened from the Annotations tab
+     * ([inReader]) opens in Read.
+     */
+    private fun Publication.withEditorChoice(uri: Uri, inEditor: Boolean, inReader: Boolean): Publication = when {
+        inEditor -> copy(openIn = openIn?.takeIf { it.isEditing } ?: ViewMode.EDITOR)
+        inReader -> copy(openIn = ViewMode.READER)
+        uri == reloadingByItself -> copy(openIn = null)
+        else -> this
     }
 
     /**
@@ -1080,6 +1128,7 @@ constructor(
             current?.uri == uri -> _handedOverUri.value = uri // already viewing this file: handed over now
             current?.dirty == true -> { // confirm before discarding; the hand-over waits for the load
                 pendingOpenHandsOver = true
+                pendingOpenInReader = false
                 _pendingOpenUri.value = uri
             }
             // IF_CLEAN: typing during the load still reaches the prompt (M-180).
@@ -1096,7 +1145,7 @@ constructor(
     fun discardAndOpenPending() {
         val uri = _pendingOpenUri.value ?: return
         _pendingOpenUri.value = null
-        open(uri, ReplacePolicy.DISCARD, handOver = pendingOpenHandsOver)
+        open(uri, ReplacePolicy.DISCARD, handOver = pendingOpenHandsOver, inReader = pendingOpenInReader)
     }
 
     /**
@@ -1113,6 +1162,7 @@ constructor(
         val uri = _pendingOpenUri.value ?: return
         if (asksOverwrite(OverwriteFor.OPEN_PENDING, overwriteConfirmed)) return
         val handOver = pendingOpenHandsOver
+        val inReader = pendingOpenInReader
         viewModelScope.launch {
             withWriteClaim {
                 val doc = slot.document.value
@@ -1134,7 +1184,7 @@ constructor(
                     slot.markSaved(doc.id, doc.content)
                 }
                 _pendingOpenUri.value = null
-                open(uri, ReplacePolicy.IF_CLEAN, handOver = handOver)
+                open(uri, ReplacePolicy.IF_CLEAN, handOver = handOver, inReader = inReader)
             }
         }
     }
@@ -2576,6 +2626,10 @@ constructor(
 
     fun setPdfColors(colors: PdfColors) {
         viewModelScope.launch { storage.setPdfColors(colors) }
+    }
+
+    fun setReadingWidth(width: ReadingWidth) {
+        viewModelScope.launch { storage.setReadingWidth(width) }
     }
 
     /** A fixed theme: chosen, and Follow system turned off. */

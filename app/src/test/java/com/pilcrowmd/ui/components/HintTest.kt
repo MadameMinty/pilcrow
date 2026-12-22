@@ -5,6 +5,8 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,20 +75,9 @@ class HintTest {
     }
 
     @Test
-    fun `the start screen shows the Vaults hint, then the Open hint, each once`() {
+    fun `the start screen shows the Vaults hint once`() {
         assertEquals(Hint.VAULTS, due(startScreenShown = true, modeButtonShown = false))
-        assertEquals(
-            "then the Open hint, at the next touch",
-            Hint.OPEN_LONG_PRESS,
-            due(startScreenShown = true, modeButtonShown = false, seen = setOf(Hint.VAULTS.id)),
-        )
-        assertNull(
-            due(
-                startScreenShown = true,
-                modeButtonShown = false,
-                seen = setOf(Hint.VAULTS.id, Hint.OPEN_LONG_PRESS.id),
-            ),
-        )
+        assertNull(due(startScreenShown = true, modeButtonShown = false, seen = setOf(Hint.VAULTS.id)))
     }
 
     @Test
@@ -143,12 +134,15 @@ class HintTest {
     }
 
     @Test
-    fun `the start screen shows the hint it is handed under Vaults, and none otherwise`() {
+    fun `a hint shows under its control until tapped`() {
         var shown by mutableStateOf(true)
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
                 HintHost {
-                    WelcomeScreen(vaultsHint = if (shown) ({ HintPopup("About vaults") { shown = false } }) else null)
+                    Box {
+                        Text("Vaults")
+                        if (shown) HintPopup("About vaults") { shown = false }
+                    }
                 }
             }
         }
@@ -176,7 +170,10 @@ class HintTest {
     fun `without a host a hint shows nothing and breaks nothing`() {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                WelcomeScreen(vaultsHint = { HintPopup("About vaults") {} })
+                Box {
+                    Text("Vaults")
+                    HintPopup("About vaults") {}
+                }
             }
         }
         composeRule.onNodeWithText("About vaults").assertDoesNotExist()

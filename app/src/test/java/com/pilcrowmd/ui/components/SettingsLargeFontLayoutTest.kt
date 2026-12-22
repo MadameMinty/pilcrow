@@ -92,7 +92,7 @@ class SettingsLargeFontLayoutTest {
     @Test
     fun chosenFontNamesAreNotClipped() {
         show()
-        listOf(FontSets.DEFAULT.readingNameRes, CodeFonts.DEFAULT.displayNameRes).forEach { res ->
+        listOf(FontSets.DEFAULT.displayNameRes, CodeFonts.DEFAULT.displayNameRes).forEach { res ->
             val name = composeRule.activity.getString(res)
             val node = composeRule.onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode()
             val layout = node.textLayout()

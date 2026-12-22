@@ -99,7 +99,7 @@ class AnnotationsPanelsTest {
     private fun showKept(documents: List<DocumentAnnotations>, withoutAccess: Set<String> = emptySet()) {
         composeRule.setContent {
             CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
-                KeptAnnotationsScreen(
+                AnnotationsTab(
                     documents = documents,
                     withoutAccess = withoutAccess,
                     actions = KeptAnnotationsActions(
@@ -109,7 +109,6 @@ class AnnotationsPanelsTest {
                         onShare = { events += "share $it" },
                         onDiscard = { events += "discard $it" },
                     ),
-                    onBack = { events += "back" },
                 )
             }
         }
@@ -119,7 +118,7 @@ class AnnotationsPanelsTest {
     private val plan = DocumentAnnotations("uri:plan", "plan.md", listOf(first))
 
     @Test
-    fun `the Annotations screen acts on one file or on all of them`() {
+    fun `the Annotations tab acts on one file or on all of them`() {
         showKept(listOf(features, plan))
         composeRule.onNodeWithText("features.md").assertExists()
         composeRule.onNodeWithContentDescription("Save annotations: plan.md").performClick()
@@ -132,11 +131,10 @@ class AnnotationsPanelsTest {
     }
 
     @Test
-    fun `a row opens its document, and Back leaves`() {
+    fun `a row opens its document`() {
         showKept(listOf(features, plan))
         composeRule.onNodeWithText("plan.md").performClick()
-        composeRule.onNodeWithContentDescription("Back").performClick()
-        assertEquals(listOf("open uri:plan", "back"), events)
+        assertEquals(listOf("open uri:plan"), events)
     }
 
     @Test
@@ -155,7 +153,7 @@ class AnnotationsPanelsTest {
     }
 
     @Test
-    fun `with no annotations the screen says how to make one`() {
+    fun `with no annotations the tab says how to make one`() {
         showKept(emptyList())
         composeRule.onNodeWithText("No annotations").assertExists()
         composeRule.onNodeWithText("select text and tap Annotate", substring = true).assertExists()
