@@ -373,7 +373,7 @@ class PdfExporter(
      *
      * Uses the streaming path (paginateAndRenderStreaming) to minimize memory usage on large docs.
      */
-    @Suppress("LongParameterList") // The document, its destination, the two inputs of its colours and its fonts.
+    @Suppress("LongParameterList") // The document, its destination, the three inputs of its colours and its fonts.
     fun exportToUri(
         content: String,
         fontScale: Float,
@@ -384,13 +384,14 @@ class PdfExporter(
         noteUri: android.net.Uri? = null,
         fontSet: FontSet = FontSets.DEFAULT,
         indentFirstLine: Boolean = false,
+        accentHue: Int = 0,
     ) {
         layoutBuilder.resetPeakLiveBlockViews()
         val pdfDocument = paginateAndRenderStreaming(
             content,
             fontScale,
             renderMode,
-            PdfPalette.of(colors, theme),
+            PdfPalette.of(colors, theme, accentHue),
             noteUri,
             fontSet,
             indentFirstLine,

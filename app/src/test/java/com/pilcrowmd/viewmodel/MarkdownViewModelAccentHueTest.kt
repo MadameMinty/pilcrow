@@ -10,10 +10,12 @@ import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
+import com.pilcrowmd.export.PdfExporter
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.storage.LocalStorageManager
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,8 +61,9 @@ class MarkdownViewModelAccentHueTest {
         storageScope.cancel()
     }
 
-    private object NoFiles : FileRepository {
-        override suspend fun readFile(uri: Uri) = Result.failure<FileText>(UnsupportedOperationException())
+    private object OneNote : FileRepository {
+        override suspend fun readFile(uri: Uri) =
+            Result.success(FileText("# Note\n\nText.[^1]\n\n[^1]: A note.\n", isUtf8 = true))
         override suspend fun saveFile(uri: Uri, content: String): Result<Unit> = Result.success(Unit)
         override suspend fun recoverPendingSaves() = Result.success(0)
         override suspend fun takePersistableUriPermission(uri: Uri): Result<Unit> = Result.success(Unit)
@@ -72,14 +75,16 @@ class MarkdownViewModelAccentHueTest {
         override suspend fun discardSlot(key: String) = Result.success(Unit)
     }
 
+    private val exporter: PdfExporter = mockk(relaxed = true)
+
     private fun vm(): MarkdownViewModel {
         val parseHeadings = ParseMarkdownHeadingsUseCase()
         return MarkdownViewModel(
-            repository = NoFiles,
+            repository = OneNote,
             storage = storage,
             parseHeadingsUseCase = parseHeadings,
             searchUseCase = SearchMarkdownUseCase(parseHeadings),
-            pdfExporter = mockk(relaxed = true),
+            pdfExporter = exporter,
             appInfo = object : AppInfo {
                 override val versionName = "test"
             },
@@ -119,6 +124,22 @@ class MarkdownViewModelAccentHueTest {
         repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
         watcher.cancel()
         assertEquals("never back to the old hue", emptyList<Int>(), seen.filter { it != 200 && it != 210 })
+    }
+
+    @Test
+    fun `the PDF export gets the stored hue`() {
+        val vm = vm()
+        val note = Uri.parse("content://t/note.md")
+        vm.loadFile(note)
+        awaitValue(note, "the note loaded") { vm.currentDocument.value?.uri }
+        vm.setAccentHue(90)
+        awaitValue(90, "stored") { runBlocking { storage.accentHue.first() } }
+
+        vm.exportPdf(Uri.parse("content://t/out.pdf"), systemDark = false)
+
+        verify(timeout = 5_000L) {
+            exporter.exportToUri(any(), any(), any(), any(), any(), any(), any(), any(), any(), 90)
+        }
     }
 
     @Test

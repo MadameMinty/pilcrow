@@ -2754,6 +2754,7 @@ constructor(
                         storage.customFont(FontKind.CODE).first(),
                     ),
                     storage.indentFirstLine.first(),
+                    storage.accentHue.first(),
                 )
             }.onSuccess {
                 _exportState.value = ExportState.Success()
