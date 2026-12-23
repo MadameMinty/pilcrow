@@ -192,6 +192,7 @@ class TranslationsTest {
             "settings_section_annotations" to setOf("values-fr"),
             "annotation_row_number" to setOf(ALL), "annotation_row_quote" to setOf(ALL),
             "file_panel_new_file_name" to setOf("values-de"), "file_panel_folder_files" to setOf("values-it"),
+            "filter_name" to setOf("values-de"), "filter_vault" to setOf("values-de", "values-it"),
         )
 
         /**
@@ -226,6 +227,9 @@ class TranslationsTest {
             "file_panel_add_hint_folders",
             "file_panel_folder_unavailable",
             "hint_vaults",
+            "filter_vault",
+            "filter_any_vault",
+            "filter_no_vault",
         )
 
         /** The strings that name the vaults' screen or tab: each is the plural word itself. */
