@@ -18,7 +18,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -223,6 +225,19 @@ class FilterBarTest {
 
         keyboard(0)
         compose.onNodeWithText("Vaults").assertExists()
+    }
+
+    @Test
+    fun theKeyboardPutAwayEndsTheTypingAndBringsTheButtonsBack() {
+        showRecent("a.md")
+        field().performClick().assertIsFocused()
+        row("Open file").assertDoesNotExist()
+        keyboard(KEYBOARD)
+        keyboard(0)
+        field().assertIsNotFocused()
+        row("Open file").assertExists()
+        back()
+        assertEquals(listOf("back"), calls)
     }
 
     @Test
@@ -469,6 +484,25 @@ class FilterBarTest {
         assertTrue(calls.isEmpty())
         back()
         assertEquals(listOf("back"), calls)
+    }
+
+    // ---- a file opened beside the panel ---------------------------------------------------------
+
+    @Test
+    fun aFileOpenedClosesTheListAndEndsTheTypingButKeepsTheSearch() {
+        val filters = showRecent("agenda.md", "trip.md")
+        openList()
+        field().performTextInput("trip")
+        filters.openFile = uri("trip.md")
+        button("Close filters").assertDoesNotExist()
+        field().assertIsNotFocused()
+        row("agenda.md").assertDoesNotExist()
+
+        field().performClick()
+        filters.openFile = null // closed again
+        field().assertIsFocused()
+        filters.openFile = uri("agenda.md")
+        field().assertIsNotFocused()
     }
 
     // ---- the lists ------------------------------------------------------------------------------

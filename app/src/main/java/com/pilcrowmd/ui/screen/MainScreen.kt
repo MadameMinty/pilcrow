@@ -1502,6 +1502,7 @@ fun MainScreen(
                             remember(panelFolder, folderListing) {
                                 folderListing?.let { openVaultOf(panelFolder, it) }
                             },
+                            openFile = { currentDocument.value?.uri },
                         )
                     },
                     // The Vaults hint, over the Vaults tab.

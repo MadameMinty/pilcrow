@@ -3,6 +3,7 @@
 
 package com.pilcrowmd.ui.screen
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -17,13 +18,14 @@ import kotlinx.coroutines.Dispatchers
 
 /**
  * Hands the panel's unfiltered lists and its [vault] to [viewModel], and gives the panel the filters.
- * Null without a [viewModel]: the panel then has no filter bar.
+ * Null without a [viewModel]: the panel then has no filter bar. The rest is as in [PanelFilters].
  */
 @Composable
 internal fun rememberPanelFilters(
     viewModel: FilterViewModel?,
     files: PanelFiles,
     vault: OpenVault?,
+    openFile: () -> Uri?,
 ): PanelFilters? {
     if (viewModel == null) return null
     LaunchedEffect(viewModel, files) { viewModel.onFiles(files) }
@@ -44,6 +46,7 @@ internal fun rememberPanelFilters(
             onFilter = viewModel::update,
             onSort = viewModel::tapSort,
             place = vault?.place,
+            openFile = openFile,
         )
     }
 }

@@ -34,6 +34,8 @@ class TestFilters(
     /** While true, no new result comes. */
     var pending by mutableStateOf(false)
 
+    var openFile by mutableStateOf<Uri?>(null)
+
     fun panel() = PanelFilters(
         ui = { tab ->
             val filter = filters[tab] ?: FileFilter()
@@ -51,6 +53,7 @@ class TestFilters(
         },
         place = place,
         today = { today },
+        openFile = { openFile },
     )
 
     companion object {

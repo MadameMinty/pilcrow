@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -99,7 +100,8 @@ internal fun shownButtonsNow(tab: FilePanelTab, state: FilePanelState): FilePane
 /**
  * F64: the bar under a tab's list: a search field, the filters that are on, and the button that opens
  * them all ([FilterList]). While its field is typed in it rides on the keyboard. The list of vaults has
- * none: it holds no files. Back closes the open list, then the search.
+ * none: it holds no files. Back closes the open list, then the search. The keyboard put away, or a file
+ * opened, ends the typing; a file opened closes the list too.
  */
 @Composable
 internal fun PanelFilterBar(filters: PanelFilters?, tab: FilePanelTab, state: FilePanelState, bar: FilterBarState) {
@@ -108,6 +110,16 @@ internal fun PanelFilterBar(filters: PanelFilters?, tab: FilePanelTab, state: Fi
     val filter = filters.filter(filterTab)
     val focus = LocalFocusManager.current
     val onText = { text: String -> filters.onFilter(filterTab) { it.copy(text = text) } }
+    TypingEndsWithKeyboard(bar)
+    val openFile = filters.openFile()
+    val lastFile = remember { arrayOf(openFile) }
+    LaunchedEffect(openFile) {
+        if (openFile != null && openFile != lastFile[0]) {
+            if (bar.typing) focus.clearFocus()
+            bar.open = false
+        }
+        lastFile[0] = openFile
+    }
     BackHandler(enabled = bar.open || bar.typing || filter.text.isNotEmpty()) {
         focus.clearFocus()
         if (bar.open) bar.open = false else onText("")
@@ -119,6 +131,18 @@ internal fun PanelFilterBar(filters: PanelFilters?, tab: FilePanelTab, state: Fi
         } else {
             ClosedBar(filter, onText, onTyping = { bar.typing = it }, onOpen = { bar.open = true })
         }
+    }
+}
+
+/** Takes the focus from the bar's field once its keyboard goes away; without a keyboard it stays. */
+@Composable
+private fun TypingEndsWithKeyboard(bar: FilterBarState) {
+    val focus = LocalFocusManager.current
+    val keyboardUp = bar.hidesTabs
+    val wasUp = remember { booleanArrayOf(false) }
+    LaunchedEffect(keyboardUp) {
+        if (wasUp[0] && !keyboardUp && bar.typing) focus.clearFocus()
+        wasUp[0] = keyboardUp
     }
 }
 

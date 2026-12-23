@@ -3,6 +3,7 @@
 
 package com.pilcrowmd.ui.components
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,6 +56,8 @@ class PanelFilters(
     /** Where the panel is in a vault; null: in none. */
     val place: PanelFolderPlace? = null,
     val today: () -> LocalDate = LocalDate::now,
+    /** The file open now, beside the panel if there is room for both. */
+    val openFile: () -> Uri? = { null },
 )
 
 /** The filters of this tab's list. */
@@ -67,11 +70,7 @@ internal val FilePanelTab.filterTab: FilterTab
     }
 
 /** What a tab's list draws while a filter or a sort is on: the rows of [result], by its filter and sort. */
-internal class FilteredList(
-    private val result: FilterResult,
-    private val tab: FilePanelTab,
-    val onClear: () -> Unit,
-) {
+internal class FilteredList(private val result: FilterResult, private val tab: FilePanelTab, val onClear: () -> Unit) {
     val filter: FileFilter get() = result.filter
     val sort: FileSort? get() = result.sort
     private val byId: Map<String, FilteredRow> by lazy { result.rows.associateBy { it.row.id } }

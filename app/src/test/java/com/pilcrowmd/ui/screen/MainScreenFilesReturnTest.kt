@@ -11,9 +11,14 @@ import androidx.activity.ComponentDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -559,22 +564,49 @@ class MainScreenFilesReturnTest {
         assertVaultsShown(false)
     }
 
-    /** Two panes: the search is in the panel, and the document beside it stays. */
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun filePanelSearchLeavesTheDocumentBesideItOnATablet() {
-        val vm = viewModel()
+    /** A row of the panel's list; the open document's name is not one. */
+    private fun panelRow(name: String) = hasText(name) and hasAnyAncestor(hasScrollToIndexAction())
+
+    private fun panelField() = compose.onNodeWithContentDescription("Search names")
+
+    /** Two panes: plan.md open, and the panel beside it in Notes, searched for other.md. */
+    private fun searchBesideThePlan(vm: MarkdownViewModel, inTheOpenList: Boolean = false) {
         showMainScreen(vm, filePanel = true)
         vm.loadFile(note)
         awaitNoteOpen(vm)
         openNotesInThePanel()
-        compose.onNode(hasSetTextAction()).performTextInput("other")
+        compose.onNode(panelRow("plan.md")).assertExists()
+        if (inTheOpenList) compose.onNodeWithContentDescription("Filter and sort").performClick()
+        panelField().performTextInput("other")
         awaitTrue("other.md never showed alone") {
-            compose.onAllNodesWithText("other.md").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(panelRow("plan.md")).fetchSemanticsNodes().isEmpty()
         }
+        compose.onNode(panelRow("other.md")).assertExists()
         assertEquals(note, vm.currentDocument.value?.uri)
-        compose.onNodeWithText("other.md").performClick()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun filePanelSearchLeavesTheDocumentBesideItOnATablet() {
+        val vm = viewModel()
+        searchBesideThePlan(vm)
+        panelField().assertIsFocused()
+        compose.onNode(panelRow("other.md")).performClick()
         awaitNoteOpen(vm, other)
+        panelField().assertIsNotFocused()
+        compose.onNode(panelRow("plan.md")).assertDoesNotExist() // the search stays
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun filePanelOpeningANoteFromTheOpenFilterListClosesItOnATablet() {
+        val vm = viewModel()
+        searchBesideThePlan(vm, inTheOpenList = true)
+        compose.onNodeWithContentDescription("Close filters").assertExists()
+        compose.onNode(panelRow("other.md")).performClick()
+        awaitNoteOpen(vm, other)
+        compose.onNodeWithContentDescription("Close filters").assertDoesNotExist()
+        panelField().assertIsNotFocused()
     }
 
     @Test
