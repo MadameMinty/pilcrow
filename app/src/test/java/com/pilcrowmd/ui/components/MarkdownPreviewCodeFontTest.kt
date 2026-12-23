@@ -24,11 +24,11 @@ import com.pilcrowmd.domain.markdown.ReaderModel
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
 import com.pilcrowmd.testing.readerModelFor
-import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFont
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.NO_CODE_LIGATURES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -56,6 +56,7 @@ class MarkdownPreviewCodeFontTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val fontSet = mutableStateOf(FontSets.of(FontSets.CLASSIC.id, CodeFonts.IBM_PLEX_MONO.id))
+    private val ligatures = mutableStateOf(true)
     private lateinit var model: ReaderModel
 
     private fun show() {
@@ -68,6 +69,7 @@ class MarkdownPreviewCodeFontTest {
                 renderer = renderer,
                 mermaidRenderer = NullMermaidRenderer,
                 fontSet = fontSet.value,
+                codeLigatures = ligatures.value,
             )
         }
         drain()
@@ -159,10 +161,10 @@ class MarkdownPreviewCodeFontTest {
     @Test
     fun `turning code ligatures off redraws the reader's code without them, footnotes too`() {
         show()
-        composeRule.runOnIdle { fontSet.value = fontSet.value.copy(codeLigatures = false) }
+        composeRule.runOnIdle { ligatures.value = false }
         drain()
-        assertEquals("code block", CODE_LIGATURES_OFF, featuresOf(list(), "answer"))
-        assertEquals("inline code", CODE_LIGATURES_OFF, featuresOf(list(), "launch"))
+        assertEquals("code block", NO_CODE_LIGATURES, featuresOf(list(), "answer"))
+        assertEquals("inline code", NO_CODE_LIGATURES, featuresOf(list(), "launch"))
         assertNull("prose keeps its features", featuresOf(list(), "Call"))
         assertSame("the code font stays", face(CodeFonts.IBM_PLEX_MONO.regular), faceOf(list(), "answer"))
 
@@ -172,11 +174,11 @@ class MarkdownPreviewCodeFontTest {
         drain()
         assertEquals(
             "footnote code",
-            CODE_LIGATURES_OFF,
+            NO_CODE_LIGATURES,
             featuresOf(ShadowDialog.getLatestDialog().window!!.decorView, "noted"),
         )
 
-        composeRule.runOnIdle { fontSet.value = fontSet.value.copy(codeLigatures = true) }
+        composeRule.runOnIdle { ligatures.value = true }
         drain()
         assertNull("on again", featuresOf(list(), "answer"))
         assertNull("on again", featuresOf(list(), "launch"))

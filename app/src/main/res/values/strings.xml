@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name">Hedera</string>
     <!-- Talkback label for the arrow on a footnote definition that returns to its first reference. -->
     <string name="footnote_back_link">Back to the footnote reference</string>
@@ -159,8 +159,8 @@
     <string name="toolbar_contents">Contents</string>
     <!-- Toolbar button (top bar, editing mode), saves the open file. Verb, icon button TalkBack label. -->
     <string name="toolbar_save">Save</string>
-    <!-- Toolbar button (top bar, editing mode), TalkBack label of Save while the file has unsaved edits (the file name then ends in "*"). "Save" as in toolbar_save, then the state. Comma-separated phrase. English only for now (S8-A136): other languages fall back to it until the next word list. -->
-    <string name="toolbar_save_unsaved" tools:ignore="MissingTranslation">Save, unsaved changes</string>
+    <!-- Toolbar button (top bar, editing mode), TalkBack label of Save while the file has unsaved edits (the file name then ends in "*"). "Save" as in toolbar_save, then the state. Comma-separated phrase. -->
+    <string name="toolbar_save_unsaved">Save, unsaved changes</string>
     <!-- Toolbar button (top bar) while a save is in progress. Gerund used as a state label. -->
     <string name="toolbar_saving">Saving</string>
     <!-- Toolbar button (top bar, editing mode), undoes the last edit. Verb, icon button TalkBack label. -->
@@ -183,10 +183,6 @@
     <string name="toolbar_save_a_copy">Save a copy</string>
     <!-- Toolbar overflow menu item, shown for a note with pictures in a folder not yet allowed. Menu item label. -->
     <string name="toolbar_show_folder_pictures">Show pictures from this folder</string>
-    <!-- Toolbar overflow menu item, and the title of the dialog it opens: counts of the open document's words, characters and so on. Noun, menu item label and dialog title. -->
-    <string name="toolbar_statistics">Statistics</string>
-    <!-- Statistics dialog row: the number of words. Noun, row label; the number is shown on its right. -->
-    <string name="statistics_words">Words</string>
     <!-- Statistics dialog row: the number of characters, spaces included. Noun, row label. -->
     <string name="statistics_characters">Characters</string>
     <!-- Statistics dialog row: the number of characters that are not spaces. Noun phrase, row label. -->
@@ -199,42 +195,6 @@
     <string name="statistics_headings">Headings</string>
     <!-- Statistics dialog row: how long the document takes to read. Noun phrase, row label. -->
     <string name="statistics_reading_time">Reading time</string>
-    <!-- Statistics dialog: the reading time of a document read in under a minute. Short, like the "5 min" below. -->
-    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
-    <!-- TalkBack: the same in full words. -->
-    <string name="statistics_reading_time_under_a_minute_long">Less than a minute</string>
-    <!-- Reading time. %1$s: a number already written the language's way, e.g. "1,250". Short forms; the hours and minutes are joined by statistics_hours_and_minutes. -->
-    <plurals name="statistics_minutes_short">
-        <item quantity="one">%1$s min</item>
-        <item quantity="other">%1$s min</item>
-    </plurals>
-    <!-- Reading time in hours, short form. %1$s: a number already written the language's way. -->
-    <plurals name="statistics_hours_short">
-        <item quantity="one">%1$s h</item>
-        <item quantity="other">%1$s h</item>
-    </plurals>
-    <!-- TalkBack: the reading time in minutes, in full words. -->
-    <plurals name="statistics_minutes_long">
-        <item quantity="one">%1$s minute</item>
-        <item quantity="other">%1$s minutes</item>
-    </plurals>
-    <!-- TalkBack: the reading time in hours, in full words. -->
-    <plurals name="statistics_hours_long">
-        <item quantity="one">%1$s hour</item>
-        <item quantity="other">%1$s hours</item>
-    </plurals>
-    <!-- Hours and minutes together, e.g. "2 h 5 min". %1$s: the hours, %2$s: the minutes, both from the plurals above. -->
-    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
-    <!-- Statistics dialog while a large document is counted. Gerund with an ellipsis. -->
-    <string name="statistics_counting">Counting…</string>
-    <!-- Statistics dialog when the phone had too little memory to count the document. Full sentence. -->
-    <string name="statistics_out_of_memory">Not enough memory to count this document.</string>
-    <!-- Statistics dialog footnote: what is counted. %1$d is the reading speed the reading time assumes, in words a minute (230). %2$d is how many characters of a formula's source the reading time counts as one word (5). Full sentences. -->
-    <string name="statistics_footnote">Counted on the text reading mode shows: code counts, front matter and formulas do not. Lines are the file\'s lines. Reading time at %1$d words a minute, with every %2$d characters of a formula as a word.</string>
-    <!-- Statistics dialog footnote for a document counted as plain text (a .txt file, a file shown as plain text, or one too large to render): every character counts as written, Markdown syntax and formulas included. %1$d is the reading speed in words a minute (230). Full sentences. -->
-    <string name="statistics_footnote_plain">Counted on the text as written. Lines are the file\'s lines. Reading time at %1$d words a minute.</string>
-    <!-- TalkBack: one Statistics dialog row, read as one item. %1$s: the row label, %2$s: its value, e.g. "Words, 1,234". -->
-    <string name="statistics_row_spoken">%1$s, %2$s</string>
 
     <!-- Formatting bar button: bold text. Adjective used as a button label. -->
     <string name="format_bold">Bold</string>
@@ -558,9 +518,6 @@
     <string name="settings_font_choose_file">Choose a font file…</string>
     <!-- Toast when the picked file is not a font the app can draw with. Short sentence, no full stop. -->
     <string name="settings_font_file_refused">That file can\'t be used as a font</string>
-    <!-- SettingsScreen: switch title under the code font picker: whether the code font joins character
-         pairs such as -> into one symbol (noun phrase). -->
-    <string name="settings_code_ligatures">Code ligatures</string>
     <!-- SettingsScreen: summary under the code ligatures switch. Keep -&gt; (shown as ->) and != as typed. -->
     <string name="settings_code_ligatures_summary">Join pairs like -&gt; and != into one symbol</string>
     <!-- SettingsScreen: switch title and summary under the code font: the digit zero is drawn with a slash through it. Keep 0 and O as typed. -->
@@ -597,6 +554,10 @@
     <string name="settings_wrap_code_lines_summary">In reading mode, wrap instead of scrolling sideways</string>
     <string name="settings_indent_first_line">Indent first line</string>
     <string name="settings_indent_first_line_summary">Start paragraphs slightly indented, as in a book</string>
+    <!-- SettingsScreen: switch title (noun phrase). Ligatures join pairs of characters such as -&gt; into one symbol in the code font. -->
+    <string name="settings_code_ligatures">Code ligatures</string>
+    <!-- SettingsScreen: replaces the subtitle, and the switch is off and disabled, when the chosen font set's code font has no ligatures. -->
+    <string name="settings_code_ligatures_none">This font has no ligatures</string>
 
     <!-- SettingsScreen: switch title (noun phrase). Full-screen means the top bar and the Android system bars are hidden while reading. -->
     <string name="settings_full_screen_reading">Full-screen reading</string>
@@ -618,6 +579,9 @@
     <string name="settings_pdf_colors_light">Light for printing</string>
     <!-- SettingsScreen: PDF colors choice: pages take the current app theme (verb phrase). -->
     <string name="settings_pdf_colors_theme">Match app theme</string>
+    <string name="settings_pdf_margins">PDF margins</string>
+    <string name="settings_pdf_margins_normal">Normal</string>
+    <string name="settings_pdf_margins_narrow">Narrow</string>
 
     <!-- SettingsScreen: card title that opens an email to the developer (verb phrase, imperative). -->
     <string name="settings_email_us">Email us</string>
@@ -844,6 +808,8 @@
     </plurals>
     <!-- M-160: a followed link that opens nothing (K7, K8). -->
     <string name="note_link_cannot_open">Can\'t open this file</string>
+    <!-- S8-A165: short message (toast) when the phone has no working system file picker (Files app disabled or missing), so Open file, Save a copy, Export as PDF or Add folder cannot start. Full sentence, no full stop. -->
+    <string name="system_picker_missing">Can\'t open the file picker on this device</string>
     <string name="note_link_not_found">Note not found: %1$s</string>
     <!-- Settings card title: the setting that hides the bars. Two switches follow, one per mode. -->
     <string name="settings_full_screen">Full screen</string>
@@ -853,8 +819,6 @@
     <string name="settings_full_screen_in_read">Reading mode</string>
     <!-- Label of the full-screen switch for Hybrid mode. -->
     <string name="settings_full_screen_in_hybrid">Hybrid mode</string>
-    <!-- Under the Code ligatures switch when the chosen code font has none; the switch is then off. %1$s is the font name, e.g. IBM Plex Mono. -->
-    <string name="settings_code_ligatures_none">%1$s has no ligatures</string>
 
     <!-- Annotations: notes a reader attaches to a stretch of text in Read mode, without changing the file. -->
     <!-- Item in the floating menu over selected text, next to Copy. Verb, short. -->
@@ -937,13 +901,12 @@
     <string name="annotations_access_lost">Access lost. Tap to pick the file again</string>
     <!-- S8-A120: Settings section heading over app-wide behaviour (adjective used as a noun). -->
     <string name="settings_section_general">General</string>
+    <string name="settings_start_tab">Start tab</string>
     <!-- S8-A120: switch title; on = Back must be pressed twice on the start screen to leave the app (verb phrase). -->
     <string name="settings_confirm_exit">Confirm before exit</string>
     <!-- S8-A120: one-line explanation under the Confirm before exit switch (sentence). -->
     <string name="settings_confirm_exit_summary">On the start screen, press Back twice to leave the app</string>
-    <!-- F61: Settings row and dialog title: which tab of the file panel is open when the app starts. The choices are the Recent, Favorites and Annotations tab names and "Last used" (noun phrase). -->
-    <string name="settings_start_tab">Tab selected at start</string>
-    <!-- F61: choice under "Tab selected at start": the tab that was open when the app was last used (adjective phrase; agrees with "tab"). -->
+    <!-- F61: choice under "Start tab": the tab that was open when the app was last used (adjective phrase; agrees with "tab"). -->
     <string name="settings_start_tab_last_used">Last used</string>
     <!-- F65: item in the long-press menu of a file row and in the open document's menu, and the title of the dialog it opens: the mode (Read, Edit or Hybrid) this one file always opens in. Not "open in another app". Verb phrase. -->
     <string name="file_open_in">Open in…</string>
@@ -1037,4 +1000,39 @@
     <string name="filter_sort_descending">Descending</string>
     <!-- F62: item in the long-press menu of a vault: opens the Favorites tab filtered to this vault. Imperative. -->
     <string name="vault_show_favorites">Show favorites</string>
+    <!-- S8-A177, issue #51: the Statistics item in the document's three-dot menu, and the title of its dialog. Noun. -->
+    <string name="statistics_title">Statistics</string>
+    <!-- Statistics dialog: row names, each followed by a number. Nouns, plural, as column labels. -->
+    <string name="statistics_words">Words</string>
+    <!-- Statistics dialog: shown while a large document is still being counted. -->
+    <string name="statistics_counting">Counting…</string>
+    <!-- Statistics dialog: the note under the rows. %1$s: the reading speed, "230". First for Markdown, then for plain text. -->
+    <string name="statistics_note_markdown">Counts the text as Read mode shows it. Reading time: %1$s words a minute.</string>
+    <string name="statistics_note_plain">Counts the text as written. Reading time: %1$s words a minute.</string>
+    <!-- Statistics dialog: the note for a Markdown file too long to count as Read mode shows it. %1$s: "230". -->
+    <string name="statistics_note_large">This file is too long to count as Read mode shows it, so the text is counted as written. Reading time: %1$s words a minute.</string>
+    <!-- TalkBack: one row of the Statistics dialog read as one item. %1$s: the row name, %2$s: its value. -->
+    <string name="statistics_row_description">%1$s: %2$s</string>
+    <!-- Statistics dialog: a reading time under one minute, short as shown, then in words for TalkBack. -->
+    <string name="statistics_under_a_minute">&lt; 1 min</string>
+    <string name="statistics_under_a_minute_spoken">under a minute</string>
+    <!-- Statistics dialog: a reading time of hours and minutes, e.g. "3 h 48 min". %1$s: the hours, %2$s: the minutes. -->
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <!-- Statistics dialog: the parts of a reading time, short as shown, then in words for TalkBack. %1$s: a number. -->
+    <plurals name="statistics_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="statistics_hours">
+        <item quantity="one">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <plurals name="statistics_minutes_spoken">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <plurals name="statistics_hours_spoken">
+        <item quantity="one">%1$s hour</item>
+        <item quantity="other">%1$s hours</item>
+    </plurals>
 </resources>

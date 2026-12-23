@@ -200,7 +200,7 @@ private fun KeptRow(
 
 @Composable
 private fun RowAction(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Tooltip(description) {
+    ButtonName(description) {
         IconButton(onClick = onClick, modifier = Modifier.size(42.dp)) {
             Icon(icon, contentDescription = description, tint = mdColors().primaryText, modifier = Modifier.size(22.dp))
         }

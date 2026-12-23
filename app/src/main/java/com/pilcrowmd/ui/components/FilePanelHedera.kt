@@ -6,7 +6,6 @@ package com.pilcrowmd.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pilcrowmd.domain.model.StartTab
-import com.pilcrowmd.storage.PanelStart
 
 /**
  * Hedera's slots in the file panel, kept in one parameter so upstream's [FilePanel] changes little:
@@ -20,10 +19,14 @@ class FilePanelHedera(
     val filters: @Composable (FilePanelState) -> PanelFilters? = { null },
 )
 
-/** F61: the tab the panel starts on. Last used is Recent until a tab has been selected. */
-fun PanelStart.tab(): FilePanelTab = when (choice) {
+/**
+ * F61: the tab the panel starts on. Last used needs [lastTab], the name stored last: null while that is
+ * not read yet, and then so is the answer; Recent if no tab was ever selected.
+ */
+fun StartTab.tab(lastTab: String?): FilePanelTab? = when (this) {
     StartTab.RECENT -> FilePanelTab.RECENT
     StartTab.FAVORITES -> FilePanelTab.FAVORITES
+    StartTab.MY_FOLDERS -> FilePanelTab.MY_FOLDERS
     StartTab.ANNOTATIONS -> FilePanelTab.ANNOTATIONS
-    StartTab.LAST_USED -> FilePanelTab.fromName(lastTab.orEmpty())
+    StartTab.LAST_USED -> lastTab?.let(FilePanelTab::fromName)
 }

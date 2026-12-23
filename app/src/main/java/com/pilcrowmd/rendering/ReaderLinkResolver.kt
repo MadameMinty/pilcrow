@@ -17,6 +17,10 @@ import java.util.Locale
 
 private const val TAG = "ReaderLinkResolver"
 
+/** The only schemes a tapped link may hand to another app (S8-A168); Hedera adds those of a bare address (F50). */
+private val OPENED_SCHEMES = setOf("http", "https", "mailto") +
+    setOf("tel", "sms", "geo", "ftp", "ftps", "sftp", "obsidian", "magnet", "market")
+
 private val NOTE_EXTENSIONS = listOf(".md", ".markdown", ".txt")
 
 /**
@@ -51,14 +55,16 @@ fun interface LineLinkHandler {
  *   Markwon's default would turn it into `https://#heading` and open a browser. A link that names no
  *   heading goes to the screen's [LineLinkHandler] when it names a line (`#L226`, [LineAnchors]);
  *   otherwise, or in a view with no reader around it (the PDF export), it does nothing.
- * - `file:`: does nothing. Handing the platform a `file://` URI throws `FileUriExposedException`.
+ * - A scheme in [OPENED_SCHEMES], in any letter case, goes to [delegate] in lower case, as the platform
+ *   matches schemes by case. A refusal from the platform is logged, not thrown.
+ * - Any other scheme (`intent:`, `content:`, `file:`, an unknown app's own) does nothing: a note may come
+ *   from anyone, so one tap in it must not start an arbitrary app (S8-A168).
  * - Any other scheme-less link goes first to the screen's [NoteLinkHandler] (M-160: a note or file in
  *   an added folder). The handler declines a web address written without a scheme: one that starts
  *   with `www.`, or whose first segment has a dot and is followed by a path that does not end in `.md`
  *   or `.markdown` (`example.com/page`, see `NoteLinkPaths`). When there is no handler, or it declines:
  *   a relative path to another note (`./a.md`, `../a`, `/a`, `a.md`) does nothing, and anything else
  *   keeps Markwon's behaviour (it adds `https://`, so the browser opens).
- * - Everything else goes to [delegate], and a refusal from the platform is logged, not thrown.
  */
 internal class ReaderLinkResolver(private val delegate: LinkResolver = LinkResolverDef()) : LinkResolver {
 
@@ -74,17 +80,18 @@ internal class ReaderLinkResolver(private val delegate: LinkResolver = LinkResol
             }
             return
         }
-        val uri = Uri.parse(link)
+        val uri = Uri.parse(link).normalizeScheme()
         val scheme = uri.scheme
-        if (scheme.equals("file", ignoreCase = true)) return
         if (scheme.isNullOrEmpty()) {
             val handler = view.findRecyclerViewAncestor()?.getTag(R.id.note_link_handler) as? NoteLinkHandler
             if (handler?.onLink(link) == true) return
             if (isRelativeNotePath(link)) return
+        } else if (scheme !in OPENED_SCHEMES) {
+            return
         }
         @Suppress("TooGenericExceptionCaught") // the platform throws unchecked for unresolvable intents
         try {
-            delegate.resolve(view, link)
+            delegate.resolve(view, uri.toString())
         } catch (e: RuntimeException) {
             // The class only: the link, and an intent exception's message that quotes it, are user content.
             Log.w(TAG, "could not open link: ${e.javaClass.simpleName}")

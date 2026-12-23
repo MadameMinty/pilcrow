@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.FolderRowUi
@@ -33,7 +33,7 @@ import com.pilcrowmd.viewmodel.FolderRowUi
 internal fun FoldersList(
     state: FilePanelState,
     actions: FilePanelActions,
-    clearance: Dp,
+    buttons: DpSize,
     modifier: Modifier = Modifier,
 ) {
     var removing by remember { mutableStateOf<FolderRowUi?>(null) }
@@ -44,7 +44,7 @@ internal fun FoldersList(
         state = state,
         actions = actions,
         modifier = modifier,
-        bottomClearance = clearance,
+        buttons = buttons,
     ) { row ->
         PanelRow(
             icon = if (row.available) Icons.Outlined.Folder else Icons.Outlined.FolderOff,

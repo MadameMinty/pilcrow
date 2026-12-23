@@ -4,31 +4,35 @@
 package com.pilcrowmd.ui.components
 
 import com.pilcrowmd.domain.model.StartTab
-import com.pilcrowmd.storage.PanelStart
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** F61: the tab each choice of "Tab selected at start" starts on. */
+/** F61: the tab each choice of "Start tab" starts on. */
 class PanelStartTabTest {
 
     @Test
     fun aNamedTabWinsOverTheLastOne() {
         val last = FilePanelTab.MY_FOLDERS.name
-        assertEquals(FilePanelTab.RECENT, PanelStart(StartTab.RECENT, last).tab())
-        assertEquals(FilePanelTab.FAVORITES, PanelStart(StartTab.FAVORITES, last).tab())
-        assertEquals(FilePanelTab.ANNOTATIONS, PanelStart(StartTab.ANNOTATIONS, last).tab())
+        assertEquals(FilePanelTab.RECENT, StartTab.RECENT.tab(last))
+        assertEquals(FilePanelTab.FAVORITES, StartTab.FAVORITES.tab(last))
+        assertEquals(FilePanelTab.ANNOTATIONS, StartTab.ANNOTATIONS.tab(last))
+        assertEquals(FilePanelTab.MY_FOLDERS, StartTab.MY_FOLDERS.tab("RECENT"))
+        assertEquals("without waiting for the last one", FilePanelTab.FAVORITES, StartTab.FAVORITES.tab(null))
     }
 
     @Test
     fun lastUsedCanBeAnyTab() {
         FilePanelTab.entries.forEach { tab ->
-            assertEquals(tab, PanelStart(StartTab.LAST_USED, tab.name).tab())
+            assertEquals(tab, StartTab.LAST_USED.tab(tab.name))
         }
     }
 
     @Test
+    fun lastUsedIsNotKnownBeforeTheLastTabIsRead() = assertEquals(null, StartTab.LAST_USED.tab(null))
+
+    @Test
     fun lastUsedIsRecentWithoutAKnownTab() {
-        assertEquals(FilePanelTab.RECENT, PanelStart(StartTab.LAST_USED, null).tab())
-        assertEquals(FilePanelTab.RECENT, PanelStart(StartTab.LAST_USED, "NO_SUCH_TAB").tab())
+        assertEquals(FilePanelTab.RECENT, StartTab.LAST_USED.tab(""))
+        assertEquals(FilePanelTab.RECENT, StartTab.LAST_USED.tab("NO_SUCH_TAB"))
     }
 }

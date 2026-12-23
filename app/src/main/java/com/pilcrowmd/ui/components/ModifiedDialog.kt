@@ -265,7 +265,7 @@ private fun RowScope.DateField(
             )
             if (date != null) {
                 val remove = stringResource(R.string.filter_remove_date)
-                Tooltip(remove) {
+                ButtonName(remove) {
                     IconButton(onClick = onRemove, modifier = Modifier.width(40.dp)) {
                         Icon(Icons.Outlined.Close, remove, Modifier.size(16.dp), c.primaryText)
                     }

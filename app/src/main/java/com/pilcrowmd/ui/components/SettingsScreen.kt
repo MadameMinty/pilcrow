@@ -105,11 +105,13 @@ import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
+import com.pilcrowmd.domain.model.PdfMargins
 import com.pilcrowmd.domain.model.ReadingWidth
 import com.pilcrowmd.domain.model.StartTab
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
+import com.pilcrowmd.ui.theme.CodeFont
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.CustomFont
 import com.pilcrowmd.ui.theme.DISABLED_ACTION_ALPHA
@@ -182,13 +184,16 @@ fun SettingsScreen(
     onAccentHueChange: (Int) -> Unit = {},
     /** The Hue slider let go, or Default tapped: store the hue. */
     onAccentHueSelected: (Int) -> Unit = {},
-    /** F61: the file panel's tab at start. Null shows no row, as every golden before it has. */
-    startTab: StartTab? = null,
-    onStartTabSelected: (StartTab) -> Unit = {},
     confirmExit: Boolean = true,
     onConfirmExitChanged: (Boolean) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
     onPdfColorsSelected: (PdfColors) -> Unit = {},
+    pdfMargins: PdfMargins = PdfMargins.NORMAL,
+    onPdfMarginsSelected: (PdfMargins) -> Unit = {},
+    /** S8-A171: false in a build without the file panel, which has no tabs to start on. */
+    showStartTab: Boolean = true,
+    startTab: StartTab = StartTab.RECENT,
+    onStartTabSelected: (StartTab) -> Unit = {},
     appLanguage: AppLanguage = AppLanguage.SYSTEM,
     onAppLanguageSelected: (AppLanguage) -> Unit = {},
     appVersion: String = "",
@@ -239,8 +244,7 @@ fun SettingsScreen(
                     fontSize = 12.sp,
                 )
             }
-            val closeLabel = stringResource(R.string.settings_close)
-            Tooltip(closeLabel) {
+            ButtonName(stringResource(R.string.settings_close)) {
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -252,7 +256,7 @@ fun SettingsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = closeLabel,
+                        contentDescription = stringResource(R.string.settings_close),
                         tint = c.primaryText,
                         modifier = Modifier.size(16.dp),
                     )
@@ -308,7 +312,22 @@ fun SettingsScreen(
 
         CardGap()
         SettingsCard {
-            PdfColorsRow(pdfColors = pdfColors, onPdfColorsSelected = onPdfColorsSelected)
+            ChoiceRow(
+                title = stringResource(R.string.settings_pdf_colors),
+                choices = PDF_COLORS_CHOICES,
+                selected = pdfColors,
+                onSelected = onPdfColorsSelected,
+            )
+        }
+
+        CardGap()
+        SettingsCard {
+            ChoiceRow(
+                title = stringResource(R.string.settings_pdf_margins),
+                choices = PDF_MARGINS_CHOICES,
+                selected = pdfMargins,
+                onSelected = onPdfMarginsSelected,
+            )
         }
 
         CardGap()
@@ -399,23 +418,11 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(4.dp))
             CodeLigaturesRow(
-                codeLigatures = codeLigatures,
-                onCodeLigaturesChanged = onCodeLigaturesChanged,
-                // A font with no ligatures has nothing to switch: the row is off and says so.
-                fontWithout = stringResource(codeFont.displayNameRes).takeUnless { codeFont.hasLigatures },
+                stored = codeLigatures,
+                available = codeFont.hasLigatures,
+                onCheckedChange = onCodeLigaturesChanged,
             )
-            // A font whose zero always has a slash has nothing to switch: the row is on, off-limits, and says so.
-            SwitchRow(
-                title = stringResource(R.string.settings_code_slashed_zero),
-                summary = if (codeFont.alwaysSlashedZero) {
-                    stringResource(R.string.settings_code_slashed_zero_always, stringResource(codeFont.displayNameRes))
-                } else {
-                    stringResource(R.string.settings_code_slashed_zero_summary)
-                },
-                checked = codeSlashedZero || codeFont.alwaysSlashedZero,
-                enabled = !codeFont.alwaysSlashedZero,
-                onCheckedChange = onCodeSlashedZeroChanged,
-            )
+            CodeSlashedZeroRow(codeSlashedZero, codeFont, onCodeSlashedZeroChanged)
             SwitchRow(
                 title = stringResource(R.string.settings_line_numbers),
                 summary = stringResource(R.string.settings_line_numbers_summary),
@@ -537,9 +544,9 @@ fun SettingsScreen(
         Spacer(Modifier.height(18.dp))
 
         // ───────────── GENERAL ─────────────
-        // S8-A120 (#20): on by default, so Back at the root behaves as before until the user asks.
         SettingsSectionLabel(stringResource(R.string.settings_section_general))
-        StartTabCard(startTab, onStartTabSelected)
+        if (showStartTab) StartTabCard(startTab, onStartTabSelected)
+        // S8-A120 (#20): on by default, so Back at the root behaves as before until the user asks.
         SettingsCard {
             SwitchRow(
                 title = stringResource(R.string.settings_confirm_exit),
@@ -781,31 +788,39 @@ private fun LanguageRow(appLanguage: AppLanguage, onAppLanguageSelected: (AppLan
     }
 }
 
-/** The PDF colors card: the current choice, and a dialog to change it. Default light (S8-A82). */
+private val PDF_COLORS_CHOICES = listOf(
+    PdfColors.LIGHT_FOR_PRINTING to R.string.settings_pdf_colors_light,
+    PdfColors.MATCH_APP_THEME to R.string.settings_pdf_colors_theme,
+)
+
+private val PDF_MARGINS_CHOICES = listOf(
+    PdfMargins.NORMAL to R.string.settings_pdf_margins_normal,
+    PdfMargins.NARROW to R.string.settings_pdf_margins_narrow,
+)
+
+/** The panel's own tab names, so the setting and the tab it opens always read the same. */
+private val START_TAB_CHOICES = listOf(
+    StartTab.RECENT to R.string.file_panel_tab_recent,
+    StartTab.FAVORITES to R.string.file_panel_tab_favorites,
+    StartTab.MY_FOLDERS to R.string.file_panel_tab_folders,
+    StartTab.ANNOTATIONS to R.string.annotations_title,
+    StartTab.LAST_USED to R.string.settings_start_tab_last_used,
+)
+
+/** The Start tab card and the gap under it. */
 @Composable
-private fun PdfColorsRow(pdfColors: PdfColors, onPdfColorsSelected: (PdfColors) -> Unit) {
-    val c = mdColors()
-    var dialogOpen by remember { mutableStateOf(false) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(role = Role.Button) { dialogOpen = true },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            SettingsCardTitle(stringResource(R.string.settings_pdf_colors))
-            Text(text = stringResource(pdfColors.labelRes()), color = c.secondaryText, fontSize = 12.sp)
-        }
-        ChoicesMark()
+private fun StartTabCard(startTab: StartTab, onSelected: (StartTab) -> Unit) {
+    SettingsCard {
+        ChoiceRow(stringResource(R.string.settings_start_tab), START_TAB_CHOICES, startTab, onSelected)
     }
-    if (dialogOpen) {
-        PdfColorsDialog(
-            selected = pdfColors,
-            onSelected = onPdfColorsSelected,
-            onDismiss = { dialogOpen = false },
-        )
-    }
+    CardGap()
+}
+
+/** [ChoiceRow] for a few fixed choices, each with its label. */
+@Composable
+private fun <T> ChoiceRow(title: String, choices: List<Pair<T, Int>>, selected: T, onSelected: (T) -> Unit) {
+    val labelled = choices.map { (value, labelRes) -> DialogChoice(value, stringResource(labelRes)) }
+    ChoiceRow(title, labelled, selected, onSelected, action = null)
 }
 
 /**
@@ -1103,29 +1118,6 @@ private val READING_WIDTH_CHOICES = listOf(
     ReadingWidth.WIDE to R.string.settings_reading_width_wide,
 )
 
-/** F61: the Tab selected at start choices, in the order shown; a tab goes by its name on the panel. */
-private val START_TAB_CHOICES = listOf(
-    StartTab.RECENT to R.string.file_panel_tab_recent,
-    StartTab.FAVORITES to R.string.file_panel_tab_favorites,
-    StartTab.ANNOTATIONS to R.string.annotations_title,
-    StartTab.LAST_USED to R.string.settings_start_tab_last_used,
-)
-
-/** F61: the Tab selected at start card and the gap under it; nothing when [startTab] is null. */
-@Composable
-private fun StartTabCard(startTab: StartTab?, onSelected: (StartTab) -> Unit) {
-    if (startTab == null) return
-    SettingsCard {
-        ChoiceRow(
-            title = stringResource(R.string.settings_start_tab),
-            choices = START_TAB_CHOICES.map { (tab, labelRes) -> DialogChoice(tab, stringResource(labelRes)) },
-            selected = startTab,
-            onSelected = onSelected,
-        )
-    }
-    CardGap()
-}
-
 /** A selectable pill, one of a row that shares its width. */
 @Composable
 private fun RowScope.ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -1192,7 +1184,7 @@ private fun SizeControl(name: String, scale: Float, onChange: (Float) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tooltip(smallerText) {
+        ButtonName(smallerText) {
             Text(
                 text = "A",
                 color = c.secondaryText,
@@ -1228,7 +1220,7 @@ private fun SizeControl(name: String, scale: Float, onChange: (Float) -> Unit) {
                 inactiveTickColor = Color.Transparent,
             ),
         )
-        Tooltip(largerText) {
+        ButtonName(largerText) {
             Text(
                 text = "A",
                 color = c.secondaryText,
@@ -1321,26 +1313,37 @@ private fun FontRow(
     )
 }
 
+/** The slashed zero switch. For a font whose zero always has a slash it is on, disabled, and says so. */
+@Composable
+private fun CodeSlashedZeroRow(stored: Boolean, codeFont: CodeFont, onCheckedChange: (Boolean) -> Unit) {
+    SwitchRow(
+        title = stringResource(R.string.settings_code_slashed_zero),
+        summary = if (codeFont.alwaysSlashedZero) {
+            stringResource(R.string.settings_code_slashed_zero_always, stringResource(codeFont.displayNameRes))
+        } else {
+            stringResource(R.string.settings_code_slashed_zero_summary)
+        },
+        checked = stored || codeFont.alwaysSlashedZero,
+        enabled = !codeFont.alwaysSlashedZero,
+        onCheckedChange = onCheckedChange,
+    )
+}
+
 /**
- * The code ligatures switch. With [fontWithout], the chosen code font's name, that font has no
- * ligatures: the row is off, shows the switch off, and says which font has none.
+ * GitHub #53: the "Code ligatures" switch. A code font without ligatures ([available] false) shows it off and
+ * disabled with the reason in place of the summary; the stored choice is not touched, so another font gives it
+ * back.
  */
 @Composable
-private fun CodeLigaturesRow(
-    codeLigatures: Boolean,
-    onCodeLigaturesChanged: (Boolean) -> Unit,
-    fontWithout: String? = null,
-) {
+private fun CodeLigaturesRow(stored: Boolean, available: Boolean, onCheckedChange: (Boolean) -> Unit) {
     SwitchRow(
         title = stringResource(R.string.settings_code_ligatures),
-        summary = if (fontWithout == null) {
-            stringResource(R.string.settings_code_ligatures_summary)
-        } else {
-            stringResource(R.string.settings_code_ligatures_none, fontWithout)
-        },
-        checked = codeLigatures && fontWithout == null,
-        enabled = fontWithout == null,
-        onCheckedChange = onCodeLigaturesChanged,
+        summary = stringResource(
+            if (available) R.string.settings_code_ligatures_summary else R.string.settings_code_ligatures_none,
+        ),
+        checked = stored && available,
+        enabled = available,
+        onCheckedChange = onCheckedChange,
     )
 }
 

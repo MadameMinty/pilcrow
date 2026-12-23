@@ -75,6 +75,7 @@
     <string name="toolbar_search">Пошук</string>
     <string name="toolbar_contents">Зміст</string>
     <string name="toolbar_save">Зберегти</string>
+    <string name="toolbar_save_unsaved">Зберегти, незбережені зміни</string>
     <string name="toolbar_saving">Збереження</string>
     <string name="toolbar_undo">Відмінити</string>
     <string name="toolbar_redo">Повторити</string>
@@ -86,46 +87,12 @@
     <string name="toolbar_more_actions">Більше дій</string>
     <string name="toolbar_save_a_copy">Зберегти копію</string>
     <string name="toolbar_show_folder_pictures">Показати зображення з цієї теки</string>
-    <string name="toolbar_statistics">Статистика</string>
-    <string name="statistics_words">Слова</string>
     <string name="statistics_characters">Символи</string>
     <string name="statistics_characters_without_spaces">Символи без пробілів</string>
     <string name="statistics_paragraphs">Абзаци</string>
     <string name="statistics_lines">Рядки</string>
     <string name="statistics_headings">Заголовки</string>
     <string name="statistics_reading_time">Час читання</string>
-    <string name="statistics_reading_time_under_a_minute">&lt; 1 хв</string>
-    <string name="statistics_reading_time_under_a_minute_long">Менше хвилини</string>
-    <plurals name="statistics_minutes_short">
-        <item quantity="one">%1$s хв</item>
-        <item quantity="few">%1$s хв</item>
-        <item quantity="many">%1$s хв</item>
-        <item quantity="other">%1$s хв</item>
-    </plurals>
-    <plurals name="statistics_hours_short">
-        <item quantity="one">%1$s год</item>
-        <item quantity="few">%1$s год</item>
-        <item quantity="many">%1$s год</item>
-        <item quantity="other">%1$s год</item>
-    </plurals>
-    <plurals name="statistics_minutes_long">
-        <item quantity="one">%1$s хвилина</item>
-        <item quantity="few">%1$s хвилини</item>
-        <item quantity="many">%1$s хвилин</item>
-        <item quantity="other">%1$s хвилини</item>
-    </plurals>
-    <plurals name="statistics_hours_long">
-        <item quantity="one">%1$s година</item>
-        <item quantity="few">%1$s години</item>
-        <item quantity="many">%1$s годин</item>
-        <item quantity="other">%1$s години</item>
-    </plurals>
-    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
-    <string name="statistics_counting">Підрахунок…</string>
-    <string name="statistics_out_of_memory">Недостатньо пам’яті, щоб порахувати цей документ.</string>
-    <string name="statistics_footnote">Підраховано текст, який показує режим читання: код враховується, front matter і формули ні. Рядки рахуються як у файлі. Час читання за швидкості %1$d слів на хвилину, рахуючи кожні %2$d символів формули як одне слово.</string>
-    <string name="statistics_footnote_plain">Підраховано текст так, як його написано. Рядки рахуються як у файлі. Час читання за швидкості %1$d слів на хвилину.</string>
-    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Жирний</string>
     <string name="format_italic">Курсив</string>
     <string name="format_heading">Заголовок</string>
@@ -223,8 +190,6 @@
     <string name="settings_code_font">Шрифт коду</string>
     <string name="settings_font_choose_file">Вибрати файл шрифту…</string>
     <string name="settings_font_file_refused">Цей файл не можна використати як шрифт</string>
-    <string name="settings_code_ligatures">Лігатури в коді</string>
-    <string name="settings_code_ligatures_summary">Об\'єднувати пари на зразок -&gt; і != в один символ</string>
     <string name="settings_code_slashed_zero">Перекреслений нуль</string>
     <string name="settings_code_slashed_zero_summary">Малювати 0 з рискою, щоб відрізняти від O</string>
     <string name="settings_code_slashed_zero_always">%1$s завжди має перекреслений нуль</string>
@@ -244,6 +209,9 @@
     <string name="settings_wrap_code_lines_summary">У режимі читання переносити, а не прокручувати вбік</string>
     <string name="settings_indent_first_line">Відступ першого рядка</string>
     <string name="settings_indent_first_line_summary">Починати абзаци з відступом, як у книжці</string>
+    <string name="settings_code_ligatures">Лігатури в коді</string>
+    <string name="settings_code_ligatures_summary">Об\'єднувати пари на кшталт -&gt; і != в один символ</string>
+    <string name="settings_code_ligatures_none">Цей шрифт не має лігатур</string>
     <string name="settings_full_screen_reading">Читання на весь екран</string>
     <string name="settings_full_screen_reading_summary">Ховати верхню та навігаційну панелі під час читання</string>
     <string name="settings_full_screen_reading_hint">Проведіть пальцем від верхнього або нижнього краю, щоб на кілька секунд повернути їх.</string>
@@ -253,6 +221,9 @@
     <string name="settings_pdf_colors">Кольори PDF</string>
     <string name="settings_pdf_colors_light">Світлі для друку</string>
     <string name="settings_pdf_colors_theme">Як у темі застосунку</string>
+    <string name="settings_pdf_margins">Поля PDF</string>
+    <string name="settings_pdf_margins_normal">Звичайні</string>
+    <string name="settings_pdf_margins_narrow">Вузькі</string>
     <string name="settings_email_us">Напишіть нам</string>
     <string name="settings_email_us_summary">Розкажіть, що створити</string>
     <string name="settings_report_issue">Повідомити про помилку на GitHub</string>
@@ -403,6 +374,7 @@
         <item quantity="other">%d відповідного файлу</item>
     </plurals>
     <string name="note_link_cannot_open">Не вдається відкрити цей файл</string>
+    <string name="system_picker_missing">Не вдається відкрити вибір файлів на цьому пристрої</string>
     <string name="note_link_not_found">Нотатку не знайдено: %1$s</string>
     <string name="footnote_marker">Виноска %1$s</string>
     <string name="footnote_sheet_close">Закрити</string>
@@ -410,7 +382,6 @@
     <string name="settings_full_screen_summary">Ховати верхню та навігаційну панелі</string>
     <string name="settings_full_screen_in_read">Режим читання</string>
     <string name="settings_full_screen_in_hybrid">Гібридний режим</string>
-    <string name="settings_code_ligatures_none">%1$s не має лігатур</string>
     <string name="annotation_annotate">Анотувати</string>
     <string name="annotation_dialog_new_title">Нова анотація</string>
     <string name="annotation_dialog_edit_title">Анотація</string>
@@ -451,9 +422,9 @@
     <string name="annotations_how_to">Щоб створити анотацію, відкрийте документ у режимі читання, виділіть текст і торкніться «%1$s».</string>
     <string name="annotations_access_lost">Доступ втрачено. Торкніться, щоб вибрати файл знову</string>
     <string name="settings_section_general">Загальні</string>
+    <string name="settings_start_tab">Початкова вкладка</string>
     <string name="settings_confirm_exit">Підтверджувати вихід</string>
     <string name="settings_confirm_exit_summary">На початковому екрані натисніть «Назад» двічі, щоб вийти з застосунку</string>
-    <string name="settings_start_tab">Вкладка, вибрана під час запуску</string>
     <string name="settings_start_tab_last_used">Остання використана</string>
 
     <!-- S8-A145 T12: file panel -->
@@ -558,4 +529,38 @@
     <string name="filter_sort_ascending">За зростанням</string>
     <string name="filter_sort_descending">За спаданням</string>
     <string name="vault_show_favorites">Показати обране</string>
+    <string name="statistics_title">Статистика</string>
+    <string name="statistics_words">Слова</string>
+    <string name="statistics_counting">Підрахунок…</string>
+    <string name="statistics_note_markdown">Рахує текст так, як його показує режим читання. Час читання: %1$s слів за хвилину.</string>
+    <string name="statistics_note_plain">Рахує текст так, як його записано. Час читання: %1$s слів за хвилину.</string>
+    <string name="statistics_note_large">Цей файл задовгий, щоб рахувати його так, як його показує режим читання, тому текст рахується так, як його записано. Час читання: %1$s слів за хвилину.</string>
+    <string name="statistics_row_description">%1$s: %2$s</string>
+    <string name="statistics_under_a_minute">&lt; 1 хв</string>
+    <string name="statistics_under_a_minute_spoken">менше хвилини</string>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <plurals name="statistics_minutes">
+        <item quantity="one">%1$s хв</item>
+        <item quantity="few">%1$s хв</item>
+        <item quantity="many">%1$s хв</item>
+        <item quantity="other">%1$s хв</item>
+    </plurals>
+    <plurals name="statistics_hours">
+        <item quantity="one">%1$s год</item>
+        <item quantity="few">%1$s год</item>
+        <item quantity="many">%1$s год</item>
+        <item quantity="other">%1$s год</item>
+    </plurals>
+    <plurals name="statistics_minutes_spoken">
+        <item quantity="one">%1$s хвилина</item>
+        <item quantity="few">%1$s хвилини</item>
+        <item quantity="many">%1$s хвилин</item>
+        <item quantity="other">%1$s хвилини</item>
+    </plurals>
+    <plurals name="statistics_hours_spoken">
+        <item quantity="one">%1$s година</item>
+        <item quantity="few">%1$s години</item>
+        <item quantity="many">%1$s годин</item>
+        <item quantity="other">%1$s години</item>
+    </plurals>
 </resources>

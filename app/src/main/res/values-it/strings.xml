@@ -74,6 +74,7 @@
     <string name="toolbar_search">Cerca</string>
     <string name="toolbar_contents">Sommario</string>
     <string name="toolbar_save">Salva</string>
+    <string name="toolbar_save_unsaved">Salva, modifiche non salvate</string>
     <string name="toolbar_saving">Salvataggio</string>
     <string name="toolbar_undo">Annulla</string>
     <string name="toolbar_redo">Ripristina</string>
@@ -85,42 +86,12 @@
     <string name="toolbar_more_actions">Altre azioni</string>
     <string name="toolbar_save_a_copy">Salva una copia</string>
     <string name="toolbar_show_folder_pictures">Mostra le immagini di questa cartella</string>
-    <string name="toolbar_statistics">Statistiche</string>
-    <string name="statistics_words">Parole</string>
     <string name="statistics_characters">Caratteri</string>
     <string name="statistics_characters_without_spaces">Caratteri senza spazi</string>
     <string name="statistics_paragraphs">Paragrafi</string>
     <string name="statistics_lines">Righe</string>
     <string name="statistics_headings">Titoli</string>
     <string name="statistics_reading_time">Tempo di lettura</string>
-    <string name="statistics_reading_time_under_a_minute">&lt; 1 min</string>
-    <string name="statistics_reading_time_under_a_minute_long">Meno di un minuto</string>
-    <plurals name="statistics_minutes_short">
-        <item quantity="one">%1$s min</item>
-        <item quantity="many">%1$s min</item>
-        <item quantity="other">%1$s min</item>
-    </plurals>
-    <plurals name="statistics_hours_short">
-        <item quantity="one">%1$s h</item>
-        <item quantity="many">%1$s h</item>
-        <item quantity="other">%1$s h</item>
-    </plurals>
-    <plurals name="statistics_minutes_long">
-        <item quantity="one">%1$s minuto</item>
-        <item quantity="many">%1$s minuti</item>
-        <item quantity="other">%1$s minuti</item>
-    </plurals>
-    <plurals name="statistics_hours_long">
-        <item quantity="one">%1$s ora</item>
-        <item quantity="many">%1$s ore</item>
-        <item quantity="other">%1$s ore</item>
-    </plurals>
-    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
-    <string name="statistics_counting">Conteggio in corso…</string>
-    <string name="statistics_out_of_memory">Memoria insufficiente per contare questo documento.</string>
-    <string name="statistics_footnote">Conteggio sul testo mostrato in modalità lettura: il codice conta, il front matter e le formule no. Le righe sono quelle del file. Tempo di lettura a %1$d parole al minuto, contando ogni %2$d caratteri di una formula come una parola.</string>
-    <string name="statistics_footnote_plain">Conteggio sul testo così come è scritto. Le righe sono quelle del file. Tempo di lettura a %1$d parole al minuto.</string>
-    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">Grassetto</string>
     <string name="format_italic">Corsivo</string>
     <string name="format_heading">Titolo</string>
@@ -217,8 +188,6 @@
     <string name="settings_code_font">Carattere del codice</string>
     <string name="settings_font_choose_file">Scegli un file di font…</string>
     <string name="settings_font_file_refused">Questo file non può essere usato come font</string>
-    <string name="settings_code_ligatures">Legature del codice</string>
-    <string name="settings_code_ligatures_summary">Unisce coppie come -&gt; e != in un unico simbolo</string>
     <string name="settings_code_slashed_zero">Zero barrato</string>
     <string name="settings_code_slashed_zero_summary">Disegna lo 0 con una barra per distinguerlo dalla O</string>
     <string name="settings_code_slashed_zero_always">%1$s disegna sempre lo zero barrato</string>
@@ -238,6 +207,9 @@
     <string name="settings_wrap_code_lines_summary">In modalità lettura vai a capo invece di scorrere</string>
     <string name="settings_indent_first_line">Rientro della prima riga</string>
     <string name="settings_indent_first_line_summary">Iniziare i paragrafi con un rientro, come in un libro</string>
+    <string name="settings_code_ligatures">Legature nel codice</string>
+    <string name="settings_code_ligatures_summary">Unisce coppie come -&gt; e != in un solo simbolo</string>
+    <string name="settings_code_ligatures_none">Questo carattere non ha legature</string>
     <string name="settings_full_screen_reading">Lettura a schermo intero</string>
     <string name="settings_full_screen_reading_summary">Nascondi la barra superiore e la barra di navigazione durante la lettura.</string>
     <string name="settings_full_screen_reading_hint">Trascina dal bordo superiore o inferiore per visualizzarle per qualche secondo.</string>
@@ -247,6 +219,9 @@
     <string name="settings_pdf_colors">Schema colori PDF</string>
     <string name="settings_pdf_colors_light">Usa il tema chiaro per la stampa</string>
     <string name="settings_pdf_colors_theme">Usa il tema dell\'app</string>
+    <string name="settings_pdf_margins">Margini PDF</string>
+    <string name="settings_pdf_margins_normal">Normali</string>
+    <string name="settings_pdf_margins_narrow">Stretti</string>
     <string name="settings_email_us">Scrivici</string>
     <string name="settings_email_us_summary">Segnala un bug o richiedi una nuova funzionalità</string>
     <string name="settings_report_issue">Segnala un problema su GitHub</string>
@@ -389,6 +364,7 @@
         <item quantity="other">%d file corrispondenti</item>
     </plurals>
     <string name="note_link_cannot_open">Impossibile aprire questo file</string>
+    <string name="system_picker_missing">Impossibile aprire il selettore di file su questo dispositivo</string>
     <string name="note_link_not_found">Nota non trovata: %1$s</string>
     <string name="footnote_marker">Nota a piè di pagina %1$s</string>
     <string name="footnote_sheet_close">Chiudi</string>
@@ -396,7 +372,6 @@
     <string name="settings_full_screen_summary">Nascondi la barra superiore e la barra di navigazione</string>
     <string name="settings_full_screen_in_read">Modalità lettura</string>
     <string name="settings_full_screen_in_hybrid">Modalità ibrida</string>
-    <string name="settings_code_ligatures_none">%1$s non ha legature</string>
     <string name="annotation_annotate">Annota</string>
     <string name="annotation_dialog_new_title">Nuova annotazione</string>
     <string name="annotation_dialog_edit_title">Annotazione</string>
@@ -437,9 +412,9 @@
     <string name="annotations_how_to">Per crearne una, apri un documento in modalità lettura, seleziona del testo e tocca «%1$s».</string>
     <string name="annotations_access_lost">Accesso perso. Tocca per scegliere di nuovo il file</string>
     <string name="settings_section_general">Generale</string>
+    <string name="settings_start_tab">Scheda iniziale</string>
     <string name="settings_confirm_exit">Conferma prima di uscire</string>
     <string name="settings_confirm_exit_summary">Nella schermata iniziale, premi Indietro due volte per uscire dall\'app</string>
-    <string name="settings_start_tab">Scheda selezionata all\'avvio</string>
     <string name="settings_start_tab_last_used">Ultima usata</string>
 
     <!-- S8-A145 T12: file panel -->
@@ -543,4 +518,34 @@
     <string name="filter_sort_ascending">Crescente</string>
     <string name="filter_sort_descending">Decrescente</string>
     <string name="vault_show_favorites">Mostra preferiti</string>
+    <string name="statistics_title">Statistiche</string>
+    <string name="statistics_words">Parole</string>
+    <string name="statistics_counting">Conteggio…</string>
+    <string name="statistics_note_markdown">Conta il testo come lo mostra la modalità lettura. Tempo di lettura: %1$s parole al minuto.</string>
+    <string name="statistics_note_plain">Conta il testo così come è scritto. Tempo di lettura: %1$s parole al minuto.</string>
+    <string name="statistics_note_large">Questo file è troppo lungo per contarlo come lo mostra la modalità lettura, quindi il testo viene contato così come è scritto. Tempo di lettura: %1$s parole al minuto.</string>
+    <string name="statistics_row_description">%1$s: %2$s</string>
+    <string name="statistics_under_a_minute">&lt; 1 min</string>
+    <string name="statistics_under_a_minute_spoken">meno di un minuto</string>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <plurals name="statistics_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="many">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="statistics_hours">
+        <item quantity="one">%1$s h</item>
+        <item quantity="many">%1$s h</item>
+        <item quantity="other">%1$s h</item>
+    </plurals>
+    <plurals name="statistics_minutes_spoken">
+        <item quantity="one">%1$s minuto</item>
+        <item quantity="many">%1$s minuti</item>
+        <item quantity="other">%1$s minuti</item>
+    </plurals>
+    <plurals name="statistics_hours_spoken">
+        <item quantity="one">%1$s ora</item>
+        <item quantity="many">%1$s ore</item>
+        <item quantity="other">%1$s ore</item>
+    </plurals>
 </resources>

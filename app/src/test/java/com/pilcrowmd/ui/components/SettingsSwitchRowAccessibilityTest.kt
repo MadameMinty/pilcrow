@@ -14,13 +14,19 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.LocalMDColors
 import org.junit.Assert.assertEquals
@@ -49,11 +55,14 @@ class SettingsSwitchRowAccessibilityTest {
 
     private val toggled = mutableMapOf<String, Boolean>()
 
-    private fun show() {
+    private fun show(codeFontId: String = CodeFonts.JETBRAINS_MONO.id, codeLigatures: Boolean = true) {
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(DarkColorScheme.primaryBackground)) {
                 CompositionLocalProvider(LocalMDColors provides DarkColorScheme) {
                     SettingsScreen(
+                        codeFontId = codeFontId,
+                        codeLigatures = codeLigatures,
+                        onCodeLigaturesChanged = { toggled[LIGATURES] = it },
                         lineNumbersEnabled = true,
                         onLineNumbersChanged = { toggled[LINE_NUMBERS] = it },
                         wrapCodeLines = false,
@@ -66,8 +75,6 @@ class SettingsSwitchRowAccessibilityTest {
                         onFullScreenReadingChanged = { toggled[FULL_SCREEN] = it },
                         fullScreenHybrid = false,
                         onFullScreenHybridChanged = { toggled[FULL_SCREEN_HYBRID] = it },
-                        codeLigatures = true,
-                        onCodeLigaturesChanged = { toggled[LIGATURES] = it },
                         confirmExit = true,
                         onConfirmExitChanged = { toggled[CONFIRM_EXIT] = it },
                         appVersion = "1.0.0",
@@ -128,10 +135,39 @@ class SettingsSwitchRowAccessibilityTest {
     fun indentFirstLineRowIsOneLabelledSwitch() = assertRowToggles(INDENT, INDENT, expected = false)
 
     @Test
-    fun formattingBarRowIsOneLabelledSwitch() = assertRowToggles(FORMATTING_BAR, FORMATTING_BAR, expected = false)
+    fun codeLigaturesRowIsOneLabelledSwitch() = assertRowToggles(LIGATURES, LIGATURES, expected = false)
 
     @Test
-    fun codeLigaturesRowIsOneLabelledSwitch() = assertRowToggles(LIGATURES, LIGATURES, expected = false)
+    fun codeLigaturesRowIsOnWithTheStoredChoiceOn() {
+        show()
+        val row = switchRow(LIGATURES)
+        row.performScrollTo()
+        row.assertIsEnabled().assertIsOn()
+        composeRule.onNodeWithText("Join pairs like -> and != into one symbol").assertExists()
+    }
+
+    @Test
+    fun codeLigaturesRowIsOffWithTheStoredChoiceOff() {
+        show(codeLigatures = false)
+        switchRow(LIGATURES).apply { performScrollTo() }.assertIsEnabled().assertIsOff()
+    }
+
+    // IBM Plex Mono has no ligatures: the row says so, shows Off whatever is stored, and does nothing.
+    @Test
+    fun codeLigaturesRowIsOffAndDisabledForAFontWithoutThem() {
+        show(codeFontId = CodeFonts.IBM_PLEX_MONO.id, codeLigatures = true)
+        val row = switchRow(LIGATURES)
+        row.performScrollTo()
+        row.assertIsNotEnabled().assertIsOff()
+        composeRule.onNodeWithText("This font has no ligatures").assertExists()
+        composeRule.onNodeWithText("Join pairs like -> and != into one symbol").assertDoesNotExist()
+        row.performClick()
+        composeRule.waitForIdle()
+        assertEquals("a disabled row changes nothing", null, toggled[LIGATURES])
+    }
+
+    @Test
+    fun formattingBarRowIsOneLabelledSwitch() = assertRowToggles(FORMATTING_BAR, FORMATTING_BAR, expected = false)
 
     @Test
     fun confirmExitRowIsOneLabelledSwitch() = assertRowToggles(CONFIRM_EXIT, CONFIRM_EXIT, expected = false)
@@ -151,11 +187,11 @@ class SettingsSwitchRowAccessibilityTest {
         const val LINE_NUMBERS = "Line numbers"
         const val WRAP = "Wrap long lines in code blocks"
         const val INDENT = "Indent first line"
+        const val LIGATURES = "Code ligatures"
         const val FORMATTING_BAR = "Show formatting bar"
         const val FULL_SCREEN = "Reading mode"
         const val FULL_SCREEN_HYBRID = "Hybrid mode"
         const val SWIPE_HINT = "Swipe in from the top or bottom edge"
-        const val LIGATURES = "Code ligatures"
         const val CONFIRM_EXIT = "Confirm before exit"
     }
 }

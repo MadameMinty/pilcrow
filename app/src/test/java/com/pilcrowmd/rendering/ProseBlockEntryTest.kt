@@ -178,7 +178,7 @@ class ProseBlockEntryTest {
      * into pieces that are then unlinked, as the adapter does before binding. Returns the pieces in
      * order, with the seams the splitter reported loaded into [state].
      */
-    private fun splitPieces(state: ParagraphState): List<Paragraph> {
+    private fun splitPieces(state: ParagraphSeamState): List<Paragraph> {
         val document = Document()
         val paragraph = Paragraph().also { document.appendChild(it) }
         repeat(200) { i ->
@@ -193,10 +193,10 @@ class ProseBlockEntryTest {
 
     @Test
     fun `the pieces of a split paragraph meet with no gap at the seam`() {
-        val state = ParagraphState()
+        val state = ParagraphSeamState()
         val pieces = splitPieces(state)
         assertTrue("400 children must have been cut into at least three pieces", pieces.size >= 3)
-        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val seamHolder = seamEntry.createHolder(LayoutInflater.from(context), FrameLayout(context))
         val markwon = buildPilcrowMarkwon(context)
         val tv = seamHolder.textView
@@ -238,9 +238,9 @@ class ProseBlockEntryTest {
 
     @Test
     fun `a holder that showed a piece recovers the usual paragraph gap and font padding`() {
-        val state = ParagraphState()
+        val state = ParagraphSeamState()
         val pieces = splitPieces(state)
-        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val seamHolder = seamEntry.createHolder(LayoutInflater.from(context), FrameLayout(context))
         val markwon = buildPilcrowMarkwon(context)
         val tv = seamHolder.textView
@@ -258,9 +258,9 @@ class ProseBlockEntryTest {
 
     @Test
     fun `a heading bound into a holder that showed a middle piece gets font padding and its own gaps`() {
-        val state = ParagraphState()
+        val state = ParagraphSeamState()
         val pieces = splitPieces(state)
-        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val seamEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val seamHolder = seamEntry.createHolder(LayoutInflater.from(context), FrameLayout(context))
         val markwon = buildPilcrowMarkwon(context)
         val tv = seamHolder.textView
@@ -282,8 +282,8 @@ class ProseBlockEntryTest {
 
     @Test
     fun `an indented paragraph's first line starts one and a half text sizes in, and only it`() {
-        val state = ParagraphState()
-        val indentEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val state = ParagraphSeamState()
+        val indentEntry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val indentHolder = indentEntry.createHolder(LayoutInflater.from(context), FrameLayout(context))
         val markwon = buildPilcrowMarkwon(context)
         val tv = indentHolder.textView

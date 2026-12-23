@@ -31,11 +31,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LocalMDColors
+import com.pilcrowmd.ui.theme.NO_CODE_LIGATURES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -193,7 +193,7 @@ class SettingsFontPickersTest {
         assertEquals(false, codeLigatures)
         assertEquals("the code font stays", "jetbrains_mono", codeFontId)
         assertEquals("the reading font stays", "source", fontSetId)
-        assertEquals(CODE_LIGATURES_OFF, styleOf(EDIT_SAMPLE).fontFeatureSettings)
+        assertEquals(NO_CODE_LIGATURES, styleOf(EDIT_SAMPLE).fontFeatureSettings)
         assertNull("the reading sample keeps its features", styleOf(READING_SAMPLE).fontFeatureSettings)
 
         composeRule.onNodeWithText("Code ligatures").performClick()

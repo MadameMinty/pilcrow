@@ -73,6 +73,7 @@
     <string name="toolbar_search">खोजें</string>
     <string name="toolbar_contents">विषय-सूची</string>
     <string name="toolbar_save">सेव करें</string>
+    <string name="toolbar_save_unsaved">सेव करें, सेव न किए गए बदलाव</string>
     <string name="toolbar_saving">सेव हो रहा है</string>
     <string name="toolbar_undo">पहले जैसा करें</string>
     <string name="toolbar_redo">फिर से करें</string>
@@ -84,38 +85,11 @@
     <string name="toolbar_more_actions">अधिक कार्यवाहियां</string>
     <string name="toolbar_save_a_copy">कॉपी सेव करें</string>
     <string name="toolbar_show_folder_pictures">इस फ़ोल्डर की तस्वीरें दिखाएं</string>
-    <string name="toolbar_statistics">आंकड़े</string>
-    <string name="statistics_words">शब्द</string>
     <string name="statistics_characters">अक्षर</string>
-    <string name="statistics_characters_without_spaces">स्पेस के बिना अक्षर</string>
     <string name="statistics_paragraphs">अनुच्छेद</string>
     <string name="statistics_lines">पंक्तियाँ</string>
     <string name="statistics_headings">शीर्षक</string>
     <string name="statistics_reading_time">पढ़ने का समय</string>
-    <string name="statistics_reading_time_under_a_minute">&lt; 1 मिनट</string>
-    <string name="statistics_reading_time_under_a_minute_long">एक मिनट से कम</string>
-    <plurals name="statistics_minutes_short">
-        <item quantity="one">%1$s मिनट</item>
-        <item quantity="other">%1$s मिनट</item>
-    </plurals>
-    <plurals name="statistics_hours_short">
-        <item quantity="one">%1$s घंटा</item>
-        <item quantity="other">%1$s घंटे</item>
-    </plurals>
-    <plurals name="statistics_minutes_long">
-        <item quantity="one">%1$s मिनट</item>
-        <item quantity="other">%1$s मिनट</item>
-    </plurals>
-    <plurals name="statistics_hours_long">
-        <item quantity="one">%1$s घंटा</item>
-        <item quantity="other">%1$s घंटे</item>
-    </plurals>
-    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
-    <string name="statistics_counting">गिनती हो रही है…</string>
-    <string name="statistics_out_of_memory">इस दस्तावेज़ को गिनने के लिए पर्याप्त मेमोरी नहीं है।</string>
-    <string name="statistics_footnote">रीडिंग मोड में दिखने वाले टेक्स्ट पर गिना गया: कोड गिना जाता है, फ्रंट मैटर और सूत्र नहीं। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर, सूत्र के हर %2$d वर्णों को एक शब्द मानकर।</string>
-    <string name="statistics_footnote_plain">टेक्स्ट जैसा लिखा है, वैसा ही गिना गया। पंक्तियाँ फ़ाइल की पंक्तियाँ हैं। पढ़ने का समय %1$d शब्द प्रति मिनट पर।</string>
-    <string name="statistics_row_spoken">%1$s, %2$s</string>
     <string name="format_bold">बोल्ड</string>
     <string name="format_italic">इटैलिक</string>
     <string name="format_heading">शीर्षक</string>
@@ -211,8 +185,6 @@
     <string name="settings_code_font">कोड का फ़ॉन्ट</string>
     <string name="settings_font_choose_file">फ़ॉन्ट फ़ाइल चुनें…</string>
     <string name="settings_font_file_refused">इस फ़ाइल को फ़ॉन्ट के रूप में इस्तेमाल नहीं किया जा सकता</string>
-    <string name="settings_code_ligatures">कोड लिगेचर</string>
-    <string name="settings_code_ligatures_summary">-&gt; और != जैसे जोड़ों को एक चिह्न में जोड़ें</string>
     <string name="settings_code_slashed_zero">स्लैश वाला शून्य</string>
     <string name="settings_code_slashed_zero_summary">0 को स्लैश के साथ दिखाएँ, ताकि वह O से अलग दिखे</string>
     <string name="settings_code_slashed_zero_always">%1$s में शून्य हमेशा स्लैश के साथ होता है</string>
@@ -232,6 +204,9 @@
     <string name="settings_wrap_code_lines_summary">पढ़ने के मोड में, बगल में स्क्रॉल करने के बजाय रैप करें</string>
     <string name="settings_indent_first_line">पहली पंक्ति इंडेंट करें</string>
     <string name="settings_indent_first_line_summary">किताब की तरह, अनुच्छेद थोड़ा अंदर से शुरू करें</string>
+    <string name="settings_code_ligatures">कोड लिगेचर</string>
+    <string name="settings_code_ligatures_summary">-&gt; और != जैसे जोड़ों को एक चिह्न में मिलाएं</string>
+    <string name="settings_code_ligatures_none">इस फ़ॉन्ट में लिगेचर नहीं हैं</string>
     <string name="settings_full_screen_reading">फ़ुल-स्क्रीन रीडिंग</string>
     <string name="settings_full_screen_reading_summary">पढ़ते समय टॉप बार और नेविगेशन बार छिपाएं</string>
     <string name="settings_full_screen_reading_hint">ऊपर या नीचे के किनारे से स्वाइप करें, तो वे कुछ सेकंड के लिए फिर दिखेंगे.</string>
@@ -241,6 +216,9 @@
     <string name="settings_pdf_colors">PDF के रंग</string>
     <string name="settings_pdf_colors_light">प्रिंट के लिए हल्का</string>
     <string name="settings_pdf_colors_theme">ऐप की थीम जैसा</string>
+    <string name="settings_pdf_margins">PDF के हाशिये</string>
+    <string name="settings_pdf_margins_normal">सामान्य</string>
+    <string name="settings_pdf_margins_narrow">संकरे</string>
     <string name="settings_email_us">हमें ईमेल करें</string>
     <string name="settings_email_us_summary">बताएं कि हमें क्या बनाना चाहिए</string>
     <string name="settings_report_issue">GitHub पर समस्या बताएं</string>
@@ -375,6 +353,7 @@
         <item quantity="other">%d मेल खाती फ़ाइलें</item>
     </plurals>
     <string name="note_link_cannot_open">यह फ़ाइल नहीं खोली जा सकती</string>
+    <string name="system_picker_missing">इस डिवाइस पर फ़ाइल चुनने वाला ऐप नहीं खुल सका</string>
     <string name="note_link_not_found">नोट नहीं मिला: %1$s</string>
     <string name="footnote_marker">फ़ुटनोट %1$s</string>
     <string name="footnote_sheet_close">बंद करें</string>
@@ -382,7 +361,6 @@
     <string name="settings_full_screen_summary">टॉप बार और नेविगेशन बार छिपाएं</string>
     <string name="settings_full_screen_in_read">रीडिंग मोड</string>
     <string name="settings_full_screen_in_hybrid">हाइब्रिड मोड</string>
-    <string name="settings_code_ligatures_none">%1$s में लिगेचर नहीं हैं</string>
     <string name="annotation_annotate">टिप्पणी जोड़ें</string>
     <string name="annotation_dialog_new_title">नई टिप्पणी</string>
     <string name="annotation_dialog_edit_title">टिप्पणी</string>
@@ -423,9 +401,9 @@
     <string name="annotations_how_to">बनाने के लिए, कोई दस्तावेज़ पढ़ने के मोड में खोलें, टेक्स्ट चुनें और “%1$s” पर टैप करें.</string>
     <string name="annotations_access_lost">पहुंच नहीं रही. फ़ाइल फिर से चुनने के लिए टैप करें</string>
     <string name="settings_section_general">सामान्य</string>
+    <string name="settings_start_tab">शुरुआती टैब</string>
     <string name="settings_confirm_exit">बाहर निकलने से पहले पुष्टि करें</string>
     <string name="settings_confirm_exit_summary">शुरुआती स्क्रीन पर ऐप से बाहर निकलने के लिए दो बार वापस दबाएँ</string>
-    <string name="settings_start_tab">शुरू में चुना गया टैब</string>
     <string name="settings_start_tab_last_used">पिछली बार इस्तेमाल किया गया</string>
 
     <!-- S8-A145 T12: file panel -->
@@ -528,4 +506,31 @@
     <string name="filter_sort_ascending">आरोही</string>
     <string name="filter_sort_descending">अवरोही</string>
     <string name="vault_show_favorites">पसंदीदा दिखाएँ</string>
+    <string name="statistics_title">आँकड़े</string>
+    <string name="statistics_words">शब्द</string>
+    <string name="statistics_characters_without_spaces">बिना स्पेस के अक्षर</string>
+    <string name="statistics_counting">गिनती हो रही है…</string>
+    <string name="statistics_note_markdown">पढ़ने के मोड में दिखने वाले टेक्स्ट को गिनता है। पढ़ने का समय: %1$s शब्द प्रति मिनट।</string>
+    <string name="statistics_note_plain">टेक्स्ट को जैसा लिखा है, वैसा गिनता है। पढ़ने का समय: %1$s शब्द प्रति मिनट।</string>
+    <string name="statistics_note_large">यह फ़ाइल पढ़ने के मोड की तरह गिनने के लिए बहुत लंबी है, इसलिए टेक्स्ट को जैसा लिखा है, वैसा गिना जाता है। पढ़ने का समय: %1$s शब्द प्रति मिनट।</string>
+    <string name="statistics_row_description">%1$s: %2$s</string>
+    <string name="statistics_under_a_minute">&lt; 1 मिनट</string>
+    <string name="statistics_under_a_minute_spoken">एक मिनट से कम</string>
+    <string name="statistics_hours_and_minutes">%1$s %2$s</string>
+    <plurals name="statistics_minutes">
+        <item quantity="one">%1$s मिनट</item>
+        <item quantity="other">%1$s मिनट</item>
+    </plurals>
+    <plurals name="statistics_hours">
+        <item quantity="one">%1$s घंटा</item>
+        <item quantity="other">%1$s घंटे</item>
+    </plurals>
+    <plurals name="statistics_minutes_spoken">
+        <item quantity="one">%1$s मिनट</item>
+        <item quantity="other">%1$s मिनट</item>
+    </plurals>
+    <plurals name="statistics_hours_spoken">
+        <item quantity="one">%1$s घंटा</item>
+        <item quantity="other">%1$s घंटे</item>
+    </plurals>
 </resources>

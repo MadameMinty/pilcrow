@@ -132,8 +132,7 @@ fun SearchBar(
         )
 
         // Previous match button
-        val previousLabel = stringResource(R.string.search_previous_match_description)
-        Tooltip(previousLabel) {
+        ButtonName(stringResource(R.string.search_previous_match_description)) {
             IconButton(
                 onClick = onPrevious,
                 enabled = matchCount > 0,
@@ -141,7 +140,7 @@ fun SearchBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.KeyboardArrowUp,
-                    contentDescription = previousLabel,
+                    contentDescription = stringResource(R.string.search_previous_match_description),
                     tint = if (matchCount > 0) {
                         c.primaryText
                     } else {
@@ -152,8 +151,7 @@ fun SearchBar(
         }
 
         // Next match button
-        val nextLabel = stringResource(R.string.search_next_match_description)
-        Tooltip(nextLabel) {
+        ButtonName(stringResource(R.string.search_next_match_description)) {
             IconButton(
                 onClick = onNext,
                 enabled = matchCount > 0,
@@ -161,7 +159,7 @@ fun SearchBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = nextLabel,
+                    contentDescription = stringResource(R.string.search_next_match_description),
                     tint = if (matchCount > 0) {
                         c.primaryText
                     } else {
@@ -172,15 +170,14 @@ fun SearchBar(
         }
 
         // Close button (far right)
-        val closeLabel = stringResource(R.string.search_close_description)
-        Tooltip(closeLabel) {
+        ButtonName(stringResource(R.string.search_close_description)) {
             IconButton(
                 onClick = onClose,
                 modifier = Modifier.size(40.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
-                    contentDescription = closeLabel,
+                    contentDescription = stringResource(R.string.search_close_description),
                     tint = c.primaryText,
                 )
             }

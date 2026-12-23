@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pilcrowmd.di.AppContainer
-import com.pilcrowmd.domain.model.StartTab
 import com.pilcrowmd.repository.DocumentFolders
 import com.pilcrowmd.repository.FileCheck
 import com.pilcrowmd.repository.FileRepository
@@ -17,8 +16,8 @@ import com.pilcrowmd.storage.Favorite
 import com.pilcrowmd.storage.FavoriteSet
 import com.pilcrowmd.storage.FavoritesStore
 import com.pilcrowmd.storage.FileAliases
+import com.pilcrowmd.storage.PanelButton
 import com.pilcrowmd.storage.PanelHintStore
-import com.pilcrowmd.storage.PanelStart
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -119,17 +119,41 @@ class FilePanelViewModel(
         viewModelScope.launch { hints.markSwipeHintShown() }
     }
 
-    /** Hedera: Settings' Reset hints. */
+    private val _tappedButtons = MutableStateFlow<Set<PanelButton>?>(null)
+
+    /** S8-A174: the panel buttons tapped at least once, which need no label any more. Null until the store answers. */
+    val tappedButtons: StateFlow<Set<PanelButton>?> = _tappedButtons.asStateFlow()
+
+    // The taps of this run, kept apart so one made before the store has answered is not lost.
+    private var tappedNow = emptySet<PanelButton>()
+
+    init {
+        viewModelScope.launch {
+            hints.tappedButtons.collect { stored -> _tappedButtons.value = stored + tappedNow }
+        }
+    }
+
+    /**
+     * S8-A174: [button] was tapped. Known here at once, before the write lands, so a panel that shows
+     * again right after the tap already leaves the label out.
+     */
+    fun markButtonTapped(button: PanelButton) {
+        if (button in tappedNow || button in _tappedButtons.value.orEmpty()) return
+        tappedNow += button
+        _tappedButtons.update { it?.plus(button) }
+        viewModelScope.launch { hints.markButtonTapped(button) }
+    }
+
+    /** Hedera: Settings' Reset hints. The labels beside the buttons come back too. */
     fun resetHints() {
+        tappedNow = emptySet()
+        _tappedButtons.update { it?.let { emptySet() } }
         viewModelScope.launch { hints.resetHints() }
     }
 
-    /** Hedera: what decides the tab at start. Null until read, so the panel never starts on a wrong tab. */
-    val panelStart: StateFlow<PanelStart?> = tabs.start.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    fun setStartTab(choice: StartTab) {
-        viewModelScope.launch { tabs.setStartTab(choice) }
-    }
+    /** Hedera: the name of the tab selected last, for the Last used start tab. Null until read, "" for none. */
+    val lastTab: StateFlow<String?> =
+        tabs.lastTab.map { it.orEmpty() }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Hedera: the tab named [name] is the selected one, for a later start on the last used one. */
     fun saveLastTab(name: String) {
@@ -220,7 +244,7 @@ class FilePanelViewModel(
         }
     }
 
-    /** T6: un-star [uri]. The file and its grant are left alone ([FavoritesStore] contract). */
+    /** T6: un-star [uri]. The file is left alone, and its grant too, here: `UnusedGrants` decides about it. */
     fun removeFavorite(uri: Uri) {
         viewModelScope.launch { favoriteWrites.withLock { starredAs(uri).forEach { favoritesStore.remove(it) } } }
     }

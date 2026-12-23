@@ -120,7 +120,7 @@ private fun RowScope.Part(
     icon: @Composable (Color) -> Unit,
 ) {
     val c = mdColors()
-    Tooltip(label, Modifier.weight(1f)) {
+    ButtonName(label, Modifier.weight(1f)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -147,7 +147,7 @@ private fun ThreeStates(
     val c = mdColors()
     val name = stringResource(label)
     val told = stringResource(toggle.stateRes())
-    Tooltip(name) {
+    ButtonName(name) {
         Box(
             modifier = Modifier
                 .size(width = 46.dp, height = 48.dp)

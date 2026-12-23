@@ -168,10 +168,10 @@ class MainScreenStatisticsTest {
         open(markdownUri)
         openStatistics()
         // Alpha | body bold link text
-        awaitRow("Words, 5")
-        awaitRow("Headings, 1")
-        awaitRow("Paragraphs, 2")
-        awaitRow("Lines, 3")
+        awaitRow("Words: 5")
+        awaitRow("Headings: 1")
+        awaitRow("Paragraphs: 1")
+        awaitRow("Lines: 4")
 
         compose.onNodeWithText("Close").performClick()
         compose.waitForIdle()
@@ -185,7 +185,7 @@ class MainScreenStatisticsTest {
         awaitTrue("the editor mode never published") { vm.mode.value == ViewMode.EDITOR }
         compose.waitForIdle()
         openStatistics()
-        awaitRow("Words, 5")
+        awaitRow("Words: 5")
     }
 
     @Test
@@ -193,7 +193,7 @@ class MainScreenStatisticsTest {
         open(plainUri)
         openStatistics()
         // "# Alpha" and the link's address are text here: # Alpha | body **bold** [link](https://example.com/x) text
-        awaitRow("Characters, ${"# Alpha".length + "body **bold** [link](https://example.com/x) text".length}")
+        awaitRow("Characters: ${"# Alpha".length + "body **bold** [link](https://example.com/x) text".length}")
         compose.onAllNodes(hasContentDescription("Headings", substring = true), useUnmergedTree = true)
             .assertCountEquals(0)
     }

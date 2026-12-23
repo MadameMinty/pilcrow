@@ -103,8 +103,8 @@ class CutListRenderingTest {
     fun `the pieces of a cut list meet with no block gap and keep the outer one`() {
         val (blocks, seams) = cut(bulletSource(3, 17_000))
         assertTrue(blocks.all { it is ListBlock })
-        val state = ParagraphState().also { it.seams = seams }
-        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val state = ParagraphSeamState().also { it.seams = seams }
+        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
         val tv = holder.textView
         val gap = (ProseBlockEntry.PROSE_VERTICAL_PADDING_DP * context.resources.displayMetrics.density).toInt()

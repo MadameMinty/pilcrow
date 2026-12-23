@@ -5,6 +5,9 @@ package com.pilcrowmd.ui.components
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.content.res.ResourcesCompat
 import androidx.test.core.app.ApplicationProvider
@@ -12,6 +15,8 @@ import com.pilcrowmd.R
 import com.pilcrowmd.testing.withRealSize
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.NO_CODE_LIGATURES
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -29,7 +34,7 @@ class MarkdownEditorCodeFontTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun editor(fontSet: FontSet): AccessibleCodeEditor {
+    private fun editor(fontSet: FontSet, ligatures: Boolean = true): AccessibleCodeEditor {
         val editor = AccessibleCodeEditor(context).withRealSize()
         compose.setContent {
             MarkdownEditor(
@@ -37,6 +42,7 @@ class MarkdownEditorCodeFontTest {
                 onContentChange = {},
                 codeEditorInstance = editor,
                 fontSet = fontSet,
+                codeLigatures = ligatures,
             )
         }
         compose.waitForIdle()
@@ -53,7 +59,29 @@ class MarkdownEditorCodeFontTest {
 
     @Test
     fun `the editor draws no ligatures when they are off`() {
-        assertFalse(editor(FontSets.of("source", "jetbrains_mono", codeLigatures = false)).isLigatureEnabled)
+        assertFalse(editor(FontSets.of("source", "jetbrains_mono"), ligatures = false).isLigatureEnabled)
+    }
+
+    @Test
+    fun `the slashed zero stays when ligatures are turned off in the open editor`() {
+        var ligatures by mutableStateOf(true)
+        val editor = AccessibleCodeEditor(context).withRealSize()
+        compose.setContent {
+            MarkdownEditor(
+                content = "`0 -> 1`\n",
+                onContentChange = {},
+                codeEditorInstance = editor,
+                fontSet = FontSets.of("source", "jetbrains_mono", codeSlashedZero = true),
+                codeLigatures = ligatures,
+            )
+        }
+        compose.waitForIdle()
+        assertEquals("'zero' 1", editor.textPaint.fontFeatureSettings)
+
+        ligatures = false
+        compose.waitForIdle()
+        assertFalse(editor.isLigatureEnabled)
+        assertEquals("$NO_CODE_LIGATURES, 'zero' 1", editor.textPaint.fontFeatureSettings)
     }
 
     @Test

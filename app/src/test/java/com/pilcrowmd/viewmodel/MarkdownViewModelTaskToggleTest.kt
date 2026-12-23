@@ -74,7 +74,7 @@ class MarkdownViewModelTaskToggleTest {
         override suspend fun discardSlot(key: String) = Result.success(Unit)
     }
 
-    private fun openedViewModel(): MarkdownViewModel {
+    private fun openedViewModel(text: String = this.text): MarkdownViewModel {
         val parse = ParseMarkdownHeadingsUseCase()
         val vm = MarkdownViewModel(
             repository = Repo(text),
@@ -124,6 +124,18 @@ class MarkdownViewModelTaskToggleTest {
         awaitValue(true, "the reader model follows the edit") { vm.readerModel.value?.content === now }
         vm.toggleTask(block = 4, ordinal = 0, count = 1)
         awaitValue(now.replace("- [ ] three", "- [x] three"), "the third box ticks") {
+            vm.currentDocument.value?.content
+        }
+    }
+
+    @Test
+    fun `a box after a code block inside a list ticks its own line`() {
+        val list = "- [ ] one\n\n  ```\n  - [ ] code\n  ```\n\n- [ ] two\n"
+        val vm = openedViewModel(list)
+        // The code is a block of its own: the list's pieces are blocks 0 and 2.
+        assertEquals(3, vm.readerModel.value!!.blocks.size)
+        vm.toggleTask(block = 2, ordinal = 0, count = 1)
+        awaitValue(list.replace("- [ ] two", "- [x] two"), "the box after the code ticks") {
             vm.currentDocument.value?.content
         }
     }

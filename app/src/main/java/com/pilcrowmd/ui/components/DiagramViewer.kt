@@ -114,17 +114,17 @@ fun DiagramViewer(picture: ImageBitmap, onClose: () -> Unit) {
                         translationY = zoom.offset.y
                     },
             )
-            val closeLabel = stringResource(R.string.diagram_close_description)
-            Tooltip(closeLabel, Modifier.align(Alignment.TopEnd)) {
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
-                        .padding(8.dp),
-                ) {
+            ButtonName(
+                stringResource(R.string.diagram_close_description),
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(8.dp),
+            ) {
+                IconButton(onClick = onClose) {
                     Icon(
                         Icons.Outlined.Close,
-                        contentDescription = closeLabel,
+                        contentDescription = stringResource(R.string.diagram_close_description),
                         tint = colors.primaryText,
                     )
                 }

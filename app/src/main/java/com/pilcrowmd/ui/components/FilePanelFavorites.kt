@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpSize
 import com.pilcrowmd.R
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.PanelFavoriteRow
@@ -31,21 +31,18 @@ import com.pilcrowmd.viewmodel.PanelFavoriteRow
 internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, modifier: Modifier = Modifier) {
     var removing by remember { mutableStateOf<PanelFavoriteRow?>(null) }
     val c = mdColors()
-    val removal = rememberRowRemoval(
-        rows = state.favoriteRows.map { it.uri },
-        removedText = R.string.file_panel_removed_favorite,
-        onRemove = actions.onRemoveFavorite,
-    )
-    PanelList(
+    RemovableList(
         rows = state.favoriteRows,
         key = { it.uri },
-        removal = removal,
+        stamp = { it.addedAt },
+        removedText = R.string.file_panel_removed_favorite,
+        onRemove = actions.onRemoveFavorite,
         state = state,
         actions = actions,
         // No buttons on Favorites: nothing to keep the last row or the snackbar clear of.
-        bottomClearance = 0.dp,
+        buttons = DpSize.Zero,
         modifier = modifier,
-    ) { row ->
+    ) { row, onRemove ->
         PanelRow(
             icon = if (row.missing) Icons.Outlined.ErrorOutline else Icons.Outlined.Description,
             iconTint = if (row.missing) c.error else c.secondaryText,
@@ -57,16 +54,16 @@ internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, mod
                 favoriteSecondLine(row, state.lastOpenedOf(row.uri), state.nowMillis)
             },
             onClick = when {
+                state.isLoading -> ({}) // a file is still loading: a tap does nothing (S8-A168)
                 row.missing -> ({ removing = row })
-                row.available && !state.isLoading -> ({ actions.onOpenRecent(row.uri) })
+                row.available -> ({ actions.onOpenRecent(row.uri) })
                 // A favorite that lost its grant cannot open: a tap offers Remove, as before the star.
-                !row.available -> ({ removing = row })
-                else -> null
+                else -> ({ removing = row })
             },
             dimmed = !row.available || row.missing,
             // On long-press and in TalkBack's actions; the star has the ⋮'s place, so no ⋮.
             menu = fileRowMenu(row, state) +
-                PanelMenuAction(stringResource(R.string.file_panel_remove_favorite)) { removal.remove(row.uri) },
+                PanelMenuAction(stringResource(R.string.file_panel_remove_favorite), onClick = onRemove),
             star = PanelStar(starred = true) { actions.onRemoveFavorite(row.uri) },
             modifier = Modifier.background(c.primaryBackground),
         )

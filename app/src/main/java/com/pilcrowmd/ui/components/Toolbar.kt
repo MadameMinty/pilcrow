@@ -342,20 +342,23 @@ private fun ModeButton(currentMode: ViewMode, onModeSelected: (ViewMode) -> Unit
 @Composable
 private fun StarAction(starred: Boolean, onToggle: () -> Unit, enabled: Boolean) {
     val c = mdColors()
+    val label = stringResource(R.string.toolbar_favorite)
     val state = stringResource(if (starred) R.string.file_panel_star_on else R.string.file_panel_star_off)
-    IconToggleButton(
-        checked = starred,
-        onCheckedChange = { onToggle() },
-        enabled = enabled,
-        modifier = Modifier.size(42.dp).semantics { stateDescription = state },
-    ) {
-        val tint = if (starred) c.accent else c.primaryText
-        Icon(
-            imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.StarOutline,
-            contentDescription = stringResource(R.string.toolbar_favorite),
-            tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
-            modifier = Modifier.size(22.dp),
-        )
+    ButtonName(label) {
+        IconToggleButton(
+            checked = starred,
+            onCheckedChange = { onToggle() },
+            enabled = enabled,
+            modifier = Modifier.size(42.dp).semantics { stateDescription = state },
+        ) {
+            val tint = if (starred) c.accent else c.primaryText
+            Icon(
+                imageVector = if (starred) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                contentDescription = label,
+                tint = if (enabled) tint else tint.copy(alpha = DISABLED_ACTION_ALPHA),
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 
@@ -376,7 +379,7 @@ private fun ActionIcon(
     // Drawn as a disabled button is, whether or not it takes a tap.
     dimmed: Boolean = false,
 ) {
-    Tooltip(contentDescription) {
+    ButtonName(contentDescription) {
         IconButton(
             onClick = onClick,
             enabled = enabled,
@@ -404,7 +407,7 @@ private fun ActionIcon(
 @Composable
 private fun PdfExportActionIcon(onClick: () -> Unit, enabled: Boolean = true) {
     val label = stringResource(R.string.toolbar_export_pdf)
-    Tooltip(label) {
+    ButtonName(label) {
         IconButton(
             onClick = onClick,
             enabled = enabled,
@@ -482,7 +485,7 @@ private fun OverflowMenu(
     }
     val moreActions = stringResource(R.string.toolbar_more_actions)
     Box {
-        Tooltip(moreActions) {
+        ButtonName(moreActions) {
             IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(42.dp)) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
@@ -535,7 +538,7 @@ private fun OverflowMenu(
             }
             if (onShowStatistics != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.toolbar_statistics)) },
+                    text = { Text(stringResource(R.string.statistics_title)) },
                     onClick = {
                         expanded = false
                         onShowStatistics()

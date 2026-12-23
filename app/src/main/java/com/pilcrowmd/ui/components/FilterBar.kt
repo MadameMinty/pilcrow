@@ -166,7 +166,7 @@ private fun ClosedBar(filter: FileFilter, onText: (String) -> Unit, onTyping: (B
             }
             val label = stringResource(R.string.filter_open)
             val on = activeNames(filter)
-            Tooltip(label) {
+            ButtonName(label) {
                 IconButton(
                     onClick = onOpen,
                     modifier = Modifier.semantics { if (on.isNotEmpty()) stateDescription = on },
@@ -250,7 +250,7 @@ internal fun NameField(
                 }
                 if (text.isNotEmpty()) {
                     val clear = stringResource(R.string.filter_search_clear)
-                    Tooltip(clear) {
+                    ButtonName(clear) {
                         IconButton(onClick = { onText("") }) {
                             Icon(Icons.Outlined.Close, clear, Modifier.size(18.dp), c.primaryText)
                         }

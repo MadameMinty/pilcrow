@@ -199,7 +199,7 @@ private fun FilterHeader(count: Pair<Int, Int>?, on: Boolean, onClear: () -> Uni
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             val close = stringResource(R.string.filter_close)
-            Tooltip(close) {
+            ButtonName(close) {
                 IconButton(onClick = onClose) {
                     Icon(Icons.Outlined.ExpandMore, close, Modifier.size(20.dp), c.secondaryText)
                 }
@@ -245,7 +245,7 @@ private fun SortArrow(by: SortBy, rows: FilterRows) {
             false -> R.string.filter_sort_ascending
         },
     )
-    Tooltip(label) {
+    ButtonName(label) {
         Box(
             modifier = Modifier
                 .size(48.dp)
