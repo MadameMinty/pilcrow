@@ -58,6 +58,8 @@ class PanelFilters(
     val today: () -> LocalDate = LocalDate::now,
     /** The file open now, beside the panel if there is room for both. */
     val openFile: () -> Uri? = { null },
+    /** Whether Back closes something over that file first, not the filters. */
+    val backIsTaken: () -> Boolean = { false },
 )
 
 /** The filters of this tab's list. */

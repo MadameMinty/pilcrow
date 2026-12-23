@@ -1503,6 +1503,7 @@ fun MainScreen(
                                 folderListing?.let { openVaultOf(panelFolder, it) }
                             },
                             openFile = { currentDocument.value?.uri },
+                            backIsTaken = { searchVisible.value || drawerState.isOpen },
                         )
                     },
                     // The Vaults hint, over the Vaults tab.

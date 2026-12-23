@@ -486,6 +486,21 @@ class FilterBarTest {
         assertEquals(listOf("back"), calls)
     }
 
+    @Test
+    fun backLeavesTheSearchWhileSomethingOverTheDocumentTakesIt() {
+        val filters = showRecent("agenda.md", "trip.md")
+        field().performTextInput("trip")
+        filters.backIsTaken = true
+        compose.waitForIdle()
+        back()
+        assertEquals(listOf("back"), calls)
+        assertEquals("trip", filters.filters[FilterTab.RECENT]?.text)
+        filters.backIsTaken = false
+        compose.waitForIdle()
+        back()
+        assertEquals("", filters.filters[FilterTab.RECENT]?.text)
+    }
+
     // ---- a file opened beside the panel ---------------------------------------------------------
 
     @Test

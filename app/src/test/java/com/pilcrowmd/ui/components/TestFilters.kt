@@ -35,6 +35,7 @@ class TestFilters(
     var pending by mutableStateOf(false)
 
     var openFile by mutableStateOf<Uri?>(null)
+    var backIsTaken by mutableStateOf(false)
 
     fun panel() = PanelFilters(
         ui = { tab ->
@@ -54,6 +55,7 @@ class TestFilters(
         place = place,
         today = { today },
         openFile = { openFile },
+        backIsTaken = { backIsTaken },
     )
 
     companion object {

@@ -26,6 +26,7 @@ internal fun rememberPanelFilters(
     files: PanelFiles,
     vault: OpenVault?,
     openFile: () -> Uri?,
+    backIsTaken: () -> Boolean,
 ): PanelFilters? {
     if (viewModel == null) return null
     LaunchedEffect(viewModel, files) { viewModel.onFiles(files) }
@@ -47,6 +48,7 @@ internal fun rememberPanelFilters(
             onSort = viewModel::tapSort,
             place = vault?.place,
             openFile = openFile,
+            backIsTaken = backIsTaken,
         )
     }
 }

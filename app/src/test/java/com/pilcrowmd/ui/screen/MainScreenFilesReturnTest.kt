@@ -11,7 +11,9 @@ import androidx.activity.ComponentDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
@@ -607,6 +609,38 @@ class MainScreenFilesReturnTest {
         awaitNoteOpen(vm, other)
         compose.onNodeWithContentDescription("Close filters").assertDoesNotExist()
         panelField().assertIsNotFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun backClosesTheFindBarAndTheContentsBeforeThePanelsSearchOnATablet() {
+        val vm = viewModel()
+        searchBesideThePlan(vm)
+        fun back() {
+            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            compose.waitForIdle()
+        }
+        fun assertSearched(searched: Boolean) =
+            compose.onAllNodes(panelRow("plan.md")).assertCountEquals(if (searched) 0 else 1)
+
+        compose.runOnUiThread { vm.setSearchVisible(true) }
+        compose.waitForIdle()
+        back()
+        awaitTrue("Back never closed the find bar") { !vm.searchVisible.value }
+        assertSearched(true)
+
+        compose.onNodeWithContentDescription("Contents").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Contents").assertIsDisplayed() // the drawer's title
+        back()
+        compose.onNodeWithText("Contents").assertIsNotDisplayed()
+        assertSearched(true)
+
+        back()
+        awaitTrue("Back never ended the search") {
+            compose.onAllNodes(panelRow("plan.md")).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(note, vm.currentDocument.value?.uri)
     }
 
     @Test

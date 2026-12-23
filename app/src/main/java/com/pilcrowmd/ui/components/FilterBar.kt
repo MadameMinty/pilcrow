@@ -120,7 +120,7 @@ internal fun PanelFilterBar(filters: PanelFilters?, tab: FilePanelTab, state: Fi
         }
         lastFile[0] = openFile
     }
-    BackHandler(enabled = bar.open || bar.typing || filter.text.isNotEmpty()) {
+    BackHandler(enabled = !filters.backIsTaken() && (bar.open || bar.typing || filter.text.isNotEmpty())) {
         focus.clearFocus()
         if (bar.open) bar.open = false else onText("")
     }
