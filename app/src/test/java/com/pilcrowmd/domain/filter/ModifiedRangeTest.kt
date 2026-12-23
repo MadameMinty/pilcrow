@@ -77,6 +77,17 @@ class ModifiedRangeTest {
     }
 
     @Test
+    fun `a range is known by the shortcut tapped when two give the same days`() {
+        for (today in listOf(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8), LocalDate.of(2026, 1, 31))) {
+            for (tapped in ModifiedShortcut.entries) {
+                assertEquals("$today", tapped, ModifiedShortcut.of(tapped.range(today), today))
+            }
+        }
+        val year = ModifiedShortcut.THIS_YEAR.range(LocalDate.of(2026, 1, 8))
+        assertNull(ModifiedShortcut.of(year.copy(from = LocalDate.of(2026, 1, 2)), LocalDate.of(2026, 1, 8)))
+    }
+
+    @Test
     fun `a range is known by its shortcut only on the same day and with no end`() {
         val today = LocalDate.of(2026, 12, 23)
         val week = ModifiedShortcut.LAST_7_DAYS.range(today)

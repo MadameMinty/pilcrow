@@ -132,8 +132,8 @@ class FilterBarTest {
         }
     }
 
-    private fun showRecent(vararg names: String): TestFilters {
-        val filters = TestFilters(mapOf(FilterTab.RECENT to files(*names)))
+    private fun showRecent(vararg names: String, today: LocalDate = TestFilters.TODAY): TestFilters {
+        val filters = TestFilters(mapOf(FilterTab.RECENT to files(*names)), today = today)
         show(FilePanelTab.RECENT, FilePanelState(recentRows = recent(*names), folderRows = vaults), filters)
         return filters
     }
@@ -411,6 +411,17 @@ class FilterBarTest {
         button("To").assert(state("No end"))
         row("OK").performClick()
         assertEquals(ModifiedRange(from = LocalDate.of(2026, 1, 1)), modified(filters))
+    }
+
+    @Test
+    fun theShortcutTappedIsTheOneNamedWhenAnotherGivesTheSameDay() {
+        showRecent("a.md", today = LocalDate.of(2026, 1, 8))
+        openList()
+        button("Modified").performClick()
+        row("This year").performClick().assertIsSelected()
+        row("Last 7 days").assertIsNotSelected()
+        row("OK").performClick()
+        button("Modified").assert(state("This year"))
     }
 
     @Test

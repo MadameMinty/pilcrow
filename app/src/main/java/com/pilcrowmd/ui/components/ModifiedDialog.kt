@@ -345,12 +345,12 @@ private fun ModifiedShortcut.labelRes(): Int = when (this) {
     ModifiedShortcut.THIS_YEAR -> R.string.filter_this_year
 }
 
-/** A period as its two days, each a text, empty for an open side. */
+/** A period as its two days and its shortcut, each a text, empty for an open side or none. */
 private val RangeSaver = Saver<ModifiedRange, List<String>>(
-    save = { listOf(it.from?.toString().orEmpty(), it.to?.toString().orEmpty()) },
-    restore = { (from, to) ->
+    save = { listOf(it.from?.toString().orEmpty(), it.to?.toString().orEmpty(), it.shortcut?.name.orEmpty()) },
+    restore = { (from, to, shortcut) ->
         fun day(text: String) = text.takeIf { it.isNotEmpty() }?.let(LocalDate::parse)
-        ModifiedRange(day(from), day(to))
+        ModifiedRange(day(from), day(to), ModifiedShortcut.entries.firstOrNull { it.name == shortcut })
     },
 )
 

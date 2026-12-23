@@ -7,8 +7,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Files changed from the day [from] to the day [to], both included; null leaves that side open. */
-data class ModifiedRange(val from: LocalDate? = null, val to: LocalDate? = null) {
+/**
+ * Files changed from the day [from] to the day [to], both included; null leaves that side open.
+ * [shortcut] is the one tapped, where another gives the same days.
+ */
+data class ModifiedRange(
+    val from: LocalDate? = null,
+    val to: LocalDate? = null,
+    val shortcut: ModifiedShortcut? = null,
+) {
     val isOn: Boolean get() = from != null || to != null
 
     /** Whether [millis] falls on one of the days, as [zone] counts them. An unknown date never does. */
@@ -30,12 +37,17 @@ enum class ModifiedShortcut(private val firstDay: (LocalDate) -> LocalDate) {
     THIS_YEAR({ it.withDayOfYear(1) }),
     ;
 
-    fun range(today: LocalDate): ModifiedRange = ModifiedRange(from = firstDay(today))
+    fun range(today: LocalDate): ModifiedRange {
+        val days = ModifiedRange(from = firstDay(today))
+        return if (of(days, today) == this) days else days.copy(shortcut = this)
+    }
+
+    private fun gives(range: ModifiedRange, today: LocalDate) = range.to == null && range.from == firstDay(today)
 
     companion object {
-        /** The shortcut that gives [range] on [today], if any; the first one when two do. */
+        /** The shortcut that gives [range] on [today], if any: the one tapped, else the first. */
         fun of(range: ModifiedRange, today: LocalDate): ModifiedShortcut? =
-            entries.firstOrNull { it.range(today) == range }
+            (listOfNotNull(range.shortcut) + entries).firstOrNull { it.gives(range, today) }
     }
 }
 

@@ -22,7 +22,11 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** The panel's filters without their ViewModel: [rows] are each tab's files, their results worked out at once. */
-class TestFilters(private val rows: Map<FilterTab, List<FilterRow>>, private val place: PanelFolderPlace? = null) {
+class TestFilters(
+    private val rows: Map<FilterTab, List<FilterRow>>,
+    private val place: PanelFolderPlace? = null,
+    private val today: LocalDate = TODAY,
+) {
     val filters = mutableStateMapOf<FilterTab, FileFilter>()
     val sorts = mutableStateMapOf<FilterTab, FileSort>()
 
@@ -45,7 +49,7 @@ class TestFilters(private val rows: Map<FilterTab, List<FilterRow>>, private val
         },
         place = place,
         noteUri = { tree, id -> Uri.parse("$tree/$id") },
-        today = { TODAY },
+        today = { today },
     )
 
     companion object {
