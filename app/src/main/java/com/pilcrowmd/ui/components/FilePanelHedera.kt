@@ -33,6 +33,7 @@ class FilePanelHedera(
 fun PanelStart.tab(): FilePanelTab = when (choice) {
     StartTab.RECENT -> FilePanelTab.RECENT
     StartTab.FAVORITES -> FilePanelTab.FAVORITES
+    StartTab.ANNOTATIONS -> FilePanelTab.ANNOTATIONS
     StartTab.LAST_USED -> FilePanelTab.fromName(lastTab.orEmpty())
 }
 

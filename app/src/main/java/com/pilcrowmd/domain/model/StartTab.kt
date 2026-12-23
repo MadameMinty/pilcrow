@@ -7,5 +7,6 @@ package com.pilcrowmd.domain.model
 enum class StartTab {
     RECENT, // The default.
     FAVORITES,
+    ANNOTATIONS,
     LAST_USED, // The tab selected when the app was last used, whichever it was.
 }

@@ -1107,6 +1107,7 @@ private val READING_WIDTH_CHOICES = listOf(
 private val START_TAB_CHOICES = listOf(
     StartTab.RECENT to R.string.file_panel_tab_recent,
     StartTab.FAVORITES to R.string.file_panel_tab_favorites,
+    StartTab.ANNOTATIONS to R.string.annotations_title,
     StartTab.LAST_USED to R.string.settings_start_tab_last_used,
 )
 
