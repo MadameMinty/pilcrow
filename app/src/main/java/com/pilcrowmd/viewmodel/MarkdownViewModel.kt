@@ -40,6 +40,7 @@ import com.pilcrowmd.repository.StatsAnswer
 import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.storage.AppLanguageStore
 import com.pilcrowmd.storage.FileModeStore
+import com.pilcrowmd.storage.ReadingStore
 import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
@@ -186,6 +187,8 @@ constructor(
     private val appLanguageStore: AppLanguageStore = AppLanguageStore.None,
     /** F65: the files that open in a mode of their own. */
     private val fileModes: FileModeStore = FileModeStore.NONE,
+    /** F66: how far each file was read. */
+    readingStore: ReadingStore = ReadingStore.NONE,
 ) : ViewModel() {
     // The open document and everything derived from it. This class READS all of it, but can
     // replace the document only through the slot's adjudicated doors (M-109) — see [DocumentSlot].
@@ -260,6 +263,16 @@ constructor(
     init {
         viewModelScope.launch { slot.document.collect { draftKeeper.onDocument(it) } }
     }
+
+    // F66: before the startup restore too, so its document is watched from the start.
+    private val readingKeeper = ReadingKeeper(readingStore, viewModelScope, cpuDispatcher, slot)
+
+    init {
+        viewModelScope.launch { slot.document.collect { readingKeeper.onDocument(it) } }
+    }
+
+    /** F66: where the screen showing document [id] says what it shows. */
+    fun readingReporter(id: DocumentId): ReadingReporter = readingKeeper.reporterFor(id)
 
     // v1 holds single document, but the structure allows collection.
     val currentDocument: StateFlow<Document?> = slot.document
@@ -2341,8 +2354,11 @@ constructor(
             .onFailure { error -> _fileLoadState.emit(FileLoadState.SaveError(error.message ?: "Unknown error")) }
     }
 
-    /** The app is going to the background, where the system may end it: write the draft now. */
-    fun flushDraft() = draftKeeper.flush()
+    /** The app is going to the background, where the system may end it: write the draft and the reading status now. */
+    fun flushDraft() {
+        draftKeeper.flush()
+        readingKeeper.flush()
+    }
 
     // ── S8-A46: the file changed outside the app soon after it was opened ──────────────────────
     // A save over the file the banner warned about is the user's answer to it: the banner goes.
@@ -2493,7 +2509,7 @@ constructor(
     }
 
     override fun onCleared() {
-        draftKeeper.flush()
+        flushDraft()
         super.onCleared()
     }
 
@@ -2878,6 +2894,7 @@ constructor(
                         changeCheck = OpenFileChangeCheck(container.notesFolderRepository::noteAnswer),
                         appLanguageStore = container.appLanguageStore,
                         fileModes = container.fileModeStore,
+                        readingStore = container.readingStore,
                         prepareReaderModel = PrepareReaderModelUseCase(
                             parse = container.markwonRenderer::parseForReader,
                             headings = container.parseMarkdownHeadingsUseCase,
