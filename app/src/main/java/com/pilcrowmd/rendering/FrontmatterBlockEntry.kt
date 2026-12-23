@@ -98,7 +98,8 @@ class FrontmatterBlockEntry(
         // reason as the size: a degraded card must still look like a card, not keep a code block's
         // surface or a fresh holder's default spacing. M-108.
         holder.codeView.setLineSpacing(0f, PreviewLineHeightMultiplier)
-        // The reading font's own features: a code block on this shared holder may have turned ligatures off.
+        // GitHub #53: the holder is shared with the code blocks, which may have switched ligatures off on this
+        // view. The card draws the reading font, whose own ligatures ("fi") must stay.
         holder.codeView.fontFeatureSettings = null
         // Soft metadata-card surface: a light surface + thin border (token layer, no hardcoded hex).
         holder.codeScroll.background = GradientDrawable().apply {

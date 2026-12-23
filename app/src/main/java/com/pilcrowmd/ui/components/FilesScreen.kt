@@ -238,12 +238,11 @@ private fun FilesHeader(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val backLabel = stringResource(R.string.files_back)
-        Tooltip(backLabel) {
+        ButtonName(stringResource(R.string.files_back)) {
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = backLabel,
+                    contentDescription = stringResource(R.string.files_back),
                     tint = c.primaryText,
                     modifier = Modifier.size(22.dp),
                 )
@@ -257,36 +256,33 @@ private fun FilesHeader(
             modifier = Modifier.weight(1f),
         )
         if (canSearch) {
-            val searchLabel = stringResource(R.string.files_search)
-            Tooltip(searchLabel) {
+            ButtonName(stringResource(R.string.files_search)) {
                 IconButton(onClick = onOpenSearch) {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = searchLabel,
+                        contentDescription = stringResource(R.string.files_search),
                         tint = c.primaryText,
                         modifier = Modifier.size(22.dp),
                     )
                 }
             }
         }
-        val addFolderLabel = stringResource(R.string.files_add_folder)
-        Tooltip(addFolderLabel) {
+        ButtonName(stringResource(R.string.files_add_folder)) {
             IconButton(onClick = onAddFolder) {
                 Icon(
                     imageVector = Icons.Outlined.CreateNewFolder,
-                    contentDescription = addFolderLabel,
+                    contentDescription = stringResource(R.string.files_add_folder),
                     tint = c.primaryText,
                     modifier = Modifier.size(22.dp),
                 )
             }
         }
         Box {
-            val moreLabel = stringResource(R.string.files_more)
-            Tooltip(moreLabel) {
+            ButtonName(stringResource(R.string.files_more)) {
                 IconButton(onClick = { menuOpen = true }, enabled = ticked != null) {
                     Icon(
                         imageVector = Icons.Outlined.MoreVert,
-                        contentDescription = moreLabel,
+                        contentDescription = stringResource(R.string.files_more),
                         tint = c.primaryText,
                         modifier = Modifier.size(22.dp),
                     )
@@ -364,7 +360,7 @@ private fun SearchHeader(folderName: String, query: String, onQueryChange: (Stri
             },
         )
         val closeLabel = stringResource(R.string.files_search_close)
-        Tooltip(closeLabel) {
+        ButtonName(closeLabel) {
             IconButton(onClick = onClose) {
                 Icon(
                     imageVector = Icons.Outlined.Close,

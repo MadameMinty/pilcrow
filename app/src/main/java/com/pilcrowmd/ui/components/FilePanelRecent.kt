@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
@@ -46,34 +46,31 @@ import com.pilcrowmd.viewmodel.PanelRecentRow
  * the file stays on the device.
  *
  * S8-A152: the star at the row's end adds or removes the file from Favorites in one tap.
- * [clearance] keeps the last row and the Browse all files line clear of the tab's buttons.
+ * The last row and the Browse all files line scroll clear of the tab's [buttons].
  */
 @Composable
 internal fun RecentList(
     state: FilePanelState,
     actions: FilePanelActions,
-    clearance: Dp,
+    buttons: DpSize,
     modifier: Modifier = Modifier,
 ) {
     var removing by remember { mutableStateOf<PanelRecentRow?>(null) }
-    val removal = rememberRowRemoval(
-        rows = state.recentRows.map { it.uri },
-        removedText = R.string.file_panel_removed_recent,
-        onRemove = actions.onRemoveRecent,
-    )
-    PanelList(
+    RemovableList(
         rows = state.recentRows,
         key = { it.uri },
-        removal = removal,
+        stamp = { it.lastOpened },
+        removedText = R.string.file_panel_removed_recent,
+        onRemove = actions.onRemoveRecent,
         state = state,
         actions = actions,
         modifier = modifier,
-        bottomClearance = clearance,
+        buttons = buttons,
         // S8-A157: "Browse all files" after the last row (it was the foot of the + sheet); off while a
         // restore runs, as the rows are.
         footer = if (state.isLoading) null else ({ BrowseAllFiles(actions.onOpenAnyFile, TextAlign.Start) }),
-    ) { row ->
-        RecentRow(row, state, actions, onRemove = { removal.remove(row.uri) }, onAskRemove = { removing = row })
+    ) { row, onRemove ->
+        RecentRow(row, state, actions, onRemove = onRemove, onAskRemove = { removing = row })
     }
     removing?.let { row ->
         RemoveSheet(
@@ -110,8 +107,9 @@ private fun RecentRow(
             recentSecondLine(row, state.nowMillis)
         },
         onClick = when {
+            state.isLoading -> ({}) // a file is still loading: a tap does nothing (S8-A168)
             row.missing -> onAskRemove
-            row.available && !state.isLoading -> ({ actions.onOpenRecent(row.uri) })
+            row.available -> ({ actions.onOpenRecent(row.uri) })
             else -> null
         },
         dimmed = !row.available || row.missing,

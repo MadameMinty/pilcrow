@@ -69,6 +69,7 @@ class FootnoteBlockEntry(
 
         holder.backLink.setColorFilter(colorScheme.footnoteMarker.toArgb())
         sizeBackLink(holder.backLink)
+        holder.backLink.showNameOnLongPress()
         return holder
     }
 

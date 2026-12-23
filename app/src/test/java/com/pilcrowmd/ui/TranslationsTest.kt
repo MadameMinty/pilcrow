@@ -170,10 +170,6 @@ class TranslationsTest {
             "licenses_version_and_license" to setOf(ALL), "files_mark_new_letter" to setOf(ALL),
             "files_mark_updated_letter" to setOf(ALL), "banner_ok" to setOf(ALL),
             "files_minutes_short" to setOf(ALL), "files_hours_short" to setOf(ALL),
-            "statistics_minutes_short" to setOf(ALL), "statistics_hours_short" to setOf(ALL),
-            "statistics_reading_time_under_a_minute" to setOf(ALL), "statistics_hours_and_minutes" to setOf(ALL),
-            "statistics_row_spoken" to setOf(ALL),
-            "statistics_minutes_long" to setOf("values-fr"),
             "render_code_font_jetbrains_mono" to setOf(ALL), "render_code_font_ibm_plex_mono" to setOf(ALL),
             "render_code_font_iosevka" to setOf(ALL),
             "callout_title_note" to setOf("values-fr"), "callout_title_important" to setOf("values-fr"),
@@ -191,7 +187,12 @@ class TranslationsTest {
             "toolbar_annotations" to setOf("values-fr"), "annotations_title" to setOf("values-fr"),
             "settings_section_annotations" to setOf("values-fr"),
             "annotation_row_number" to setOf(ALL), "annotation_row_quote" to setOf(ALL),
-            "file_panel_new_file_name" to setOf("values-de"), "file_panel_folder_files" to setOf("values-it"),
+            "file_panel_new_file_name" to setOf("values-de"), "settings_pdf_margins_normal" to setOf("values-de"),
+            "file_panel_folder_files" to setOf("values-it"),
+            // S8-A177: the Statistics dialog's units and joins are symbols, as the Files times above.
+            "statistics_row_description" to setOf(ALL), "statistics_hours_and_minutes" to setOf(ALL),
+            "statistics_minutes" to setOf(ALL), "statistics_hours" to setOf(ALL),
+            "statistics_under_a_minute" to setOf(ALL), "statistics_minutes_spoken" to setOf("values-fr"),
             "filter_name" to setOf("values-de"), "filter_vault" to setOf("values-de", "values-it"),
         )
 

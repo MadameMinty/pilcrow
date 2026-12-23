@@ -5,7 +5,7 @@ package com.pilcrowmd.ui.theme
 
 import com.pilcrowmd.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,15 +28,12 @@ class FontSetOfTest {
     }
 
     @Test
-    fun `code ligatures are on unless turned off, whatever the fonts`() {
-        val on = FontSets.of("book", "jetbrains_mono")
-        assertTrue(on.codeLigatures)
-        assertNull("the font's own features", on.codeFeatures)
-
-        val off = FontSets.of("book", "jetbrains_mono", codeLigatures = false)
-        assertEquals(CODE_LIGATURES_OFF, off.codeFeatures)
-        assertEquals("the same fonts", on.copy(codeLigatures = false), off)
-        assertTrue("a new code font keeps the setting", off.withCode(CodeFonts.IBM_PLEX_MONO).codeFeatures != null)
+    fun `whether code can draw ligatures follows the code font, not the reading font`() {
+        assertTrue(FontSets.of("book", "jetbrains_mono").drawsCodeLigatures(stored = true))
+        assertFalse(FontSets.of("book", "jetbrains_mono").drawsCodeLigatures(stored = false))
+        assertFalse(FontSets.of("source", "ibm_plex_mono").drawsCodeLigatures(stored = true))
+        val own = CustomFont("Mine", "/fonts/mine.ttf")
+        assertTrue(FontSets.of("book", CUSTOM_FONT_ID, customCode = own).drawsCodeLigatures(stored = true))
     }
 
     @Test
@@ -57,8 +54,8 @@ class FontSetOfTest {
     fun `the slashed zero is one more font feature, alone or after ligatures off`() {
         assertEquals(null, codeFontFeatures(ligatures = true, slashedZero = false))
         assertEquals("'zero' 1", codeFontFeatures(ligatures = true, slashedZero = true))
-        assertEquals("$CODE_LIGATURES_OFF,'zero' 1", codeFontFeatures(ligatures = false, slashedZero = true))
-        assertEquals("'zero' 1", FontSets.of("book", "ibm_plex_mono", codeSlashedZero = true).codeFeatures)
+        assertEquals("$NO_CODE_LIGATURES, 'zero' 1", codeFontFeatures(ligatures = false, slashedZero = true))
+        assertTrue(FontSets.of("book", "ibm_plex_mono", codeSlashedZero = true).codeSlashedZero)
     }
 
     @Test

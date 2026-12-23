@@ -57,6 +57,7 @@ import com.pilcrowmd.ui.components.AnnotationsDrawerActions
 import com.pilcrowmd.ui.components.AnnotationsSettings
 import com.pilcrowmd.ui.components.AnnotationsTab
 import com.pilcrowmd.ui.components.KeptAnnotationsActions
+import com.pilcrowmd.ui.components.launchPicker
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -84,7 +85,8 @@ class AnnotationsUi internal constructor(
     private val viewModel: MarkdownViewModel,
     private val scope: CoroutineScope,
     private val context: Context,
-    private val launchSave: (mimeType: String, name: String) -> Unit,
+    /** False when no picker opened. */
+    private val launchSave: (mimeType: String, name: String) -> Boolean,
 ) {
     private var adding by mutableStateOf<NewAnnotation?>(null)
     private var editingId by mutableStateOf<String?>(null)
@@ -149,7 +151,7 @@ class AnnotationsUi internal constructor(
         val mimeType = annotations.mimeType(documents)
         if (documents.isEmpty() || name == null || mimeType == null) return
         annotations.pendingSave = PendingAnnotationSave(documents.map { it.uri }, at)
-        launchSave(mimeType, name)
+        if (!launchSave(mimeType, name)) onSavePicked(null)
     }
 
     internal fun onSavePicked(target: Uri?) {
@@ -310,6 +312,9 @@ internal fun rememberAnnotationsUi(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     LaunchedEffect(annotations, documentUri, displayName) { annotations?.onDocumentShown(documentUri, displayName) }
+    // What an Undo would bring back stays openable while it is offered.
+    val cleared = annotations?.cleared?.collectAsStateWithLifecycle()?.value.orEmpty()
+    LaunchedEffect(cleared) { viewModel.setClearedAnnotations(cleared.mapTo(HashSet()) { Uri.parse(it.uri) }) }
     // The text changed (an edit, a reload): once the reader has placed the annotations in it, their
     // lines and headings are worked out again, so what is kept on Close is right without a wait there.
     val shownText = viewModel.readerModel.collectAsStateWithLifecycle().value?.content
@@ -331,7 +336,8 @@ internal fun rememberAnnotationsUi(
     val ui = remember(annotations, viewModel, context) {
         annotations?.let {
             AnnotationsUi(it, viewModel, scope, context) { mimeType, name ->
-                (if (mimeType == LocalAnnotationExporter.ZIP_MIME) saveZip else saveMarkdown).launch(name)
+                val picker = if (mimeType == LocalAnnotationExporter.ZIP_MIME) saveZip else saveMarkdown
+                picker.launchPicker(context, name)
             }
         }
     }

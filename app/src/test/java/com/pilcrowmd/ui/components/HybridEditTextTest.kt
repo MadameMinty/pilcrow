@@ -62,7 +62,7 @@ class HybridEditTextTest {
         assertEquals("on: the font's own features", null, paintOfCode(ligatures = true).fontFeatureSettings)
         assertEquals(
             "off",
-            com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF,
+            com.pilcrowmd.ui.theme.NO_CODE_LIGATURES,
             paintOfCode(ligatures = false).fontFeatureSettings,
         )
     }

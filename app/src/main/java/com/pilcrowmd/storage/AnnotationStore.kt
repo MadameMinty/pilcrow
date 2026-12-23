@@ -41,6 +41,9 @@ interface AnnotationStore {
     /** Every document that has annotations, by file name. */
     suspend fun all(): List<DocumentAnnotations>
 
+    /** The URIs of those documents; null when one could not be read, so a missing URI proves nothing. */
+    suspend fun documentUris(): Set<String>? = all().mapTo(HashSet()) { it.uri }
+
     /** The file name pattern for exports (`AnnotationExport.DEFAULT_PATTERN` until one is set). */
     suspend fun filePattern(): String
 
@@ -87,6 +90,21 @@ class LocalAnnotationStore(private val dir: File, private val io: CoroutineDispa
             dir.listFiles { file -> file.name.endsWith(SUFFIX) }.orEmpty()
                 .mapNotNull(::read)
                 .sortedWith(compareBy<DocumentAnnotations> { it.name.lowercase() }.thenBy { it.uri })
+        }
+    }
+
+    override suspend fun documentUris(): Set<String>? = withContext(io) {
+        mutex.withLock {
+            if (!dir.exists()) return@withLock emptySet()
+            val files = dir.listFiles { file -> file.name.endsWith(SUFFIX) } ?: return@withLock null
+            val documents = files.map { file ->
+                try {
+                    AnnotationJson.decode(file.readText())
+                } catch (ignored: IOException) {
+                    null
+                } ?: return@withLock null
+            }
+            documents.filter { it.annotations.isNotEmpty() }.mapTo(HashSet()) { it.uri }
         }
     }
 

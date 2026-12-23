@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -18,6 +19,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
+/** S8-A174: the file panel's buttons that show a label until they were tapped once. Stored by name. */
+enum class PanelButton { NEW_FILE, OPEN_FILE, ADD_FOLDER, NEW_FILE_HERE }
+
 /** S8-A152: the file panel's one-time hints. */
 interface PanelHintStore {
     /** The hint that a swipe changes the tab has been shown once; it never shows again. */
@@ -25,7 +29,12 @@ interface PanelHintStore {
 
     suspend fun markSwipeHintShown()
 
-    /** Hedera: Settings' Reset hints shows the panel's hints again too. */
+    /** S8-A174: the buttons tapped at least once, on any start. None after an update from a version without this. */
+    val tappedButtons: Flow<Set<PanelButton>>
+
+    suspend fun markButtonTapped(button: PanelButton)
+
+    /** Hedera: Settings' Reset hints shows the panel's hints and button labels again too. */
     suspend fun resetHints() = Unit
 
     companion object {
@@ -34,6 +43,10 @@ interface PanelHintStore {
             override val swipeHintShown: Flow<Boolean> = flowOf(true)
 
             override suspend fun markSwipeHintShown() = Unit
+
+            override val tappedButtons: Flow<Set<PanelButton>> = flowOf(emptySet())
+
+            override suspend fun markButtonTapped(button: PanelButton) = Unit
         }
     }
 }
@@ -67,11 +80,34 @@ class LocalPanelHintStore(
         }
     }
 
+    private val tappedButtonsKey = stringSetPreferencesKey("tapped_buttons")
+
+    override val tappedButtons: Flow<Set<PanelButton>> =
+        dataStore.data
+            .map { stored ->
+                val names = stored[tappedButtonsKey].orEmpty()
+                PanelButton.entries.filterTo(mutableSetOf()) { it.name in names }.toSet()
+            }
+            // A file that cannot be read: the labels show, as before any tap.
+            .catch { if (it is IOException) emit(emptySet()) else throw it }
+            .distinctUntilChanged()
+
+    override suspend fun markButtonTapped(button: PanelButton) {
+        try {
+            dataStore.edit { it[tappedButtonsKey] = it[tappedButtonsKey].orEmpty() + button.name }
+        } catch (_: IOException) {
+            // Not written: the label shows again on a later start, until the next tap.
+        }
+    }
+
     override suspend fun resetHints() {
         try {
-            dataStore.edit { it.remove(swipeHintKey) }
+            dataStore.edit {
+                it.remove(swipeHintKey)
+                it.remove(tappedButtonsKey)
+            }
         } catch (_: IOException) {
-            // Not written: the hint stays shown. Nothing else depends on it.
+            // Not written: the hints stay as they were. Nothing else depends on it.
         }
     }
 }

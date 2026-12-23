@@ -11,11 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -29,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** F61: the Settings row "Tab selected at start" names the choice, lists the four, and reports the one tapped. */
+/** F61: the Settings row "Start tab" names the choice, lists the five, and reports the one tapped. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
 class SettingsStartTabRowTest {
@@ -37,7 +35,7 @@ class SettingsStartTabRowTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private var startTab by mutableStateOf<StartTab?>(StartTab.RECENT)
+    private var startTab by mutableStateOf(StartTab.RECENT)
 
     private fun show() {
         composeRule.setContent {
@@ -56,6 +54,7 @@ class SettingsStartTabRowTest {
         show()
         val labels = listOf(
             "Favorites" to StartTab.FAVORITES,
+            "Vaults" to StartTab.MY_FOLDERS,
             "Annotations" to StartTab.ANNOTATIONS,
             "Last used" to StartTab.LAST_USED,
             "Recent" to StartTab.RECENT,
@@ -79,14 +78,7 @@ class SettingsStartTabRowTest {
         choice("Last used").assertIsSelected()
     }
 
-    @Test
-    fun noRowWithoutThePanel() {
-        startTab = null
-        show()
-        composeRule.onAllNodesWithText(TITLE).assertCountEquals(0)
-    }
-
     private companion object {
-        const val TITLE = "Tab selected at start"
+        const val TITLE = "Start tab"
     }
 }

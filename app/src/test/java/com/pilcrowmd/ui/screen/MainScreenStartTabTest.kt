@@ -34,7 +34,6 @@ import com.pilcrowmd.storage.Favorite
 import com.pilcrowmd.storage.FavoritesStore
 import com.pilcrowmd.storage.LocalPanelTabStore
 import com.pilcrowmd.storage.LocalStorageManager
-import com.pilcrowmd.storage.PanelStart
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.viewmodel.FilePanelViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -61,7 +60,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
-/** F61: the file panel starts on the tab "Tab selected at start" names, with the real [MainScreen] and store. */
+/** F61: the file panel starts on the tab "Start tab" names, with the real [MainScreen] and stores. */
 @RunWith(RobolectricTestRunner::class)
 class MainScreenStartTabTest {
 
@@ -163,7 +162,7 @@ class MainScreenStartTabTest {
     }
 
     private fun assertStartsOn(choice: StartTab, label: String) {
-        runBlocking { tabs.setStartTab(choice) }
+        runBlocking { storage.setStartTab(choice) }
         show()
         awaitPanel()
         tab(label).assertIsSelected()
@@ -186,6 +185,9 @@ class MainScreenStartTabTest {
     fun favoritesWhenChosen() = assertStartsOn(StartTab.FAVORITES, "Favorites")
 
     @Test
+    fun vaultsWhenChosen() = assertStartsOn(StartTab.MY_FOLDERS, "Vaults")
+
+    @Test
     fun annotationsWhenChosen() = assertStartsOn(StartTab.ANNOTATIONS, "Annotations")
 
     @Test
@@ -195,7 +197,7 @@ class MainScreenStartTabTest {
     fun lastUsedStartsOnTheTabChangedTo() {
         assertStartsOn(StartTab.LAST_USED, "Recent")
         tab("Vaults").performClick()
-        awaitTrue("the tab was never stored") { runBlocking { tabs.start.first() }.lastTab == "MY_FOLDERS" }
+        awaitTrue("the tab was never stored") { runBlocking { tabs.lastTab.first() } == "MY_FOLDERS" }
 
         launches++
         awaitTrue("the next start is not on Vaults") {
@@ -206,12 +208,12 @@ class MainScreenStartTabTest {
 
     @Test
     fun noTabShowsUntilTheStoreAnswers() {
-        val answer = MutableStateFlow<PanelStart?>(null)
+        runBlocking { storage.setStartTab(StartTab.LAST_USED) }
+        val answer = MutableStateFlow<String?>(null)
         val saved = mutableListOf<String>()
         show(
             object : PanelTabStore {
-                override val start: Flow<PanelStart> = answer.filterNotNull()
-                override suspend fun setStartTab(choice: StartTab) = Unit
+                override val lastTab: Flow<String?> = answer.filterNotNull()
                 override suspend fun saveLastTab(name: String) {
                     saved += name
                 }
@@ -221,7 +223,7 @@ class MainScreenStartTabTest {
         compose.onAllNodesWithText("Recent").assertCountEquals(0)
         assertEquals("nothing is the last tab yet", emptyList<String>(), saved)
 
-        answer.value = PanelStart(StartTab.FAVORITES)
+        answer.value = "FAVORITES"
         awaitPanel()
         tab("Favorites").assertIsSelected()
         assertEquals(listOf("FAVORITES"), saved)

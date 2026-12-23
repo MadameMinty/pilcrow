@@ -6,8 +6,10 @@ package com.pilcrowmd.storage
 import android.net.Uri
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
+import com.pilcrowmd.domain.model.PdfMargins
 import com.pilcrowmd.domain.model.ReadingWidth
 import com.pilcrowmd.domain.model.RenderMode
+import com.pilcrowmd.domain.model.StartTab
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CustomFont
@@ -103,7 +105,7 @@ interface StorageManager {
     val scrollPositions: Flow<Map<Uri, ScrollAnchor>>
 
     /**
-     * Save the preview scroll anchor for a file URI.
+     * Save the preview scroll anchor for a file URI. Only the newest [MAX_SCROLL_POSITIONS] files keep one.
      */
     suspend fun saveScrollPosition(uri: Uri, anchor: ScrollAnchor)
 
@@ -214,6 +216,18 @@ interface StorageManager {
 
     /** Persist the "PDF colors" setting. */
     suspend fun setPdfColors(colors: PdfColors)
+
+    /** Flow of the "PDF margins" setting. Default: Normal, so nobody's PDF changes unasked (S8-A171). */
+    val pdfMargins: Flow<PdfMargins>
+
+    /** Persist the "PDF margins" setting. */
+    suspend fun setPdfMargins(margins: PdfMargins)
+
+    /** Flow of the "Start tab" setting. Default: Recent, the tab the app always started on (S8-A171). */
+    val startTab: Flow<StartTab>
+
+    /** Persist the "Start tab" setting. */
+    suspend fun setStartTab(tab: StartTab)
 
     /** Flow of the tablet reader's "Reading width" setting. Default: Medium (S8-A159). */
     val readingWidth: Flow<ReadingWidth>

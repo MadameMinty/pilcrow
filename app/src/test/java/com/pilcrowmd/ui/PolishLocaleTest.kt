@@ -84,7 +84,7 @@ class PolishLocaleTest {
             22 to "22 minuty",
             25 to "25 minut",
         )
-        minutes.forEach { (n, text) -> assertEquals(text, plural(R.plurals.statistics_minutes_long, n)) }
+        minutes.forEach { (n, text) -> assertEquals(text, plural(R.plurals.statistics_minutes_spoken, n)) }
 
         val hours = mapOf(
             1 to "1 godzina",
@@ -94,8 +94,8 @@ class PolishLocaleTest {
             22 to "22 godziny",
             25 to "25 godzin",
         )
-        hours.forEach { (n, text) -> assertEquals(text, plural(R.plurals.statistics_hours_long, n)) }
-        assertEquals("5 godz.", plural(R.plurals.statistics_hours_short, 5))
-        assertEquals("22 min", plural(R.plurals.statistics_minutes_short, 22))
+        hours.forEach { (n, text) -> assertEquals(text, plural(R.plurals.statistics_hours_spoken, n)) }
+        assertEquals("5 godz.", plural(R.plurals.statistics_hours, 5))
+        assertEquals("22 min", plural(R.plurals.statistics_minutes, 22))
     }
 }

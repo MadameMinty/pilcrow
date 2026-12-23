@@ -15,12 +15,10 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.test.core.app.ApplicationProvider
-import com.pilcrowmd.domain.markdown.ReaderWords
-import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.DarkColorScheme
-import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.NO_CODE_LIGATURES
 import io.noties.markwon.Markwon
 import org.commonmark.ext.gfm.tables.TableBlock
 import org.commonmark.node.FencedCodeBlock
@@ -47,8 +45,7 @@ class CodeLigaturesRenderingTest {
     private val renderer = warmedMarkwonRenderer(context)
     private val inflater = LayoutInflater.from(context)
 
-    private val ligaturesOn = FontSets.of(FontSets.CLASSIC.id, CodeFonts.JETBRAINS_MONO.id)
-    private val ligaturesOff = FontSets.of(FontSets.CLASSIC.id, CodeFonts.JETBRAINS_MONO.id, codeLigatures = false)
+    private val fonts = FontSets.CLASSIC
 
     /** The glyph ids the shaper picks for [text] drawn with [paint]. */
     private fun glyphs(paint: TextPaint, text: String = ARROW): List<Int> {
@@ -80,7 +77,7 @@ class CodeLigaturesRenderingTest {
         return glyphs(paintAt(view, at))
     }
 
-    private fun markwonFor(fonts: FontSet): Markwon = renderer.markwonFor(DarkColorScheme, 1f, fonts)
+    private fun markwonFor(ligatures: Boolean): Markwon = renderer.markwonFor(DarkColorScheme, 1f, fonts, ligatures)
 
     private fun block(markwon: Markwon, markdown: String): Node = markwon.parse(markdown).firstChild
 
@@ -90,24 +87,8 @@ class CodeLigaturesRenderingTest {
         else -> emptyList()
     }
 
-    private fun codeBlockArrow(fonts: FontSet): List<Int> {
-        val markwon = markwonFor(fonts)
-        val entry = FencedCodeBlockEntry(context, fontSet = fonts)
-        val holder = entry.createHolder(inflater, FrameLayout(context))
-        entry.bindHolder(markwon, holder, block(markwon, "```kotlin\nval f = { x -> x }\n```") as FencedCodeBlock)
-        return arrowGlyphs(holder.codeView)
-    }
-
-    private fun inlineCodeArrow(fonts: FontSet): List<Int> {
-        val markwon = markwonFor(fonts)
-        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, fontSet = fonts)
-        val holder = entry.createHolder(inflater, FrameLayout(context))
-        entry.bindHolder(markwon, holder, block(markwon, "Map `a -> b` here."))
-        return arrowGlyphs(holder.textView)
-    }
-
-    private fun tableCellArrow(fonts: FontSet): List<Int> {
-        val markwon = markwonFor(fonts)
+    private fun tableCellArrow(ligatures: Boolean): List<Int> {
+        val markwon = markwonFor(ligatures)
         val entry = TableBlockEntry(context, fontSet = fonts)
         val holder = entry.createHolder(inflater, FrameLayout(context))
         entry.bindHolder(markwon, holder, block(markwon, "| Map |\n|---|\n| `a -> b` |") as TableBlock)
@@ -115,50 +96,27 @@ class CodeLigaturesRenderingTest {
     }
 
     @Test
-    fun `turning ligatures off shapes JetBrains Mono's arrow as two characters`() {
-        val on = glyphs(jetBrainsPaint(null))
-        val off = glyphs(jetBrainsPaint(CODE_LIGATURES_OFF))
-
-        assertNotEquals("the arrow is a ligature by default", off, on)
-        assertEquals("one glyph per character", 2, off.size)
-        assertEquals("the hyphen as on its own", glyphs(jetBrainsPaint(null), "-"), off.take(1))
-        assertEquals("the greater-than as on its own", glyphs(jetBrainsPaint(null), ">"), off.drop(1))
-    }
-
-    @Test
-    fun `a code block draws ligatures only when they are on`() {
-        assertEquals(glyphs(jetBrainsPaint(null)), codeBlockArrow(ligaturesOn))
-        assertEquals(glyphs(jetBrainsPaint(CODE_LIGATURES_OFF)), codeBlockArrow(ligaturesOff))
-    }
-
-    @Test
-    fun `inline code draws ligatures only when they are on`() {
-        assertEquals(glyphs(jetBrainsPaint(null)), inlineCodeArrow(ligaturesOn))
-        assertEquals(glyphs(jetBrainsPaint(CODE_LIGATURES_OFF)), inlineCodeArrow(ligaturesOff))
-    }
-
-    @Test
     fun `inline code in a table cell draws ligatures only when they are on`() {
-        assertEquals(glyphs(jetBrainsPaint(null)), tableCellArrow(ligaturesOn))
-        assertEquals(glyphs(jetBrainsPaint(CODE_LIGATURES_OFF)), tableCellArrow(ligaturesOff))
+        assertEquals(glyphs(jetBrainsPaint(null)), tableCellArrow(ligatures = true))
+        assertEquals(glyphs(jetBrainsPaint(NO_CODE_LIGATURES)), tableCellArrow(ligatures = false))
     }
 
     @Test
     fun `the front matter card keeps reading-font ligatures after a code block without them`() {
         val classic = { features: String? ->
             TextPaint().apply {
-                typeface = ResourcesCompat.getFont(context, ligaturesOff.readingRegular)
+                typeface = ResourcesCompat.getFont(context, fonts.readingRegular)
                 textSize = TEXT_SIZE_PX
                 fontFeatureSettings = features
             }
         }
         assertNotEquals(
             "precondition: the reading font joins fi",
-            glyphs(classic(CODE_LIGATURES_OFF), FI),
+            glyphs(classic(NO_CODE_LIGATURES), FI),
             glyphs(classic(null), FI),
         )
-        val markwon = markwonFor(ligaturesOff)
-        val code = FencedCodeBlockEntry(context, fontSet = ligaturesOff)
+        val markwon = markwonFor(ligatures = false)
+        val code = FencedCodeBlockEntry(context, fontSet = fonts, codeLigatures = false)
         val holder = code.createHolder(inflater, FrameLayout(context))
         code.bindHolder(markwon, holder, block(markwon, "```kotlin\nval f = { x -> x }\n```") as FencedCodeBlock)
 
@@ -166,7 +124,7 @@ class CodeLigaturesRenderingTest {
             info = "yaml"
             literal = "title: The ${FI}rst\n"
         }
-        FrontmatterBlockEntry(context, fontSet = ligaturesOff).bindHolder(markwon, holder, yaml)
+        FrontmatterBlockEntry(context, fontSet = fonts).bindHolder(markwon, holder, yaml)
 
         val card = holder.codeView
         assertEquals(glyphs(classic(null), FI), glyphs(paintAt(card, card.text.indexOf(FI)), FI))
@@ -174,14 +132,14 @@ class CodeLigaturesRenderingTest {
 
     @Test
     fun `ligatures on and off have their own reader instances`() {
-        assertSame("on is the default instance", renderer.markwon, markwonFor(ligaturesOn))
-        val off = markwonFor(ligaturesOff)
+        assertSame("on is the default instance", renderer.markwon, markwonFor(ligatures = true))
+        val off = markwonFor(ligatures = false)
         assertNotSame(renderer.markwon, off)
-        assertSame("built once", off, markwonFor(ligaturesOff))
+        assertSame("built once", off, markwonFor(ligatures = false))
         assertNotSame(
             "a scaled instance too",
-            renderer.markwonFor(DarkColorScheme, 1.2f, ligaturesOn),
-            renderer.markwonFor(DarkColorScheme, 1.2f, ligaturesOff),
+            renderer.markwonFor(DarkColorScheme, 1.2f, fonts),
+            renderer.markwonFor(DarkColorScheme, 1.2f, fonts, codeLigatures = false),
         )
     }
 

@@ -36,6 +36,7 @@ import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.LightColorScheme
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
+import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.screenBase
 import com.pilcrowmd.viewmodel.DocumentId
@@ -97,6 +98,8 @@ fun MarkdownEditor(
     lineNumbersEnabled: Boolean = true,
     fontScale: Float = 1.0f,
     fontSet: FontSet = FontSets.DEFAULT,
+    // GitHub #53: false draws the code as typed. The caller passes what the font set allows (drawsCodeLigatures).
+    codeLigatures: Boolean = true,
     themeMode: ThemeMode = ThemeMode.DARK,
     plainText: Boolean = false,
     scrollPosition: Int = 0,
@@ -133,6 +136,9 @@ fun MarkdownEditor(
     var codeEditor by remember { mutableStateOf<CodeEditor?>(null) }
     var lastAppliedFontSizeSp by remember { mutableStateOf(0f) }
     var suppressContentChange by remember { mutableStateOf(false) }
+    // S8-A180: the text last reported from the editor. The document comes back as this very String, so
+    // the update below knows the editor holds it without copying the whole note out again to compare.
+    val reported = remember { ReportedText() }
 
     // Keep the latest callbacks so the (long-lived) event subscriptions always call current lambdas.
     val currentOnContentChange by rememberUpdatedState(onContentChange)
@@ -152,6 +158,7 @@ fun MarkdownEditor(
                 if (!suppressContentChange) {
                     // S8-A64: the file's text, without the editor's display breaks.
                     val fileText = editor.currentFileText()
+                    reported.text = fileText
                     history?.edited(fileText)
                     currentOnContentChange(fileText)
                 }
@@ -286,9 +293,7 @@ fun MarkdownEditor(
                         if (typeface != null) {
                             editor.setTypefaceText(typeface)
                         }
-                        editor.isLigatureEnabled = fontSet.codeLigatures
-                        // After the ligature switch, which sets the paints' features itself.
-                        editor.setFontFeatureSettings(fontSet.codeFeatures)
+                        editor.setCodeFeatures(codeLigatures, fontSet.codeSlashedZero)
                     } catch (e: Exception) {
                         Log.w("MarkdownEditor", "Failed to load JetBrains Mono font", e)
                     }
@@ -343,7 +348,8 @@ fun MarkdownEditor(
                     applyEditorLanguage(editor, plainText)
 
                     // Update editor content only if it changed upstream (not on every recomposition)
-                    if (!editor.holdsFile(content)) {
+                    if (content !== reported.text && !editor.holdsFile(content)) {
+                        reported.text = null
                         suppressContentChange = true
                         history?.show(documentId, content)
                         editor.showFileText(content)
@@ -368,6 +374,11 @@ fun MarkdownEditor(
 
                     // Update line numbers visibility
                     editor.isLineNumberEnabled = lineNumbersEnabled
+
+                    // GitHub #53: Sora's own switch, written only on a change so ON leaves the editor as it was.
+                    if (editor.isLigatureEnabled != codeLigatures) {
+                        editor.setCodeFeatures(codeLigatures, fontSet.codeSlashedZero)
+                    }
                 } catch (e: Exception) {
                     Log.e("MarkdownEditor", "update failed: ${e.message}", e)
                 }
@@ -394,6 +405,14 @@ fun MarkdownEditor(
     }
 }
 
+/** The file text the editor reported at its last edit; null once another text was put in it. */
+private class ReportedText {
+    var text: String? = null
+}
+
+/** The assets the TextMate file registry already reads from. Main thread only, as the editor's setup is. */
+private var textMateAssets: android.content.res.AssetManager? = null
+
 /**
  * Setup TextMate syntax highlighting for markdown.
  * Initializes the TextMate registry, grammar, and theme once per app.
@@ -410,10 +429,14 @@ internal fun setupTextMateHighlighting(
     try {
         // Initialize file provider for TextMate assets
         val fileProvider = io.github.rosemoe.sora.langs.textmate.registry.FileProviderRegistry.getInstance()
-        val assetsFileResolver = io.github.rosemoe.sora.langs.textmate.registry.provider.AssetsFileResolver(
-            context.assets,
-        )
-        fileProvider.addFileProvider(assetsFileResolver)
+        // S8-A168 (F-24): once per app, not on every editor mount; the registry keeps every provider it is given.
+        val assets = context.applicationContext.assets
+        if (textMateAssets !== assets) {
+            fileProvider.addFileProvider(
+                io.github.rosemoe.sora.langs.textmate.registry.provider.AssetsFileResolver(assets),
+            )
+            textMateAssets = assets
+        }
 
         // Load the appropriate TextMate theme (dark, AMOLED or light) based on themeMode
         val themeRegistry = io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry.getInstance()
@@ -556,4 +579,10 @@ private fun createFallbackColorScheme(colorScheme: PilcrowColorScheme): EditorCo
         colorScheme.accent.toArgb(),
     )
     return scheme
+}
+
+/** Sora's ligature switch, then the font features: the switch sets the paints' features itself. */
+private fun CodeEditor.setCodeFeatures(ligatures: Boolean, slashedZero: Boolean) {
+    isLigatureEnabled = ligatures
+    setFontFeatureSettings(codeFontFeatures(ligatures, slashedZero))
 }

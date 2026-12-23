@@ -20,8 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The fonts handed to the reader and the editor: a reading font (preview body, headings, tables,
  * front matter) and a monospace font (fenced and inline code, the editor). [FontSets] lists the
  * reading choices, each with the code font it came with before the two were chosen apart;
- * [withCode] swaps in the code font chosen on its own. [codeLigatures] says whether code draws its
- * font's ligatures (JetBrains Mono's `->` as an arrow); see [codeFontFeatures].
+ * [withCode] swaps in the code font chosen on its own.
  *
  * All families here are SIL OFL — the only license we may bundle (hard constraint).
  *
@@ -38,7 +37,8 @@ data class FontSet(
     @FontRes val readingBold: Int,
     @FontRes val monoRegular: Int,
     @FontRes val monoBold: Int,
-    val codeLigatures: Boolean = true,
+    // S8-A176: whether the code font draws ligatures (JetBrains Mono does, through `calt`; IBM Plex Mono has none).
+    val hasLigatures: Boolean = true,
     /** Code draws its font's slashed zero (the OpenType `zero` feature). */
     val codeSlashedZero: Boolean = false,
     /** The user's own reading font file, drawn instead of [readingRegular] and [readingBold]. */
@@ -69,10 +69,8 @@ data class FontSet(
         monoFile?.let(FontFiles::typeface) ?: ResourcesCompat.getFont(context, monoRegular)
 
     /** This set's reading font with [code] for everything drawn in monospace. */
-    fun withCode(code: CodeFont): FontSet = copy(monoRegular = code.regular, monoBold = code.bold)
-
-    /** The font features code is drawn with: null keeps the font's defaults, ligatures included. */
-    val codeFeatures: String? get() = codeFontFeatures(codeLigatures, codeSlashedZero)
+    fun withCode(code: CodeFont): FontSet =
+        copy(monoRegular = code.regular, monoBold = code.bold, hasLigatures = code.hasLigatures)
 }
 
 /** Which of the two font choices a font is for. */
@@ -109,10 +107,11 @@ object FontFiles {
 }
 
 /**
- * Font features that turn a code font's ligatures off: the ones Sora's `setLigatureEnabled(false)`
- * sets. JetBrains Mono draws its code ligatures through `calt`.
+ * S8-A176: the OpenType features that turn every ligature of the code font off, so `->` is drawn as the two
+ * characters typed. With ligatures on nothing is set at all ([codeFontFeatures] answers null), which draws as
+ * before.
  */
-const val CODE_LIGATURES_OFF = "'liga' 0,'calt' 0,'hlig' 0,'dlig' 0,'clig' 0"
+const val NO_CODE_LIGATURES = "'liga' 0, 'clig' 0, 'dlig' 0, 'hlig' 0, 'calt' 0"
 
 /** The font feature that draws a code font's zero with a slash. */
 const val CODE_SLASHED_ZERO = "'zero' 1"
@@ -122,9 +121,15 @@ const val CODE_SLASHED_ZERO = "'zero' 1"
  * leaves the font's defaults.
  */
 fun codeFontFeatures(ligatures: Boolean, slashedZero: Boolean = false): String? =
-    listOfNotNull(CODE_LIGATURES_OFF.takeUnless { ligatures }, CODE_SLASHED_ZERO.takeIf { slashedZero })
-        .joinToString(",")
+    listOfNotNull(NO_CODE_LIGATURES.takeUnless { ligatures }, CODE_SLASHED_ZERO.takeIf { slashedZero })
+        .joinToString(", ")
         .ifEmpty { null }
+
+/**
+ * Whether code is drawn with ligatures under the reader's [stored] choice: only a font that has them can. The
+ * stored value is left as it is, so a font that has them gives the reader's choice back.
+ */
+fun FontSet.drawsCodeLigatures(stored: Boolean): Boolean = stored && hasLigatures
 
 /** A bundled monospace font for code. Its name is a proper name, the same in every language. */
 data class CodeFont(
@@ -200,6 +205,7 @@ object FontSets {
         readingBold = R.font.merriweather_bold,
         monoRegular = R.font.ibm_plex_mono_regular,
         monoBold = R.font.ibm_plex_mono_bold,
+        hasLigatures = false,
     )
 
     val MODERN = FontSet(
@@ -230,20 +236,19 @@ object FontSets {
 
     /**
      * The fonts the reader, the editor and the PDF draw with: reading font [fontSetId], code font
-     * [codeFontId], its ligatures on or off, its zero slashed or not. With the id [CUSTOM_FONT_ID], a
+     * [codeFontId], its zero slashed or not. With the id [CUSTOM_FONT_ID], a
      * choice is the user's own file: [customReading] or [customCode].
      */
     @Suppress("LongParameterList") // One input per font setting.
     fun of(
         fontSetId: String?,
         codeFontId: String?,
-        codeLigatures: Boolean = true,
         codeSlashedZero: Boolean = false,
         customReading: CustomFont? = null,
         customCode: CustomFont? = null,
     ): FontSet {
         val bundled = byId(fontSetId).withCode(CodeFonts.byId(codeFontId))
-            .copy(codeLigatures = codeLigatures, codeSlashedZero = codeSlashedZero)
+            .copy(codeSlashedZero = codeSlashedZero)
         // A custom id with no file (never picked, or cleared) is the default font, as any unknown id is.
         val reading = customReading?.takeIf { fontSetId == CUSTOM_FONT_ID }
         val code = customCode?.takeIf { codeFontId == CUSTOM_FONT_ID }
@@ -251,6 +256,8 @@ object FontSets {
             id = if (reading != null) CUSTOM_FONT_ID else bundled.id,
             readingFile = reading?.path,
             monoFile = code?.path,
+            // Not known of a file, so the setting stays live.
+            hasLigatures = code != null || bundled.hasLigatures,
         )
     }
 }

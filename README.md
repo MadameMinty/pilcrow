@@ -60,7 +60,7 @@ PilcrowMD 1.1.7 makes room for a tablet screen:
 - **Annotations.** Select text, tap Annotate, write a note. Every annotated document is listed on the start screen; save or share each one as Markdown.
 - **Full GitHub-Flavored Markdown.** Headings, emphasis, lists, task lists, quotes, tables, footnotes, callouts, front matter, pictures stored with the note.
 - **Code** with syntax highlighting and a one-tap copy button.
-- **Math** with LaTeX, inline and display, chemistry included.
+- **Math** with LaTeX, inline and display, chemistry included; `\(…\)` and `\[…\]` work too.
 - **Mermaid diagrams**, drawn on the phone, offline.
 - **Tappable links**, including addresses written out in the text (`https://…`, `www.…`, e-mail, `tel:`, `geo:`, `obsidian://` and more).
 - **Tick task boxes** with a tap, in Read and Hybrid.
@@ -69,7 +69,8 @@ PilcrowMD 1.1.7 makes room for a tablet screen:
 - **Search** with highlighted matches, and a **Contents** panel built from the headings.
 - **Reading comfort.** Four reading fonts and three code fonts, or your own font file; separate text sizes for reading and editing; first-line indents as in a book; full-screen reading.
 - **Themes.** Dark, true-black AMOLED and warm-cream Light, or follow the phone.
-- **Export to PDF**, paginated and print-styled.
+- **Export to PDF**, paginated and print-styled, with normal or narrow margins.
+- **Statistics**: words, characters, paragraphs, lines and reading time.
 - **Safe saving.** A save never leaves a half-written file, and unsaved edits survive a crash.
 - **Nine languages.** English, Polish, German, French, Spanish, Italian, Ukrainian, Hindi and Chinese (Simplified).
 

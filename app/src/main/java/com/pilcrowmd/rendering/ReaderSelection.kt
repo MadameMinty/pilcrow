@@ -270,12 +270,21 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
 
     private fun onLongPress() {
         if (moved) return
-        textPointAt(downX, downY)?.let(::startWord)
+        val point = textPointAt(downX, downY) ?: return
+        startWord(point, wordBeside(downX, downY))
     }
 
-    private fun startWord(point: TextPoint) {
+    /** The word nearest to a press on empty space beside the text; null for a press on the text itself. */
+    private fun wordBeside(x: Float, y: Float): Pair<Int, Int>? {
+        val view = list.findChildViewUnder(x, y)?.let(::selectableText) ?: return null
+        val text = view.text as? Spanned ?: return null
+        originOf(view)
+        return view.wordNearEmptySpace(text, x - origin.left, y - origin.top)?.let { it.first to it.last + 1 }
+    }
+
+    private fun startWord(point: TextPoint, chosenWord: Pair<Int, Int>? = null) {
         val text = blockText(point.block) ?: return
-        val (from, to) = ReaderSelectionRange.wordAt(text, point.offset)
+        val (from, to) = chosenWord ?: ReaderSelectionRange.wordAt(text, point.offset)
         val chosen = ReaderSelectionRange(TextPoint(point.block, from), TextPoint(point.block, to))
         endPlatformSelection(list)
         finishMenu()
@@ -466,7 +475,8 @@ class ReaderSelection(private val list: RecyclerView, private val textOf: (Int) 
         val tv = selectableText(child)
         val layout = tv?.layout
         if (tv == null || layout == null) {
-            if (current.rangeIn(block, 1) == null) return false
+            // Its text is not in the view, so its length is not known here; the range's own ends tell.
+            if (current.rangeIn(block, Int.MAX_VALUE) == null) return false
             val l = child.left.toFloat()
             out.addRect(l, child.top.toFloat(), child.right.toFloat(), child.bottom.toFloat(), Path.Direction.CW)
             return true

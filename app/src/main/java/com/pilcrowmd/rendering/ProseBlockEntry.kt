@@ -56,7 +56,7 @@ class ProseBlockEntry(
     /** M-161: which `<details>` sections are open. Null (the PDF) draws every header open, untappable. */
     private val details: DetailsState? = null,
     /** M-328: where a split paragraph's pieces meet; F51: which paragraphs start indented. Null: neither. */
-    private val paragraphs: ParagraphState? = null,
+    private val seams: ParagraphSeamState? = null,
 ) : MarkwonAdapter.Entry<Node, ProseBlockEntry.Holder>() {
 
     private val headerStyle by lazy {
@@ -137,7 +137,7 @@ class ProseBlockEntry(
             } else {
                 val rendered = tintFootnoteMarkers(markwon.render(node), colorScheme.footnoteMarker.toArgb())
                 addTaskToggles(rendered)
-                if (paragraphs?.indented?.contains(node) == true) indentFirstLine(rendered, holder.textView.textSize)
+                if (seams?.indented?.contains(node) == true) indentFirstLine(rendered, holder.textView.textSize)
                 if (callout != null) CalloutStyle.decorateTitles(context, rendered, colorScheme, fontScale)
                 markwon.setParsedMarkdown(holder.textView, rendered)
             }
@@ -188,7 +188,7 @@ class ProseBlockEntry(
         spannable.setSpan(LeadingMarginSpan.Standard(px, 0), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
-    private fun continuesPrevious(node: Node) = paragraphs?.seams?.continuesPrevious(node) == true
+    private fun continuesPrevious(node: Node) = seams?.seams?.continuesPrevious(node) == true
 
     /**
      * M-328 (docs/proposals/m328-reader-big-content.md): a paragraph's top and bottom padding in px.
@@ -198,7 +198,7 @@ class ProseBlockEntry(
      */
     private fun paragraphPadding(tv: TextView, node: Node, gap: Int): Pair<Int, Int> {
         val continuesPrevious = continuesPrevious(node)
-        val continuesNext = paragraphs?.seams?.continuesNext(node) == true
+        val continuesNext = seams?.seams?.continuesNext(node) == true
         val seamBottom =
             seamBottomPadding(tv.paint.fontMetricsInt, tv.lineSpacingMultiplier, continuesPrevious, continuesNext)
         return (if (continuesPrevious) 0 else gap) to seamBottom + (if (continuesNext) 0 else gap)
@@ -219,7 +219,7 @@ class ProseBlockEntry(
 
     /** S8-A107: a seam that is a paragraph break in the quote keeps its blank line. */
     private fun paragraphBreakGap(tv: TextView, node: Node): Int =
-        if (paragraphs?.seams?.separated(node) == true) blankLine(tv) else 0
+        if (seams?.seams?.separated(node) == true) blankLine(tv) else 0
 
     private fun blankLine(tv: TextView): Int {
         val fm = tv.paint.fontMetricsInt
@@ -250,7 +250,7 @@ class ProseBlockEntry(
                     top,
                     bottom,
                     joinedAbove = continuesPrevious(callout),
-                    joinedBelow = paragraphs?.seams?.continuesNext(callout) == true,
+                    joinedBelow = seams?.seams?.continuesNext(callout) == true,
                 )
             detailsHeader != null -> {
                 val inner = (DETAILS_HEADER_INNER_DP * density).toInt()
@@ -266,13 +266,13 @@ class ProseBlockEntry(
         }
         // S8-A107: a quote's bar is a text span, drawn only inside the lines, so the padding at a seam would
         // cut it; draw the bar through that padding.
-        if (node is BlockQuote && (continuesPrevious(node) || paragraphs?.seams?.continuesNext(node) == true)) {
+        if (node is BlockQuote && (continuesPrevious(node) || seams?.seams?.continuesNext(node) == true)) {
             holder.textView.background = QuoteSeamBar(
                 theme = markwon.configuration().theme(),
                 view = holder.textView,
                 start = holder.pageMargin,
                 top = if (continuesPrevious(node)) top else 0,
-                bottom = if (paragraphs?.seams?.continuesNext(node) == true) bottom else 0,
+                bottom = if (seams?.seams?.continuesNext(node) == true) bottom else 0,
             )
         }
     }

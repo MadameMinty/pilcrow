@@ -232,7 +232,7 @@ private fun HeadingItem(
                 val state = stringResource(
                     if (fold) R.string.headings_state_collapsed else R.string.headings_state_expanded,
                 )
-                Tooltip(label) {
+                ButtonName(label) {
                     Icon(
                         imageVector = if (fold) {
                             Icons.AutoMirrored.Filled.KeyboardArrowRight

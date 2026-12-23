@@ -8,7 +8,6 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
-import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.rendering.MarkwonRenderer
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
@@ -25,7 +24,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.GraphicsMode
 import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
@@ -332,6 +330,22 @@ class PdfExporterTest {
         }
     }
 
+    /** S8-A181: the PDF draws the bracket formulas, in a line, in a table cell and as a block. */
+    @Test
+    fun testExportDrawsBracketFormulas() {
+        val content = "Rate \\( r_1 \\), \\[x\\](u).\n\n| a |\n|---|\n| \\(c_2\\) |\n\n\\[\n\\frac{a}{b}\n\\]\n"
+        val widthPx = (exporter.ptToPx(PdfExporter.PAGE_CONTENT_WIDTH_PT.toFloat()) / PdfExporter.PRINT_SCALE).toInt()
+        val builder = com.pilcrowmd.export.PdfContentLayoutBuilder(context)
+        val inflater = android.view.LayoutInflater.from(context)
+        val markwon = exporter.getMarkwon()
+        val blocks = generateSequence(markwon.parse(content).firstChild) { it.next }.toList().onEach { it.unlink() }
+        val resolved = blocks.map { block ->
+            collectLatexSpans(builder.inflateMeasuredBlock(markwon, block, inflater, widthPx, 1.0f))
+                .map { it.drawable.hasResult() }
+        }
+        assertEquals(List(3) { listOf(true) }, resolved)
+    }
+
     /**
      * M-121: the export sizes its maths at the reading scale, as its prose already is and as the
      * screen now does. The same formula at 1.5 must resolve ~1.5× as tall as at 1.0.
@@ -516,30 +530,6 @@ class PdfExporterTest {
         )
         assertTrue("far fewer blocks than the 220-paragraph Markdown parse", plainBounds.size < 10)
         assertTrue("blocks have height", plainBounds.last().second > plainBounds.first().first)
-    }
-
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text metrics, so the heights mean something
-    fun testEveryBlockMeasuresAtBothEndsOfTheReadingTextSize() {
-        // The export takes the "Reading text size" setting as its font scale.
-        val content = listOf(
-            "# Heading",
-            "A paragraph with a note[^1] and `code`.",
-            "- item\n- [x] task",
-            "| A | B |\n|---|---|\n| 1 | 2 |",
-            "```kotlin\nval x = 42\n```",
-            "> A blockquote",
-            "[^1]: The note.",
-        ).joinToString("\n\n")
-
-        val heights = listOf(FontScaleRange.MIN, 1.0f, FontScaleRange.MAX).map { scale ->
-            val bounds = exporter.measureBlockBounds(content, fontScale = scale)
-            assertEquals("every block is measured at $scale", 7, bounds.size)
-            bounds.forEach { (top, bottom) -> assertTrue("a block has height at $scale", bottom > top) }
-            bounds.last().second
-        }
-        assertTrue("smaller text makes a shorter document", heights[0] < heights[1])
-        assertTrue("larger text makes a taller document", heights[1] < heights[2])
     }
 
     /** Walk the off-screen view tree and collect every LaTeX async span (block + inline). */

@@ -25,6 +25,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -93,13 +95,11 @@ fun FilePanel(
             // spec), so a TalkBack heading jump lands just above the list; inside a folder the path is
             // the next heading.
             PanelTitle(title, Modifier.weight(1f))
-            val settingsLabel = stringResource(R.string.welcome_settings_description)
-            // Hedera: glyph-only buttons show their word on a long press.
-            Tooltip(settingsLabel) {
+            ButtonName(stringResource(R.string.welcome_settings_description)) {
                 IconButton(onClick = actions.onOpenSettings) {
                     Icon(
                         imageVector = Icons.Outlined.Settings,
-                        contentDescription = settingsLabel,
+                        contentDescription = stringResource(R.string.welcome_settings_description),
                         tint = c.secondaryText,
                         modifier = Modifier.size(22.dp),
                     )
@@ -134,9 +134,11 @@ fun FilePanel(
         }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            HorizontalPager(state = pager.state, modifier = Modifier.fillMaxSize()) { page ->
-                FilteredPage(FilePanelTab.entries[page], filters, filterBar) {
-                    TabPage(FilePanelTab.entries[page], state, actions, hedera)
+            CompositionLocalProvider(LocalPanelSavedState provides LocalSaveableStateRegistry.current) {
+                HorizontalPager(state = pager.state, modifier = Modifier.fillMaxSize()) { page ->
+                    FilteredPage(FilePanelTab.entries[page], filters, filterBar) {
+                        TabPage(FilePanelTab.entries[page], state, actions, hedera)
+                    }
                 }
             }
             // T9: New file here's dialog, while its button is there and on (not during a restore, M-115).
@@ -258,13 +260,13 @@ private fun TabList(selected: FilePanelTab, state: FilePanelState, actions: File
     val full = Modifier.fillMaxSize()
     when {
         selected == FilePanelTab.RECENT && state.recentRows.isNotEmpty() ->
-            RecentList(state = state, actions = actions, clearance = room.height, modifier = full)
+            RecentList(state = state, actions = actions, buttons = room, modifier = full)
         selected == FilePanelTab.FAVORITES && state.favoriteRows.isNotEmpty() ->
             FavoritesList(state = state, actions = actions, modifier = full)
         selected == FilePanelTab.MY_FOLDERS && state.openFolder != null ->
             FolderView(state.openFolder, state = state, actions = actions, clearance = room.height, modifier = full)
         selected == FilePanelTab.MY_FOLDERS && state.folderRows.isNotEmpty() ->
-            FoldersList(state = state, actions = actions, clearance = room.height, modifier = full)
+            FoldersList(state = state, actions = actions, buttons = room, modifier = full)
         else -> EmptyTab(
             tab = selected,
             room = room,

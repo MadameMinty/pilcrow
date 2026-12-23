@@ -89,8 +89,8 @@ class CutQuoteRenderingTest {
     fun `the pieces of a cut quote and a cut callout meet with no block gap and keep the outer one`() {
         listOf(quote(words("q", 20_000)), quote("[!TIP]\n" + words("t", 20_000))).forEach { source ->
             val (blocks, seams) = cut(source)
-            val state = ParagraphState().also { it.seams = seams }
-            val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+            val state = ParagraphSeamState().also { it.seams = seams }
+            val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
             val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
             val tv = holder.textView
 
@@ -118,8 +118,8 @@ class CutQuoteRenderingTest {
     @Test
     fun `every piece of a cut quote has the quote bar, and a seam gets the bar through its padding`() {
         val (blocks, seams) = cut(quote(words("q", 34_000)))
-        val state = ParagraphState().also { it.seams = seams }
-        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val state = ParagraphSeamState().also { it.seams = seams }
+        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
 
         assertTrue(blocks.size > 2)
@@ -155,8 +155,8 @@ class CutQuoteRenderingTest {
     fun `a seam in a loose list takes no more top padding than one in a tight list`() {
         fun topAtSeam(source: String): Int {
             val (blocks, seams) = cut(source)
-            val state = ParagraphState().also { it.seams = seams }
-            val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+            val state = ParagraphSeamState().also { it.seams = seams }
+            val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
             val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
             assertTrue(blocks.all { it is ListBlock })
             entry.bindHolder(markwon, holder, blocks[1])
@@ -174,8 +174,8 @@ class CutQuoteRenderingTest {
     @Test
     fun `a callout that is only a title above a long paragraph has no blank line under the title`() {
         val (blocks, seams) = cut(quote("[!NOTE]\n\n" + words("t", 9_000)))
-        val state = ParagraphState().also { it.seams = seams }
-        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val state = ParagraphSeamState().also { it.seams = seams }
+        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
 
         assertTrue("got ${blocks.size} pieces", blocks.size >= 3)
@@ -187,8 +187,8 @@ class CutQuoteRenderingTest {
     @Test
     fun `a callout cut between two paragraphs keeps the blank line at the seam`() {
         val (blocks, seams) = cut(quote("[!NOTE]\n" + words("a", 5_000) + "\n\n" + words("b", 5_000)))
-        val state = ParagraphState().also { it.seams = seams }
-        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, paragraphs = state)
+        val state = ParagraphSeamState().also { it.seams = seams }
+        val entry = ProseBlockEntry(context, ReaderWords.ENGLISH, seams = state)
         val holder = entry.createHolder(LayoutInflater.from(context), FrameLayout(context))
 
         assertEquals(2, blocks.size)

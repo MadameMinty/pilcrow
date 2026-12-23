@@ -16,14 +16,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.domain.model.RenderMode
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
-import com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.NO_CODE_LIGATURES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,7 +47,7 @@ class PdfFontChoiceTest {
         warmedMarkwonRenderer(context)
     }
 
-    private val mixed = FontSets.of(FontSets.BOOK.id, CodeFonts.IBM_PLEX_MONO.id, codeLigatures = false)
+    private val mixed = FontSets.of(FontSets.BOOK.id, CodeFonts.IBM_PLEX_MONO.id)
 
     private fun face(res: Int): Typeface = ResourcesCompat.getFont(context, res)!!
 
@@ -77,12 +76,12 @@ class PdfFontChoiceTest {
      * again as its draw pass does and reads how each of [WORDS] prints. A pooled view is rebound for the
      * next block, so each word is read while its block is bound.
      */
-    private fun print(fonts: FontSet): Map<String, Printed> {
+    private fun print(fonts: FontSet, ligatures: Boolean = true): Map<String, Printed> {
         val exporter = PdfExporter(context, renderer, NullMermaidRenderer)
-        exporter.measureBlockBounds(CONTENT, fontSet = fonts)
+        exporter.measureBlockBounds(CONTENT, fontSet = fonts, codeLigatures = ligatures)
         assertEquals("the export's fonts", fonts, exporter.layoutBuilder.fontSet)
 
-        val markwon = renderer.printMarkwonFor(1f, PdfPalette.PRINT.code, fonts)
+        val markwon = renderer.printMarkwonFor(1f, PdfPalette.PRINT.code, fonts, ligatures)
         val nodes = topLevelBlocksForMode(markwon, CONTENT, RenderMode.MARKDOWN)
         val width = (exporter.ptToPx(PdfExporter.PAGE_CONTENT_WIDTH_PT.toFloat()) / PdfExporter.PRINT_SCALE).toInt()
         val printed = HashMap<String, Printed>()
@@ -97,9 +96,9 @@ class PdfFontChoiceTest {
 
     @Test
     fun `a mixed choice prints text in the reading font and code in the code font without ligatures`() {
-        val printed = print(mixed)
+        val printed = print(mixed, ligatures = false)
         val reading = face(mixed.readingRegular)
-        val code = Printed(face(mixed.monoRegular), CODE_LIGATURES_OFF)
+        val code = Printed(face(mixed.monoRegular), NO_CODE_LIGATURES)
 
         listOf("Prose", "around", "text", "Notes", "See").forEach {
             assertEquals("$it: the reading font's own features", Printed(reading, null), printed.getValue(it))
@@ -137,10 +136,9 @@ class PdfFontChoiceTest {
         assertSame("reused", other, renderer.printMarkwonFor(1f, PdfPalette.PRINT.code, mixed))
         assertNotSame(
             "ligatures alone",
-            renderer.printMarkwonFor(1f, PdfPalette.PRINT.code, FontSets.DEFAULT.copy(codeLigatures = false)),
+            renderer.printMarkwonFor(1f, PdfPalette.PRINT.code, FontSets.DEFAULT, codeLigatures = false),
             default,
         )
-        assertNull("the default prints the font's own features", FontSets.DEFAULT.codeFeatures)
     }
 
     private companion object {

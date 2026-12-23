@@ -66,7 +66,7 @@ class OverflowMenuStatisticsTest {
             R.string.toolbar_save_a_copy,
             R.string.toolbar_show_folder_pictures,
             R.string.files_title,
-            R.string.toolbar_statistics,
+            R.string.statistics_title,
         ).map { composeRule.onNodeWithText(composeRule.activity.getString(it)).getUnclippedBoundsInRoot() }
         val tops = items.map { it.top }
         assertEquals(tops.sorted(), tops)

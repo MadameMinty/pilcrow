@@ -130,15 +130,21 @@ class PdfExportExcludesOpenFileLineTest {
         runBlocking {
             storage.saveFontSetId("book")
             storage.saveCodeFontId("ibm_plex_mono")
-            storage.setCodeLigatures(false)
+            storage.setCodeSlashedZero(true)
         }
         export()
         val fonts = slot<FontSet>()
         verify(timeout = 5_000L) {
-            exporter.exportToUri(any(), any(), any(), any(), any(), any(), any(), capture(fonts), any())
+            exporter.exportToUri(
+                any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                capture(
+                    fonts,
+                ),
+                any(), any(),
+            )
         }
 
-        assertEquals(FontSets.of("book", "ibm_plex_mono", codeLigatures = false), fonts.captured)
+        assertEquals(FontSets.of("book", "ibm_plex_mono", codeSlashedZero = true), fonts.captured)
     }
 
     private fun awaitTrue(message: String, condition: () -> Boolean) {

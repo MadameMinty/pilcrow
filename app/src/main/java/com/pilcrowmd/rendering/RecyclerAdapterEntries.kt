@@ -5,6 +5,7 @@ package com.pilcrowmd.rendering
 
 import android.content.Context
 import com.pilcrowmd.domain.markdown.CodeBlockPiece
+import com.pilcrowmd.domain.markdown.ListTable
 import com.pilcrowmd.domain.markdown.MERMAID_LANGUAGE
 import com.pilcrowmd.domain.markdown.ReaderWords
 import com.pilcrowmd.domain.markdown.TablePiece
@@ -66,12 +67,13 @@ object RecyclerAdapterEntries {
      * @param searchHighlight Search highlight state
      * @param colorScheme Active color scheme (Dark or Light) for rendering colors
      * @param wrapCodeLines When true, long lines in code blocks wrap instead of side-scrolling (M-134)
+     * @param codeLigatures False draws the code as typed, with no ligatures (GitHub #53)
      * @param details Which `<details>` sections are open (M-161); every entry is wrapped so a block
      *   inside a closed section takes no space. Null leaves every block showing (the PDF export).
      * @param codeHighlighting Colours bash/TypeScript/Rust/Ruby blocks (M-136); null leaves them plain
      * @param mermaid Draws ```mermaid blocks on the device (M-70). Null draws none: every diagram shows
      *   its source with the caption, as when a render fails. The reader always passes one.
-     * @param paragraphs Where the pieces of a split paragraph meet (M-328), so they draw with no gap,
+     * @param seams Where the pieces of a split paragraph meet (M-328), so they draw with no gap,
      *   and which paragraphs start indented (F51); null draws every paragraph with its usual gap and
      *   no indent
      * @param words What a `<details>` without a `<summary>` paints. The reader passes the renderer's, so
@@ -87,10 +89,11 @@ object RecyclerAdapterEntries {
         searchHighlight: SearchHighlight = SearchHighlight(),
         colorScheme: PilcrowColorScheme = DarkColorScheme,
         wrapCodeLines: Boolean = false,
+        codeLigatures: Boolean = true,
         details: DetailsState? = null,
         codeHighlighting: CodeHighlighting? = null,
         mermaid: MermaidDiagrams? = null,
-        paragraphs: ParagraphState? = null,
+        seams: ParagraphSeamState? = null,
         words: ReaderWords = ReaderWords.ENGLISH,
     ): MarkwonAdapter {
         fun <N : org.commonmark.node.Node, H : MarkwonAdapter.Holder> hideable(entry: MarkwonAdapter.Entry<N, H>) =
@@ -107,6 +110,8 @@ object RecyclerAdapterEntries {
                 wrapCodeLines,
                 codeHighlighting,
                 mermaid,
+                seams,
+                codeLigatures,
             ),
         )
 
@@ -115,7 +120,7 @@ object RecyclerAdapterEntries {
         // The prose entry also applies search highlights at bind time.
         val adapter = MarkwonAdapter.builder(
             hideable(
-                ProseBlockEntry(context, words, fontScale, fontSet, searchHighlight, colorScheme, details, paragraphs),
+                ProseBlockEntry(context, words, fontScale, fontSet, searchHighlight, colorScheme, details, seams),
             ),
         )
             // Register custom entry for YAML frontmatter
@@ -128,6 +133,8 @@ object RecyclerAdapterEntries {
             .include(TableBlock::class.java, tables)
             // S8-A31: the pieces of a long table, registered to the same entry for the same reason.
             .include(TablePiece::class.java, tables)
+            // S8-A173: a table lifted out of a list item, likewise.
+            .include(ListTable::class.java, tables)
             // Plain-text chunks: only PlainTextBlocks.build emits these (the Markdown
             // parser never does), so this entry is inert for every .md document.
             .include(
@@ -173,6 +180,8 @@ object RecyclerAdapterEntries {
         private val wrapCodeLines: Boolean = false,
         private val codeHighlighting: CodeHighlighting? = null,
         private val mermaid: MermaidDiagrams? = null,
+        private val seams: ParagraphSeamState? = null,
+        private val codeLigatures: Boolean = true,
     ) : MarkwonAdapter.Entry<FencedCodeBlock, FencedCodeBlockEntry.Holder>() {
 
         private val yamlEntry = FrontmatterBlockEntry(context, fontScale, fontSet, colorScheme, searchHighlight)
@@ -186,6 +195,7 @@ object RecyclerAdapterEntries {
                 wrapCodeLines,
                 codeHighlighting,
                 mermaid,
+                codeLigatures,
             )
 
         override fun createHolder(
@@ -213,6 +223,10 @@ object RecyclerAdapterEntries {
             // this holder showed before is cancelled, and its image and caption are hidden, whatever this
             // bind routes to. The lanes below never reset it themselves.
             holder.resetMermaid()
+            // S8-A167: a block lifted out of a list sits under its item's text, a list level per item it
+            // was in (Markwon's own list indent); any other block gets the layout's margin back.
+            val depth = seams?.seams?.listDepth(node) ?: 0
+            holder.indent(depth * markwon.configuration().theme().blockMargin)
             // Front matter → styled card; mermaid → diagram drawn on the device; everything else →
             // normal code block, by the fence's language. All bind into the same holder. A piece of a
             // Mermaid fence cut for being too long to draw (S8-A31) is source: it never reaches the renderer.

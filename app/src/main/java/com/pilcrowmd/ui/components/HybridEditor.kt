@@ -34,6 +34,7 @@ import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
+import com.pilcrowmd.ui.theme.codeFontFeatures
 import com.pilcrowmd.ui.theme.hybridColors
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.DocumentId
@@ -66,6 +67,8 @@ fun HybridEditor(
     editor: HybridEditText,
     fontScale: Float = 1.0f,
     fontSet: FontSet = FontSets.DEFAULT,
+    // GitHub #53: false draws code as typed. The caller passes what the font set allows (drawsCodeLigatures).
+    codeLigatures: Boolean = true,
     themeMode: ThemeMode = ThemeMode.DARK,
     initialCursor: Int = 0,
     documentId: DocumentId? = null,
@@ -88,8 +91,8 @@ fun HybridEditor(
 ) {
     val context = LocalContext.current
     val c = mdColors()
-    val look = remember(fontSet, themeMode, c, indentFirstLine) {
-        hybridLook(context, c, themeMode, fontSet, indentFirstLine)
+    val look = remember(fontSet, codeLigatures, themeMode, c, indentFirstLine) {
+        hybridLook(context, c, themeMode, fontSet, indentFirstLine, codeLigatures)
     }
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
@@ -212,12 +215,14 @@ internal fun configureHybridBox(editor: HybridEditText, context: Context, c: Pil
 internal fun hybridTopPaddingPx(density: Float): Int = (ProseBlockEntry.PARAGRAPH_VERTICAL_PADDING_DP * density).toInt()
 
 /** The typefaces and colours Hybrid draws with, from the reader's font set and the active scheme. */
+@Suppress("LongParameterList") // One per setting the look follows.
 internal fun hybridLook(
     context: Context,
     c: PilcrowColorScheme,
     themeMode: ThemeMode,
     fontSet: FontSet,
     indentFirstLine: Boolean = false,
+    codeLigatures: Boolean = true,
 ): HybridLook {
     val reading = fontSet.readingTypeface(context) ?: Typeface.SERIF
     val density = context.resources.displayMetrics.density
@@ -256,7 +261,7 @@ internal fun hybridLook(
         codeBlockBackground = c.codeBlockBg.toArgb(),
         reading = reading,
         mono = fontSet.monoTypeface(context) ?: Typeface.MONOSPACE,
-        monoFeatures = fontSet.codeFeatures,
+        monoFeatures = codeFontFeatures(codeLigatures, fontSet.codeSlashedZero),
         headingScale = HeadingScalePlugin.HEADING_SIZE_MULTIPLIERS,
         spacing = spacing,
         indentFirstLine = indentFirstLine,

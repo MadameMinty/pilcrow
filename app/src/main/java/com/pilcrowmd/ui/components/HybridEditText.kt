@@ -95,7 +95,7 @@ class HybridLook(
     val codeBlockBackground: Int,
     val reading: Typeface,
     val mono: Typeface,
-    /** Font features for code in [mono]: [com.pilcrowmd.ui.theme.CODE_LIGATURES_OFF] with ligatures off, else null. */
+    /** Font features for code in [mono]: [com.pilcrowmd.ui.theme.NO_CODE_LIGATURES] with ligatures off, else null. */
     val monoFeatures: String? = null,
     /** H1 to H6 as multiples of the body size. */
     val headingScale: FloatArray,
