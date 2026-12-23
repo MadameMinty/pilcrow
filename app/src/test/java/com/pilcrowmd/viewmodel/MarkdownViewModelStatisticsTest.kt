@@ -187,12 +187,13 @@ class MarkdownViewModelStatisticsTest {
     fun `Read and Edit mode count the same`() {
         val vm = vmWith(source)
         vm.loadAndAwait(mdUri)
+        vm.setMode(ViewMode.READER)
+        awaitValue(ViewMode.READER, "switched to Read") { vm.mode.value }
         val inRead = vm.showAndAwaitStats().stats
         assertNotNull(inRead)
         vm.dismissStatistics()
         assertNull(vm.statistics.value)
 
-        assertEquals(ViewMode.READER, vm.mode.value)
         vm.setMode(ViewMode.EDITOR)
         awaitValue(ViewMode.EDITOR, "switched to Edit") { vm.mode.value }
         val inEdit = vm.showAndAwaitStats().stats

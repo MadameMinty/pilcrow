@@ -200,11 +200,11 @@ class MainScreenFilePanelTest {
         val vm = viewModel { it.setStartTab(StartTab.MY_FOLDERS) }
         composeMainScreen(filePanelEnabled = true, vm = vm)
         awaitStartTab(vm, StartTab.MY_FOLDERS)
-        compose.onNodeWithText("My folders").assertIsSelected()
+        compose.onNodeWithText("Vaults").assertIsSelected()
 
         vm.setStartTab(StartTab.FAVORITES)
         awaitStartTab(vm, StartTab.FAVORITES)
-        compose.onNodeWithText("My folders").assertIsSelected()
+        compose.onNodeWithText("Vaults").assertIsSelected()
         compose.onNodeWithText("Favorites").assertIsNotSelected()
     }
 

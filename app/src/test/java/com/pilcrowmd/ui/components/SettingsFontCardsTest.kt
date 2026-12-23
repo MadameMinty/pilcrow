@@ -84,7 +84,7 @@ class SettingsFontCardsTest {
     fun `with IBM Plex Mono the ligatures switch is off, disabled, and says why`() {
         codeFontId = CodeFonts.IBM_PLEX_MONO.id
         show()
-        composeRule.onNode(hasText("IBM Plex Mono has no ligatures", substring = true) and isSwitch)
+        composeRule.onNode(hasText("This font has no ligatures", substring = true) and isSwitch)
             .performScrollTo().assertIsNotEnabled().assertIsOff().performClick()
         assertEquals("the stored choice is kept for the other font", 0, ligatureChanges)
     }

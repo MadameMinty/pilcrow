@@ -252,16 +252,28 @@ class ReaderLinkResolverTest {
     }
 
     @Test
-    fun `any other scheme does nothing`() {
+    fun `the schemes of a bare address open, in any letter case`() {
         val links = listOf(
             "tel:+48123456789",
-            "TEL:+48123456789",
             "sms:+48123456789",
             "geo:52.2,21.0",
+            "ftp://example.com/x",
+            "ftps://example.com/x",
+            "sftp://example.com/x",
+            "obsidian://open?vault=Notes",
+            "magnet:?xt=urn:btih:abc",
+            "market://details?id=com.example",
+        )
+        for (link in links) assertEquals(link, tapped(link)?.data?.toString())
+        assertEquals("tel:+48123456789", tapped("TEL:+48123456789")?.data?.toString())
+    }
+
+    @Test
+    fun `any other scheme does nothing`() {
+        val links = listOf(
             "intent://x#Intent;scheme=myapp;end",
             "content://com.example/doc/1",
             "file:///sdcard/x.md",
-            "market://details?id=com.example",
             "myapp://open/1",
             "javascript:alert(1)",
         )
@@ -278,7 +290,7 @@ class ReaderLinkResolverTest {
             { "<$it>" },
         )
         for (shape in shapes) {
-            for ((link, opens) in listOf("https://example.com" to true, "tel:+48123456789" to false)) {
+            for ((link, opens) in listOf("https://example.com" to true, "myapp://open/1" to false)) {
                 val markdown = shape(link)
                 val textView = TextView(activity)
                 val markwon = buildPilcrowMarkwon(activity)

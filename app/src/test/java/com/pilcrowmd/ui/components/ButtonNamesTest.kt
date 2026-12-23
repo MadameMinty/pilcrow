@@ -106,7 +106,7 @@ class ButtonNamesTest {
         composeRule.onAllNodes(hasText(name)).fetchSemanticsNodes(atLeastOneRootRequired = false).size
 
     private fun assertLongPressNames(button: SemanticsNodeInteraction, name: String) {
-        // Not always 0: the Files screen's text also has an "Add folder" of its own.
+        // Not always 0: the Files screen's text also has an "Add vault" of its own.
         val before = tooltips(name)
         button.performTouchInput { longClick() }
         assertEquals("$name: not shown by a long-press", before + 1, tooltips(name))
@@ -287,7 +287,7 @@ class ButtonNamesTest {
         val noFolders = NotesFoldersUiState(emptyList(), ListingUi.NoFolders, null)
         show { FilesScreen(noFolders, onBack = call, onAddFolder = call) }
         composeRule.onNodeWithContentDescription("More actions").assertIsNotEnabled()
-        assertNames("Back", "Add folder", "More actions")
+        assertNames("Back", "Add vault", "More actions")
     }
 
     @Test

@@ -8,7 +8,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.text.Layout
 import android.text.Selection
-import android.text.SpanWatcher
 import android.text.Spannable
 import android.text.Spanned
 import android.text.style.URLSpan
@@ -249,8 +248,8 @@ class BlockSelectionTest {
 
     // --- empty space (S8-A171) ----------------------------------------------------------------
 
-    private fun selected(tv: TextView): String =
-        if (tv.hasSelection()) tv.text.substring(tv.selectionStart, tv.selectionEnd) else ""
+    // Hedera: the reader's own selection, on the list, not the text view's.
+    private fun selected(tv: TextView): String = (tv.parent as RecyclerView).readerSelection()?.selectedText().orEmpty()
 
     /** Long-presses the line holding [onLineOf]: near the view's right edge, or in the indent on its left. */
     private fun longPressBeside(tv: TextView, onLineOf: String, left: Boolean = false) {
@@ -268,7 +267,7 @@ class BlockSelectionTest {
                     tv.layout.getLineRight(line)
             },
         )
-        longPress(tv, x, y)
+        longPress(tv.parent as RecyclerView, tv, x, y)
     }
 
     @Test
@@ -301,10 +300,10 @@ class BlockSelectionTest {
     }
 
     @Test
-    fun `a long-press on the text itself is the platform's`() {
+    fun `a long-press on the text itself selects the word there`() {
         val tv = reader("Tiny words (here).\n").text(0)
         val (x, y) = centreOf(tv, 0, 4)
-        longPress(tv, x, y)
+        longPress(tv.parent as RecyclerView, tv, x, y)
         assertEquals("Tiny", selected(tv))
     }
 
@@ -313,9 +312,9 @@ class BlockSelectionTest {
         val tv = reader("- \u05e9\u05dc\u05d5\u05dd \u05d0\u05d1 \u05e2\u05d5\u05dc\u05dd.\n").text(0)
         assertEquals("control", Layout.DIR_RIGHT_TO_LEFT, tv.layout.getParagraphDirection(0))
         val y = tv.totalPaddingTop + tv.layout.getLineBottom(0) / 2f
-        longPress(tv, tv.totalPaddingLeft + 2f, y)
+        longPress(tv.parent as RecyclerView, tv, tv.totalPaddingLeft + 2f, y)
         assertEquals("the last word, without its full stop", "\u05e2\u05d5\u05dc\u05dd", selected(tv))
-        longPress(tv, tv.width - tv.totalPaddingRight - 2f, y)
+        longPress(tv.parent as RecyclerView, tv, tv.width - tv.totalPaddingRight - 2f, y)
         assertEquals("the first word", "\u05e9\u05dc\u05d5\u05dd", selected(tv))
     }
 
@@ -324,30 +323,15 @@ class BlockSelectionTest {
         val tv = reader("First one.\\\nSecond two.\n").text(0)
         longPressBeside(tv, "First")
         assertEquals("one", selected(tv))
-        // On a device the first selection's menu is up, and closing it takes any selection along. So the old one
-        // must go first (emulator, S8-A171: else the full stop is selected); no menu opens here, so watch that.
-        val text = tv.text as Spannable
-        var oldOneGone = false
-        val watcher = object : SpanWatcher {
-            override fun onSpanAdded(t: Spannable, what: Any, start: Int, end: Int) = Unit
-            override fun onSpanChanged(t: Spannable, what: Any, s: Int, e: Int, ns: Int, ne: Int) = Unit
-            override fun onSpanRemoved(t: Spannable, what: Any, start: Int, end: Int) {
-                if (what === Selection.SELECTION_END) oldOneGone = true
-            }
-        }
-        text.setSpan(watcher, 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         longPressBeside(tv, "Second")
         assertEquals("two", selected(tv))
-        assertTrue("the older selection is dropped before the new one is made", oldOneGone)
     }
 
     @Test
     fun `a long click with no finger down, as TalkBack sends it, is left to the platform`() {
         val tv = reader("Tiny words (here).\n").text(0)
-        longPressBeside(tv, "here")
-        Selection.removeSelection(tv.text as Spannable)
         assertEquals(false, NearestWordOnEmptySpace.onLongClick(tv))
-        assertEquals("nothing selected from the last finger's place", "", selected(tv))
+        assertFalse("nothing selected", tv.hasSelection())
     }
 
     // --- footnotes --------------------------------------------------------------------------

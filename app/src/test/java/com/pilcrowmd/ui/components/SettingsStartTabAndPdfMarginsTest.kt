@@ -80,10 +80,10 @@ class SettingsStartTabAndPdfMarginsTest {
         composeRule.waitForIdle()
         composeRule.onNode(hasText("Favorites") and isRadio).assertIsSelected()
         composeRule.onNode(hasText("Recent") and isRadio).assertIsDisplayed()
-        composeRule.onNode(hasText("My folders") and isRadio).performClick()
+        composeRule.onNode(hasText("Vaults") and isRadio).performClick()
         composeRule.waitForIdle()
         assertEquals(listOf(StartTab.MY_FOLDERS), tabs)
-        composeRule.onAllNodes(isRadio and hasText("My folders")).assertCountEquals(0)
+        composeRule.onAllNodes(isRadio and hasText("Vaults")).assertCountEquals(0)
     }
 
     @Test

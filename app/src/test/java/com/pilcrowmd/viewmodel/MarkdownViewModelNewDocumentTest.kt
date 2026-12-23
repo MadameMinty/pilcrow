@@ -633,6 +633,7 @@ class MarkdownViewModelNewDocumentTest {
 
     /** S8-A168 (F-14): the note New file here made, opened over unsaved edits, through [answer] to the prompt. */
     private fun newNoteOverUnsavedEdits(answer: MarkdownViewModel.() -> Unit): MarkdownViewModel {
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
         val vm = vmWith()
         vm.loadAndAwait(mdUri)
         vm.updateContent(vm.currentDocument.value!!.id, "edited")
@@ -658,6 +659,7 @@ class MarkdownViewModelNewDocumentTest {
     @Test
     fun aFileFromAnotherAppDoesNotInheritTheNewNotesEditor() {
         val other = Uri.parse("content://test/other.md")
+        runBlocking { storage.setOpeningMode(ViewMode.READER) }
         val vm = vmWith()
         vm.loadAndAwait(mdUri)
         vm.updateContent(vm.currentDocument.value!!.id, "edited")

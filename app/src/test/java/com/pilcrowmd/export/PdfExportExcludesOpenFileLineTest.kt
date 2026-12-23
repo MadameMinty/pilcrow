@@ -116,7 +116,9 @@ class PdfExportExcludesOpenFileLineTest {
         export()
         val exported = slot<String>()
         verify(timeout = 5_000L) {
-            exporter.exportToUri(capture(exported), any(), any(), any(), any(), any(), any(), any(), any())
+            exporter.exportToUri(
+                capture(exported), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+            )
         }
 
         assertEquals(noteText, exported.captured)

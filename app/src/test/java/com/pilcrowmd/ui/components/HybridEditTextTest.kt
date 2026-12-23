@@ -50,7 +50,13 @@ class HybridEditTextTest {
     fun `code follows the ligature setting`() {
         fun paintOfCode(ligatures: Boolean): android.text.TextPaint {
             val box = HybridEditText(context).apply {
-                look = hybridLook(context, DarkColorScheme, ThemeMode.DARK, FontSets.of(null, null, ligatures))
+                look = hybridLook(
+                    context,
+                    DarkColorScheme,
+                    ThemeMode.DARK,
+                    FontSets.DEFAULT,
+                    codeLigatures = ligatures,
+                )
                 setFileText("a `x -> y` b")
             }
             val paint = android.text.TextPaint(box.paint)

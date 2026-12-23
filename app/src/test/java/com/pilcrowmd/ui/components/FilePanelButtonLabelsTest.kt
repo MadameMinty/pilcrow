@@ -131,7 +131,7 @@ class FilePanelButtonLabelsTest {
         button("Open file").performClick()
         tab = FilePanelTab.MY_FOLDERS
         composeRule.waitForIdle()
-        assertEquals("precondition: the other tab", listOf("Add folder"), labels())
+        assertEquals("precondition: the other tab", listOf("Add vault"), labels())
         tab = FilePanelTab.RECENT
         composeRule.waitForIdle()
         assertEquals(listOf("New file", "Open file"), labels())
@@ -141,8 +141,8 @@ class FilePanelButtonLabelsTest {
     fun theFolderButtonsCountOnTheirOwn() {
         tab = FilePanelTab.MY_FOLDERS
         show()
-        assertEquals(listOf("Add folder"), labels())
-        button("Add folder").performClick()
+        assertEquals(listOf("Add vault"), labels())
+        button("Add vault").performClick()
         leaveAndReturn()
         assertEquals(emptyList<String>(), labels())
 
@@ -184,7 +184,7 @@ class FilePanelButtonLabelsTest {
 
         tab = FilePanelTab.MY_FOLDERS
         composeRule.waitForIdle()
-        assertNamed("Add folder")
+        assertNamed("Add vault")
 
         val rows = listOf(PanelFolderRow.Note("n", "note.md", Uri.parse("content://p/n"), 0L, false))
         openFolder = PanelFolderUi.Shown(listOf("Notes"), emptyList(), rows)

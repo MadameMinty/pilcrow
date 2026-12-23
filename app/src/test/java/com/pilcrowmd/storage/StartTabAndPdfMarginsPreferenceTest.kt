@@ -75,9 +75,10 @@ class StartTabAndPdfMarginsPreferenceTest {
         assertEquals(PdfMargins.NORMAL, storage.pdfMargins.first())
     }
 
-    /** The panel opens the tab by this name; a name it does not know would silently open Recent. */
+    /** Every tab can be the first one; Last used is none of its own. */
     @Test
     fun `every start tab is a tab of the panel`() {
-        assertEquals(FilePanelTab.entries.map { it.name }.toSet(), StartTab.entries.map { it.name }.toSet())
+        val named = StartTab.entries - StartTab.LAST_USED
+        assertEquals(FilePanelTab.entries.map { it.name }.toSet(), named.map { it.name }.toSet())
     }
 }

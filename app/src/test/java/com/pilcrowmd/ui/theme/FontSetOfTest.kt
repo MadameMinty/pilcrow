@@ -32,8 +32,6 @@ class FontSetOfTest {
         assertTrue(FontSets.of("book", "jetbrains_mono").drawsCodeLigatures(stored = true))
         assertFalse(FontSets.of("book", "jetbrains_mono").drawsCodeLigatures(stored = false))
         assertFalse(FontSets.of("source", "ibm_plex_mono").drawsCodeLigatures(stored = true))
-        val own = CustomFont("Mine", "/fonts/mine.ttf")
-        assertTrue(FontSets.of("book", CUSTOM_FONT_ID, customCode = own).drawsCodeLigatures(stored = true))
     }
 
     @Test

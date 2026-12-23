@@ -270,7 +270,7 @@ class MarkdownViewModelNewNoteDraftTest {
         await("typed\n", "Restore opens the text") { next.doc?.content }
         assertTrue("as a note with no file", next.doc!!.isUnsaved)
         assertTrue("with unsaved text", next.doc!!.dirty)
-        assertEquals(ViewMode.EDITOR, next.vm.mode.value)
+        assertEquals("in the Opening mode", ViewMode.HYBRID, next.vm.mode.value)
         next.assertNoQuestion("it is answered")
         assertEquals("the copy stays until it is saved or thrown away", setOf("typed\n"), storedTexts())
     }
