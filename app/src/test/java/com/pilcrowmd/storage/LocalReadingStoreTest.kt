@@ -22,9 +22,11 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -124,6 +126,30 @@ class LocalReadingStoreTest {
         val later = store(positions = mapOf(picked to ScrollAnchor(3, 0), other to ScrollAnchor(3, 0)))
         assertEquals(ReadingStatus.NOT_STARTED, later.status(picked))
         assertEquals(ReadingStatus.NOT_STARTED, later.status(other))
+    }
+
+    @Test
+    fun aSavedPositionCountsUnderEveryUriOfItsFile() = runBlocking {
+        val store = store(positions = mapOf(media to ScrollAnchor(3, 0)))
+        listOf(picked, inVault, media).forEach { assertEquals("$it", ReadingStatus.STARTED, store.status(it)) }
+    }
+
+    @Test
+    fun recordsAreReadAndWrittenOffTheCallersThread() = runBlocking {
+        val threads = mutableSetOf<Thread>()
+        val watched = object : DataStore<Preferences> {
+            override val data = dataStore.data.onEach { threads += Thread.currentThread() }
+
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = dataStore.updateData {
+                threads += Thread.currentThread()
+                transform(it)
+            }
+        }
+        val store = store(data = watched)
+        store.mark(picked, ReadingStatus.DONE)
+        store.stamp(picked, "1:a")
+        assertEquals("1:a", store.readingOf(picked)?.print)
+        assertFalse("$threads", Thread.currentThread() in threads)
     }
 
     @Test

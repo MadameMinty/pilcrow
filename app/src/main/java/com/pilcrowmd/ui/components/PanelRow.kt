@@ -77,6 +77,7 @@ fun PanelRow(
     marked: Boolean = false,
     star: PanelStar? = null,
     moreButton: Boolean = true,
+    match: IntRange? = null, // Hedera: the part of the name a search found
 ) {
     val c = mdColors()
     val hasMenu = !menu.isNullOrEmpty()
@@ -88,7 +89,7 @@ fun PanelRow(
             .heightIn(min = 56.dp)
             .semantics {
                 if (!menu.isNullOrEmpty()) {
-                    customActions = menu.map { item ->
+                    customActions = menu.filter { it.enabled }.map { item ->
                         CustomAccessibilityAction(item.label) {
                             item.onClick()
                             true
@@ -113,7 +114,7 @@ fun PanelRow(
         Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
-            FileNameText(name = name, color = nameColor, fontSize = 15.sp)
+            FileNameText(name = name, color = nameColor, fontSize = 15.sp, match = match)
             // S8-A143 T8: no line at all when there is nothing to say (a note with no date), so the
             // name sits in the middle of the row.
             if (secondLine.isNotEmpty()) {
@@ -176,7 +177,7 @@ private fun RowMenu(
             modifier = Modifier.semantics { paneTitle = moreLabel },
         ) {
             menu.forEach { item ->
-                PanelMenuItem(item.label) {
+                PanelMenuItem(item.label, item.enabled) {
                     setOpen(false)
                     item.onClick()
                 }
@@ -204,11 +205,16 @@ private fun StarButton(star: PanelStar) {
     }
 }
 
-/** One item of a [PanelRow]'s ⋮ menu and of its TalkBack custom actions: what it says, what it does. */
-data class PanelMenuAction(val label: String, val onClick: () -> Unit)
+/**
+ * One item of a [PanelRow]'s ⋮ menu and of its TalkBack custom actions: what it says, what it does. Not
+ * [enabled], it is greyed in the menu and no custom action.
+ */
+data class PanelMenuAction(val label: String, val enabled: Boolean = true, val onClick: () -> Unit)
 
 /** One item of a [PanelRow] menu, in the token colours. */
 @Composable
-private fun PanelMenuItem(label: String, onClick: () -> Unit) {
-    DropdownMenuItem(text = { Text(label, color = mdColors().primaryText) }, onClick = onClick)
+private fun PanelMenuItem(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = mdColors()
+    val color = if (enabled) c.primaryText else c.secondaryText.copy(alpha = DISABLED_ACTION_ALPHA)
+    DropdownMenuItem(text = { Text(label, color = color) }, onClick = onClick, enabled = enabled)
 }

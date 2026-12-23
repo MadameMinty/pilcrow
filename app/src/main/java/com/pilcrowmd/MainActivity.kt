@@ -24,6 +24,7 @@ import com.pilcrowmd.ui.screen.MainScreen
 import com.pilcrowmd.ui.theme.hederaMaterialColors
 import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.FilePanelViewModel
+import com.pilcrowmd.viewmodel.FilterViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
@@ -280,6 +281,7 @@ fun PilcrowApp(
             annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
             openInViewModel = viewModel(factory = OpenInViewModel.provideFactory(container)),
             readingViewModel = viewModel(factory = ReadingViewModel.provideFactory(container)),
+            filterViewModel = viewModel(factory = FilterViewModel.provideFactory(container)),
             showHints = true,
             // S8-A142: the file panel's Favorites; built only when the panel can show.
             filePanelViewModel = if (BuildConfig.FILE_PANEL) {

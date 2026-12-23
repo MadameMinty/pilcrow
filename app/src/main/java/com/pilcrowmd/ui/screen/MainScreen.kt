@@ -125,6 +125,7 @@ import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
 import com.pilcrowmd.ui.components.LicensesScreen
 import com.pilcrowmd.ui.components.LocalFileRowMenu
+import com.pilcrowmd.ui.components.LocalVaultRowMenu
 import com.pilcrowmd.ui.components.MarkAsDialog
 import com.pilcrowmd.ui.components.MarkdownEditor
 import com.pilcrowmd.ui.components.MarkdownPreview
@@ -134,7 +135,6 @@ import com.pilcrowmd.ui.components.ReadingPaneEmpty
 import com.pilcrowmd.ui.components.SearchBar
 import com.pilcrowmd.ui.components.SettingsScreen
 import com.pilcrowmd.ui.components.Tooltip
-import com.pilcrowmd.ui.components.VaultSearchButton
 import com.pilcrowmd.ui.components.WelcomeScreen
 import com.pilcrowmd.ui.components.hintToShow
 import com.pilcrowmd.ui.components.openEmailUs
@@ -144,6 +144,7 @@ import com.pilcrowmd.ui.components.openTipPage
 import com.pilcrowmd.ui.components.openUpstreamListing
 import com.pilcrowmd.ui.components.rememberFileRowMenu
 import com.pilcrowmd.ui.components.rememberUndoRedoState
+import com.pilcrowmd.ui.components.rememberVaultRowMenu
 import com.pilcrowmd.ui.components.tab
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
@@ -156,6 +157,7 @@ import com.pilcrowmd.viewmodel.AnnotationsViewModel
 import com.pilcrowmd.viewmodel.ExportState
 import com.pilcrowmd.viewmodel.FileLoadState
 import com.pilcrowmd.viewmodel.FilePanelViewModel
+import com.pilcrowmd.viewmodel.FilterViewModel
 import com.pilcrowmd.viewmodel.ImageFolderViewModel
 import com.pilcrowmd.viewmodel.ListingUi
 import com.pilcrowmd.viewmodel.MarkdownViewModel
@@ -166,12 +168,14 @@ import com.pilcrowmd.viewmodel.NotesFoldersViewModel
 import com.pilcrowmd.viewmodel.OpenInViewModel
 import com.pilcrowmd.viewmodel.OrphanDraft
 import com.pilcrowmd.viewmodel.OverwriteFor
+import com.pilcrowmd.viewmodel.PanelFiles
 import com.pilcrowmd.viewmodel.PanelFolderPlace
 import com.pilcrowmd.viewmodel.PanelFolderUi
 import com.pilcrowmd.viewmodel.ReadingViewModel
 import com.pilcrowmd.viewmodel.RecoveryOffer
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import com.pilcrowmd.viewmodel.openFileLine
+import com.pilcrowmd.viewmodel.openVaultOf
 import com.pilcrowmd.viewmodel.panelFolderUi
 import com.pilcrowmd.viewmodel.panelRecentRows
 import kotlinx.coroutines.launch
@@ -222,6 +226,8 @@ fun MainScreen(
     openInViewModel: OpenInViewModel? = null,
     // F66: "Mark as…" for a file row. Null: not offered (tests).
     readingViewModel: ReadingViewModel? = null,
+    // F63, F64: the panel's filters and sorts. Null: no filter bar (tests).
+    filterViewModel: FilterViewModel? = null,
     // The one-time hints ([Hint]). Off unless asked for: the app asks, most tests do not.
     showHints: Boolean = false,
     // S8-A139: the file panel instead of Welcome when no document is open. A parameter so tests can
@@ -447,9 +453,6 @@ fun MainScreen(
 
     // M-162b: the Files screen, opened from Welcome or from the reader's menu.
     var showFiles by rememberSaveable { mutableStateOf(false) }
-    // F60: the Files screen opened by the panel's vault search. It may stand beside the panel, and closes
-    // with its search.
-    var filesForSearch by rememberSaveable { mutableStateOf(false) }
 
     // S8-A144 T11: the reader's Files button has the panel shown beside the document (tablet portrait).
     var panelShown by rememberPanelShown()
@@ -475,14 +478,7 @@ fun MainScreen(
     ) == PanelLayout.TWO_PANE
     val panelBesideNow = rememberUpdatedState(panelBeside)
     androidx.compose.runtime.LaunchedEffect(panelBeside, showFiles) {
-        if (panelBeside && showFiles && !filesForSearch) showFiles = false
-        if (!showFiles) filesForSearch = false
-    }
-    // The Files screen shows where the panel is not beside, or for the panel's vault search.
-    val filesFit = !panelBeside || filesForSearch
-    val vaultSearchOpen = notesFoldersViewModel?.search?.collectAsStateWithLifecycle()?.value != null
-    androidx.compose.runtime.LaunchedEffect(filesForSearch, vaultSearchOpen) {
-        if (filesForSearch && !vaultSearchOpen) showFiles = false
+        if (panelBeside && showFiles) showFiles = false
     }
     // S8-A38: a note opened from Vaults closes back to it.
     val filesReturn = FilesReturnEffect(currentDocument.value?.uri) { if (!panelBesideNow.value) showFiles = true }
@@ -1494,16 +1490,21 @@ fun MainScreen(
                             )
                         }
                     },
-                    // F60: inside a vault, its search, on the Vaults screen.
-                    topBarAction = { tab ->
-                        val searchable = openFolder != null && folderListing?.listing is ListingUi.Loaded
-                        if (tab == FilePanelTab.MY_FOLDERS && searchable && notesFoldersViewModel != null) {
-                            VaultSearchButton {
-                                notesFoldersViewModel.openSearch()
-                                filesForSearch = true
-                                showFiles = true
-                            }
-                        }
+                    filters = { panel ->
+                        rememberPanelFilters(
+                            filterViewModel,
+                            PanelFiles(
+                                panel.recentRows,
+                                fileChecks?.value.orEmpty(),
+                                panel.favoriteRows,
+                                annotationsViewModel?.all?.collectAsStateWithLifecycle()?.value.orEmpty(),
+                            ),
+                            remember(panelFolder, folderListing) {
+                                folderListing?.let { openVaultOf(panelFolder, it) }
+                            },
+                            openFile = { currentDocument.value?.uri },
+                            backIsTaken = { searchVisible.value || drawerState.isOpen },
+                        )
                     },
                     // The Vaults hint, over the Vaults tab.
                     onTabIcon = { tab ->
@@ -1518,7 +1519,14 @@ fun MainScreen(
         // Hedera: the panel with the items its file rows add to their long-press menus.
         val fileRowMenu = rememberFileRowMenu(openInViewModel, readingViewModel)
         val filePanelWithRowMenus: @Composable (Modifier) -> Unit = { panelModifier ->
-            CompositionLocalProvider(LocalFileRowMenu provides fileRowMenu) { filePanelPane(panelModifier) }
+            // Its favorites are looked up while the list of vaults shows only.
+            val vaultsShown = filePanelTabName == FilePanelTab.MY_FOLDERS.name && panelFolder == null
+            CompositionLocalProvider(
+                LocalFileRowMenu provides fileRowMenu,
+                LocalVaultRowMenu provides rememberVaultRowMenu(filterViewModel.takeIf { vaultsShown }) {
+                    filePanelTabName = FilePanelTab.FAVORITES.name
+                },
+            ) { filePanelPane(panelModifier) }
         }
 
         // Box wrapper so the "Saved" message can stack ON TOP of the content as a true
@@ -1763,7 +1771,7 @@ fun MainScreen(
                                 showSettings = true
                             },
                         )
-                    } else if (showFiles && filesFit && notesFoldersViewModel != null) {
+                    } else if (showFiles && !panelBeside && notesFoldersViewModel != null) {
                         FilesRoute(
                             viewModel = notesFoldersViewModel,
                             openDocumentUri = currentDocument.value?.uri,

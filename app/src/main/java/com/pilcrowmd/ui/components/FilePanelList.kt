@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHost
@@ -82,6 +83,11 @@ internal fun <T> PanelList(
         onTipShown()
     }
     val hidden = removal?.hidden.orEmpty()
+    // Hedera: the rows that pass the tab's filter, by its sort.
+    val shown = filtered(rows) { key(it).toString() }
+    val filteredList = LocalFilteredList.current
+    val listState = rememberLazyListState()
+    TopOnNewFilter(listState)
     Box(modifier = modifier) {
         Column(Modifier.fillMaxSize()) {
             // Outside the list: an item put in above the first row would sit scrolled out of sight.
@@ -89,13 +95,16 @@ internal fun <T> PanelList(
             // The bottom padding lets the last item scroll clear of the buttons.
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = listState,
                 contentPadding = PaddingValues(bottom = bottomClearance),
             ) {
-                items(rows.filter { key(it) !in hidden }, key = { key(it).toString() }) { item ->
+                items(shown.filter { key(it) !in hidden }, key = { key(it).toString() }) { item ->
                     // The rows below a removed one close the gap smoothly.
                     Box(Modifier.animateItem()) { row(item) }
                 }
-                if (footer != null) {
+                if (filteredList != null && shown.isEmpty()) {
+                    item(key = "filtered") { FilteredEmpty(filteredList, state.folderRows) }
+                } else if (footer != null && filteredList?.filter?.isOn != true) {
                     item(key = "footer") { footer() }
                 }
             }

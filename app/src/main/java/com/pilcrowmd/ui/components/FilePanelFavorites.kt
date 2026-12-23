@@ -50,6 +50,7 @@ internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, mod
             icon = if (row.missing) Icons.Outlined.ErrorOutline else Icons.Outlined.Description,
             iconTint = if (row.missing) c.error else c.secondaryText,
             name = row.name,
+            match = LocalFilteredList.current?.matchOf(row.uri.toString()),
             secondLine = if (row.missing) {
                 stringResource(R.string.file_panel_file_missing)
             } else {

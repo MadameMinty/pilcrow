@@ -60,8 +60,8 @@ internal fun FoldersList(
                 } else {
                     null
                 },
+            ) + LocalVaultRowMenu.current(row) +
                 PanelMenuAction(stringResource(R.string.file_panel_remove_folder)) { removing = row },
-            ),
             // S8-A154: no ⋮; the menu is on long-press (a lost folder's tap opens it too) and in
             // TalkBack's actions.
             moreButton = false,

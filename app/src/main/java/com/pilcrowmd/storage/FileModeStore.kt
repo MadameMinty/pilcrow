@@ -67,13 +67,16 @@ class LocalFileModeStore(
     // Calls run in the order they were made, so a file opened right after a choice opens in it.
     private val mutex = Mutex()
 
-    override suspend fun modeOf(uri: Uri): ViewMode? = mutex.withLock { find(uri)?.mode }
+    override suspend fun modeOf(uri: Uri): ViewMode? = inTurn { find(uri)?.mode }
 
-    override suspend fun setMode(uri: Uri, mode: ViewMode?) = mutex.withLock { put(mode, keysOf(uri)) }
+    override suspend fun setMode(uri: Uri, mode: ViewMode?) = inTurn { put(mode, keysOf(uri)) }
 
-    override suspend fun carry(from: Uri, to: Uri) = mutex.withLock {
+    override suspend fun carry(from: Uri, to: Uri) = inTurn {
         find(from)?.let { put(it.mode, it.keys + keysOf(from) + keysOf(to)) } ?: Unit
     }
+
+    /** [call] after those made before it, off the caller's thread: parsing is slow, aliases are Binder calls. */
+    private suspend fun <T> inTurn(call: suspend () -> T): T = mutex.withLock { withContext(ioDispatcher) { call() } }
 
     // The keys in the URI itself first; only a file they do not find is worth the Binder calls of its aliases.
     private suspend fun find(uri: Uri): Record? {
@@ -83,7 +86,7 @@ class LocalFileModeStore(
             emptyList()
         }
         if (records.isEmpty()) return null
-        return records.of(ownKeys(uri)) ?: records.of(aliasKeys(uri))
+        return records.of(ownKeys(uri)) ?: records.of(aliases.aliasesOf(uri))
     }
 
     /** Replaces every record that shares a key with [keys] by one of [mode], or by none when it is null. */
@@ -99,11 +102,7 @@ class LocalFileModeStore(
         }
     }
 
-    private suspend fun keysOf(uri: Uri): Set<String> = ownKeys(uri) + aliasKeys(uri)
-
-    private fun ownKeys(uri: Uri): Set<String> = setOfNotNull(fileKey(uri), mediaKey(uri))
-
-    private suspend fun aliasKeys(uri: Uri): Set<String> = withContext(ioDispatcher) { aliases.aliasesOf(uri) }
+    private fun keysOf(uri: Uri): Set<String> = ownKeys(uri) + aliases.aliasesOf(uri)
 }
 
 /** One file: its mode, and every key it is known by. */

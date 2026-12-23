@@ -103,6 +103,7 @@ private fun RecentRow(
         icon = if (row.missing) Icons.Outlined.ErrorOutline else Icons.Outlined.Description,
         iconTint = if (row.missing) c.error else c.secondaryText,
         name = row.name,
+        match = LocalFilteredList.current?.matchOf(row.uri.toString()),
         secondLine = if (row.missing) {
             stringResource(R.string.file_panel_file_missing)
         } else {
@@ -115,7 +116,7 @@ private fun RecentRow(
         },
         dimmed = !row.available || row.missing,
         menu = fileRowMenu(row, state) +
-            PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onRemove),
+            PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onClick = onRemove),
         // A row that lost its grant, or whose file is gone, cannot be starred: Favorites relies on the
         // grant (FavoritesStore) and a missing file has nothing to star. Already starred, it can be un-starred.
         star = if (starred || (row.available && !row.missing)) {

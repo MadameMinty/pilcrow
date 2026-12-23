@@ -184,11 +184,17 @@ internal class ReadingKeeper(
     /** The user set a status: if it is the open file's, this visit starts over from it. */
     private suspend fun onMarked() {
         val open = session ?: return
+        val text = open.text
         mutex.withLock {
             val at = open.loadedFor ?: return
             val stored = store.readingOf(at)
             if (stored?.copy(print = null) == open.written?.copy(print = null)) return
-            open.before = stored
+            // It holds for this text, whatever the next look sees.
+            open.before = if (stored?.byHand != null && stored.print == null) {
+                stored.copy(print = withContext(cpu) { ByteFingerprint.of(text) })
+            } else {
+                stored
+            }
             open.written = stored
             open.scrolled = false
             open.endShown = false

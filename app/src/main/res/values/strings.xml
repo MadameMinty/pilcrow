@@ -957,4 +957,84 @@
     <string name="reading_started">Started</string>
     <!-- F66: how far a file was read: to the end, or all its tasks are ticked. As reading_not_started. -->
     <string name="reading_done">Done</string>
+    <!-- F64: the search field in the bar under the file panel's lists: placeholder and TalkBack name. It searches file names. Imperative, short. -->
+    <string name="filter_search">Search names</string>
+    <!-- F64: the X in that field, which empties it. TalkBack name. Imperative. -->
+    <string name="filter_search_clear">Clear search</string>
+    <!-- F64: icon button beside that field: opens the list of filters and sort arrows. TalkBack name and tooltip. Imperative. -->
+    <string name="filter_open">Filter and sort</string>
+    <!-- F64: icon button that closes that list. TalkBack name and tooltip. Imperative. -->
+    <string name="filter_close">Close filters</string>
+    <!-- F64: over the filters: how many files are shown, of all in the list. %1$d shown, %2$d in all. -->
+    <string name="filter_count">%1$d of %2$d</string>
+    <!-- F64: button beside that count: turns all filters off. Verb, one word if possible. -->
+    <string name="filter_clear">Clear</string>
+    <!-- F64: the same as filter_clear, as a button in a list where no file passes the filters. Imperative. -->
+    <string name="filter_clear_all">Clear filters</string>
+    <!-- F64: in place of the Favorites list when it is filtered to one vault that holds none of them. %1$s is the vault's name. A statement. -->
+    <string name="filter_no_favorites_in">No favorites in %1$s</string>
+    <!-- F64: label of the filter row with the search field: the file's name. Noun, short. -->
+    <string name="filter_name">Name</string>
+    <!-- F64: label of the filter row for when a file was last changed, and title of its dialog. Adjective, short. -->
+    <string name="filter_modified">Modified</string>
+    <!-- F64: label of the filter row for the vault a file is in. vault = a folder of notes added to the app (Obsidian's term). Noun, singular. -->
+    <string name="filter_vault">Vault</string>
+    <!-- F64: value of filter_modified while no date is set. -->
+    <string name="filter_any_time">Any time</string>
+    <!-- F64: value of filter_vault while none is picked. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="filter_any_vault">Any vault</string>
+    <!-- F64: choice of filter_vault: the files outside every vault. vault = a folder of notes added to the app (Obsidian's term). -->
+    <string name="filter_no_vault">Not in a vault</string>
+    <!-- F64: value of filter_modified with only a first day. %1$s is a date, as Android writes it. -->
+    <string name="filter_since">Since %1$s</string>
+    <!-- F64: value of filter_modified with only a last day, included. %1$s is a date, as Android writes it. -->
+    <string name="filter_until">Until %1$s</string>
+    <!-- F64: value of filter_modified with both days. %1$s and %2$s are dates, as Android writes them. No dash. -->
+    <string name="filter_between">%1$s to %2$s</string>
+    <!-- F64: shortcut in the date dialog: files changed today. -->
+    <string name="filter_today">Today</string>
+    <!-- F64: shortcut in the date dialog: files changed since 7 days ago. -->
+    <string name="filter_last_7_days">Last 7 days</string>
+    <!-- F64: shortcut in the date dialog: files changed since 30 days ago. -->
+    <string name="filter_last_30_days">Last 30 days</string>
+    <!-- F64: shortcut in the date dialog: files changed since January 1. -->
+    <string name="filter_this_year">This year</string>
+    <!-- F64: label of the first of two date fields: the first day of a period. -->
+    <string name="filter_from">From</string>
+    <!-- F64: label of the second of two date fields: the last day of a period. -->
+    <string name="filter_to">To</string>
+    <!-- F64: in the field filter_from while it has no date. -->
+    <string name="filter_no_start">No start</string>
+    <!-- F64: in the field filter_to while it has no date. -->
+    <string name="filter_no_end">No end</string>
+    <!-- F64: the X in one of those date fields: empties it. TalkBack name. Imperative. -->
+    <string name="filter_remove_date">Remove date</string>
+    <!-- F64: filter: files that are gone or that the app lost access to. Its icon's name. -->
+    <string name="filter_cant_open">Can\'t open</string>
+    <!-- F64: filter: files changed since they were last opened, which carry the U mark. Its icon's name. Adjective. -->
+    <string name="filter_updated">Updated</string>
+    <!-- F64: filter: files not opened yet since they appeared, which carry the N mark. Its icon's name. Adjective. -->
+    <string name="filter_new">New</string>
+    <!-- F64: filter: files with annotations. Its icon's name; filter_state_any, _only or _not follows. Adjective. -->
+    <string name="filter_annotated">Annotated</string>
+    <!-- F64: filter: files in Favorites. Its icon's name; filter_state_any, _only or _not follows. Adjective. -->
+    <string name="filter_starred">Starred</string>
+    <!-- F64: TalkBack state of filter_annotated and filter_starred: the filter is off. -->
+    <string name="filter_state_any">Any</string>
+    <!-- F64: TalkBack state of the same: only such files are shown. -->
+    <string name="filter_state_only">Only</string>
+    <!-- F64: TalkBack state of the same: such files are hidden. -->
+    <string name="filter_state_not">Not</string>
+    <!-- F63: arrow button beside filter_name. TalkBack name and tooltip; filter_sort_off, _ascending or _descending follows. Imperative. -->
+    <string name="filter_sort_name">Sort by name</string>
+    <!-- F63: arrow button beside filter_modified. As filter_sort_name. -->
+    <string name="filter_sort_modified">Sort by date modified</string>
+    <!-- F63: TalkBack state of a sort arrow: the list is not sorted by it. -->
+    <string name="filter_sort_off">Off</string>
+    <!-- F63: TalkBack state of a sort arrow: A first, or the oldest first. -->
+    <string name="filter_sort_ascending">Ascending</string>
+    <!-- F63: TalkBack state of a sort arrow: Z first, or the newest first. -->
+    <string name="filter_sort_descending">Descending</string>
+    <!-- F62: item in the long-press menu of a vault: opens the Favorites tab filtered to this vault. Imperative. -->
+    <string name="vault_show_favorites">Show favorites</string>
 </resources>

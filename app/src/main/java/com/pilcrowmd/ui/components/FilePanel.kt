@@ -74,6 +74,8 @@ fun FilePanel(
 ) {
     val c = mdColors()
     val pager = rememberTabPager(selected, onSelect)
+    val filters = hedera.filters(state)
+    val filterBar = rememberFilterBarState()
 
     val title = stringResource(R.string.file_panel_title)
     Column(
@@ -91,7 +93,6 @@ fun FilePanel(
             // spec), so a TalkBack heading jump lands just above the list; inside a folder the path is
             // the next heading.
             PanelTitle(title, Modifier.weight(1f))
-            hedera.topBarAction(pager.shown)
             val settingsLabel = stringResource(R.string.welcome_settings_description)
             // Hedera: glyph-only buttons show their word on a long press.
             Tooltip(settingsLabel) {
@@ -134,7 +135,9 @@ fun FilePanel(
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             HorizontalPager(state = pager.state, modifier = Modifier.fillMaxSize()) { page ->
-                TabPage(FilePanelTab.entries[page], state, actions, hedera)
+                FilteredPage(FilePanelTab.entries[page], filters, filterBar) {
+                    TabPage(FilePanelTab.entries[page], state, actions, hedera)
+                }
             }
             // T9: New file here's dialog, while its button is there and on (not during a restore, M-115).
             val newFileHereShown = shownButtonsOf(selected, state) == FilePanelButtons.NEW_FILE_HERE
@@ -148,6 +151,10 @@ fun FilePanel(
             }
             FolderMessageToast(state.folderMessage, actions.onFolderMessageShown, Modifier.align(Alignment.Center))
         }
+
+        // Hedera: the filters of the list above; the keyboard for their field takes the tabs' place.
+        PanelFilterBar(filters, pager.shown, state, filterBar)
+        if (filterBar.hidesTabs) return@Column
 
         NavigationBar(containerColor = navBarColor(c), contentColor = c.secondaryText) {
             FilePanelTab.entries.forEach { tab ->
@@ -261,7 +268,7 @@ private fun TabList(selected: FilePanelTab, state: FilePanelState, actions: File
         else -> EmptyTab(
             tab = selected,
             room = room,
-            buttonsShown = shownButtonsOf(selected, state) != null,
+            buttonsShown = shownButtonsNow(selected, state) != null,
             // The fallback for providers that mislabel `.md`; off while a restore runs, as the rows are.
             onBrowseAll = if (selected == FilePanelTab.RECENT && !state.isLoading) actions.onOpenAnyFile else null,
         )
