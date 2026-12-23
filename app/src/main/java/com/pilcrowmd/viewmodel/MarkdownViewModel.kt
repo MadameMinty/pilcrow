@@ -39,6 +39,7 @@ import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.StatsAnswer
 import com.pilcrowmd.repository.StrandedSlot
 import com.pilcrowmd.storage.AppLanguageStore
+import com.pilcrowmd.storage.FileModeStore
 import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.ScrollAnchor
 import com.pilcrowmd.storage.StorageManager
@@ -183,6 +184,8 @@ constructor(
     private val changeCheck: OpenFileChangeCheck = OpenFileChangeCheck(answer = { StatsAnswer.Unknown }),
     /** The app's own language choice (languages spec D1). */
     private val appLanguageStore: AppLanguageStore = AppLanguageStore.None,
+    /** F65: the files that open in a mode of their own. */
+    private val fileModes: FileModeStore = FileModeStore.NONE,
 ) : ViewModel() {
     // The open document and everything derived from it. This class READS all of it, but can
     // replace the document only through the slot's adjudicated doors (M-109) — see [DocumentSlot].
@@ -981,8 +984,8 @@ constructor(
         val writable = withContext(Dispatchers.IO) { repository.hasPersistedWritePermission(uri) }
         // M-90: open in the mode the setting names. The storage read, not `openingMode.value`: that
         // StateFlow starts at the default until DataStore delivers, and a cold "Open with" can get
-        // here first.
-        val openIn = storage.openingMode.first()
+        // here first. F65: a file's own mode comes before the setting.
+        val openIn = fileModes.modeOf(uri) ?: storage.openingMode.first()
         val kind = DocumentKind.fromDisplayName(displayName)
         val renderMode = storage.getRenderModeOverride(uri) ?: defaultRenderMode(kind)
         return Publication(
@@ -2083,6 +2086,7 @@ constructor(
                 applyDerivedRenderMode(openedId, pickedUri, displayName)
                 refreshActiveSearch()
                 storage.saveLastFileUri(pickedUri)
+                fileModes.carry(openedUri, pickedUri) // F65: the same file keeps its own mode
                 // Recents lists the file it can reopen, not the one-time "Open with" URI.
                 storage.removeRecent(openedUri)
                 storage.addRecent(RecentFile(pickedUri, displayName, System.currentTimeMillis()))
@@ -2873,6 +2877,7 @@ constructor(
                         drafts = container.draftRepository,
                         changeCheck = OpenFileChangeCheck(container.notesFolderRepository::noteAnswer),
                         appLanguageStore = container.appLanguageStore,
+                        fileModes = container.fileModeStore,
                         prepareReaderModel = PrepareReaderModelUseCase(
                             parse = container.markwonRenderer::parseForReader,
                             headings = container.parseMarkdownHeadingsUseCase,
