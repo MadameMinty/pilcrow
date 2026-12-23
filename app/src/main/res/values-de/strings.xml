@@ -482,4 +482,6 @@
     <string name="file_panel_new_file_taken">Hier gibt es bereits eine Datei mit diesem Namen.</string>
     <string name="file_panel_new_file_failed">Die Datei konnte nicht erstellt werden. Versuchen Sie einen anderen Namen.</string>
     <string name="file_panel_read_only">Dieser Ordner ist schreibgeschützt, daher können hier keine neuen Dateien erstellt werden.</string>
+    <string name="file_open_in">Öffnen im Modus…</string>
+    <string name="file_open_in_default">Standard (%1$s)</string>
 </resources>

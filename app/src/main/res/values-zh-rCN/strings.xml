@@ -467,4 +467,6 @@
     <string name="file_panel_new_file_taken">此处已有同名文件。</string>
     <string name="file_panel_new_file_failed">无法创建文件。请尝试其他名称。</string>
     <string name="file_panel_read_only">此文件夹为只读，因此无法在此处新建文件。</string>
+    <string name="file_open_in">打开模式…</string>
+    <string name="file_open_in_default">默认（%1$s）</string>
 </resources>

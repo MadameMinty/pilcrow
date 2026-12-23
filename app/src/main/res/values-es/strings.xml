@@ -497,4 +497,6 @@
     <string name="file_panel_new_file_taken">Ya hay un archivo con este nombre.</string>
     <string name="file_panel_new_file_failed">No se pudo crear el archivo. Prueba con otro nombre.</string>
     <string name="file_panel_read_only">Esta carpeta es de solo lectura, así que no se pueden crear archivos nuevos aquí.</string>
+    <string name="file_open_in">Abrir en modo…</string>
+    <string name="file_open_in_default">Predeterminado (%1$s)</string>
 </resources>

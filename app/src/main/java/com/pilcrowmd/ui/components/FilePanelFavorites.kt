@@ -64,9 +64,8 @@ internal fun FavoritesList(state: FilePanelState, actions: FilePanelActions, mod
             },
             dimmed = !row.available || row.missing,
             // On long-press and in TalkBack's actions; the star has the ⋮'s place, so no ⋮.
-            menu = listOf(
+            menu = fileRowMenu(row, state) +
                 PanelMenuAction(stringResource(R.string.file_panel_remove_favorite)) { removal.remove(row.uri) },
-            ),
             star = PanelStar(starred = true) { actions.onRemoveFavorite(row.uri) },
             modifier = Modifier.background(c.primaryBackground),
         )

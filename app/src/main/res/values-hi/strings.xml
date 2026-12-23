@@ -482,4 +482,6 @@
     <string name="file_panel_new_file_taken">इस नाम की फ़ाइल यहां पहले से है.</string>
     <string name="file_panel_new_file_failed">फ़ाइल नहीं बन सकी. कोई दूसरा नाम आज़माएं.</string>
     <string name="file_panel_read_only">यह फ़ोल्डर केवल पढ़ने के लिए है, इसलिए यहां नई फ़ाइलें नहीं बनाई जा सकतीं.</string>
+    <string name="file_open_in">इस मोड में खोलें…</string>
+    <string name="file_open_in_default">डिफ़ॉल्ट (%1$s)</string>
 </resources>

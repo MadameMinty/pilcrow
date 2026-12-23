@@ -114,7 +114,8 @@ private fun RecentRow(
             else -> null
         },
         dimmed = !row.available || row.missing,
-        menu = listOf(PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onRemove)),
+        menu = fileRowMenu(row, state) +
+            PanelMenuAction(stringResource(R.string.welcome_recent_remove_description), onRemove),
         // A row that lost its grant, or whose file is gone, cannot be starred: Favorites relies on the
         // grant (FavoritesStore) and a missing file has nothing to star. Already starred, it can be un-starred.
         star = if (starred || (row.available && !row.missing)) {

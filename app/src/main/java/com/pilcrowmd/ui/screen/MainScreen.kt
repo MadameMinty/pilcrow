@@ -58,6 +58,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -123,8 +124,10 @@ import com.pilcrowmd.ui.components.HybridEditText
 import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
 import com.pilcrowmd.ui.components.LicensesScreen
+import com.pilcrowmd.ui.components.LocalFileRowMenu
 import com.pilcrowmd.ui.components.MarkdownEditor
 import com.pilcrowmd.ui.components.MarkdownPreview
+import com.pilcrowmd.ui.components.OpenInDialog
 import com.pilcrowmd.ui.components.PilcrowToolbar
 import com.pilcrowmd.ui.components.ReadingPaneEmpty
 import com.pilcrowmd.ui.components.SearchBar
@@ -138,6 +141,7 @@ import com.pilcrowmd.ui.components.openIssueReport
 import com.pilcrowmd.ui.components.openStoreListing
 import com.pilcrowmd.ui.components.openTipPage
 import com.pilcrowmd.ui.components.openUpstreamListing
+import com.pilcrowmd.ui.components.rememberFileRowMenu
 import com.pilcrowmd.ui.components.rememberUndoRedoState
 import com.pilcrowmd.ui.components.tab
 import com.pilcrowmd.ui.theme.AmoledColorScheme
@@ -158,6 +162,7 @@ import com.pilcrowmd.viewmodel.NEW_DOCUMENT_NAME
 import com.pilcrowmd.viewmodel.NewNoteState
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
 import com.pilcrowmd.viewmodel.NotesFoldersViewModel
+import com.pilcrowmd.viewmodel.OpenInViewModel
 import com.pilcrowmd.viewmodel.OrphanDraft
 import com.pilcrowmd.viewmodel.OverwriteFor
 import com.pilcrowmd.viewmodel.PanelFolderPlace
@@ -211,6 +216,8 @@ fun MainScreen(
     noteLinksViewModel: NoteLinksViewModel? = null,
     // Annotations on the open document. Null: none can be made or shown (tests).
     annotationsViewModel: AnnotationsViewModel? = null,
+    // F65: "Open in…" for a file row and the open document. Null: not offered (tests).
+    openInViewModel: OpenInViewModel? = null,
     // The one-time hints ([Hint]). Off unless asked for: the app asks, most tests do not.
     showHints: Boolean = false,
     // S8-A139: the file panel instead of Welcome when no document is open. A parameter so tests can
@@ -1191,6 +1198,7 @@ fun MainScreen(
                 },
                 onTogglePlainView = { viewModel.toggleRenderMode() },
                 onShowStatistics = { showStatistics = true },
+                onOpenIn = currentDocument.value?.uri?.let { uri -> openInViewModel?.let { { it.ask(uri) } } },
                 onShowFolderPictures = if (imageFolder?.value?.canAskForFolder == true &&
                     mode.value == ViewMode.READER
                 ) {
@@ -1503,13 +1511,19 @@ fun MainScreen(
             )
         }
 
+        // Hedera: the panel with the items its file rows add to their long-press menus.
+        val fileRowMenu = rememberFileRowMenu(openInViewModel)
+        val filePanelWithRowMenus: @Composable (Modifier) -> Unit = { panelModifier ->
+            CompositionLocalProvider(LocalFileRowMenu provides fileRowMenu) { filePanelPane(panelModifier) }
+        }
+
         // Box wrapper so the "Saved" message can stack ON TOP of the content as a true
         // overlay. (If the message lived in the Column below, its fillMaxSize would steal
         // the weight(1f) content's height and make everything vanish while it showed.)
         Box(modifier = Modifier.fillMaxSize().edgeSwipeReveal(readingBarsOn) { readingBars.onEdgeSwipe() }) {
             PanelScaffold(
                 enabled = filePanelEnabled && !showSettings && !showLicenses,
-                panel = filePanelPane,
+                panel = filePanelWithRowMenus,
                 panelShown = panelShown,
                 documentOpen = documentOpen,
                 modifier = Modifier
@@ -1781,7 +1795,7 @@ fun MainScreen(
                                 // S8-A139: the file panel (no file open), flag on. S8-A144 T10: with two panes it
                                 // stands at the left; S8-A154: this pane then says how to start.
                                 if (panelLayout == PanelLayout.ONE_PANE) {
-                                    filePanelPane(Modifier.fillMaxSize())
+                                    filePanelWithRowMenus(Modifier.fillMaxSize())
                                 } else {
                                     ReadingPaneEmpty()
                                 }
@@ -2139,6 +2153,8 @@ fun MainScreen(
                             onDismiss = { showStatistics = false },
                         )
                     }
+
+                    openInViewModel?.let { OpenInDialog(it, openingMode.value) }
 
                     if (showReloadConfirm) {
                         AlertDialog(

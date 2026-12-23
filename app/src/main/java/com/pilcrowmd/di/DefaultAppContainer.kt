@@ -37,8 +37,10 @@ import com.pilcrowmd.storage.AppCompatLanguageStore
 import com.pilcrowmd.storage.AppLanguageStore
 import com.pilcrowmd.storage.FavoritesStore
 import com.pilcrowmd.storage.FileAliases
+import com.pilcrowmd.storage.FileModeStore
 import com.pilcrowmd.storage.LocalAnnotationStore
 import com.pilcrowmd.storage.LocalFavoritesStore
+import com.pilcrowmd.storage.LocalFileModeStore
 import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalPanelHintStore
@@ -154,6 +156,8 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     override val panelHintStore: PanelHintStore by lazy { LocalPanelHintStore(appContext) }
 
     override val panelTabStore: PanelTabStore by lazy { LocalPanelTabStore(appContext) }
+
+    override val fileModeStore: FileModeStore by lazy { LocalFileModeStore(appContext, fileAliases) }
 
     override val providerLabels: ProviderLabels by lazy { PackageManagerProviderLabels(appContext.packageManager) }
 

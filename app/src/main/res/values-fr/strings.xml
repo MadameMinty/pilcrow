@@ -497,4 +497,6 @@
     <string name="file_panel_new_file_taken">Un fichier portant ce nom existe déjà ici.</string>
     <string name="file_panel_new_file_failed">Impossible de créer le fichier. Essayez un autre nom.</string>
     <string name="file_panel_read_only">Ce dossier est en lecture seule, impossible d\'y créer de nouveaux fichiers.</string>
+    <string name="file_open_in">Ouvrir en mode…</string>
+    <string name="file_open_in_default">Par défaut (%1$s)</string>
 </resources>
