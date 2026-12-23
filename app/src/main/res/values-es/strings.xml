@@ -439,6 +439,8 @@
     <string name="settings_section_general">General</string>
     <string name="settings_confirm_exit">Confirmar antes de salir</string>
     <string name="settings_confirm_exit_summary">En la pantalla de inicio, pulsa Atrás dos veces para salir de la app</string>
+    <string name="settings_start_tab">Pestaña seleccionada al iniciar</string>
+    <string name="settings_start_tab_last_used">Última usada</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoritos</string>

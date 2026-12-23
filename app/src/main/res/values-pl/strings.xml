@@ -442,6 +442,8 @@
     <string name="settings_section_general">Ogólne</string>
     <string name="settings_confirm_exit">Potwierdzaj wyjście</string>
     <string name="settings_confirm_exit_summary">Na ekranie startowym naciśnij „Wstecz” dwa razy, aby zamknąć aplikację</string>
+    <string name="settings_start_tab">Karta wybrana przy uruchomieniu</string>
+    <string name="settings_start_tab_last_used">Ostatnio używana</string>
     <string name="file_panel_tab_favorites">Ulubione</string>
     <string name="file_panel_tab_recent">Ostatnie</string>
     <string name="file_panel_tab_folders">Sejfy</string>

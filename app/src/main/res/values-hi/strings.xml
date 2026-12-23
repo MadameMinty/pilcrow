@@ -425,6 +425,8 @@
     <string name="settings_section_general">सामान्य</string>
     <string name="settings_confirm_exit">बाहर निकलने से पहले पुष्टि करें</string>
     <string name="settings_confirm_exit_summary">शुरुआती स्क्रीन पर ऐप से बाहर निकलने के लिए दो बार वापस दबाएँ</string>
+    <string name="settings_start_tab">शुरू में चुना गया टैब</string>
+    <string name="settings_start_tab_last_used">पिछली बार इस्तेमाल किया गया</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">पसंदीदा</string>

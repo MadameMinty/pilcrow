@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.pilcrowmd.R
+import com.pilcrowmd.domain.model.StartTab
+import com.pilcrowmd.storage.PanelStart
 import com.pilcrowmd.ui.theme.mdColors
 
 /**
@@ -26,6 +28,13 @@ class FilePanelHedera(
     val onTabIcon: @Composable (FilePanelTab) -> Unit = {},
     val topBarAction: @Composable (FilePanelTab) -> Unit = {},
 )
+
+/** F61: the tab the panel starts on. Last used is Recent until a tab has been selected. */
+fun PanelStart.tab(): FilePanelTab = when (choice) {
+    StartTab.RECENT -> FilePanelTab.RECENT
+    StartTab.FAVORITES -> FilePanelTab.FAVORITES
+    StartTab.LAST_USED -> FilePanelTab.fromName(lastTab.orEmpty())
+}
 
 /** F60: the loupe that searches the vault open in the panel, as on the Vaults screen. */
 @Composable

@@ -139,6 +139,7 @@ import com.pilcrowmd.ui.components.openStoreListing
 import com.pilcrowmd.ui.components.openTipPage
 import com.pilcrowmd.ui.components.openUpstreamListing
 import com.pilcrowmd.ui.components.rememberUndoRedoState
+import com.pilcrowmd.ui.components.tab
 import com.pilcrowmd.ui.theme.AmoledColorScheme
 import com.pilcrowmd.ui.theme.DarkColorScheme
 import com.pilcrowmd.ui.theme.FontKind
@@ -411,7 +412,18 @@ fun MainScreen(
 
     // S8-A139: the file panel's selected tab lives here, above the Settings chain, because the panel
     // leaves composition while Settings is open. Saved by name: a plain String in the saved state.
-    var filePanelTabName by rememberSaveable { mutableStateOf(FilePanelTab.RECENT.name) }
+    // F61: null until the tab at start is read; the panel draws nothing until then.
+    val panelStart = filePanelViewModel?.panelStart?.collectAsStateWithLifecycle()
+    var filePanelTabName by rememberSaveable {
+        mutableStateOf(if (panelStart == null) FilePanelTab.RECENT.name else panelStart.value?.tab()?.name)
+    }
+    androidx.compose.runtime.LaunchedEffect(panelStart?.value) {
+        if (filePanelTabName == null) filePanelTabName = panelStart?.value?.tab()?.name
+    }
+    // The tab at start counts as used too, not only one tapped or swiped to.
+    androidx.compose.runtime.LaunchedEffect(filePanelTabName) {
+        filePanelTabName?.let { filePanelViewModel?.saveLastTab(it) }
+    }
     // S8-A143 T8: the folder open in the panel's My folders tab, and the level in it; null: the list.
     var panelFolder by rememberSaveable(stateSaver = PanelFolderPlaceSaver) { mutableStateOf<PanelFolderPlace?>(null) }
     // S8-A143 T9: the New file here dialog is up.
@@ -1255,7 +1267,7 @@ fun MainScreen(
 
         // S8-A139: the file panel (no file open), flag on. S8-A144 T10: one lambda, composed once: in the
         // content area as always, or at the left of two panes.
-        val filePanelPane: @Composable (Modifier) -> Unit = { panelModifier ->
+        val filePanelPane: @Composable (Modifier) -> Unit = pane@{ panelModifier ->
             val fileChecks = filePanelViewModel?.fileChecks?.collectAsStateWithLifecycle()
             val favoriteRows = filePanelViewModel?.favoriteRows?.collectAsStateWithLifecycle()
             val providerLabels = filePanelViewModel?.providerLabels?.collectAsStateWithLifecycle()
@@ -1340,8 +1352,13 @@ fun MainScreen(
                     panelFolder = panelFolderShownPlace(place, openFolder)
                 }
             }
+            val selectedTabName = filePanelTabName
+            if (selectedTabName == null) {
+                Box(panelModifier.fillMaxSize())
+                return@pane
+            }
             FilePanel(
-                selected = FilePanelTab.fromName(filePanelTabName),
+                selected = FilePanelTab.fromName(selectedTabName),
                 onSelect = {
                     // T8: My folders tapped again while it shows a folder: back to the list.
                     if (it.name == filePanelTabName && it == FilePanelTab.MY_FOLDERS) panelFolder = null
@@ -1693,6 +1710,8 @@ fun MainScreen(
                             accentHue = accentHue.value,
                             onAccentHueChange = { viewModel.previewAccentHue(it) },
                             onAccentHueSelected = { viewModel.setAccentHue(it) },
+                            startTab = panelStart?.value?.choice?.takeIf { filePanelEnabled },
+                            onStartTabSelected = { filePanelViewModel?.setStartTab(it) },
                             confirmExit = confirmExit.value,
                             onConfirmExitChanged = { viewModel.setConfirmExit(it) },
                             pdfColors = pdfColors.value,

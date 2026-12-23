@@ -411,6 +411,8 @@
     <string name="settings_section_general">通用</string>
     <string name="settings_confirm_exit">退出前确认</string>
     <string name="settings_confirm_exit_summary">在开始屏幕上按两次返回键退出应用</string>
+    <string name="settings_start_tab">启动时选中的标签页</string>
+    <string name="settings_start_tab_last_used">上次使用的</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">收藏</string>

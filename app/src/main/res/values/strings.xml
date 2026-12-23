@@ -941,4 +941,8 @@
     <string name="settings_confirm_exit">Confirm before exit</string>
     <!-- S8-A120: one-line explanation under the Confirm before exit switch (sentence). -->
     <string name="settings_confirm_exit_summary">On the start screen, press Back twice to leave the app</string>
+    <!-- F61: Settings row and dialog title: which tab of the file panel is open when the app starts. The choices are the Recent and Favorites tab names and "Last used" (noun phrase). -->
+    <string name="settings_start_tab">Tab selected at start</string>
+    <!-- F61: choice under "Tab selected at start": the tab that was open when the app was last used (adjective phrase; agrees with "tab"). -->
+    <string name="settings_start_tab_last_used">Last used</string>
 </resources>

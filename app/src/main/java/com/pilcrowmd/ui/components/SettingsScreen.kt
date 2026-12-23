@@ -106,6 +106,7 @@ import com.pilcrowmd.R
 import com.pilcrowmd.domain.model.FontScaleRange
 import com.pilcrowmd.domain.model.PdfColors
 import com.pilcrowmd.domain.model.ReadingWidth
+import com.pilcrowmd.domain.model.StartTab
 import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.domain.model.ViewMode
 import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
@@ -181,6 +182,9 @@ fun SettingsScreen(
     onAccentHueChange: (Int) -> Unit = {},
     /** The Hue slider let go, or Default tapped: store the hue. */
     onAccentHueSelected: (Int) -> Unit = {},
+    /** F61: the file panel's tab at start. Null shows no row, as every golden before it has. */
+    startTab: StartTab? = null,
+    onStartTabSelected: (StartTab) -> Unit = {},
     confirmExit: Boolean = true,
     onConfirmExitChanged: (Boolean) -> Unit = {},
     pdfColors: PdfColors = PdfColors.LIGHT_FOR_PRINTING,
@@ -535,6 +539,7 @@ fun SettingsScreen(
         // ───────────── GENERAL ─────────────
         // S8-A120 (#20): on by default, so Back at the root behaves as before until the user asks.
         SettingsSectionLabel(stringResource(R.string.settings_section_general))
+        StartTabCard(startTab, onStartTabSelected)
         SettingsCard {
             SwitchRow(
                 title = stringResource(R.string.settings_confirm_exit),
@@ -1097,6 +1102,28 @@ private val READING_WIDTH_CHOICES = listOf(
     ReadingWidth.MEDIUM to R.string.settings_reading_width_medium,
     ReadingWidth.WIDE to R.string.settings_reading_width_wide,
 )
+
+/** F61: the Tab selected at start choices, in the order shown; a tab goes by its name on the panel. */
+private val START_TAB_CHOICES = listOf(
+    StartTab.RECENT to R.string.file_panel_tab_recent,
+    StartTab.FAVORITES to R.string.file_panel_tab_favorites,
+    StartTab.LAST_USED to R.string.settings_start_tab_last_used,
+)
+
+/** F61: the Tab selected at start card and the gap under it; nothing when [startTab] is null. */
+@Composable
+private fun StartTabCard(startTab: StartTab?, onSelected: (StartTab) -> Unit) {
+    if (startTab == null) return
+    SettingsCard {
+        ChoiceRow(
+            title = stringResource(R.string.settings_start_tab),
+            choices = START_TAB_CHOICES.map { (tab, labelRes) -> DialogChoice(tab, stringResource(labelRes)) },
+            selected = startTab,
+            onSelected = onSelected,
+        )
+    }
+    CardGap()
+}
 
 /** A selectable pill, one of a row that shares its width. */
 @Composable
