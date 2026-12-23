@@ -267,6 +267,20 @@ class ReadingKeeperTest {
     }
 
     @Test
+    fun aStatusSetByHandOnTheOpenFileHoldsUntilItsNextSaveOrReload() = runBlocking {
+        val id = open(text = "text")
+        store.mark(file, DONE)
+        slot.updateContent(id, "text\n- [ ] a")
+        assertEquals("not saved", DONE, status())
+        slot.markSaved(id, "text\n- [ ] a")
+        assertEquals(STARTED, status())
+
+        store.mark(file, DONE)
+        open(text = "text\n- [ ] changed elsewhere")
+        assertEquals(STARTED, status())
+    }
+
+    @Test
     fun aStatusSetByHandEndsWithAChangeMadeElsewhere() {
         store.readings[file] = Reading().marked(DONE)
         open(text = "- [ ] a")
