@@ -87,8 +87,8 @@ PilcrowMD 1.1.7 makes room for a tablet screen:
   <tr>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-code-dark.png" width="190" alt="Syntax-highlighted code blocks"><br><sub>Code</sub></td>
     <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-edit-pl.png" width="190" alt="Edit mode with line numbers, in Polish"><br><sub>Edit, with line numbers</sub></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-home-dark.png" width="190" alt="Start screen with Annotations, Open, Vaults, New and recent files"><br><sub>Start screen</sub></td>
-    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-settings-dark.png" width="190" alt="Settings: theme, language, fonts"><br><sub>Settings</sub></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-home-dark.png" width="190" alt="Start screen: recent files, with tabs for Annotations, Favorites, Recent and Vaults"><br><sub>Start screen</sub></td>
+    <td align="center" width="25%"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-settings-dark.png" width="190" alt="Settings: language, theme, accent hue, fonts"><br><sub>Settings</sub></td>
   </tr>
 </table>
 
