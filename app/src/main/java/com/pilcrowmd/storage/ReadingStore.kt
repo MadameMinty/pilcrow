@@ -152,10 +152,10 @@ class LocalReadingStore(
         if (positionsTaken) return
         try {
             if (dataStore.data.first()[positionsTakenKey] != true) {
-                val started = savedPositions().filterValues { it.index > 0 || it.offset < 0 }.keys
+                val started = savedPositions().filterValues { it.index > 0 || it.offset < 0 }.keys.map(::keysOf)
+                val reading = Reading(ReadingStatus.STARTED, scrolled = true)
                 edit(alsoTaken = true) { records ->
-                    records + started.map(::ownKeys).distinct().filter { records.of(it) == null }
-                        .map { ReadingRecord(Reading(ReadingStatus.STARTED, scrolled = true), it) }
+                    started.fold(records) { all, keys -> all.with(keys) { known -> known ?: reading } }
                 }
             }
             positionsTaken = true

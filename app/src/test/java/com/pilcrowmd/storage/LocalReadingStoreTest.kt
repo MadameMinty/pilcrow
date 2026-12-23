@@ -129,6 +129,12 @@ class LocalReadingStoreTest {
     }
 
     @Test
+    fun aSavedPositionCountsUnderEveryUriOfItsFile() = runBlocking {
+        val store = store(positions = mapOf(media to ScrollAnchor(3, 0)))
+        listOf(picked, inVault, media).forEach { assertEquals("$it", ReadingStatus.STARTED, store.status(it)) }
+    }
+
+    @Test
     fun recordsAreReadAndWrittenOffTheCallersThread() = runBlocking {
         val threads = mutableSetOf<Thread>()
         val watched = object : DataStore<Preferences> {
