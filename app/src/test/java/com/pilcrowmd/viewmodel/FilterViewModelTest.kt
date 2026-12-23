@@ -132,6 +132,23 @@ class FilterViewModelTest {
     private fun test(block: suspend TestScope.() -> Unit) = runTest(main, testBody = block)
 
     @Test
+    fun theVaultsThatHoldAFavoriteAreFoundWhileAskedFor() = test {
+        val vm = vm()
+        vm.onFiles(PanelFiles(favorites = listOf(favorite(agenda), favorite(loose))))
+        advanceUntilIdle()
+        assertEquals("looked up for nobody", emptySet<String>(), vm.vaultsWithFavorites.value)
+
+        val asking = launch { vm.vaultsWithFavorites.collect {} }
+        advanceUntilIdle()
+        assertEquals(setOf("$notes"), vm.vaultsWithFavorites.value)
+
+        vm.onFiles(PanelFiles(favorites = listOf(favorite(loose))))
+        advanceUntilIdle()
+        assertEquals(emptySet<String>(), vm.vaultsWithFavorites.value)
+        asking.cancel()
+    }
+
+    @Test
     fun aTabWithoutFiltersShowsEverythingInItsOwnOrder() = test {
         val vm = vm()
         advanceUntilIdle()

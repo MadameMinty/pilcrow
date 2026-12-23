@@ -118,6 +118,17 @@ class FilterViewModel(
 
     private val tabs: Map<FilterTab, StateFlow<TabFilterUi>> = FilterTab.entries.associateWith(::uiOf)
 
+    /** The tree URIs of the vaults that hold a favorite, as text; looked up only while collected. */
+    val vaultsWithFavorites: StateFlow<Set<String>> = combine(
+        files.filterNotNull().map { all -> all.favorites.map { it.uri } }.distinctUntilChanged(),
+        sources.vaults,
+        refreshes,
+        ::Triple,
+    ).mapLatest { (uris, vaults, _) ->
+        uris.flatMapTo(HashSet()) { uri -> sources.membership.vaultsOf(uri, vaults).map { "$it" } }
+    }.flowOn(ioDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), emptySet())
+
     init {
         viewModelScope.launch { sorts.value = sortStore.sorts() }
         viewModelScope.launch { sources.vaults.collect(::dropRemoved) }
@@ -253,6 +264,8 @@ class FilterViewModel(
     }
 
     companion object {
+        private const val STOP_AFTER_MILLIS = 5_000L
+
         fun provideFactory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
