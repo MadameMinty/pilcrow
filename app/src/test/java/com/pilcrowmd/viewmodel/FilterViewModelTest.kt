@@ -369,6 +369,15 @@ class FilterViewModelTest {
         vm.update(FilterTab.VAULTS) { it.copy(mark = FileMark.NEW) }
         advanceUntilIdle()
         assertEquals(listOf("plan.md"), vm.names(FilterTab.VAULTS))
+        val plan = "primary:Notes/plan.md"
+        val row = PanelFolderRow.Note(
+            plan,
+            "plan.md",
+            DocumentsContract.buildDocumentUriUsingTree(notes, plan),
+            lastModified = 1L,
+            marked = true,
+        )
+        assertEquals(listOf(row), vm.result(FilterTab.VAULTS)?.notes)
         vm.onVault(OpenVault(top, root))
         advanceUntilIdle()
         assertEquals("the mark went", emptyList<String>(), vm.names(FilterTab.VAULTS))

@@ -44,13 +44,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 
-/** The [rows] a tab shows by [filter] and [sort], of [total] files; in a vault, those at [place]. */
+/**
+ * The [rows] a tab shows by [filter] and [sort], of [total] files; in a vault, those at [place], and
+ * while a filter is on as [notes] too.
+ */
 data class FilterResult(
     val rows: List<FilteredRow>,
     val total: Int,
     val filter: FileFilter,
     val sort: FileSort?,
     val place: PanelFolderPlace? = null,
+    val notes: List<PanelFolderRow.Note> = emptyList(),
 )
 
 /**
@@ -214,7 +218,8 @@ class FilterViewModel(
         // The vaults of each file are on their way.
         if (filter.vault != VaultFilter.Any && !known.withVaults) return null
         val rows = filterFiles(known.rows, known.files.names, filter, sorts[tab], zone())
-        return FilterResult(rows, known.files.total, filter, sorts[tab], known.files.place)
+        val notes = if (filter.isOn) known.files.notesOf(rows) else emptyList()
+        return FilterResult(rows, known.files.total, filter, sorts[tab], known.files.place, notes)
     }
 
     /** The files of [tab] and what is known of each. Vaults are looked up only while a filter asks. */

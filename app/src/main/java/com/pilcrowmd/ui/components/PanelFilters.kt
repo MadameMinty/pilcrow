@@ -3,7 +3,6 @@
 
 package com.pilcrowmd.ui.components
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,8 +54,6 @@ class PanelFilters(
     val onSort: (FilterTab, SortBy) -> Unit = { _, _ -> },
     /** Where the panel is in a vault; null: in none. */
     val place: PanelFolderPlace? = null,
-    /** The URI of the note with a document ID in the vault with a tree URI. */
-    val noteUri: (Uri, String) -> Uri = { tree, _ -> tree },
     val today: () -> LocalDate = LocalDate::now,
 )
 
@@ -73,7 +70,6 @@ internal val FilePanelTab.filterTab: FilterTab
 internal class FilteredList(
     private val result: FilterResult,
     private val tab: FilePanelTab,
-    private val noteUri: (Uri, String) -> Uri,
     val onClear: () -> Unit,
 ) {
     val filter: FileFilter get() = result.filter
@@ -91,13 +87,8 @@ internal class FilteredList(
     }
 
     /** The rows of a vault: every note that passes, or without a filter the level [rows] sorted. */
-    fun level(rows: List<PanelFolderRow>): List<PanelFolderRow> {
-        val tree = result.place?.treeUri
-        if (!filter.isOn || tree == null) return rows.sortedLevel(sort)
-        return result.rows.map { (row, _) ->
-            PanelFolderRow.Note(row.id, row.name, noteUri(tree, row.id), row.lastModified, row.mark != null)
-        }
-    }
+    fun level(rows: List<PanelFolderRow>): List<PanelFolderRow> =
+        if (!filter.isOn || result.place == null) rows.sortedLevel(sort) else result.notes
 
     /** The folders above the note [id], from where the panel is, while the list is flat. */
     fun pathOf(id: String): String? =
@@ -151,7 +142,7 @@ private fun filteredListOf(tab: FilePanelTab, filters: PanelFilters): FilteredLi
         else -> result
     }
     return remember(shown) {
-        shown?.let { FilteredList(it, tab, filters.noteUri) { filters.onFilter(tab.filterTab) { FileFilter() } } }
+        shown?.let { FilteredList(it, tab) { filters.onFilter(tab.filterTab) { FileFilter() } } }
     }
 }
 

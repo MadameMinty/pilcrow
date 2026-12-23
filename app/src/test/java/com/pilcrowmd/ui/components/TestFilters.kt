@@ -18,6 +18,7 @@ import com.pilcrowmd.domain.filter.tapped
 import com.pilcrowmd.viewmodel.FilterResult
 import com.pilcrowmd.viewmodel.PanelFolderPlace
 import com.pilcrowmd.viewmodel.TabFilterUi
+import com.pilcrowmd.viewmodel.asNote
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -39,7 +40,8 @@ class TestFilters(
             val files = rows[tab].orEmpty()
             val found = filterFiles(files, FilterNames(files), filter, sorts[tab], ZoneOffset.UTC)
             val inVault = place.takeIf { tab == FilterTab.VAULTS }
-            val result = FilterResult(found, files.size, filter, sorts[tab], inVault)
+            val notes = inVault?.let { found.map { (row, _) -> row.asNote(Uri.parse("${it.treeUri}/${row.id}")) } }
+            val result = FilterResult(found, files.size, filter, sorts[tab], inVault, notes.orEmpty())
             TabFilterUi(tab, filter, sorts[tab], result.takeUnless { pending })
         },
         onFilter = { tab, change -> filters[tab] = change(filters[tab] ?: FileFilter()).only(tab.controls) },
@@ -48,7 +50,6 @@ class TestFilters(
             if (sort == null) sorts.remove(tab) else sorts[tab] = sort
         },
         place = place,
-        noteUri = { tree, id -> Uri.parse("$tree/$id") },
         today = { today },
     )
 

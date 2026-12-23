@@ -8,6 +8,7 @@ import com.pilcrowmd.domain.annotations.DocumentAnnotations
 import com.pilcrowmd.domain.filter.FileSort
 import com.pilcrowmd.domain.filter.FilterNames
 import com.pilcrowmd.domain.filter.FilterRow
+import com.pilcrowmd.domain.filter.FilteredRow
 import com.pilcrowmd.domain.filter.SortBy
 import com.pilcrowmd.domain.filter.ordered
 import com.pilcrowmd.domain.folders.FolderEntry
@@ -54,9 +55,17 @@ internal class TabFiles(
     val names: FilterNames = FilterNames(rows),
 ) {
     val total: Int by lazy { rows.distinctBy { it.id }.size }
+    private val uriOf: Map<String, Uri> by lazy { rows.map { it.id }.zip(uris).toMap() }
+
+    /** [found], some of a vault's files, as its rows; none outside a vault. */
+    fun notesOf(found: List<FilteredRow>): List<PanelFolderRow.Note> =
+        if (place == null) emptyList() else found.map { (row, _) -> row.asNote(uriOf.getValue(row.id)) }
 
     fun marked(marks: Map<String, NoteMark>) = TabFiles(rows, uris, place, marks, names)
 }
+
+/** The file as a row of its vault. */
+internal fun FilterRow.asNote(uri: Uri) = PanelFolderRow.Note(id, name, uri, lastModified, marked = mark != null)
 
 internal fun PanelFiles.recentFiles() = TabFiles(
     recent.map {

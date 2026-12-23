@@ -1502,7 +1502,7 @@ fun MainScreen(
                             remember(panelFolder, folderListing) {
                                 folderListing?.let { openVaultOf(panelFolder, it) }
                             },
-                        ) { tree, id -> notesFoldersViewModel?.noteUriIn(tree, id) ?: tree }
+                        )
                     },
                     // The Vaults hint, over the Vaults tab.
                     onTabIcon = { tab ->
