@@ -16,6 +16,9 @@ import com.pilcrowmd.domain.model.ThemeMode
 import com.pilcrowmd.rendering.NullMermaidRenderer
 import com.pilcrowmd.rendering.toArgb
 import com.pilcrowmd.rendering.warmedMarkwonRenderer
+import com.pilcrowmd.ui.theme.CodeFonts
+import com.pilcrowmd.ui.theme.FontSet
+import com.pilcrowmd.ui.theme.FontSets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,6 +46,7 @@ class PdfCodeBlocksTest {
         margins: PdfMargins = PdfMargins.NORMAL,
         palette: PdfPalette = PdfPalette.PRINT,
         exporter: PdfExporter = this.exporter,
+        fontSet: FontSet = FontSets.DEFAULT,
     ): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val document = object : PdfDocument() {
@@ -62,6 +66,7 @@ class PdfCodeBlocksTest {
             palette = palette,
             pdfDocument = document,
             pdfPage = PdfPage.of(margins),
+            fontSet = fontSet,
         )
         return pages
     }
@@ -114,6 +119,15 @@ class PdfCodeBlocksTest {
                 assertFrameHoldsTheCode(name, export(markdown, margins).single(), margins, PdfPalette.PRINT)
                 assertFrameHoldsTheCode("$name, dark", export(markdown, margins, dark).single(), margins, dark)
             }
+        }
+    }
+
+    @Test
+    fun theFrameHoldsTheCodeInAChosenCodeFontToo() {
+        val fonts = FontSets.of(FontSets.BOOK.id, CodeFonts.IOSEVKA.id)
+        for (name in listOf("top level", "in a list", "in a quote")) {
+            val page = export(nestings.getValue(name), PdfMargins.NORMAL, fontSet = fonts).single()
+            assertFrameHoldsTheCode("$name, Iosevka", page, PdfMargins.NORMAL, PdfPalette.PRINT)
         }
     }
 

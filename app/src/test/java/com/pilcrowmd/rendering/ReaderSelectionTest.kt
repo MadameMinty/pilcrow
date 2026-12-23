@@ -4,6 +4,7 @@
 package com.pilcrowmd.rendering
 
 import android.app.Activity
+import android.graphics.Path
 import android.os.Looper
 import android.os.SystemClock
 import android.text.style.URLSpan
@@ -253,6 +254,26 @@ class ReaderSelectionTest {
         tap(list, list.at(1, 12))
         idlePastDoubleTap()
         assertEquals(listOf("inner", "wide", "heading", null), tapped)
+    }
+
+    @Test
+    fun `a stretch of code in a list is marked, wherever in the code it starts`() {
+        val list = reader("- item\n\n  ```\n  val answer = 42\n  ```\n")
+        val code = 1
+        val child = list.findViewHolderForAdapterPosition(code)!!.itemView
+        assertNull("precondition: the code is a block of its own, not selectable by word", selectableText(child))
+        val range = ReaderSelectionRange(TextPoint(code, 4), TextPoint(code, 10))
+        assertTrue(list.selection().pathOf(child, range, Path()))
+        val before = ReaderSelectionRange(TextPoint(0, 0), TextPoint(0, 4))
+        assertFalse(list.selection().pathOf(child, before, Path()))
+    }
+
+    @Test
+    fun `a long-press beside a line selects its nearest word, not its full stop`() {
+        val list = reader("One two three.\n\nNext.\n")
+        val (_, y) = list.at(0, 0)
+        longPressDrag(list, 1000f to y)
+        assertEquals("three", list.selection().selectedText())
     }
 
     @Test

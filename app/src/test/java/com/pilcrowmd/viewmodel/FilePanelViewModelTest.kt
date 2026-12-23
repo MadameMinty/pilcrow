@@ -376,6 +376,11 @@ class FilePanelViewModelTest {
             tapWrite.await()
             tapped.value += button
         }
+
+        override suspend fun resetHints() {
+            yield()
+            tapped.value = emptySet()
+        }
     }
 
     // S8-A174
@@ -416,6 +421,23 @@ class FilePanelViewModelTest {
         withTimeout(5_000) { hints.tapped.first { it == setOf(PanelButton.OPEN_FILE) } }
         val later = vm(hints = hints)
         withTimeout(5_000) { later.tappedButtons.first { it == setOf(PanelButton.OPEN_FILE) } }
+    }
+
+    @Test
+    fun resettingTheHintsBringsTheLabelsTappedInThisRunBackToo() = runBlocking {
+        val hints = FakeHints().apply { tapWrite.complete(Unit) }
+        val vm = vm(hints = hints)
+        withTimeout(5_000) { vm.tappedButtons.first { it != null } }
+        vm.markButtonTapped(PanelButton.OPEN_FILE)
+        withTimeout(5_000) { hints.tapped.first { PanelButton.OPEN_FILE in it } }
+
+        vm.resetHints()
+
+        withTimeout(5_000) { hints.tapped.first { it.isEmpty() } }
+        assertEquals(emptySet<PanelButton>(), vm.tappedButtons.value)
+        vm.markButtonTapped(PanelButton.NEW_FILE)
+        withTimeout(5_000) { hints.tapped.first { it == setOf(PanelButton.NEW_FILE) } }
+        assertEquals("the one tapped before stays forgotten", setOf(PanelButton.NEW_FILE), vm.tappedButtons.value)
     }
 
     @Test

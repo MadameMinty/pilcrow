@@ -11,6 +11,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
+import com.pilcrowmd.domain.annotations.Annotation
+import com.pilcrowmd.domain.annotations.DocumentAnnotations
+import com.pilcrowmd.domain.markdown.TextPoint
 import com.pilcrowmd.domain.usecase.ParseMarkdownHeadingsUseCase
 import com.pilcrowmd.domain.usecase.SearchMarkdownUseCase
 import com.pilcrowmd.repository.DraftInfo
@@ -18,9 +21,11 @@ import com.pilcrowmd.repository.DraftRepository
 import com.pilcrowmd.repository.FileRepository
 import com.pilcrowmd.repository.FileText
 import com.pilcrowmd.repository.StrandedSlot
+import com.pilcrowmd.storage.AnnotationStore
 import com.pilcrowmd.storage.DEFAULT_MAX_RECENTS
 import com.pilcrowmd.storage.Favorite
 import com.pilcrowmd.storage.FavoritesStore
+import com.pilcrowmd.storage.LocalAnnotationStore
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.storage.RecentFile
 import com.pilcrowmd.storage.StorageManager
@@ -40,6 +45,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.io.File
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -109,6 +115,7 @@ class MarkdownViewModelUnusedGrantsTest {
     private fun newViewModel(
         drafts: DraftRepository = DraftRepository.None,
         storage: StorageManager = this.storage,
+        annotations: AnnotationStore? = null,
     ): MarkdownViewModel {
         val parseHeadings = ParseMarkdownHeadingsUseCase()
         val vm = MarkdownViewModel(
@@ -122,6 +129,7 @@ class MarkdownViewModelUnusedGrantsTest {
             },
             drafts = drafts,
             favorites = favorites,
+            annotations = annotations,
         )
         vmStore.put("vm", vm)
         return vm
@@ -297,6 +305,60 @@ class MarkdownViewModelUnusedGrantsTest {
 
         vm.setLinkBackNotes(emptySet())
         assertReleased("given back", note)
+    }
+
+    private fun annotated(uri: Uri) = DocumentAnnotations(
+        uri = "$uri",
+        name = "note.md",
+        annotations = listOf(
+            Annotation("1", TextPoint(0, 0), TextPoint(0, 4), quote = "note", note = "", line = 1),
+        ),
+    )
+
+    /** The Annotations tab opens a file by its own permission, long after it left Recent. */
+    @Test
+    fun anAnnotatedFileKeepsItUntilItsAnnotationsGo() = runBlocking {
+        val annotations = LocalAnnotationStore(tempFolder.newFolder("annotations"))
+        annotations.put(annotated(note))
+        for (uri in listOf(note, other)) storage.addRecent(RecentFile(uri, "a.md", 1L))
+        val vm = newViewModel(annotations = annotations)
+        awaitValue(2, "precondition: both are in Recent") { vm.recentFiles.value.size }
+        letSettle()
+
+        vm.clearRecents()
+        assertReleased("only the one without annotations", other)
+
+        annotations.drop("$note")
+        assertReleased("then this one", other, note)
+    }
+
+    @Test
+    fun aFileKeepsItWhileUndoCanBringItsAnnotationsBack() = runBlocking {
+        val annotations = LocalAnnotationStore(tempFolder.newFolder("annotations"))
+        annotations.put(annotated(note))
+        val vm = newViewModel(annotations = annotations)
+        letSettle()
+
+        vm.setClearedAnnotations(setOf(note))
+        annotations.drop("$note")
+        assertReleased("kept while Undo is offered")
+
+        vm.setClearedAnnotations(emptySet())
+        assertReleased("given back", note)
+    }
+
+    @Test
+    fun everyFileKeepsItWhileTheAnnotationsCannotBeRead() = runBlocking {
+        val folder = tempFolder.newFolder("annotations")
+        File(folder, "damaged.json").writeText("not json")
+        storage.addRecent(RecentFile(note, "a.md", 1L))
+        val vm = newViewModel(annotations = LocalAnnotationStore(folder))
+        awaitValue(1, "precondition: it is in Recent") { vm.recentFiles.value.size }
+        letSettle()
+
+        vm.clearRecents()
+
+        assertReleased("kept: it may be the annotated one")
     }
 
     private companion object {

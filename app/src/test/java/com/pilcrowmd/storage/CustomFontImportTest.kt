@@ -13,6 +13,7 @@ import com.pilcrowmd.ui.theme.CUSTOM_FONT_ID
 import com.pilcrowmd.ui.theme.CodeFonts
 import com.pilcrowmd.ui.theme.FontKind
 import com.pilcrowmd.ui.theme.FontSets
+import com.pilcrowmd.ui.theme.drawsCodeLigatures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -84,6 +85,7 @@ class CustomFontImportTest {
         assertNull("the other choice has no file", storage.customFont(FontKind.READING).first())
 
         val set = FontSets.of(storage.fontSetId.first(), storage.codeFontId.first(), customCode = font)
+        assertTrue("the ligature setting stays live", set.drawsCodeLigatures(stored = true))
         assertEquals(font.path, set.monoFile)
         val bundled = ResourcesCompat.getFont(context, CodeFonts.DEFAULT.regular)
         assertNotNull(set.monoTypeface(context))

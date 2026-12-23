@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import androidx.test.core.app.ApplicationProvider
+import com.pilcrowmd.domain.editor.TextHistory
 import com.pilcrowmd.domain.model.EditorSupport.Companion.MAX_EDITOR_LINE_CHARS
 import com.pilcrowmd.testing.withRealSize
 import io.github.rosemoe.sora.event.ContentChangeEvent
@@ -143,6 +144,23 @@ class PilcrowCodeEditorSetTextTest {
 
         assertEquals("short\n$longLine\n", editor.fileText())
         assertNotEquals("the new long line is shown cut", editor.fileText(), editor.text.toString())
+    }
+
+    /** The history shared with Hybrid knows nothing of a whole new text, so its steps would land elsewhere. */
+    @Test
+    fun aNewLongLineClearsTheSharedHistory() {
+        val editor = editorShowing("short\n")
+        val history = TextHistory()
+        editor.history = history
+        assertTrue(editor.serviceSets("shorter\n"))
+        assertTrue("precondition: an edit to undo", editor.canUndo())
+
+        val withLongLine = "x".repeat(MAX_EDITOR_LINE_CHARS * 2 + 10) + "\nshorter\n"
+        assertTrue(editor.serviceSets(withLongLine))
+
+        assertFalse(editor.canUndo())
+        editor.undo()
+        assertEquals(withLongLine, editor.fileText())
     }
 
     @Test

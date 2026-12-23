@@ -26,7 +26,7 @@ class PanelHintResetTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun resetShowsTheSwipeHintAgain() = runBlocking {
+    fun resetShowsTheSwipeHintAndTheButtonLabelsAgain() = runBlocking {
         val scope = CoroutineScope(Dispatchers.IO + Job())
         val store = LocalPanelHintStore(
             ApplicationProvider.getApplicationContext(),
@@ -34,8 +34,11 @@ class PanelHintResetTest {
         )
         store.markSwipeHintShown()
         assertEquals(true, store.swipeHintShown.first())
+        store.markButtonTapped(PanelButton.OPEN_FILE)
+        assertEquals(setOf(PanelButton.OPEN_FILE), store.tappedButtons.first())
         store.resetHints()
         assertEquals(false, store.swipeHintShown.first())
+        assertEquals(emptySet<PanelButton>(), store.tappedButtons.first())
         scope.coroutineContext[Job]!!.cancelAndJoin()
     }
 }

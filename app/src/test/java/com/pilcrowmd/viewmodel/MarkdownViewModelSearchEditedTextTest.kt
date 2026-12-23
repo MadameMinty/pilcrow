@@ -163,6 +163,22 @@ class MarkdownViewModelSearchEditedTextTest {
     }
 
     @Test
+    fun nextInHybridGoesFromTheCaretToo() {
+        val vm = vmSearchingInEditor()
+        vm.setMode(ViewMode.HYBRID)
+        awaitValue(ViewMode.HYBRID, "Hybrid mode") { vm.mode.value }
+        val edited = "intro\n\n$ORIGINAL"
+        vm.type(edited, caret = edited.indexOf("foo three"))
+
+        vm.nextMatch()
+
+        awaitValue(edited.indexOf("foo three"), "Next goes to the match after the caret") {
+            vm.currentMatch()?.startIndex
+        }
+        assertEquals("foo", vm.selectedLetters())
+    }
+
+    @Test
     fun previousAfterTypingSelectsTheMatchBeforeTheCaret() {
         val vm = vmSearchingInEditor()
         val edited = "intro\n\n$ORIGINAL"
