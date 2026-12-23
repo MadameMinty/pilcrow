@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pilcrowmd.R
+import com.pilcrowmd.storage.PanelButton
 import com.pilcrowmd.ui.theme.PilcrowColorScheme
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
@@ -78,6 +79,13 @@ fun FilePanel(
     val pager = rememberTabPager(selected, onSelect)
     val filters = hedera.filters(state)
     val filterBar = rememberFilterBarState()
+    // Kept above the pager, whose pages leave: another tab and back is not showing the panel again (S8-A174).
+    val labelled = rememberLabelledButtons(state.tappedButtons)
+    val pageState = if (state.tappedButtons == null) {
+        state
+    } else {
+        state.copy(tappedButtons = PanelButton.entries.toSet() - labelled)
+    }
 
     val title = stringResource(R.string.file_panel_title)
     Column(
@@ -137,7 +145,7 @@ fun FilePanel(
             CompositionLocalProvider(LocalPanelSavedState provides LocalSaveableStateRegistry.current) {
                 HorizontalPager(state = pager.state, modifier = Modifier.fillMaxSize()) { page ->
                     FilteredPage(FilePanelTab.entries[page], filters, filterBar) {
-                        TabPage(FilePanelTab.entries[page], state, actions, hedera)
+                        TabPage(FilePanelTab.entries[page], pageState, actions, hedera)
                     }
                 }
             }

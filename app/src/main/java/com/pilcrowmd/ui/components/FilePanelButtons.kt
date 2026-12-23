@@ -154,7 +154,7 @@ private enum class BodySlot { ROOM, BUTTONS, LIST }
  * that taps its button. None while [tapped] is not known yet, so a label already gone never flashes up.
  */
 @Composable
-private fun rememberLabelledButtons(tapped: Set<PanelButton>?): Set<PanelButton> {
+internal fun rememberLabelledButtons(tapped: Set<PanelButton>?): Set<PanelButton> {
     var timesShown by remember { mutableIntStateOf(0) }
     LifecycleStartEffect(Unit) {
         timesShown++
