@@ -44,6 +44,7 @@ import com.pilcrowmd.storage.LocalFileModeStore
 import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalPanelHintStore
+import com.pilcrowmd.storage.LocalPanelSortStore
 import com.pilcrowmd.storage.LocalPanelTabStore
 import com.pilcrowmd.storage.LocalReadingStore
 import com.pilcrowmd.storage.LocalStorageManager
@@ -52,6 +53,7 @@ import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.PackageManagerProviderLabels
 import com.pilcrowmd.storage.PanelHintStore
+import com.pilcrowmd.storage.PanelSortStore
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import com.pilcrowmd.storage.ReadingStore
@@ -159,6 +161,8 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     override val panelHintStore: PanelHintStore by lazy { LocalPanelHintStore(appContext) }
 
     override val panelTabStore: PanelTabStore by lazy { LocalPanelTabStore(appContext) }
+
+    override val panelSortStore: PanelSortStore by lazy { LocalPanelSortStore(appContext) }
 
     override val fileModeStore: FileModeStore by lazy { LocalFileModeStore(appContext, fileAliases) }
 

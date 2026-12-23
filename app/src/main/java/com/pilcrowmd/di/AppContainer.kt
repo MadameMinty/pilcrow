@@ -24,6 +24,7 @@ import com.pilcrowmd.storage.FileModeStore
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.PanelHintStore
+import com.pilcrowmd.storage.PanelSortStore
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import com.pilcrowmd.storage.ReadingStore
@@ -72,6 +73,9 @@ interface AppContainer {
 
     /** Hedera: the file panel's tab at start. None by default: a test container starts on Recent. */
     val panelTabStore: PanelTabStore get() = PanelTabStore.NONE
+
+    /** Hedera: the sort of each file panel tab. None by default: every tab starts in its own order. */
+    val panelSortStore: PanelSortStore get() = PanelSortStore.NONE
 
     /** Hedera: the files with an opening mode of their own. None by default: every file follows the setting. */
     val fileModeStore: FileModeStore get() = FileModeStore.NONE
