@@ -23,6 +23,7 @@ import com.pilcrowmd.storage.FileAliases
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.PanelHintStore
+import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.flow.Flow
@@ -66,6 +67,9 @@ interface AppContainer {
 
     /** S8-A152: the file panel's one-time hints. None by default: a test container shows no hint. */
     val panelHintStore: PanelHintStore get() = PanelHintStore.NONE
+
+    /** Hedera: the file panel's tab at start. None by default: a test container starts on Recent. */
+    val panelTabStore: PanelTabStore get() = PanelTabStore.NONE
 
     /** S8-A152: a provider's name, for a row whose URI does not name its folder. */
     val providerLabels: ProviderLabels get() = ProviderLabels.NONE

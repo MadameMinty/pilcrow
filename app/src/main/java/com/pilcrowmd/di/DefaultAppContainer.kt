@@ -42,12 +42,14 @@ import com.pilcrowmd.storage.LocalFavoritesStore
 import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalPanelHintStore
+import com.pilcrowmd.storage.LocalPanelTabStore
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.storage.MediaStoreFileAliases
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.PackageManagerProviderLabels
 import com.pilcrowmd.storage.PanelHintStore
+import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import com.pilcrowmd.storage.StorageManager
 import com.pilcrowmd.storage.recentCapFor
@@ -150,6 +152,8 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     }
 
     override val panelHintStore: PanelHintStore by lazy { LocalPanelHintStore(appContext) }
+
+    override val panelTabStore: PanelTabStore by lazy { LocalPanelTabStore(appContext) }
 
     override val providerLabels: ProviderLabels by lazy { PackageManagerProviderLabels(appContext.packageManager) }
 
