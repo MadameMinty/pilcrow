@@ -512,4 +512,8 @@
     <string name="settings_reading_width_wide">Szeroka</string>
     <string name="file_open_in">Otwieraj w trybie…</string>
     <string name="file_open_in_default">Domyślny (%1$s)</string>
+    <string name="file_mark_as">Oznacz jako…</string>
+    <string name="reading_not_started">Nierozpoczęty</string>
+    <string name="reading_started">Rozpoczęty</string>
+    <string name="reading_done">Ukończony</string>
 </resources>

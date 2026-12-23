@@ -39,6 +39,7 @@ import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.screenBase
 import com.pilcrowmd.viewmodel.DocumentId
+import com.pilcrowmd.viewmodel.ReadingReporter
 import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.event.SelectionChangeEvent
 import io.github.rosemoe.sora.event.SubscriptionReceipt
@@ -117,6 +118,8 @@ fun MarkdownEditor(
     // The line that names the open file, pinned above the editor (Sora has no header row to scroll
     // away); null shows none.
     openFile: OpenFileLine? = null,
+    // F66: told what the editor shows and that the user scrolled it.
+    reading: ReadingReporter? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -134,6 +137,7 @@ fun MarkdownEditor(
     // Keep the latest callbacks so the (long-lived) event subscriptions always call current lambdas.
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
+    val currentReading by rememberUpdatedState(reading)
 
     // CRITICAL: wire Sora's content + selection events back to the ViewModel so edits actually
     // propagate (mark dirty / save). Subscribe per editor instance and unsubscribe on dispose to
@@ -164,7 +168,11 @@ fun MarkdownEditor(
             }
             receipts += editor.continueListsOnEnter()
         }
-        onDispose { receipts.forEach { it.unsubscribe() } }
+        val watch = editor?.let { EditorWatch(it) { currentReading } }?.also { it.start() }
+        onDispose {
+            watch?.end()
+            receipts.forEach { it.unsubscribe() }
+        }
     }
 
     // GitHub #41: the editor leaves the screen (Edit -> Reader, or the file is closed) but the

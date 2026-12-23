@@ -514,4 +514,8 @@
     <string name="file_panel_read_only">Ця тека лише для читання, тому створити тут нові файли не можна.</string>
     <string name="file_open_in">Відкривати в режимі…</string>
     <string name="file_open_in_default">За замовчуванням (%1$s)</string>
+    <string name="file_mark_as">Позначити як…</string>
+    <string name="reading_not_started">Не розпочато</string>
+    <string name="reading_started">Розпочато</string>
+    <string name="reading_done">Завершено</string>
 </resources>

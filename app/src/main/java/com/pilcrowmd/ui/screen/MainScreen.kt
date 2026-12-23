@@ -125,6 +125,7 @@ import com.pilcrowmd.ui.components.HybridEditor
 import com.pilcrowmd.ui.components.ImageFolderBannerView
 import com.pilcrowmd.ui.components.LicensesScreen
 import com.pilcrowmd.ui.components.LocalFileRowMenu
+import com.pilcrowmd.ui.components.MarkAsDialog
 import com.pilcrowmd.ui.components.MarkdownEditor
 import com.pilcrowmd.ui.components.MarkdownPreview
 import com.pilcrowmd.ui.components.OpenInDialog
@@ -167,6 +168,7 @@ import com.pilcrowmd.viewmodel.OrphanDraft
 import com.pilcrowmd.viewmodel.OverwriteFor
 import com.pilcrowmd.viewmodel.PanelFolderPlace
 import com.pilcrowmd.viewmodel.PanelFolderUi
+import com.pilcrowmd.viewmodel.ReadingViewModel
 import com.pilcrowmd.viewmodel.RecoveryOffer
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import com.pilcrowmd.viewmodel.openFileLine
@@ -218,6 +220,8 @@ fun MainScreen(
     annotationsViewModel: AnnotationsViewModel? = null,
     // F65: "Open in…" for a file row and the open document. Null: not offered (tests).
     openInViewModel: OpenInViewModel? = null,
+    // F66: "Mark as…" for a file row. Null: not offered (tests).
+    readingViewModel: ReadingViewModel? = null,
     // The one-time hints ([Hint]). Off unless asked for: the app asks, most tests do not.
     showHints: Boolean = false,
     // S8-A139: the file panel instead of Welcome when no document is open. A parameter so tests can
@@ -1512,7 +1516,7 @@ fun MainScreen(
         }
 
         // Hedera: the panel with the items its file rows add to their long-press menus.
-        val fileRowMenu = rememberFileRowMenu(openInViewModel)
+        val fileRowMenu = rememberFileRowMenu(openInViewModel, readingViewModel)
         val filePanelWithRowMenus: @Composable (Modifier) -> Unit = { panelModifier ->
             CompositionLocalProvider(LocalFileRowMenu provides fileRowMenu) { filePanelPane(panelModifier) }
         }
@@ -1926,6 +1930,7 @@ fun MainScreen(
                                             }
                                                 ?.let { it.heading.orEmpty() },
                                             onLanded = { noteLinksViewModel?.onLanded() },
+                                            reading = viewModel.readingReporter(currentDocument.value!!.id),
                                             openFile = openFileLine(
                                                 currentDocument.value!!.displayName,
                                                 currentDocument.value!!.uri,
@@ -1976,6 +1981,7 @@ fun MainScreen(
                                                     viewModel.updateEditorCursor(editedDocument, offset)
                                                 },
                                                 codeEditorInstance = soraCodeEditor,
+                                                reading = viewModel.readingReporter(editedDocument),
                                                 history = editHistory,
                                                 onUndo = { soraCodeEditor.undo() },
                                                 onRedo = { soraCodeEditor.redo() },
@@ -2004,6 +2010,7 @@ fun MainScreen(
                                                     viewModel.updateContent(editedDocument, newContent)
                                                 },
                                                 editor = hybridEditor,
+                                                reading = viewModel.readingReporter(editedDocument),
                                                 fontScale = previewFontScale.value,
                                                 fontSet = fontSet,
                                                 themeMode = shownTheme,
@@ -2155,6 +2162,7 @@ fun MainScreen(
                     }
 
                     openInViewModel?.let { OpenInDialog(it, openingMode.value) }
+                    readingViewModel?.let { MarkAsDialog(it) }
 
                     if (showReloadConfirm) {
                         AlertDialog(

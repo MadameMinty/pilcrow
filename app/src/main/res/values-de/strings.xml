@@ -484,4 +484,8 @@
     <string name="file_panel_read_only">Dieser Ordner ist schreibgeschützt, daher können hier keine neuen Dateien erstellt werden.</string>
     <string name="file_open_in">Öffnen im Modus…</string>
     <string name="file_open_in_default">Standard (%1$s)</string>
+    <string name="file_mark_as">Markieren als…</string>
+    <string name="reading_not_started">Nicht begonnen</string>
+    <string name="reading_started">Begonnen</string>
+    <string name="reading_done">Fertig</string>
 </resources>
