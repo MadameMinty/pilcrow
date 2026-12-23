@@ -439,6 +439,8 @@
     <string name="settings_section_general">Général</string>
     <string name="settings_confirm_exit">Confirmer avant de quitter</string>
     <string name="settings_confirm_exit_summary">Sur l\'écran d\'accueil, appuyez deux fois sur Retour pour quitter l\'app</string>
+    <string name="settings_start_tab">Onglet sélectionné au démarrage</string>
+    <string name="settings_start_tab_last_used">Dernier utilisé</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoris</string>

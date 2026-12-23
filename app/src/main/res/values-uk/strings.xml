@@ -453,6 +453,8 @@
     <string name="settings_section_general">Загальні</string>
     <string name="settings_confirm_exit">Підтверджувати вихід</string>
     <string name="settings_confirm_exit_summary">На початковому екрані натисніть «Назад» двічі, щоб вийти з застосунку</string>
+    <string name="settings_start_tab">Вкладка, вибрана під час запуску</string>
+    <string name="settings_start_tab_last_used">Остання використана</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Обране</string>

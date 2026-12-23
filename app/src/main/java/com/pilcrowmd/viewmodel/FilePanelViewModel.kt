@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pilcrowmd.di.AppContainer
+import com.pilcrowmd.domain.model.StartTab
 import com.pilcrowmd.repository.DocumentFolders
 import com.pilcrowmd.repository.FileCheck
 import com.pilcrowmd.repository.FileRepository
@@ -17,6 +18,8 @@ import com.pilcrowmd.storage.FavoriteSet
 import com.pilcrowmd.storage.FavoritesStore
 import com.pilcrowmd.storage.FileAliases
 import com.pilcrowmd.storage.PanelHintStore
+import com.pilcrowmd.storage.PanelStart
+import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -101,6 +104,7 @@ class FilePanelViewModel(
     private val aliases: FileAliases = FileAliases.NONE,
     private val hints: PanelHintStore = PanelHintStore.NONE,
     private val labels: ProviderLabels = ProviderLabels.NONE,
+    private val tabs: PanelTabStore = PanelTabStore.NONE,
 ) : ViewModel() {
 
     /**
@@ -118,6 +122,18 @@ class FilePanelViewModel(
     /** Hedera: Settings' Reset hints. */
     fun resetHints() {
         viewModelScope.launch { hints.resetHints() }
+    }
+
+    /** Hedera: what decides the tab at start. Null until read, so the panel never starts on a wrong tab. */
+    val panelStart: StateFlow<PanelStart?> = tabs.start.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setStartTab(choice: StartTab) {
+        viewModelScope.launch { tabs.setStartTab(choice) }
+    }
+
+    /** Hedera: the tab named [name] is the selected one, for a later start on the last used one. */
+    fun saveLastTab(name: String) {
+        viewModelScope.launch { tabs.saveLastTab(name) }
     }
 
     private val _providerLabels = MutableStateFlow<Map<String, String>>(emptyMap())
@@ -247,6 +263,7 @@ class FilePanelViewModel(
                 container.fileAliases,
                 container.panelHintStore,
                 container.providerLabels,
+                container.panelTabStore,
             ) as T
         }
     }

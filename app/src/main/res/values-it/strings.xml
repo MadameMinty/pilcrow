@@ -439,6 +439,8 @@
     <string name="settings_section_general">Generale</string>
     <string name="settings_confirm_exit">Conferma prima di uscire</string>
     <string name="settings_confirm_exit_summary">Nella schermata iniziale, premi Indietro due volte per uscire dall\'app</string>
+    <string name="settings_start_tab">Scheda selezionata all\'avvio</string>
+    <string name="settings_start_tab_last_used">Ultima usata</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Preferiti</string>

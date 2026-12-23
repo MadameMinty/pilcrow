@@ -425,6 +425,8 @@
     <string name="settings_section_general">Allgemein</string>
     <string name="settings_confirm_exit">Vor dem Beenden bestätigen</string>
     <string name="settings_confirm_exit_summary">Auf dem Startbildschirm zweimal Zurück drücken, um die App zu verlassen</string>
+    <string name="settings_start_tab">Beim Start ausgewählter Tab</string>
+    <string name="settings_start_tab_last_used">Zuletzt verwendet</string>
 
     <!-- S8-A145 T12: file panel -->
     <string name="file_panel_tab_favorites">Favoriten</string>
