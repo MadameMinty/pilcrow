@@ -45,6 +45,7 @@ import com.pilcrowmd.storage.LocalNoteMarksStore
 import com.pilcrowmd.storage.LocalNotesFolderStore
 import com.pilcrowmd.storage.LocalPanelHintStore
 import com.pilcrowmd.storage.LocalPanelTabStore
+import com.pilcrowmd.storage.LocalReadingStore
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.storage.MediaStoreFileAliases
 import com.pilcrowmd.storage.NoteMarksStore
@@ -53,9 +54,11 @@ import com.pilcrowmd.storage.PackageManagerProviderLabels
 import com.pilcrowmd.storage.PanelHintStore
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
+import com.pilcrowmd.storage.ReadingStore
 import com.pilcrowmd.storage.StorageManager
 import com.pilcrowmd.storage.recentCapFor
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import java.io.File
 
 /**
@@ -158,6 +161,10 @@ class DefaultAppContainer(private val appContext: Context) : AppContainer {
     override val panelTabStore: PanelTabStore by lazy { LocalPanelTabStore(appContext) }
 
     override val fileModeStore: FileModeStore by lazy { LocalFileModeStore(appContext, fileAliases) }
+
+    override val readingStore: ReadingStore by lazy {
+        LocalReadingStore(appContext, fileAliases, savedPositions = { storageManager.scrollPositions.first() })
+    }
 
     override val providerLabels: ProviderLabels by lazy { PackageManagerProviderLabels(appContext.packageManager) }
 

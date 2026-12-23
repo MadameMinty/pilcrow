@@ -26,6 +26,7 @@ import com.pilcrowmd.storage.NotesFolderStore
 import com.pilcrowmd.storage.PanelHintStore
 import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.ProviderLabels
+import com.pilcrowmd.storage.ReadingStore
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.flow.Flow
 
@@ -74,6 +75,9 @@ interface AppContainer {
 
     /** Hedera: the files with an opening mode of their own. None by default: every file follows the setting. */
     val fileModeStore: FileModeStore get() = FileModeStore.NONE
+
+    /** Hedera: how far each file was read. None by default: every file is Not started. */
+    val readingStore: ReadingStore get() = ReadingStore.NONE
 
     /** S8-A152: a provider's name, for a row whose URI does not name its folder. */
     val providerLabels: ProviderLabels get() = ProviderLabels.NONE
