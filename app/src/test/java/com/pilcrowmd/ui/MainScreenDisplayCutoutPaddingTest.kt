@@ -18,6 +18,7 @@ import com.pilcrowmd.PilcrowApplication
 import com.pilcrowmd.di.AppContainer
 import com.pilcrowmd.di.DefaultAppContainer
 import com.pilcrowmd.storage.LocalStorageManager
+import com.pilcrowmd.storage.PanelTabStore
 import com.pilcrowmd.storage.StorageManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +69,9 @@ class MainScreenDisplayCutoutPaddingTest {
         val real = DefaultAppContainer(app)
         app.container = object : AppContainer by real {
             override val storageManager: StorageManager = storage
+
+            // Answers at once, so the panel is there on the first composition.
+            override val panelTabStore: PanelTabStore = PanelTabStore.NONE
         }
     }
 
