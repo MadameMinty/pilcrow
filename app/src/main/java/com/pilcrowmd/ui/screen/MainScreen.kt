@@ -1926,6 +1926,7 @@ fun MainScreen(
                                             }
                                                 ?.let { it.heading.orEmpty() },
                                             onLanded = { noteLinksViewModel?.onLanded() },
+                                            reading = viewModel.readingReporter(currentDocument.value!!.id),
                                             openFile = openFileLine(
                                                 currentDocument.value!!.displayName,
                                                 currentDocument.value!!.uri,
@@ -1976,6 +1977,7 @@ fun MainScreen(
                                                     viewModel.updateEditorCursor(editedDocument, offset)
                                                 },
                                                 codeEditorInstance = soraCodeEditor,
+                                                reading = viewModel.readingReporter(editedDocument),
                                                 history = editHistory,
                                                 onUndo = { soraCodeEditor.undo() },
                                                 onRedo = { soraCodeEditor.redo() },
@@ -2004,6 +2006,7 @@ fun MainScreen(
                                                     viewModel.updateContent(editedDocument, newContent)
                                                 },
                                                 editor = hybridEditor,
+                                                reading = viewModel.readingReporter(editedDocument),
                                                 fontScale = previewFontScale.value,
                                                 fontSet = fontSet,
                                                 themeMode = shownTheme,

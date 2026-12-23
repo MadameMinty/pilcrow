@@ -117,6 +117,7 @@ import com.pilcrowmd.ui.theme.FontSet
 import com.pilcrowmd.ui.theme.FontSets
 import com.pilcrowmd.ui.theme.PilcrowTypography
 import com.pilcrowmd.ui.theme.mdColors
+import com.pilcrowmd.viewmodel.ReadingReporter
 import io.noties.markwon.Markwon
 import io.noties.markwon.recycler.MarkwonAdapter
 import kotlinx.coroutines.delay
@@ -211,7 +212,11 @@ fun MarkdownPreview(
     // S8-A144 T10, S8-A159: the width of the text, in dp, on a wide screen; the list keeps its whole width
     // (a swipe in the margins still scrolls) and the text is centred in it. Null: the full width.
     maxTextWidthDp: Int? = null,
+    // F66: told what the reader shows and that the user scrolled it.
+    reading: ReadingReporter? = null,
 ) {
+    val currentReading = rememberUpdatedState(reading)
+    val readingWatch = remember { mutableStateOf<ReaderWatch?>(null) }
     val currentOnAnnotate = rememberUpdatedState(onAnnotate)
     val currentOnAnnotationTap = rememberUpdatedState(onAnnotationTap)
     val currentOnAnnotationsPlaced = rememberUpdatedState(onAnnotationsPlaced)
@@ -223,7 +228,10 @@ fun MarkdownPreview(
     val currentOnJumpHandled = rememberUpdatedState(onJumpHandled)
     val currentOnCaretRevealHandled = rememberUpdatedState(onCaretRevealHandled)
     val currentImeVisible = rememberUpdatedState(imeVisible)
-    val currentOnReaderMoved = rememberUpdatedState(onReaderMoved)
+    val currentOnReaderMoved = rememberUpdatedState {
+        readingWatch.value?.userScrolls()
+        onReaderMoved()
+    }
     val currentOnReaderMiddleChanged = rememberUpdatedState(onReaderMiddleChanged)
     // Captured once per composition-entry, so re-entering Reader mode (or rotating) restores the
     // saved offset without fighting live scroll updates. Again for each document (M-160): a note opened
@@ -393,6 +401,7 @@ fun MarkdownPreview(
                 }.apply {
                     recyclerView.value = this // Capture the handle once (factory runs once)
                     layoutManager = ReaderLayoutManager(context) // M-157: no jump when a tap focuses a block
+                    readingWatch.value = ReaderWatch(this) { currentReading.value }.also { it.start() }
                     setBackgroundColor(c.primaryBackground.toArgb())
                     // No item add/remove/change animations: a live pinch-zoom swaps the adapter many
                     // times a second, and the default cross-fade would read as a flicker/blink.

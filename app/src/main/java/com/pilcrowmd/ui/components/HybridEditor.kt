@@ -37,6 +37,7 @@ import com.pilcrowmd.ui.theme.PreviewLineHeightMultiplier
 import com.pilcrowmd.ui.theme.hybridColors
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.viewmodel.DocumentId
+import com.pilcrowmd.viewmodel.ReadingReporter
 import kotlin.math.roundToInt
 
 private const val PAGE_MARGIN_DP = 20f
@@ -82,6 +83,8 @@ fun HybridEditor(
     indentFirstLine: Boolean = false,
     // S8-A159: the reader's text column on a tablet, in dp; null for the full width.
     maxTextWidthDp: Int? = null,
+    // F66: told what the box shows and that the user scrolled it.
+    reading: ReadingReporter? = null,
 ) {
     val context = LocalContext.current
     val c = mdColors()
@@ -91,6 +94,7 @@ fun HybridEditor(
     val currentOnContentChange by rememberUpdatedState(onContentChange)
     val currentOnCursorChange by rememberUpdatedState(onCursorChange)
     val currentOnFontScaleChange by rememberUpdatedState(onFontScaleChange)
+    val currentReading by rememberUpdatedState(reading)
 
     DisposableEffect(editor, history) {
         editor.onFileTextChanged = {
@@ -145,6 +149,7 @@ fun HybridEditor(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     )
                     addView(editor, params)
+                    HybridWatch(this, editor) { currentReading }.start()
                 }
             },
             update = {
