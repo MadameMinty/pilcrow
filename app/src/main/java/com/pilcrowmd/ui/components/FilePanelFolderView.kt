@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Description
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -94,7 +96,11 @@ internal fun FolderView(
                     )
                 } else {
                     // Keyed on the level, so each one starts at its top, not where the last was scrolled.
-                    key(folder.path) { FolderRows(folder.rows, state, actions, clearance) }
+                    // Hedera: with a filter on, the notes that pass instead of the level.
+                    val filtered = LocalFilteredList.current
+                    val rows = remember(filtered, folder.rows) { filtered?.level(folder.rows) ?: folder.rows }
+                    key(folder.path) { FolderRows(rows, state, actions, clearance) }
+                    if (filtered != null && rows.isEmpty()) FilteredEmpty(filtered, state.folderRows)
                 }
             }
         }
@@ -140,7 +146,14 @@ private fun PathBar(names: List<String>, actions: FilePanelActions) {
 
 @Composable
 private fun FolderRows(rows: List<PanelFolderRow>, state: FilePanelState, actions: FilePanelActions, clearance: Dp) {
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = clearance)) {
+    val filtered = LocalFilteredList.current
+    val listState = rememberLazyListState()
+    TopOnNewFilter(listState)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(bottom = clearance),
+    ) {
         // Keyed by kind too: a provider could give a folder and a file one ID.
         items(rows, key = { (if (it is PanelFolderRow.Folder) "f:" else "n:") + it.documentId }) { row ->
             when (row) {
@@ -155,7 +168,8 @@ private fun FolderRows(rows: List<PanelFolderRow>, state: FilePanelState, action
                 is PanelFolderRow.Note -> PanelRow(
                     icon = Icons.Outlined.Description,
                     name = row.name,
-                    secondLine = noteSecondLine(row, state),
+                    match = filtered?.matchOf(row.documentId),
+                    secondLine = noteSecondLine(row, state, filtered?.pathOf(row.documentId)),
                     onClick = if (state.isLoading) null else ({ actions.onOpenNote(row.uri) }),
                     marked = row.marked,
                     menu = fileRowMenu(row, state),
@@ -170,11 +184,17 @@ private fun FolderRows(rows: List<PanelFolderRow>, state: FilePanelState, action
     }
 }
 
-/** "Opened 2 hr. ago" once the note is in Recent, else "Edited <date>", else nothing. */
+/** "Opened 2 hr. ago" once the note is in Recent, else "Edited <date>", else nothing; after [path] if given. */
 @Composable
-private fun noteSecondLine(row: PanelFolderRow.Note, state: FilePanelState): String {
+private fun noteSecondLine(row: PanelFolderRow.Note, state: FilePanelState, path: String?): String {
     val opened = state.lastOpenedOf(row.uri)
+    val edited = row.lastModified
     return when {
+        path != null && opened != null ->
+            stringResource(R.string.file_panel_recent_line_folder, path, panelAgo(opened, state.nowMillis))
+        path != null && edited != null ->
+            stringResource(R.string.file_panel_favorite_line_folder, path, panelAgo(edited, state.nowMillis))
+        path != null -> path
         opened != null -> stringResource(R.string.file_panel_recent_line, panelAgo(opened, state.nowMillis))
         else -> row.lastModified?.let { editedLine(it, state.nowMillis) }.orEmpty()
     }

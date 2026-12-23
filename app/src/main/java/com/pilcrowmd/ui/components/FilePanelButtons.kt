@@ -109,7 +109,7 @@ internal fun PanelBody(
     list: @Composable (room: DpSize) -> Unit,
 ) {
     val roomOf = buttonRoomOf(selected, state)
-    val shown = shownButtonsOf(selected, state)
+    val shown = shownButtonsNow(selected, state)
     val writable = state.openFolderWritable
     SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
         // The buttons keep BUTTONS_START free on their left, so a long label wraps before it crosses it.

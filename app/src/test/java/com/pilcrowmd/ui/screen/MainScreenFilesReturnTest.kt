@@ -11,19 +11,26 @@ import androidx.activity.ComponentDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import com.pilcrowmd.di.AppInfo
 import com.pilcrowmd.di.Clock
 import com.pilcrowmd.di.InstallSource
+import com.pilcrowmd.domain.filter.FileFilter
+import com.pilcrowmd.domain.filter.FilterTab
+import com.pilcrowmd.domain.filter.VaultFilter
 import com.pilcrowmd.domain.folders.FolderEntry
 import com.pilcrowmd.domain.folders.NoteEntry
 import com.pilcrowmd.domain.folders.SeenRecord
@@ -39,13 +46,21 @@ import com.pilcrowmd.repository.FolderListing
 import com.pilcrowmd.repository.NewNoteResult
 import com.pilcrowmd.repository.NotesFolder
 import com.pilcrowmd.repository.NotesFolderRepository
+import com.pilcrowmd.repository.VaultMembership
+import com.pilcrowmd.storage.CachedAliases
+import com.pilcrowmd.storage.FileAliases
 import com.pilcrowmd.storage.LocalStorageManager
 import com.pilcrowmd.storage.NoteMarksStore
 import com.pilcrowmd.storage.NotesFolderStore
+import com.pilcrowmd.storage.ReadingStatuses
 import com.pilcrowmd.storage.StoredFolder
 import com.pilcrowmd.viewmodel.FileLoadState
+import com.pilcrowmd.viewmodel.FilterSources
+import com.pilcrowmd.viewmodel.FilterViewModel
 import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NotesFoldersViewModel
+import com.pilcrowmd.viewmodel.PanelFavoriteRow
+import com.pilcrowmd.viewmodel.PanelFiles
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +69,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.job
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -203,7 +219,19 @@ class MainScreenFilesReturnTest {
         assertTrue(message, condition())
     }
 
-    private fun showMainScreen(vm: MarkdownViewModel, filePanel: Boolean = false) {
+    private fun filterViewModel(): FilterViewModel {
+        val aliases = CachedAliases(FileAliases { emptySet() })
+        val membership = VaultMembership(aliases, marksStore, { null })
+        return FilterViewModel(
+            FilterSources(folderRepo.folders, flowOf(ReadingStatuses()), aliases, membership, folderRepo::noteUri),
+        )
+    }
+
+    private fun showMainScreen(
+        vm: MarkdownViewModel,
+        filePanel: Boolean = false,
+        filters: FilterViewModel = filterViewModel(),
+    ) {
         compose.setContent {
             MaterialTheme {
                 MainScreen(
@@ -213,6 +241,7 @@ class MainScreenFilesReturnTest {
                     renderer = MarkwonRenderer(compose.activity),
                     mermaidRenderer = NullMermaidRenderer,
                     notesFoldersViewModel = remember { NotesFoldersViewModel(folderRepo, folderStore, marksStore) },
+                    filterViewModel = filters,
                     filePanelEnabled = filePanel,
                 )
             }
@@ -492,53 +521,83 @@ class MainScreenFilesReturnTest {
         assertVaultsShown(false)
     }
 
-    /** F60, Hedera: inside a vault in the panel, its loupe opens the vault search; closing it returns. */
-    private fun searchFromThePanel() {
+    /** F64, Hedera: inside a vault in the panel, the bar under it searches the vault. */
+    private fun searchInThePanel() {
         openNotesInThePanel()
-        compose.onNodeWithContentDescription("Search files").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("Search Notes").assertExists()
+        compose.onNodeWithContentDescription("Search files").assertDoesNotExist() // no loupe
+        compose.onNode(hasSetTextAction()).performTextInput("other")
+        awaitTrue("plan.md never went") { compose.onAllNodesWithText("plan.md").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("other.md").assertExists()
     }
 
     @Test
-    fun filePanelSearchInsideAVaultOpensAndClosesBackToThePanel() {
+    fun filePanelSearchInsideAVaultStaysInThePanelAndBackEndsIt() {
         val vm = viewModel()
         showMainScreen(vm, filePanel = true)
-        searchFromThePanel()
+        searchInThePanel()
+        assertVaultsShown(false)
 
-        compose.onNodeWithContentDescription("Close search").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("Search Notes").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Up a level").assertExists() // the panel, inside Notes
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitTrue("plan.md never came back") {
+            compose.onAllNodesWithText("plan.md").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("Up a level").assertExists() // still inside Notes
+    }
+
+    @Test
+    fun filePanelSearchOpensTheNotePickedAndIsThereOnReturn() {
+        val vm = viewModel()
+        showMainScreen(vm, filePanel = true)
+        searchInThePanel()
+        compose.onNodeWithText("other.md").performClick()
+        awaitNoteOpen(vm, other)
+
+        compose.runOnUiThread { vm.closeFile() }
+        awaitNoteClosed(vm)
+        compose.onNodeWithText("other.md").assertExists()
+        compose.onNodeWithText("plan.md").assertDoesNotExist()
         assertVaultsShown(false)
     }
 
-    @Test
-    fun filePanelSearchOpensTheNotePicked() {
-        val vm = viewModel()
-        showMainScreen(vm, filePanel = true)
-        searchFromThePanel()
-
-        compose.onNode(hasSetTextAction()).performTextInput("other")
-        pickInList("other.md")
-        awaitNoteOpen(vm, other)
-    }
-
-    /** Two panes: the search shows beside the panel, which stays. */
+    /** Two panes: the search is in the panel, and the document beside it stays. */
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun filePanelSearchShowsBesideThePanelOnATablet() {
+    fun filePanelSearchLeavesTheDocumentBesideItOnATablet() {
         val vm = viewModel()
         showMainScreen(vm, filePanel = true)
         vm.loadFile(note)
         awaitNoteOpen(vm)
-        searchFromThePanel()
-        compose.onNodeWithText("Recent").assertExists() // the panel's bottom bar
-
+        openNotesInThePanel()
         compose.onNode(hasSetTextAction()).performTextInput("other")
-        pickInList("other.md")
+        awaitTrue("other.md never showed alone") {
+            compose.onAllNodesWithText("other.md").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(note, vm.currentDocument.value?.uri)
+        compose.onNodeWithText("other.md").performClick()
         awaitNoteOpen(vm, other)
-        compose.onNodeWithText("Search Notes").assertDoesNotExist()
+    }
+
+    @Test
+    fun showFavoritesOpensFavoritesFilteredToTheVault() {
+        val vm = viewModel()
+        val filters = filterViewModel()
+        showMainScreen(vm, filePanel = true, filters = filters)
+        compose.onNodeWithText("Vaults").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Notes").performTouchInput { longClick() }
+        compose.onNodeWithText("Show favorites").assertIsNotEnabled() // the vault has none
+        compose.runOnUiThread {
+            // The panel has no favorites store here: its list is handed in as the panel does.
+            filters.onFiles(
+                PanelFiles(favorites = listOf(PanelFavoriteRow(note, "plan.md", null, 0L, null, true, false))),
+            )
+        }
+        awaitTrue("the vault's favorite was never found") { "$tree" in filters.vaultsWithFavorites.value }
+        compose.waitForIdle()
+        compose.onNodeWithText("Show favorites").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Favorites").assertIsSelected()
+        assertEquals(FileFilter(vault = VaultFilter.In("$tree")), filters.filterOf(FilterTab.FAVORITES).value)
     }
 
     private companion object {

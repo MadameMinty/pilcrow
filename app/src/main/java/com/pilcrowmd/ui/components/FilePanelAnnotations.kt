@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,6 +41,7 @@ import com.pilcrowmd.R
 import com.pilcrowmd.domain.annotations.DocumentAnnotations
 import com.pilcrowmd.ui.theme.mdColors
 import com.pilcrowmd.ui.theme.sourceSerif4Family
+import kotlinx.coroutines.launch
 
 /** What the rows of [AnnotationsTab] do. Each list holds the documents' URIs. */
 class KeptAnnotationsActions(
@@ -70,17 +72,24 @@ fun AnnotationsTab(
         AnnotationsEmpty(modifier)
         return
     }
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
-        if (documents.size > 1) {
+    // Only the documents that pass the tab's filter, also for the first row: it acts on what is shown.
+    val filtered = LocalFilteredList.current
+    val shown = filtered(documents) { it.uri }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    OnNewFilter { moved -> if (moved) scope.launch { scroll.scrollTo(0) } }
+    Column(modifier = modifier.verticalScroll(scroll)) {
+        if (filtered != null && shown.isEmpty()) FilteredEmpty(filtered, emptyList())
+        if (shown.size > 1) {
             KeptRow(
                 label = stringResource(R.string.settings_annotations_all),
-                detail = documents.sumOf { it.annotations.size }.toString(),
-                uris = documents.map { it.uri },
+                detail = shown.sumOf { it.annotations.size }.toString(),
+                uris = shown.map { it.uri },
                 actions = actions,
                 onClick = null,
             )
         }
-        for (document in documents) {
+        for (document in shown) {
             val lost = document.uri in withoutAccess
             KeptRow(
                 label = document.name,
@@ -90,6 +99,7 @@ fun AnnotationsTab(
                     document.annotations.size.toString()
                 },
                 uris = listOf(document.uri),
+                match = filtered?.matchOf(document.uri),
                 actions = actions,
                 onClick = { if (lost) actions.onPickAgain(document.uri) else actions.onOpen(document.uri) },
             )
@@ -136,6 +146,7 @@ private fun AnnotationsEmpty(modifier: Modifier) {
 }
 
 /** One document (or all of them), as a panel row: its name, a line under it, and Save, Share, Discard. */
+@Suppress("LongParameterList") // The row's parts, each a plain value.
 @Composable
 private fun KeptRow(
     label: String,
@@ -143,6 +154,7 @@ private fun KeptRow(
     uris: List<String>,
     actions: KeptAnnotationsActions,
     onClick: (() -> Unit)?,
+    match: IntRange? = null,
 ) {
     val c = mdColors()
     Row(
@@ -164,7 +176,13 @@ private fun KeptRow(
             )
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(label, color = c.primaryText, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = marked(label, match, c.searchHighlight),
+                    color = c.primaryText,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(detail, color = c.secondaryText, fontSize = 12.sp)
             }
         }

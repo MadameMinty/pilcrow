@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import com.pilcrowmd.ui.theme.mdColors
 import java.text.BreakIterator
 
 /** The characters kept at the end of a shortened file name (M-221). */
@@ -76,7 +77,8 @@ private fun graphemeBoundaries(text: String): List<Int> {
  * every OS font size. `TextOverflow.Ellipsis` stays as the safety net for the fallback.
  *
  * TalkBack reads the full name: the node's text semantics is [name], not the shortened string, so
- * the name is read the same way it was before this row, only never cut.
+ * the name is read the same way it was before this row, only never cut. Hedera: [match], a part of
+ * [name], is marked like a search match.
  */
 @Composable
 internal fun FileNameText(
@@ -84,6 +86,7 @@ internal fun FileNameText(
     color: Color,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = TextUnit.Unspecified,
+    match: IntRange? = null,
 ) {
     val style = LocalTextStyle.current.merge(TextStyle(color = color, fontSize = fontSize))
     val measurer = rememberTextMeasurer()
@@ -100,7 +103,7 @@ internal fun FileNameText(
             }
         }
         Text(
-            text = shown,
+            text = marked(shown, matchIn(name, shown, match), mdColors().searchHighlight),
             style = style,
             maxLines = 1,
             softWrap = false,
