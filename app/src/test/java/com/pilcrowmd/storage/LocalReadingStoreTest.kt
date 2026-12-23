@@ -140,11 +140,10 @@ class LocalReadingStoreTest {
         val watched = object : DataStore<Preferences> {
             override val data = dataStore.data.onEach { threads += Thread.currentThread() }
 
-            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) =
-                dataStore.updateData {
-                    threads += Thread.currentThread()
-                    transform(it)
-                }
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = dataStore.updateData {
+                threads += Thread.currentThread()
+                transform(it)
+            }
         }
         val store = store(data = watched)
         store.mark(picked, ReadingStatus.DONE)

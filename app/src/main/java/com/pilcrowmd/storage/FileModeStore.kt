@@ -75,7 +75,7 @@ class LocalFileModeStore(
         find(from)?.let { put(it.mode, it.keys + keysOf(from) + keysOf(to)) } ?: Unit
     }
 
-    /** [call] after those made before it, off the caller's thread: records are long to parse, aliases are Binder calls. */
+    /** [call] after those made before it, off the caller's thread: parsing is slow, aliases are Binder calls. */
     private suspend fun <T> inTurn(call: suspend () -> T): T = mutex.withLock { withContext(ioDispatcher) { call() } }
 
     // The keys in the URI itself first; only a file they do not find is worth the Binder calls of its aliases.
@@ -103,8 +103,6 @@ class LocalFileModeStore(
     }
 
     private fun keysOf(uri: Uri): Set<String> = ownKeys(uri) + aliases.aliasesOf(uri)
-
-    private fun ownKeys(uri: Uri): Set<String> = setOfNotNull(fileKey(uri), mediaKey(uri))
 }
 
 /** One file: its mode, and every key it is known by. */

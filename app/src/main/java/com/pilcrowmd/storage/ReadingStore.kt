@@ -127,7 +127,7 @@ class LocalReadingStore(
         if (reading?.byHand != null && reading.print == null) put(uri, reading.copy(print = print))
     }
 
-    /** [call] after those made before it, off the caller's thread: records are long to parse, aliases are Binder calls. */
+    /** [call] after those made before it, off the caller's thread: parsing is slow, aliases are Binder calls. */
     private suspend fun <T> inTurn(call: suspend () -> T): T = mutex.withLock { withContext(ioDispatcher) { call() } }
 
     // The keys in the URI itself first; only a file they do not find is worth the Binder calls of its aliases.
@@ -174,8 +174,6 @@ class LocalReadingStore(
             // Not written: the file keeps its last status.
         }
     }
-
-    private fun ownKeys(uri: Uri): Set<String> = setOfNotNull(fileKey(uri), mediaKey(uri))
 
     private fun keysOf(uri: Uri): Set<String> = ownKeys(uri) + aliases.aliasesOf(uri)
 }
