@@ -29,6 +29,7 @@ import com.pilcrowmd.viewmodel.MarkdownViewModel
 import com.pilcrowmd.viewmodel.NoteLinksViewModel
 import com.pilcrowmd.viewmodel.NotesFoldersViewModel
 import com.pilcrowmd.viewmodel.OpenInViewModel
+import com.pilcrowmd.viewmodel.ReadingViewModel
 import com.pilcrowmd.viewmodel.WelcomePromptsViewModel
 
 /** Bounded minimum the branded splash stays up so its lines→hedera morph plays. */
@@ -278,6 +279,7 @@ fun PilcrowApp(
             noteLinksViewModel = viewModel(factory = NoteLinksViewModel.provideFactory(container)),
             annotationsViewModel = viewModel(factory = AnnotationsViewModel.provideFactory(container)),
             openInViewModel = viewModel(factory = OpenInViewModel.provideFactory(container)),
+            readingViewModel = viewModel(factory = ReadingViewModel.provideFactory(container)),
             showHints = true,
             // S8-A142: the file panel's Favorites; built only when the panel can show.
             filePanelViewModel = if (BuildConfig.FILE_PANEL) {

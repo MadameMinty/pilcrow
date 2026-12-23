@@ -499,4 +499,8 @@
     <string name="file_panel_read_only">Ce dossier est en lecture seule, impossible d\'y créer de nouveaux fichiers.</string>
     <string name="file_open_in">Ouvrir en mode…</string>
     <string name="file_open_in_default">Par défaut (%1$s)</string>
+    <string name="file_mark_as">Marquer comme…</string>
+    <string name="reading_not_started">Pas commencé</string>
+    <string name="reading_started">Commencé</string>
+    <string name="reading_done">Terminé</string>
 </resources>

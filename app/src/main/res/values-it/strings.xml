@@ -499,4 +499,8 @@
     <string name="file_panel_read_only">Questa cartella è in sola lettura, quindi qui non si possono creare nuovi file.</string>
     <string name="file_open_in">Apri in modalità…</string>
     <string name="file_open_in_default">Predefinita (%1$s)</string>
+    <string name="file_mark_as">Segna come…</string>
+    <string name="reading_not_started">Non iniziato</string>
+    <string name="reading_started">Iniziato</string>
+    <string name="reading_done">Completato</string>
 </resources>

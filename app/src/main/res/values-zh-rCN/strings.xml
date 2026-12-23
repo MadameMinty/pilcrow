@@ -469,4 +469,8 @@
     <string name="file_panel_read_only">此文件夹为只读，因此无法在此处新建文件。</string>
     <string name="file_open_in">打开模式…</string>
     <string name="file_open_in_default">默认（%1$s）</string>
+    <string name="file_mark_as">标记为…</string>
+    <string name="reading_not_started">未开始</string>
+    <string name="reading_started">已开始</string>
+    <string name="reading_done">已完成</string>
 </resources>

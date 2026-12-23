@@ -949,4 +949,12 @@
     <string name="file_open_in">Open in…</string>
     <!-- F65: first choice of the "Open in…" dialog: the file follows the Opening mode setting. %1$s is the mode the setting gives now: toolbar_read, toolbar_edit or toolbar_hybrid. -->
     <string name="file_open_in_default">Default (%1$s)</string>
+    <!-- F66: item in the long-press menu of a file row, and the title of the dialog it opens, whose choices are reading_not_started, reading_started and reading_done. Verb phrase. -->
+    <string name="file_mark_as">Mark as…</string>
+    <!-- F66: how far a file was read: not at all. A choice under file_mark_as, and a filter's name. -->
+    <string name="reading_not_started">Not started</string>
+    <!-- F66: how far a file was read: partly, or some of its tasks are still open. As reading_not_started. -->
+    <string name="reading_started">Started</string>
+    <!-- F66: how far a file was read: to the end, or all its tasks are ticked. As reading_not_started. -->
+    <string name="reading_done">Done</string>
 </resources>

@@ -484,4 +484,8 @@
     <string name="file_panel_read_only">यह फ़ोल्डर केवल पढ़ने के लिए है, इसलिए यहां नई फ़ाइलें नहीं बनाई जा सकतीं.</string>
     <string name="file_open_in">इस मोड में खोलें…</string>
     <string name="file_open_in_default">डिफ़ॉल्ट (%1$s)</string>
+    <string name="file_mark_as">इस रूप में चिह्नित करें…</string>
+    <string name="reading_not_started">शुरू नहीं किया</string>
+    <string name="reading_started">शुरू किया</string>
+    <string name="reading_done">पूरा हुआ</string>
 </resources>

@@ -499,4 +499,8 @@
     <string name="file_panel_read_only">Esta carpeta es de solo lectura, así que no se pueden crear archivos nuevos aquí.</string>
     <string name="file_open_in">Abrir en modo…</string>
     <string name="file_open_in_default">Predeterminado (%1$s)</string>
+    <string name="file_mark_as">Marcar como…</string>
+    <string name="reading_not_started">Sin empezar</string>
+    <string name="reading_started">Empezado</string>
+    <string name="reading_done">Terminado</string>
 </resources>

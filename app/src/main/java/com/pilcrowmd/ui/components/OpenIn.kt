@@ -17,6 +17,7 @@ import com.pilcrowmd.viewmodel.OpenInViewModel
 import com.pilcrowmd.viewmodel.PanelFavoriteRow
 import com.pilcrowmd.viewmodel.PanelFolderRow
 import com.pilcrowmd.viewmodel.PanelRecentRow
+import com.pilcrowmd.viewmodel.ReadingViewModel
 
 /** Menu items for the file at a URI, by its name. */
 typealias FileRowMenu = (uri: Uri, name: String) -> List<PanelMenuAction>
@@ -43,12 +44,18 @@ internal fun fileRowMenu(row: PanelFolderRow.Note, state: FilePanelState): List<
 private fun fileRowMenu(uri: Uri, name: String, canOpen: Boolean): List<PanelMenuAction> =
     if (canOpen) LocalFileRowMenu.current(uri, name) else emptyList()
 
-/** F65: "Open in…" as [LocalFileRowMenu]; no item without [openIn]. */
+/** "Open in…" (F65) and "Mark as…" (F66) as [LocalFileRowMenu]; each only with its ViewModel. */
 @Composable
-internal fun rememberFileRowMenu(openIn: OpenInViewModel?): FileRowMenu {
-    val label = stringResource(R.string.file_open_in)
-    return remember(openIn, label) {
-        { uri, _ -> listOfNotNull(openIn?.let { PanelMenuAction(label) { it.ask(uri) } }) }
+internal fun rememberFileRowMenu(openIn: OpenInViewModel?, reading: ReadingViewModel? = null): FileRowMenu {
+    val openInLabel = stringResource(R.string.file_open_in)
+    val markAsLabel = stringResource(R.string.file_mark_as)
+    return remember(openIn, reading, openInLabel, markAsLabel) {
+        { uri, _ ->
+            listOfNotNull(
+                openIn?.let { PanelMenuAction(openInLabel) { it.ask(uri) } },
+                reading?.let { PanelMenuAction(markAsLabel) { it.ask(uri) } },
+            )
+        }
     }
 }
 
