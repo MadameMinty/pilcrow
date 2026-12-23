@@ -106,26 +106,29 @@ class LocalReadingStore(
     override val marks: SharedFlow<Uri> = _marks.asSharedFlow()
 
     override val statuses: Flow<ReadingStatuses> = flow {
-        mutex.withLock { takePositions() }
+        inTurn { takePositions() }
         emitAll(dataStore.data.map { it[recordsKey] }.distinctUntilChanged().map { statusesOf(decode(it)) })
     }.catch { if (it is IOException) emit(ReadingStatuses()) else throw it }
 
-    override suspend fun readingOf(uri: Uri): Reading? = mutex.withLock { find(uri)?.reading }
+    override suspend fun readingOf(uri: Uri): Reading? = inTurn { find(uri)?.reading }
 
-    override suspend fun save(uri: Uri, reading: Reading) = mutex.withLock {
+    override suspend fun save(uri: Uri, reading: Reading) = inTurn {
         takePositions()
         put(uri, reading)
     }
 
     override suspend fun mark(uri: Uri, status: ReadingStatus) {
-        mutex.withLock { put(uri, (find(uri)?.reading ?: Reading()).marked(status)) }
+        inTurn { put(uri, (find(uri)?.reading ?: Reading()).marked(status)) }
         _marks.emit(uri)
     }
 
-    override suspend fun stamp(uri: Uri, print: String) = mutex.withLock {
+    override suspend fun stamp(uri: Uri, print: String) = inTurn {
         val reading = find(uri)?.reading
         if (reading?.byHand != null && reading.print == null) put(uri, reading.copy(print = print))
     }
+
+    /** [call] after those made before it, off the caller's thread: records are long to parse, aliases are Binder calls. */
+    private suspend fun <T> inTurn(call: suspend () -> T): T = mutex.withLock { withContext(ioDispatcher) { call() } }
 
     // The keys in the URI itself first; only a file they do not find is worth the Binder calls of its aliases.
     private suspend fun find(uri: Uri): ReadingRecord? {
@@ -136,16 +139,13 @@ class LocalReadingStore(
             emptyList()
         }
         if (records.isEmpty()) return null
-        return records.of(ownKeys(uri)) ?: records.of(aliasKeys(uri))
+        return records.of(ownKeys(uri)) ?: records.of(aliases.aliasesOf(uri))
     }
 
     /** Replaces the records of the file [uri] names by one of [reading], which keeps their keys. */
     private suspend fun put(uri: Uri, reading: Reading) {
-        val keys = ownKeys(uri) + aliasKeys(uri)
-        edit { records ->
-            val (same, rest) = records.partition { record -> record.keys.any { it in keys } }
-            rest + ReadingRecord(reading, same.flatMapTo(keys.toMutableSet()) { it.keys })
-        }
+        val keys = keysOf(uri)
+        edit { records -> records.with(keys) { reading } }
     }
 
     private suspend fun takePositions() {
@@ -177,7 +177,7 @@ class LocalReadingStore(
 
     private fun ownKeys(uri: Uri): Set<String> = setOfNotNull(fileKey(uri), mediaKey(uri))
 
-    private suspend fun aliasKeys(uri: Uri): Set<String> = withContext(ioDispatcher) { aliases.aliasesOf(uri) }
+    private fun keysOf(uri: Uri): Set<String> = ownKeys(uri) + aliases.aliasesOf(uri)
 }
 
 /** One file: what is known about reading it, and every key it is known by. */
@@ -185,6 +185,12 @@ private data class ReadingRecord(val reading: Reading, val keys: Set<String>)
 
 private fun List<ReadingRecord>.of(keys: Set<String>): ReadingRecord? =
     firstOrNull { record -> record.keys.any { it in keys } }
+
+/** These records with one for the file of [keys], in place of all that share a key; [reading] is told the first's. */
+private fun List<ReadingRecord>.with(keys: Set<String>, reading: (known: Reading?) -> Reading): List<ReadingRecord> {
+    val (same, rest) = partition { record -> record.keys.any { it in keys } }
+    return rest + ReadingRecord(reading(same.firstOrNull()?.reading), same.flatMapTo(keys.toMutableSet()) { it.keys })
+}
 
 private fun statusesOf(records: List<ReadingRecord>) = ReadingStatuses(
     records.flatMap { record -> record.keys.map { it to record.reading.status } }.toMap(),
