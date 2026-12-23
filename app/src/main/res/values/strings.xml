@@ -945,4 +945,8 @@
     <string name="settings_start_tab">Tab selected at start</string>
     <!-- F61: choice under "Tab selected at start": the tab that was open when the app was last used (adjective phrase; agrees with "tab"). -->
     <string name="settings_start_tab_last_used">Last used</string>
+    <!-- F65: item in the long-press menu of a file row and in the open document's menu, and the title of the dialog it opens: the mode (Read, Edit or Hybrid) this one file always opens in. Not "open in another app". Verb phrase. -->
+    <string name="file_open_in">Open in…</string>
+    <!-- F65: first choice of the "Open in…" dialog: the file follows the Opening mode setting. %1$s is the mode the setting gives now: toolbar_read, toolbar_edit or toolbar_hybrid. -->
+    <string name="file_open_in_default">Default (%1$s)</string>
 </resources>

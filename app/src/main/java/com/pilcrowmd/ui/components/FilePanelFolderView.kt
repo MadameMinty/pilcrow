@@ -158,7 +158,7 @@ private fun FolderRows(rows: List<PanelFolderRow>, state: FilePanelState, action
                     secondLine = noteSecondLine(row, state),
                     onClick = if (state.isLoading) null else ({ actions.onOpenNote(row.uri) }),
                     marked = row.marked,
-                    menu = null,
+                    menu = fileRowMenu(row, state),
                     star = (row.uri in state.favoriteUris).let { starred ->
                         PanelStar(starred) {
                             if (starred) actions.onRemoveFavorite(row.uri) else actions.onAddFavorite(row.uri, row.name)

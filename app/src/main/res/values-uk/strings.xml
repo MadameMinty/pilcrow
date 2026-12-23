@@ -512,4 +512,6 @@
     <string name="file_panel_new_file_taken">Файл із такою назвою тут уже є.</string>
     <string name="file_panel_new_file_failed">Не вдалося створити файл. Спробуйте іншу назву.</string>
     <string name="file_panel_read_only">Ця тека лише для читання, тому створити тут нові файли не можна.</string>
+    <string name="file_open_in">Відкривати в режимі…</string>
+    <string name="file_open_in_default">За замовчуванням (%1$s)</string>
 </resources>

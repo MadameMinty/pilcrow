@@ -510,4 +510,6 @@
     <string name="settings_reading_width_narrow">Wąska</string>
     <string name="settings_reading_width_medium">Średnia</string>
     <string name="settings_reading_width_wide">Szeroka</string>
+    <string name="file_open_in">Otwieraj w trybie…</string>
+    <string name="file_open_in_default">Domyślny (%1$s)</string>
 </resources>
