@@ -5,6 +5,7 @@ package com.pilcrowmd.ui.components
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.widget.ScrollView
@@ -17,6 +18,8 @@ import android.widget.ScrollView
  * once, at the end, at the new size. A styled EditText lays out its whole text on a size change, which
  * takes seconds in a long document, so it cannot follow the fingers frame by frame as the reader's
  * short block views do. After the layout, the line that was under the fingers is put back under them.
+ *
+ * Its scroll bar is its own ([HybridScrollThumb]): the platform's is thin and cannot be dragged.
  */
 @SuppressLint("ViewConstructor") // Built in code only, around one box.
 class HybridScroller(context: Context, private val box: HybridEditText) : ScrollView(context) {
@@ -85,18 +88,65 @@ class HybridScroller(context: Context, private val box: HybridEditText) : Scroll
         },
     )
 
+    private val thumb = HybridScrollThumb(this) { ((getChildAt(0)?.height ?: 0) - height).coerceAtLeast(0) }
+
+    /** The user took the scroll bar's thumb (true), or let it go. */
+    var onThumbHeld: (Boolean) -> Unit = {}
+
+    fun setThumbColors(color: Int, pressed: Int) {
+        thumb.color = color
+        thumb.pressedColor = pressed
+        invalidate()
+    }
+
     init {
         isFillViewport = true
+        isVerticalScrollBarEnabled = false
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        if (t != oldt) thumb.show()
+    }
+
+    override fun onDrawForeground(canvas: Canvas) {
+        super.onDrawForeground(canvas)
+        thumb.draw(canvas)
+    }
+
+    /** A drag of the thumb, which neither the box nor the scroller gets. */
+    private fun dragsThumb(ev: MotionEvent): Boolean {
+        if (ev.actionMasked != MotionEvent.ACTION_DOWN && !thumb.isHeld) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!thumb.grab(ev.x, ev.y)) return false
+                // A fling still going stops at a touch that is then taken back.
+                super.dispatchTouchEvent(ev)
+                cancelTouch(ev)
+                onThumbHeld(true)
+            }
+            MotionEvent.ACTION_MOVE -> scrollTo(scrollX, thumb.scrollFor(ev.y))
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                thumb.release()
+                onThumbHeld(false)
+            }
+        }
+        return true
+    }
+
+    private fun cancelTouch(ev: MotionEvent) {
+        val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!pinching && dragsThumb(ev)) return true
         detector.onTouchEvent(ev)
         if (ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN && !pinching) {
             pinching = true
             // The box and the scroller let go of the first finger: no selection, no drag.
-            val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
-            super.dispatchTouchEvent(cancel)
-            cancel.recycle()
+            cancelTouch(ev)
         }
         if (!pinching) return super.dispatchTouchEvent(ev)
         if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) pinching = false

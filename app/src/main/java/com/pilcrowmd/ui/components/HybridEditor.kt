@@ -147,6 +147,7 @@ fun HybridEditor(
                     this.fontScale = shownScale
                     this.onFontScaleChange = { currentOnFontScaleChange(it) }
                     setBackgroundColor(c.primaryBackground.toArgb())
+                    setThumbColors(c.secondaryText.toArgb(), pressed = c.primaryText.toArgb())
                     val params = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,

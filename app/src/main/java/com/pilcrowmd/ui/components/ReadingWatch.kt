@@ -196,6 +196,7 @@ internal class HybridWatch(
             if (event.action == MotionEvent.ACTION_SCROLL) userScrolls()
             false
         }
+        scroller.onThumbHeld = { held -> if (held) userScrolls() else userScrollEnded() }
         scroller.accessibilityDelegate = object : View.AccessibilityDelegate() {
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
                 if (action in SCROLL_ACTIONS) userScrolls()
