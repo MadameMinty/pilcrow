@@ -110,7 +110,11 @@ internal fun FilterList(
     val maxHeight = (LocalConfiguration.current.screenHeightDp * MAX_SHARE).dp
     var datesOpen by rememberSaveable { mutableStateOf(false) }
     Surface(
-        modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight).semantics { paneTitle = title },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = maxHeight)
+            .onPull(up = false, onClose)
+            .semantics { paneTitle = title },
         shape = RoundedCornerShape(topStart = SHEET_CORNER, topEnd = SHEET_CORNER),
         color = c.secondarySurface,
         shadowElevation = 12.dp,
