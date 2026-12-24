@@ -1025,7 +1025,7 @@ private fun <T> ChoiceRow(
 
 /**
  * M-92: the options sit in one row. When a label would not fit beside its
- * icon in its share of the row (large system font, narrow screen), the icons go and the labels stay;
+ * icon in its share of the row (large system font, narrow screen), the icons go above the labels;
  * a label still too wide shrinks to fit rather than break mid-word. A null [selected] selects none.
  *
  * The group does not make a radio group of its own: the caller passes `Modifier.selectableGroup()` in
@@ -1050,7 +1050,7 @@ private fun <T> OptionGroup(
         val gapsPx = with(density) { ((choices.size - 1) * 8).dp.toPx() }
         val sharePx = (constraints.maxWidth - gapsPx) / choices.size
         val iconsFit = widestLabelPx + chromePx <= sharePx
-        // Without icons, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
+        // Under its icon, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
         val bareChromePx = with(density) { (2 * 12 + 2 * 1).dp.toPx() }
         val labelScale = if (iconsFit) 1f else ((sharePx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
         // The options share the tallest one's height, so a label that wraps does not leave one taller.
@@ -1060,7 +1060,8 @@ private fun <T> OptionGroup(
         ) {
             choices.forEach { choice ->
                 ThemeOption(
-                    icon = choice.icon.takeIf { iconsFit },
+                    icon = choice.icon,
+                    stacked = !iconsFit,
                     labelScale = labelScale,
                     label = stringResource(choice.labelRes),
                     selected = selected == choice.value,
@@ -1079,9 +1080,10 @@ private val CHOICE_MIN_HEIGHT = 42.dp
 @Suppress("LongParameterList")
 @Composable
 private fun ThemeOption(
-    icon: ImageVector?,
+    icon: ImageVector,
     label: String,
     labelScale: Float = 1f,
+    stacked: Boolean = false,
     selected: Boolean,
     enabled: Boolean = true,
     subtitle: String? = null,
@@ -1095,24 +1097,19 @@ private fun ThemeOption(
         else -> c.primaryText
     }
     val borderColor = if (selected) c.accent else c.border
-    Row(
-        modifier = modifier
-            // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
-            // grows the option instead of being cut off.
-            .heightIn(min = CHOICE_MIN_HEIGHT)
-            .clip(RoundedCornerShape(9.dp))
-            .background(
-                if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
-            )
-            .border(1.dp, borderColor, RoundedCornerShape(9.dp))
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-    ) {
-        if (icon != null) {
-            Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
-        }
+    val box = modifier
+        // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
+        // grows the option instead of being cut off.
+        .heightIn(min = CHOICE_MIN_HEIGHT)
+        .clip(RoundedCornerShape(9.dp))
+        .background(
+            if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
+        )
+        .border(1.dp, borderColor, RoundedCornerShape(9.dp))
+        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+        .padding(horizontal = 12.dp)
+    val content = @Composable {
+        Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
         Column {
             Text(
                 text = label,
@@ -1126,6 +1123,19 @@ private fun ThemeOption(
                 Text(text = subtitle, color = c.secondaryText.copy(alpha = 0.7f), fontSize = 10.sp)
             }
         }
+    }
+    if (stacked) {
+        Column(
+            modifier = box.padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) { content() }
+    } else {
+        Row(
+            modifier = box,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) { content() }
     }
 }
 
