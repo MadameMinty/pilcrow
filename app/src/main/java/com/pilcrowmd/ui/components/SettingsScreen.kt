@@ -98,6 +98,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -1025,8 +1026,8 @@ private fun <T> ChoiceRow(
 
 /**
  * M-92: the options sit in one row. When a label would not fit beside its
- * icon in its share of the row (large system font, narrow screen), the icons go above the labels;
- * a label still too wide shrinks to fit rather than break mid-word. A null [selected] selects none.
+ * icon in its share of the row (large system font, narrow screen), the options' padding shrinks; a
+ * label still too wide shrinks to fit rather than break mid-word. A null [selected] selects none.
  *
  * The group does not make a radio group of its own: the caller passes `Modifier.selectableGroup()` in
  * [modifier], or wraps it in a group that holds more options (the Theme card's Follow system), so
@@ -1045,14 +1046,12 @@ private fun <T> OptionGroup(
     BoxWithConstraints(modifier) {
         val labels = choices.map { stringResource(it.labelRes) }
         val widestLabelPx = labels.maxOf { measurer.measure(it, labelStyle).size.width }
-        // Everything ThemeOption puts around the label: icon, icon-to-label gap, side padding, border.
-        val chromePx = with(density) { (16 + 8 + 2 * 12 + 2 * 1).dp.toPx() }
         val gapsPx = with(density) { ((choices.size - 1) * 8).dp.toPx() }
         val sharePx = (constraints.maxWidth - gapsPx) / choices.size
-        val iconsFit = widestLabelPx + chromePx <= sharePx
-        // Under its icon, a label still too wide shrinks to fit: a single word such as AMOLED must not break.
-        val bareChromePx = with(density) { (2 * 12 + 2 * 1).dp.toPx() }
-        val labelScale = if (iconsFit) 1f else ((sharePx - bareChromePx) / widestLabelPx).coerceIn(0f, 1f)
+        fun roomPx(padding: OptionPadding) = sharePx - with(density) { padding.aroundLabel.toPx() }
+        val padding = if (widestLabelPx <= roomPx(OptionPadding.NORMAL)) OptionPadding.NORMAL else OptionPadding.TIGHT
+        // A label still too wide shrinks to fit: a single word such as AMOLED must not break.
+        val labelScale = (roomPx(padding) / widestLabelPx).coerceIn(0f, 1f)
         // The options share the tallest one's height, so a label that wraps does not leave one taller.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
@@ -1061,7 +1060,7 @@ private fun <T> OptionGroup(
             choices.forEach { choice ->
                 ThemeOption(
                     icon = choice.icon,
-                    stacked = !iconsFit,
+                    padding = padding,
                     labelScale = labelScale,
                     label = stringResource(choice.labelRes),
                     selected = selected == choice.value,
@@ -1076,6 +1075,19 @@ private fun <T> OptionGroup(
 /** The height of a theme, opening mode or font choice: short of the 48 dp touch target, for a compact card. */
 private val CHOICE_MIN_HEIGHT = 42.dp
 
+private val OPTION_ICON_SIZE = 16.dp
+private val OPTION_BORDER = 1.dp
+
+/** The room at the [sides] of a [ThemeOption] and between its icon and its label ([gap]). */
+private enum class OptionPadding(val sides: Dp, val gap: Dp) {
+    NORMAL(sides = 12.dp, gap = 8.dp),
+    TIGHT(sides = 5.dp, gap = 5.dp),
+    ;
+
+    /** Everything beside the label: the icon, the paddings and the border. */
+    val aroundLabel: Dp get() = OPTION_ICON_SIZE + gap + (sides + OPTION_BORDER) * 2
+}
+
 /** A theme or opening mode choice card (icon + label, optional "coming soon" subtitle). */
 @Suppress("LongParameterList")
 @Composable
@@ -1083,7 +1095,7 @@ private fun ThemeOption(
     icon: ImageVector,
     label: String,
     labelScale: Float = 1f,
-    stacked: Boolean = false,
+    padding: OptionPadding = OptionPadding.NORMAL,
     selected: Boolean,
     enabled: Boolean = true,
     subtitle: String? = null,
@@ -1097,19 +1109,22 @@ private fun ThemeOption(
         else -> c.primaryText
     }
     val borderColor = if (selected) c.accent else c.border
-    val box = modifier
-        // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
-        // grows the option instead of being cut off.
-        .heightIn(min = CHOICE_MIN_HEIGHT)
-        .clip(RoundedCornerShape(9.dp))
-        .background(
-            if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
-        )
-        .border(1.dp, borderColor, RoundedCornerShape(9.dp))
-        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-        .padding(horizontal = 12.dp)
-    val content = @Composable {
-        Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+    Row(
+        modifier = modifier
+            // M-92: a minimum, not a fixed height, so a label that wraps at a large font size
+            // grows the option instead of being cut off.
+            .heightIn(min = CHOICE_MIN_HEIGHT)
+            .clip(RoundedCornerShape(9.dp))
+            .background(
+                if (selected) c.accent.copy(alpha = 0.12f) else c.primaryBackground,
+            )
+            .border(OPTION_BORDER, borderColor, RoundedCornerShape(9.dp))
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = padding.sides),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(padding.gap, Alignment.CenterHorizontally),
+    ) {
+        Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(OPTION_ICON_SIZE))
         Column {
             Text(
                 text = label,
@@ -1123,19 +1138,6 @@ private fun ThemeOption(
                 Text(text = subtitle, color = c.secondaryText.copy(alpha = 0.7f), fontSize = 10.sp)
             }
         }
-    }
-    if (stacked) {
-        Column(
-            modifier = box.padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        ) { content() }
-    } else {
-        Row(
-            modifier = box,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        ) { content() }
     }
 }
 
