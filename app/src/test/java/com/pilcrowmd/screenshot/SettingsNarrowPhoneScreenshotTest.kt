@@ -26,8 +26,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The Theme card on a phone 384 dp wide with a slightly larger font: "AMOLED" does not fit beside its icon
- * there, so the icons of that row stand above the labels.
+ * The Theme card on a phone 384 dp wide with a slightly larger font: "AMOLED" fits beside its icon there
+ * only with less padding around it.
  * PIXEL golden: look at the PNG after a re-record (see [SettingsScreenshotTest]).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -44,7 +44,7 @@ class SettingsNarrowPhoneScreenshotTest {
     )
 
     @Test
-    fun theIconsStandAboveTheLabels() {
+    fun theIconsStayBesideTheLabels() {
         RuntimeEnvironment.setFontScale(FONT_SCALE)
         composeRule.setContent {
             Box(Modifier.fillMaxSize().background(DarkColorScheme.primaryBackground)) {
