@@ -99,9 +99,10 @@ internal fun shownButtonsNow(tab: FilePanelTab, state: FilePanelState): FilePane
 
 /**
  * F64: the bar under a tab's list: a search field, the filters that are on, and the button that opens
- * them all ([FilterList]). While its field is typed in it rides on the keyboard. The list of vaults has
- * none: it holds no files. Back closes the open list, then the search. The keyboard put away, or a file
- * opened, ends the typing; a file opened closes the list too.
+ * them all ([FilterList]), as does a pull up on the bar; a pull down on the list closes it. While its
+ * field is typed in, the bar rides on the keyboard. The list of vaults has none: it holds no files. Back
+ * closes the open list, then the search. The keyboard put away, or a file opened, ends the typing; a
+ * file opened closes the list too.
  */
 @Composable
 internal fun PanelFilterBar(filters: PanelFilters?, tab: FilePanelTab, state: FilePanelState, bar: FilterBarState) {
@@ -151,7 +152,7 @@ private fun ClosedBar(filter: FileFilter, onText: (String) -> Unit, onTyping: (B
     val c = mdColors()
     // The search shows in its field; the rest as icons.
     val narrowed = (filter.on - FilterControl.NAME).isNotEmpty()
-    Box(Modifier.background(c.secondarySurface)) {
+    Box(Modifier.background(c.secondarySurface).onPull(up = true, onOpen)) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

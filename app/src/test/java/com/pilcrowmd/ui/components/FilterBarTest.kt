@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -38,6 +39,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -282,6 +284,43 @@ class FilterBarTest {
         row("Open file").assertExists()
     }
 
+    private fun SemanticsNodeInteraction.pull(dp: Int) = performTouchInput {
+        swipe(center, center + Offset(0f, dp.dp.toPx()), durationMillis = 300)
+    }
+
+    @Test
+    fun aPullUpOnTheBarOpensTheListAndAPullDownClosesIt() {
+        showRecent("a.md")
+        field().pull(-20)
+        button("Close filters").assertDoesNotExist()
+        field().pull(20 + 60)
+        button("Close filters").assertDoesNotExist()
+        field().pull(-80)
+        button("Close filters").assertIsDisplayed()
+
+        button("Vault").pull(-80)
+        button("Close filters").assertIsDisplayed()
+        button("Vault").pull(80)
+        button("Close filters").assertDoesNotExist()
+
+        button("Filter and sort").pull(-80)
+        row("1 file").pull(80)
+        button("Close filters").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun aListThatScrollsClosesOnlyFromItsTop() {
+        showRecent("a.md")
+        openList()
+        button("Done").performScrollTo()
+        button("Done").pull(40)
+        button("Close filters").assertIsDisplayed()
+        button("Sort by name").performScrollTo()
+        button("Sort by name").pull(100)
+        button("Close filters").assertDoesNotExist()
+    }
+
     @Test
     fun aSortArrowGoesOnThenAroundThenOff() {
         val filters = showRecent("b.md", "a.md")
@@ -455,6 +494,44 @@ class FilterBarTest {
         day("December 2, 2026").performClick()
         row("OK").performClick()
         assertEquals(ModifiedRange(LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 20)), modified(filters))
+    }
+
+    @Test
+    fun aDayPickedMovesOnToTheOtherField() {
+        val filters = showRecent("a.md")
+        openList()
+        button("Modified").performClick()
+        button("From").assertIsSelected()
+        day("December 10, 2026").performClick()
+        button("From").assert(state("Dec 10, 2026")).assertIsNotSelected()
+        button("To").assertIsSelected()
+        day("December 12, 2026").performClick()
+        button("To").assert(state("Dec 12, 2026")).assertIsNotSelected()
+        button("From").assertIsSelected()
+        row("OK").performClick()
+        assertEquals(ModifiedRange(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12)), modified(filters))
+    }
+
+    @Test
+    fun theDayAlreadyChosenMovesOnTooWhenTapped() {
+        showRecent("a.md")
+        openList()
+        button("Modified").performClick()
+        day("December 16, 2026").performClick()
+        button("From").assert(state("Dec 16, 2026"))
+        button("To").assert(state("No end")).assertIsSelected()
+    }
+
+    @Test
+    fun theLastDayIsPickedFromTheMonthOfTheFirst() {
+        showRecent("a.md")
+        openList()
+        button("Modified").performClick()
+        button("Change to previous month").performClick()
+        day("November 5, 2026").performClick()
+        button("To").assertIsSelected()
+        day("November 9, 2026").performClick()
+        button("To").assert(state("Nov 9, 2026"))
     }
 
     @Test
