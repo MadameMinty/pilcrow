@@ -40,7 +40,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,7 +49,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -120,7 +118,7 @@ internal fun ModifiedDialog(
 /**
  * The dialog's content: the shortcuts, the first and the last day, and under them the calendar for the
  * one of the two chosen. With no date in [range] it starts as Last 7 days. Days after [today] are off,
- * as are those past the other field.
+ * as are those past the other field. A day picked for one field moves on to the other.
  */
 @Composable
 internal fun ModifiedForm(
@@ -177,6 +175,7 @@ internal fun ModifiedForm(
             key(editsTo, changes) {
                 DayPicker(
                     day = if (editsTo) draft.to else draft.from,
+                    month = draft.from.takeIf { editsTo },
                     days = if (editsTo) {
                         (draft.from ?: FIRST_DAY)..today
                     } else {
@@ -186,7 +185,10 @@ internal fun ModifiedForm(
                         )
                     },
                     today = today,
-                ) { draft = if (editsTo) draft.copy(to = it) else draft.copy(from = it) }
+                ) {
+                    draft = if (editsTo) draft.copy(to = it) else draft.copy(from = it)
+                    editsTo = !editsTo
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -275,26 +277,40 @@ private fun RowScope.DateField(
     }
 }
 
-/** Material's calendar at [day], or at [today]'s month without one, with only [days] to pick from. */
+/**
+ * Material's calendar at [day], or without one at the month of [month] or of the last of [days], the only
+ * days to pick from. [onPick] is told of every tap on a day, the one already chosen included.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayPicker(day: LocalDate?, days: ClosedRange<LocalDate>, today: LocalDate, onPick: (LocalDate) -> Unit) {
+private fun DayPicker(
+    day: LocalDate?,
+    month: LocalDate?,
+    days: ClosedRange<LocalDate>,
+    today: LocalDate,
+    onPick: (LocalDate) -> Unit,
+) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val pick by rememberUpdatedState(onPick)
     val state = remember {
-        DatePickerState(
+        val calendar = DatePickerState(
             locale = locale,
             initialSelectedDateMillis = day?.utcMillis(),
-            initialDisplayedMonthMillis = (day ?: days.endInclusive).utcMillis(),
+            initialDisplayedMonthMillis = (day ?: month ?: days.endInclusive).utcMillis(),
             yearRange = FIRST_DAY.year..maxOf(today.year, day?.year ?: 0),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = utcDay(utcTimeMillis) in days
                 override fun isSelectableYear(year: Int) = year in days.start.year..days.endInclusive.year
             },
         )
-    }
-    val pick by rememberUpdatedState(onPick)
-    LaunchedEffect(state) {
-        snapshotFlow { state.selectedDateMillis }.collect { millis -> if (millis != null) pick(utcDay(millis)) }
+        object : DatePickerState by calendar {
+            override var selectedDateMillis: Long?
+                get() = calendar.selectedDateMillis
+                set(value) {
+                    calendar.selectedDateMillis = value
+                    if (value != null) pick(utcDay(value))
+                }
+        }
     }
     DatePicker(state = state, title = null, headline = null, showModeToggle = false, colors = dayPickerColors())
 }
