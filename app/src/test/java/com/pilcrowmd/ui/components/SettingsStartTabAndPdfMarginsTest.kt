@@ -70,7 +70,8 @@ class SettingsStartTabAndPdfMarginsTest {
     fun `each row is read as one button with its name and value`() {
         show()
         composeRule.onNodeWithText("Start tab").assert(isButton).assertTextEquals("Start tab", "Favorites")
-        composeRule.onNodeWithText("PDF margins").assert(isButton).assertTextEquals("PDF margins", "Narrow")
+        composeRule.onNodeWithText("Colors").assert(isButton).assertTextEquals("Colors", "Light for printing")
+        composeRule.onNodeWithText("Margins").assert(isButton).assertTextEquals("Margins", "Narrow")
     }
 
     @Test
@@ -89,8 +90,9 @@ class SettingsStartTabAndPdfMarginsTest {
     @Test
     fun `the margins dialog marks the current choice and reports a new one`() {
         show()
-        composeRule.onNodeWithText("PDF margins").performScrollTo().performClick()
+        composeRule.onNodeWithText("Margins").performScrollTo().performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithText("PDF margins").assertIsDisplayed()
         composeRule.onNode(hasText("Narrow") and isRadio).assertIsSelected()
         composeRule.onNode(hasText("Normal") and isRadio).performClick()
         composeRule.waitForIdle()
@@ -101,6 +103,6 @@ class SettingsStartTabAndPdfMarginsTest {
     fun `a build without the file panel has no start tab row`() {
         show(showStartTab = false)
         composeRule.onAllNodesWithText("Start tab").assertCountEquals(0)
-        composeRule.onNodeWithText("PDF margins").assertExists()
+        composeRule.onNodeWithText("Margins").assertExists()
     }
 }

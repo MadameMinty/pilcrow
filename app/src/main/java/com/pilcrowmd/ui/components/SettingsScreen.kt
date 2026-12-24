@@ -311,24 +311,7 @@ fun SettingsScreen(
         }
 
         CardGap()
-        SettingsCard {
-            ChoiceRow(
-                title = stringResource(R.string.settings_pdf_colors),
-                choices = PDF_COLORS_CHOICES,
-                selected = pdfColors,
-                onSelected = onPdfColorsSelected,
-            )
-        }
-
-        CardGap()
-        SettingsCard {
-            ChoiceRow(
-                title = stringResource(R.string.settings_pdf_margins),
-                choices = PDF_MARGINS_CHOICES,
-                selected = pdfMargins,
-                onSelected = onPdfMarginsSelected,
-            )
-        }
+        PdfCard(pdfColors, onPdfColorsSelected, pdfMargins, onPdfMarginsSelected)
 
         CardGap()
         SettingsCard {
@@ -816,11 +799,44 @@ private fun StartTabCard(startTab: StartTab, onSelected: (StartTab) -> Unit) {
     CardGap()
 }
 
+/** How exported PDFs look. The rows leave out "PDF", which the card says; their dialogs say it. */
+@Composable
+private fun PdfCard(
+    colors: PdfColors,
+    onColorsSelected: (PdfColors) -> Unit,
+    margins: PdfMargins,
+    onMarginsSelected: (PdfMargins) -> Unit,
+) {
+    SettingsCard {
+        SettingsCardTitle(stringResource(R.string.settings_pdf))
+        ChoiceRow(
+            title = stringResource(R.string.settings_pdf_colors_row),
+            choices = PDF_COLORS_CHOICES,
+            selected = colors,
+            onSelected = onColorsSelected,
+            dialogTitle = stringResource(R.string.settings_pdf_colors),
+        )
+        ChoiceRow(
+            title = stringResource(R.string.settings_pdf_margins_row),
+            choices = PDF_MARGINS_CHOICES,
+            selected = margins,
+            onSelected = onMarginsSelected,
+            dialogTitle = stringResource(R.string.settings_pdf_margins),
+        )
+    }
+}
+
 /** [ChoiceRow] for a few fixed choices, each with its label. */
 @Composable
-private fun <T> ChoiceRow(title: String, choices: List<Pair<T, Int>>, selected: T, onSelected: (T) -> Unit) {
+private fun <T> ChoiceRow(
+    title: String,
+    choices: List<Pair<T, Int>>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    dialogTitle: String = title,
+) {
     val labelled = choices.map { (value, labelRes) -> DialogChoice(value, stringResource(labelRes)) }
-    ChoiceRow(title, labelled, selected, onSelected, action = null)
+    ChoiceRow(title, labelled, selected, onSelected, action = null, dialogTitle = dialogTitle)
 }
 
 /**
@@ -967,8 +983,9 @@ private fun ChoicesMark() {
 
 /**
  * A setting with a few named choices: [title] over the current choice's label, and a [ChoiceDialog]
- * on tap. With [action], the dialog's last row.
+ * on tap, named [dialogTitle]. With [action], the dialog's last row.
  */
+@Suppress("LongParameterList") // The row, its dialog and the dialog's extras.
 @Composable
 private fun <T> ChoiceRow(
     title: String,
@@ -976,6 +993,7 @@ private fun <T> ChoiceRow(
     selected: T,
     onSelected: (T) -> Unit,
     action: Pair<String, () -> Unit>? = null,
+    dialogTitle: String = title,
 ) {
     val c = mdColors()
     var dialogOpen by remember { mutableStateOf(false) }
@@ -995,7 +1013,7 @@ private fun <T> ChoiceRow(
     }
     if (dialogOpen) {
         ChoiceDialog(
-            title = title,
+            title = dialogTitle,
             choices = choices,
             selected = current.value,
             onSelected = onSelected,

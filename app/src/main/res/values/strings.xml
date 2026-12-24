@@ -1035,4 +1035,8 @@
         <item quantity="one">%1$s hour</item>
         <item quantity="other">%1$s hours</item>
     </plurals>
+    <!-- Hedera: Settings, the card with the two PDF settings, and their rows under that name. -->
+    <string name="settings_pdf" translatable="false">PDF</string>
+    <string name="settings_pdf_colors_row">Colors</string>
+    <string name="settings_pdf_margins_row">Margins</string>
 </resources>

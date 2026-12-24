@@ -518,4 +518,6 @@
     <plurals name="statistics_hours_spoken">
         <item quantity="other">%1$s 小时</item>
     </plurals>
+    <string name="settings_pdf_colors_row">颜色</string>
+    <string name="settings_pdf_margins_row">页边距</string>
 </resources>
