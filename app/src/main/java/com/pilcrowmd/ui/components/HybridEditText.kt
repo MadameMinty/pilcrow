@@ -36,6 +36,8 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.compose.ui.graphics.toArgb
 import com.pilcrowmd.domain.editor.HybridStyle
@@ -127,7 +129,8 @@ class HybridLook(
  * - many spans at once (a file, a fence opened, a long paste) go in as one styled text
  *   ([StyledText]), never span by span;
  * - the text is a [HybridEditable], which keeps the platform from laying a paragraph out again for
- *   every size and typeface span below the caret, on every keystroke.
+ *   every size and typeface span below the caret, on every keystroke;
+ * - the keyboard is told only the text around the caret ([NearCaretConnection]).
  *
  * A tap on a task box (`[ ]`, `[x]`) ticks it instead of placing the caret there, as in Read mode;
  * the box's own [HybridTaskSpan] is the tap target, so the rest of the line is typed into as usual.
@@ -388,6 +391,13 @@ class HybridEditText(context: Context) : AppCompatEditText(context) {
             isCursorVisible = false
             isCursorVisible = true
         }
+    }
+
+    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
+        val connection = super.onCreateInputConnection(outAttrs) ?: return null
+        // No full-screen copy of the text in landscape: it would hold only the part around the caret.
+        outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        return NearCaretConnection(connection) { text }
     }
 
     // A tap that landed on a task box: taken whole, so the caret and the keyboard stay where they are.
