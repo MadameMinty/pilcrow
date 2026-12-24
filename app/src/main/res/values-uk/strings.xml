@@ -563,4 +563,6 @@
         <item quantity="many">%1$s годин</item>
         <item quantity="other">%1$s години</item>
     </plurals>
+    <string name="settings_pdf_colors_row">Кольори</string>
+    <string name="settings_pdf_margins_row">Поля</string>
 </resources>

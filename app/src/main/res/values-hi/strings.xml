@@ -533,4 +533,6 @@
         <item quantity="one">%1$s घंटा</item>
         <item quantity="other">%1$s घंटे</item>
     </plurals>
+    <string name="settings_pdf_colors_row">रंग</string>
+    <string name="settings_pdf_margins_row">हाशिये</string>
 </resources>

@@ -548,4 +548,6 @@
         <item quantity="many">%1$s d\'heures</item>
         <item quantity="other">%1$s heures</item>
     </plurals>
+    <string name="settings_pdf_colors_row">Couleurs</string>
+    <string name="settings_pdf_margins_row">Marges</string>
 </resources>
